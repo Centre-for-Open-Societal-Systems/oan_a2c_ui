@@ -4,6 +4,7 @@ import {
 import { fetchApi } from '@/lib/api/fetchApi';
 import { normalizeLeadId } from '@/lib/utils';
 import type { ApiResponse } from '@/types/api';
+import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
 
 export interface FarmerDetails {
@@ -25,6 +26,7 @@ export interface FarmerDetails {
   consent_request_otp_verified?: boolean | undefined;
   consent_request_name?: string | undefined;
   faydaId?: string | undefined;
+  registryView?: RegistryView | null | undefined;
 }
 
 export interface ConsentReason {
@@ -196,6 +198,7 @@ export interface BasicProfileBackendData {
     farmer_fayda_id?: string;
   };
   fayda_id?: string;
+  registry_view?: RegistryView | null;
 }
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
@@ -269,7 +272,8 @@ export const newLeadService = {
       consent_request_status: lead.consent_request?.status,
       consent_request_otp_verified: lead.consent_request?.otp_verified,
       consent_request_name: lead.consent_request?.name,
-      faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? ''
+      faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? '',
+      registryView: lead.registry_view ?? null
     };
   },
 

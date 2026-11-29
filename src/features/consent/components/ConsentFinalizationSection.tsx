@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { AllowedDataField, ConsentReason, consentService } from '../api/consent.service';
 import { selectConsentState, submitConsentThunk, type ConsentAudience } from '../store/consentSlice';
+import { groupScopeFields } from '../utils/groupScopeFields';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectFarmerState, selectIsPollingLong } from '@/features/new-lead/store/farmerSlice';
@@ -237,6 +238,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
   const displayedFieldIds = isFieldDisabled ? allowedFieldsList.map(f => f.id) : selectedFieldIds;
   const areAllFieldsSelected =
     allowedFieldsList.length > 0 && allowedFieldsList.every(f => displayedFieldIds.includes(f.id));
+  const scopeGroups = groupScopeFields(allowedFieldsList);
 
   return (
     <>
@@ -504,30 +506,36 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
                 </label>
               )}
             </div>
-            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {allowedFieldsList.map((field) => {
-                  const isChecked = displayedFieldIds.includes(field.id);
-                  return (
-                    <label
-                      key={field.id}
-                      className={`flex items-center gap-2.5 text-left hover:bg-gray-100 p-2 rounded-md transition-colors ${isFieldDisabled ? 'opacity-85 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
-                        }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => handleToggleField(field.id)}
-                        disabled={isFieldDisabled}
-                        className="cursor-pointer shrink-0"
-                      />
-                      <span className="text-[13px] font-medium text-[#374151]">
-                        {field.name}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-4 space-y-4">
+              {scopeGroups.map((group) => (
+                <div key={group.key} className="space-y-2">
+                  <h4 className="text-[12px] font-bold text-[#6B7280] uppercase tracking-wide">{group.title}</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-1">
+                    {group.fields.map(({ field, label }) => {
+                      const isChecked = displayedFieldIds.includes(field.id);
+                      return (
+                        <label
+                          key={field.id}
+                          title={field.name}
+                          className={`flex min-w-0 items-start gap-2.5 text-left hover:bg-gray-100 p-2 rounded-md transition-colors ${isFieldDisabled ? 'opacity-85 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
+                            }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleToggleField(field.id)}
+                            disabled={isFieldDisabled}
+                            className="mt-0.5 cursor-pointer shrink-0"
+                          />
+                          <span className="min-w-0 break-words text-[13px] font-medium text-[#374151]">
+                            {label}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

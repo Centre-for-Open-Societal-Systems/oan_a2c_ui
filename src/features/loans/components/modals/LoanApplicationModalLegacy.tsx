@@ -1,6 +1,7 @@
 'use client';
 
 import { Portal } from '@/components/Portal';
+import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { CheckCircle2, Info, Loader2, Lock, User, X } from 'lucide-react';
 import { LoanTableRow } from '../LoanTable';
@@ -146,6 +147,9 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
               </div>
             </section>
           )}
+
+          {/* Section 4: everything the farmer registries returned (nested, so not in the flat list above) */}
+          {!isLoading && <RegistryDataView view={fullProfile?.registry_view} bare />}
           </>}
         </div>
 

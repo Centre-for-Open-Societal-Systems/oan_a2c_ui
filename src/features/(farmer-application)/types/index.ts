@@ -1,3 +1,5 @@
+import type { RegistryView } from '@/types/registry-view';
+
 /**
  * Catalog types live in `src/types/loan-catalog.ts` so the shared catalog
  * components under `src/components/loan-catalog` can use them without importing
@@ -111,6 +113,7 @@ export interface FarmerDashboardProfile {
   farmland_size_hectares?: number | null;
   land_ownership_status?: string | null;
   source_of_income?: string | null;
+  registry_view?: RegistryView | null;
 }
 
 export interface FarmerDashboardOffer {
