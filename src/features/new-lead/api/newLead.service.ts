@@ -273,7 +273,7 @@ export const newLeadService = {
       consent_request_otp_verified: lead.consent_request?.otp_verified,
       consent_request_name: lead.consent_request?.name,
       faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? '',
-      registryView: lead.registry_view ?? null
+      registryView: lead.registry_view ?? undefined
     };
   },
 
