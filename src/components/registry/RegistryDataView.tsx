@@ -124,7 +124,11 @@ function RegistryTable({
                 {table.columns.map((col) => {
                   const value = row[col.key] ?? '';
                   return (
-                    <td key={col.key} className="px-3 py-2 text-gray-900 align-top">
+                    <td
+                      key={col.key}
+                      // Short values (an age, a date, a code) stay on one line; long text may wrap.
+                      className={`px-3 py-2 text-gray-900 align-top ${value.length <= 24 ? 'whitespace-nowrap' : ''}`}
+                    >
                       {value ? shown(`${idPrefix}.${rowIdx}.${col.key}`, value, col.sensitive) : '—'}
                     </td>
                   );
