@@ -109,8 +109,7 @@ export const loanApplicationFullSchema = z.object({
   registry_view: z.custom<RegistryView>(
     (val) => typeof val === 'object' && val !== null && Array.isArray((val as RegistryView).registries),
   ).nullable().optional(),
-  // What the farmer consented to share: the purpose, the validity window and the requested fields.
-  purpose: z.string().nullable().optional(),
+  // What the farmer consented to share: the validity window and the requested fields (`purpose` is above).
   validity_from: z.string().nullable().optional(),
   validity_to: z.string().nullable().optional(),
   requested_data_fields: z.array(z.object({
