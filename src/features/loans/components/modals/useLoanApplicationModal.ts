@@ -57,6 +57,8 @@ export const PINNED_OR_META_KEYS = new Set([
   'loan_reason',
   'purpose',
   'purpose_of_loan',
+  'validity_from',
+  'validity_to',
 
   // Pinned farmer identity
   'first_name',
