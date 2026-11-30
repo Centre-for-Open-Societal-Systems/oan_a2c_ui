@@ -20,6 +20,9 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 
+// The farmer's own details come from the registry view below, so only the loan's own section stays fixed.
+const LOAN_SECTIONS = FORM_SECTIONS.filter((section) => section.title === 'Loan Details');
+
 export function Step2FarmerDetails() {
   const dispatch = useDispatch<AppDispatch>();
   const savedFormData = useSelector((state: RootState) => state.loanForm.formData);
@@ -79,7 +82,7 @@ export function Step2FarmerDetails() {
 
   return (
     <form onSubmit={handleSubmit} className="animate-in fade-in slide-in-from-right-8 duration-500 space-y-6">
-      {FORM_SECTIONS.map((section, sectionIdx) => (
+      {LOAN_SECTIONS.map((section, sectionIdx) => (
         <div key={section.title} className="rounded-xl bg-white p-4 sm:p-6 shadow-sm relative border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
           {sectionIdx === 0 && isLoadingProfile && (
             <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10 rounded-xl">
