@@ -9,12 +9,13 @@ type RegistryDataViewProps = {
   view: RegistryView | null | undefined;
   // Card chrome is left to the caller where the view sits inside an existing card.
   bare?: boolean;
+  title?: string;
 };
 
 // Renders everything the farmer registries returned, as the backend's registry_view
 // lists it. Used by the loan form, the farmer profile and the application summary,
 // so a scope added to the consent shows on all three without a UI change.
-export function RegistryDataView({ view, bare = false }: RegistryDataViewProps) {
+export function RegistryDataView({ view, bare = false, title = 'Registry Data' }: RegistryDataViewProps) {
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const toggle = (key: string) => setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
 
@@ -86,7 +87,7 @@ export function RegistryDataView({ view, bare = false }: RegistryDataViewProps) 
   if (bare) return body;
   return (
     <div className="rounded-xl bg-white p-4 sm:p-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
-      <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">Registry Data</h2>
+      <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">{title}</h2>
       {body}
     </div>
   );

@@ -148,7 +148,12 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           )}
 
           {/* Section 4: everything the farmer registries returned (nested, so not in the flat list above) */}
-          {!isLoading && <RegistryDataView view={fullProfile?.registry_view} bare />}
+          {!isLoading && fullProfile?.registry_view?.registries?.length ? (
+            <section>
+              <h4 className="mb-4 text-[15px] font-bold text-gray-900">Detailed</h4>
+              <RegistryDataView view={fullProfile.registry_view} bare />
+            </section>
+          ) : null}
           </>}
         </div>
 
