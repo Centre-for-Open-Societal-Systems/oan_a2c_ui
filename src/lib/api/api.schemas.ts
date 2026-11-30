@@ -1,4 +1,5 @@
 import { logger } from '@/lib/logger';
+import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
 import { KNOWN_COUNTRY_CODES, PHONE_NUMBER_ERROR, isValidLocalPhone } from '@/lib/validation/phone';
 
@@ -103,6 +104,11 @@ export const loanApplicationFullSchema = z.object({
     message: z.string().nullish().transform(val => val ?? ''),
     timestamp: z.string().nullable().optional(),
   })).nullable().optional(),
+  // Everything the farmer registries returned, as the backend lists it for display.
+  // Checked only for shape at the top: its contents are open-ended by design.
+  registry_view: z.custom<RegistryView>(
+    (val) => typeof val === 'object' && val !== null && Array.isArray((val as RegistryView).registries),
+  ).nullable().optional(),
 });
 export type LoanApplicationFull = z.infer<typeof loanApplicationFullSchema>;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -13,6 +14,7 @@ import { nextStepAPI, prevStepAPI, setFormData as setFormDataAction } from '@/fe
 import { logger } from '@/lib/logger';
 import { maskSensitiveId } from '@/lib/utils';
 import type { AppDispatch, RootState } from '@/store';
+import type { RegistryView } from '@/types/registry-view';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -34,6 +36,7 @@ export function Step2FarmerDetails() {
   };
 
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+  const [registryView, setRegistryView] = useState<RegistryView | null>(null);
   // Tracks which sensitive fields (by key) the user has chosen to reveal.
   const [revealedFields, setRevealedFields] = useState<Record<string, boolean>>({});
 
@@ -49,6 +52,7 @@ export function Step2FarmerDetails() {
         const data = response?.data || {};
 
         setFormData(mapApiToFarmerDetails(data));
+        setRegistryView(response?.data?.registry_view ?? null);
       } catch (err) {
         logger.error("Failed to load full profile:", err);
       } finally {
@@ -155,6 +159,8 @@ export function Step2FarmerDetails() {
           </div>
         </div>
       ))}
+
+      <RegistryDataView view={registryView} />
 
       {/* Bottom Actions */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
