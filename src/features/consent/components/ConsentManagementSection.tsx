@@ -247,6 +247,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         purpose={farmerDetails?.purpose}
         validityFrom={farmerDetails?.validity_from}
         validityTo={farmerDetails?.validity_to}
+        registryView={farmerDetails?.registryView}
       />
     </section>
   );

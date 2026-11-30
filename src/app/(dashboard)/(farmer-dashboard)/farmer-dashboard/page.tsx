@@ -2,6 +2,7 @@
 
 import { DiscoverLoansCta } from '@/components/DiscoverLoansCta';
 import { MotionEffects } from '@/components/motion/MotionEffect';
+import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import { PanelLoader } from '@/components/ui/Loader';
 import { logger } from '@/lib/logger';
 import { useEffect, useState } from 'react';
@@ -105,6 +106,11 @@ export default function FarmerDashboard() {
             <RecentApplicationsList applications={data?.recent_applications || []} />
           </div>
         </div>
+
+        {/* Everything the registries returned about the farmer, under their consent. */}
+        {data?.farmer_profile?.registry_view?.registries?.length ? (
+          <RegistryDataView view={data.farmer_profile.registry_view} />
+        ) : null}
       </MotionEffects>
     </div>
   );
