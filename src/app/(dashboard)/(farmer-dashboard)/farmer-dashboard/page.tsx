@@ -109,7 +109,7 @@ export default function FarmerDashboard() {
 
         {/* Everything the registries returned about the farmer, under their consent. */}
         {data?.farmer_profile?.registry_view?.registries?.length ? (
-          <RegistryDataView view={data.farmer_profile.registry_view} />
+          <RegistryDataView view={data.farmer_profile.registry_view} title="Detailed" />
         ) : null}
       </MotionEffects>
     </div>

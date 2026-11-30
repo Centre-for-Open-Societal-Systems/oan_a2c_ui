@@ -96,7 +96,6 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
                 <Field label="FULL NAME" value={fullName} />
                 <Field label="MOBILE PHONE" value={fullProfile?.phone_number || data?.phone || null} />
-                <Field label="FARMER ID" value={fullProfile?.farmer_id} />
                 <Field
                   label="LOAN OFFICER"
                   value={fullProfile?.loan_officer_name || fullProfile?.loan_officer || 'Unassigned'}
@@ -149,7 +148,12 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           )}
 
           {/* Section 4: everything the farmer registries returned (nested, so not in the flat list above) */}
-          {!isLoading && <RegistryDataView view={fullProfile?.registry_view} bare />}
+          {!isLoading && fullProfile?.registry_view?.registries?.length ? (
+            <section>
+              <h4 className="mb-4 text-[15px] font-bold text-gray-900">Detailed</h4>
+              <RegistryDataView view={fullProfile.registry_view} bare />
+            </section>
+          ) : null}
           </>}
         </div>
 
