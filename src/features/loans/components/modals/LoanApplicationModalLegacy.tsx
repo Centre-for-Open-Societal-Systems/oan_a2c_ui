@@ -96,7 +96,6 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
                 <Field label="FULL NAME" value={fullName} />
                 <Field label="MOBILE PHONE" value={fullProfile?.phone_number || data?.phone || null} />
-                <Field label="FARMER ID" value={fullProfile?.farmer_id} />
                 <Field
                   label="LOAN OFFICER"
                   value={fullProfile?.loan_officer_name || fullProfile?.loan_officer || 'Unassigned'}
@@ -148,8 +147,39 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
             </section>
           )}
 
-          {/* Section 4: everything the farmer registries returned (nested, so not in the flat list above) */}
-          {!isLoading && <RegistryDataView view={fullProfile?.registry_view} bare />}
+          {/* Section 4: what the farmer agreed to share, so the bank can tell consented data from the rest */}
+          {!isLoading && fullProfile?.requested_data_fields?.length ? (
+            <section>
+              <h4 className="mb-1 text-[15px] font-bold text-gray-900">Consent</h4>
+              {fullProfile.purpose && (
+                <p className="mb-1 text-[13px] text-gray-600">Purpose: {fullProfile.purpose}</p>
+              )}
+              {fullProfile.validity_from && fullProfile.validity_to && (
+                <p className="mb-4 text-[13px] text-gray-500">
+                  Valid: {fullProfile.validity_from} to {fullProfile.validity_to}
+                </p>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {fullProfile.requested_data_fields.map((item) => (
+                  <div
+                    key={item.field_name}
+                    className="flex items-center gap-3 rounded-lg border border-[#A7F3D0] bg-[#F0FDFA] p-3"
+                  >
+                    <CheckCircle2 size={20} className="shrink-0 text-[#10B981]" />
+                    <span className="min-w-0 break-words text-[14px] font-medium text-[#374151]">{item.field_name}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* Section 5: everything the farmer registries returned (nested, so not in the flat list above) */}
+          {!isLoading && fullProfile?.registry_view?.registries?.length ? (
+            <section>
+              <h4 className="mb-4 text-[15px] font-bold text-gray-900">Detailed</h4>
+              <RegistryDataView view={fullProfile.registry_view} bare />
+            </section>
+          ) : null}
           </>}
         </div>
 

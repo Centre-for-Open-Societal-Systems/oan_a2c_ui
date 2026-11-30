@@ -109,6 +109,13 @@ export const loanApplicationFullSchema = z.object({
   registry_view: z.custom<RegistryView>(
     (val) => typeof val === 'object' && val !== null && Array.isArray((val as RegistryView).registries),
   ).nullable().optional(),
+  // What the farmer consented to share: the validity window and the requested fields (`purpose` is above).
+  validity_from: z.string().nullable().optional(),
+  validity_to: z.string().nullable().optional(),
+  requested_data_fields: z.array(z.object({
+    field_name: z.string(),
+    field_value: z.string().nullable().optional(),
+  })).nullable().optional(),
 });
 export type LoanApplicationFull = z.infer<typeof loanApplicationFullSchema>;
 
