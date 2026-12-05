@@ -234,6 +234,7 @@ const farmerSlice = createSlice({
           farmer_profile_created: action.payload.farmer_profile_created,
           consent_request_status: action.payload.consent_request_status,
           consent_request_otp_verified: action.payload.consent_request_otp_verified,
+          consent_request_data_fetched: action.payload.consent_request_data_fetched,
           consent_request_name: action.payload.consent_request_name,
         };
         state.detailsError = null;

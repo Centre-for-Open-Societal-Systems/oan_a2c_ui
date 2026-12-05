@@ -9,8 +9,8 @@ describe('consentService', () => {
     vi.clearAllMocks();
   });
 
-  describe('sendOtpAndCreateConsent', () => {
-    it('should call OTP api and return data', async () => {
+  describe('createConsentRequest', () => {
+    it('opens a consent request and returns the OTP details', async () => {
       const mockResponse = {
         data: {
           consent_request: 'REQ-123',
@@ -21,12 +21,12 @@ describe('consentService', () => {
 
       vi.mocked(fetchApi).mockResolvedValue(mockResponse);
 
-      const result = await consentService.sendOtpAndCreateConsent({
+      const result = await consentService.createConsentRequest({
         farmerId: 'FID-123',
         leadId: 'LD-12345',
       });
 
-      expect(fetchApi).toHaveBeenCalledWith('v1/consent/otp', {
+      expect(fetchApi).toHaveBeenCalledWith('v1/consent/requests', {
         method: 'POST',
         body: '{"fayda_id":"FID-123","lead_id":"LD-12345"}',
       });
@@ -54,24 +54,22 @@ describe('consentService', () => {
         otp_code: '123456',
       });
 
-      expect(fetchApi).toHaveBeenCalledWith('v1/consent/otp/verify', {
+      expect(fetchApi).toHaveBeenCalledWith('v1/consent/requests/REQ-123/verify-otp', {
         method: 'POST',
-        body: JSON.stringify({
-          consent_request: 'REQ-123',
-          otp_code: '123456',
-          lead_id: 'LD-12345',
-        }),
+        body: '{"otp_code":"123456","lead_id":"LD-12345"}',
       });
 
       expect(result).toEqual(mockResponse.data);
     });
   });
 
-  describe('submitConsent', () => {
-    it('should submit consent with provided details', async () => {
+  describe('fetchFarmerData', () => {
+    it('fetches farmer data for the approved consent request', async () => {
       const mockResponse = {
         data: {
-          openg2p_consent_id: 'G2P-456',
+          lead_id: 'LD-12345',
+          consent_request: 'REQ-123',
+          status: 'Data fetched',
         },
       };
 
@@ -80,19 +78,19 @@ describe('consentService', () => {
       const payload = {
         lead_id: 'LD-12345',
         consent_request: 'REQ-123',
-        consent_type: 'specific',
-        consent_reason_id: 1,
-        validity_months: 12,
         consent_form_filename: 'signed_consent.pdf',
         consent_form_base64: 'base64encodedstring',
-        allowed_data_field_ids: [1, 2, 3],
       };
 
-      const result = await consentService.submitConsent(payload);
+      const result = await consentService.fetchFarmerData(payload);
 
-      expect(fetchApi).toHaveBeenCalledWith('v1/consent/requests', {
+      expect(fetchApi).toHaveBeenCalledWith('v1/consent/requests/REQ-123/farmer-data', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          consent_form_filename: 'signed_consent.pdf',
+          consent_form_base64: 'base64encodedstring',
+          lead_id: 'LD-12345',
+        }),
       });
 
       expect(result).toEqual(mockResponse.data);

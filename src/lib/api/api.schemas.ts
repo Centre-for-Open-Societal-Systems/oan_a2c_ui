@@ -3,33 +3,62 @@ import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
 import { KNOWN_COUNTRY_CODES, PHONE_NUMBER_ERROR, isValidLocalPhone } from '@/lib/validation/phone';
 
-// 1. consent.verify_otp
+// Consent requests follow the Consent Manager's own path:
+//   POST /v1/consent/requests                   open the request; the farmer is sent an OTP
+//   POST /v1/consent/requests/{id}/verify-otp   the OTP approves the consent
+//   POST /v1/consent/requests/{id}/resend-otp
+//   POST /v1/consent/requests/{id}/farmer-data  fetch the registry data under the consent
+//   GET  /v1/consent/requests/{id}
+
+// consent.create_consent_request / resend_consent_otp
+export const consentOtpSentResponseSchema = z.object({
+  consent_request: z.string(),
+  transaction_id: z.string(),
+  masked_phone: z.string().nullable().optional(),
+  otp_expires_at: z.string().nullable().optional(),
+});
+export type ConsentOtpSentResponse = z.infer<typeof consentOtpSentResponseSchema>;
+
+// consent.verify_consent_otp
 export const verifyOtpResponseSchema = z.object({
   lead_id: z.string().nullable().optional(),
   consent_request: z.string(),
   transaction_id: z.string(),
+  openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
   status: z.string(),
+  validity_from: z.string().nullable().optional(),
+  validity_to: z.string().nullable().optional(),
 });
 export type VerifyOtpResponse = z.infer<typeof verifyOtpResponseSchema>;
 
-// 2. consent.submit_consent
-export const submitConsentResponseSchema = z.object({
+// consent.fetch_consent_farmer_data
+export const fetchFarmerDataResponseSchema = z.object({
   lead_id: z.string().nullable().optional(),
   consent_request: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
   openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
   consent_receipt: z.string().nullable().optional(),
+  data_fetched_at: z.string().nullable().optional(),
   farmer_preview: z.record(z.string(), z.unknown()).nullable().optional(),
 }).nullable().optional();
-export type SubmitConsentResponse = z.infer<typeof submitConsentResponseSchema>;
+export type FetchFarmerDataResponse = z.infer<typeof fetchFarmerDataResponseSchema>;
 
-// 3. consent.request_otp
-export const sendOtpAndCreateConsentResponseSchema = z.object({
+// consent.get_consent_request
+export const consentRequestSchema = z.object({
   consent_request: z.string(),
-  transaction_id: z.string(),
-  masked_phone: z.string(),
+  status: z.string(),
+  next_step: z.enum(['verify_otp', 'fetch_farmer_data']).nullable().optional(),
+  lead_id: z.string().nullable().optional(),
+  purpose: z.string().nullable().optional(),
+  data_scopes: z.array(z.string()).default([]),
+  openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
+  validity_from: z.string().nullable().optional(),
+  validity_to: z.string().nullable().optional(),
+  otp_verified_at: z.string().nullable().optional(),
+  data_fetched_at: z.string().nullable().optional(),
+  consent_receipt: z.string().nullable().optional(),
 });
-export type SendOtpAndCreateConsentResponse = z.infer<typeof sendOtpAndCreateConsentResponseSchema>;
+export type ConsentRequest = z.infer<typeof consentRequestSchema>;
 
 export const loanApplicationStatusSchema = z
   .string()

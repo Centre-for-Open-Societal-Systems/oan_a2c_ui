@@ -1,10 +1,12 @@
 import {
-    sendOtpAndCreateConsentResponseSchema,
-    submitConsentResponseSchema,
+    consentOtpSentResponseSchema,
+    consentRequestSchema,
+    fetchFarmerDataResponseSchema,
     validateResponse,
     verifyOtpResponseSchema,
-    type SendOtpAndCreateConsentResponse,
-    type SubmitConsentResponse,
+    type ConsentOtpSentResponse,
+    type ConsentRequest,
+    type FetchFarmerDataResponse,
     type VerifyOtpResponse
 } from '@/lib/api/api.schemas';
 import { fetchApi } from '@/lib/api/fetchApi';
@@ -25,57 +27,66 @@ export interface AllowedDataField {
 
 const cleanId = (id: string): string => normalizeLeadId(id);
 
+const requestPath = (consentRequest: string): string =>
+  `v1/consent/requests/${encodeURIComponent(consentRequest)}`;
+
+const withLead = <T extends object>(payload: T, leadId?: string): T & { lead_id?: string } =>
+  leadId ? { ...payload, lead_id: cleanId(leadId) } : payload;
+
+// Each call mirrors one Consent Manager / Aggregation Layer call made by the backend.
 export const consentService = {
-  async sendOtpAndCreateConsent(data: { farmerId: string; leadId?: string | undefined }): Promise<SendOtpAndCreateConsentResponse> {
-    const payload: { fayda_id: string; lead_id?: string } = {
-      fayda_id: data.farmerId,
-    };
-    if (data.leadId) {
-      payload.lead_id = cleanId(data.leadId);
-    }
-    const response = await fetchApi('v1/consent/otp', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }) as ApiResponse<SendOtpAndCreateConsentResponse>;
-    return validateResponse(sendOtpAndCreateConsentResponseSchema, response.data, 'consent.request_otp');
-  },
-
-  async verifyOtp(data: { leadId?: string | undefined; consent_request: string; otp_code: string }): Promise<VerifyOtpResponse> {
-    const payload: { consent_request: string; otp_code: string; lead_id?: string } = {
-      consent_request: data.consent_request,
-      otp_code: data.otp_code
-    };
-    if (data.leadId) {
-      payload.lead_id = cleanId(data.leadId);
-    }
-    const response = await fetchApi('v1/consent/otp/verify', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }) as ApiResponse<VerifyOtpResponse>;
-    return validateResponse(verifyOtpResponseSchema, response.data, 'consent.verify_otp');
-  },
-
-  async submitConsent(data: {
-    lead_id?: string | undefined;
-    consent_request: string;
-    consent_type?: string | undefined;
-    consent_reason_id?: number | undefined;
-    validity_months?: number | undefined;
-    consent_form_filename: string;
-    consent_form_base64: string;
-    allowed_data_field_ids?: (number | string)[] | undefined;
-  }): Promise<SubmitConsentResponse> {
-    const payload: Record<string, unknown> = { ...data };
-    if (data.lead_id) {
-      payload.lead_id = cleanId(data.lead_id);
-    } else {
-      delete payload.lead_id;
-    }
+  /** Open a consent request; the Consent Manager sends the farmer an OTP. */
+  async createConsentRequest(data: { farmerId: string; leadId?: string | undefined }): Promise<ConsentOtpSentResponse> {
     const response = await fetchApi('v1/consent/requests', {
       method: 'POST',
-      body: JSON.stringify(payload),
-    }) as ApiResponse<SubmitConsentResponse>;
-    return validateResponse(submitConsentResponseSchema, response.data, 'consent.submit_consent');
+      body: JSON.stringify(withLead({ fayda_id: data.farmerId }, data.leadId)),
+    }) as ApiResponse<ConsentOtpSentResponse>;
+    return validateResponse(consentOtpSentResponseSchema, response.data, 'consent.create_consent_request');
+  },
+
+  /** The farmer's OTP; a correct code approves the consent. */
+  async verifyOtp(data: { leadId?: string | undefined; consent_request: string; otp_code: string }): Promise<VerifyOtpResponse> {
+    const response = await fetchApi(`${requestPath(data.consent_request)}/verify-otp`, {
+      method: 'POST',
+      body: JSON.stringify(withLead({ otp_code: data.otp_code }, data.leadId)),
+    }) as ApiResponse<VerifyOtpResponse>;
+    return validateResponse(verifyOtpResponseSchema, response.data, 'consent.verify_consent_otp');
+  },
+
+  /** Send a new OTP for the same consent request; the previous code stops working. */
+  async resendOtp(data: { leadId?: string | undefined; consent_request: string }): Promise<ConsentOtpSentResponse> {
+    const response = await fetchApi(`${requestPath(data.consent_request)}/resend-otp`, {
+      method: 'POST',
+      body: JSON.stringify(withLead({}, data.leadId)),
+    }) as ApiResponse<ConsentOtpSentResponse>;
+    return validateResponse(consentOtpSentResponseSchema, response.data, 'consent.resend_consent_otp');
+  },
+
+  /** Fetch the farmer's registry data under the approved consent. The signed form is optional. */
+  async fetchFarmerData(data: {
+    lead_id?: string | undefined;
+    consent_request: string;
+    consent_form_filename?: string | undefined;
+    consent_form_base64?: string | undefined;
+  }): Promise<FetchFarmerDataResponse> {
+    const payload: { consent_form_filename?: string; consent_form_base64?: string } = {};
+    if (data.consent_form_filename && data.consent_form_base64) {
+      payload.consent_form_filename = data.consent_form_filename;
+      payload.consent_form_base64 = data.consent_form_base64;
+    }
+    const response = await fetchApi(`${requestPath(data.consent_request)}/farmer-data`, {
+      method: 'POST',
+      body: JSON.stringify(withLead(payload, data.lead_id)),
+    }) as ApiResponse<FetchFarmerDataResponse>;
+    return validateResponse(fetchFarmerDataResponseSchema, response.data, 'consent.fetch_consent_farmer_data');
+  },
+
+  /** The consent request's state: purpose, data scopes, validity and the next step. */
+  async getConsentRequest(consentRequest: string): Promise<ConsentRequest> {
+    const response = await fetchApi(requestPath(consentRequest), {
+      method: 'GET',
+    }) as ApiResponse<ConsentRequest>;
+    return validateResponse(consentRequestSchema, response.data, 'consent.get_consent_request');
   },
 
   async get_consent_reasons(): Promise<ConsentReason[]> {
