@@ -1,4 +1,4 @@
-import type { SendOtpAndCreateConsentResponse, SubmitConsentResponse, VerifyOtpResponse } from '@/lib/api/api.schemas';
+import type { ConsentOtpSentResponse, FetchFarmerDataResponse, VerifyOtpResponse } from '@/lib/api/api.schemas';
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { consentService } from '../api/consent.service';
@@ -10,6 +10,10 @@ import { fetchLeadDetailsThunk } from '@/features/new-lead/store/farmerSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { formatConsentDate } from '@/features/new-lead/store/helpers';
 
+// The steps follow the Consent Manager: a consent request is opened (OTP sent),
+// the farmer's OTP approves the consent, then the farmer's registry data is
+// fetched under it. `isOtpVerified` means the consent is approved; `consentDate`
+// is set once the data has been fetched, which completes the flow.
 interface ConsentState {
   isLoadingConsent: boolean;
   consentError: string | null;
@@ -34,11 +38,11 @@ const initialState: ConsentState = {
   consentFormBase64: null,
 };
 
-export const searchFarmerConsent = createAsyncThunk<
-  SendOtpAndCreateConsentResponse,
-  { farmerId: string; partnerName: string; leadId?: string | undefined }
+export const createConsentRequestThunk = createAsyncThunk<
+  ConsentOtpSentResponse,
+  { farmerId: string; leadId?: string | undefined }
 >(
-  'consent/searchConsent',
+  'consent/createConsentRequest',
   async ({ farmerId, leadId }, { dispatch, rejectWithValue }) => {
     try {
       // Clear legacy consent state when starting a fresh OTP flow (e.g. Redo Consent)
@@ -47,6 +51,7 @@ export const searchFarmerConsent = createAsyncThunk<
         payload: {
           consent_request_status: undefined,
           consent_request_otp_verified: false,
+          consent_request_data_fetched: false,
           consent_request_name: undefined,
           farmer_profile_created: false,
           websub_delivered_at: undefined,
@@ -57,7 +62,7 @@ export const searchFarmerConsent = createAsyncThunk<
           requested_data_fields: undefined,
         }
       });
-      return await consentService.sendOtpAndCreateConsent({ farmerId, leadId });
+      return await consentService.createConsentRequest({ farmerId, leadId });
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to request consent');
     }
@@ -88,22 +93,37 @@ export const verifyOtpThunk = createAsyncThunk<
   }
 );
 
-export const submitConsentThunk = createAsyncThunk<
-  SubmitConsentResponse,
+export const resendOtpThunk = createAsyncThunk<
+  ConsentOtpSentResponse,
+  { leadId?: string | undefined },
+  { state: RootState }
+>(
+  'consent/resendOtp',
+  async (payload, { getState, rejectWithValue }) => {
+    try {
+      const consentRequestId = getState().consent.consentRequestId;
+      if (!consentRequestId) {
+        throw new Error('No active consent request found. Please request OTP again.');
+      }
+      return await consentService.resendOtp({ leadId: payload.leadId, consent_request: consentRequestId });
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to resend OTP');
+    }
+  }
+);
+
+export const fetchFarmerDataThunk = createAsyncThunk<
+  FetchFarmerDataResponse,
   {
     leadId?: string | undefined;
-    consent_type?: string | undefined;
-    consent_reason_id?: number | undefined;
-    validity_months?: number | undefined;
-    allowed_data_field_ids?: (number | string)[] | undefined;
-    consentFormFilename: string;
-    consentFormBase64: string;
+    consentFormFilename?: string | undefined;
+    consentFormBase64?: string | undefined;
   },
   { state: RootState }
 >(
-  'consent/submitConsent',
+  'consent/fetchFarmerData',
   async (payload, { getState, dispatch, rejectWithValue, signal }) => {
-    // Registered before the submitConsent call starts (not after it resolves) so
+    // Registered before the fetchFarmerData call starts (not after it resolves) so
     // an abort fired while that request is still in flight isn't missed — the
     // polling dispatch below has its own AbortController, independent of this
     // thunk's `signal`, so this is what wires them together on unmount.
@@ -119,25 +139,21 @@ export const submitConsentThunk = createAsyncThunk<
         throw new Error('Missing active consent request.');
       }
 
-      const response = await consentService.submitConsent({
+      const response = await consentService.fetchFarmerData({
         lead_id: payload.leadId,
         consent_request: consentRequestId,
-        consent_type: payload.consent_type,
-        consent_reason_id: payload.consent_reason_id,
-        validity_months: payload.validity_months,
         consent_form_filename: payload.consentFormFilename,
         consent_form_base64: payload.consentFormBase64,
-        allowed_data_field_ids: payload.allowed_data_field_ids,
       });
 
       if (signal.aborted) {
-        // Cancelled while submitConsent itself was still in flight — don't start polling.
+        // Cancelled while fetchFarmerData itself was still in flight — don't start polling.
         throw new DOMException('Aborted', 'AbortError');
       }
 
       pollingRequest = dispatch(fetchLeadDetailsThunk({ leadId: payload.leadId, shouldPoll: true }));
       // .unwrap() so a demographic-sync failure (or an abort) rejects this thunk
-      // instead of being silently discarded — without it, submitConsentThunk
+      // instead of being silently discarded — without it, fetchFarmerDataThunk
       // always resolved as "success" even when the sync polling failed.
       await pollingRequest.unwrap();
       return response;
@@ -148,7 +164,7 @@ export const submitConsentThunk = createAsyncThunk<
       const message =
         error instanceof Error ? error.message
           : typeof error === 'string' ? error
-            : (error as { message?: string } | undefined)?.message ?? 'Failed to submit consent details';
+            : (error as { message?: string } | undefined)?.message ?? "Failed to fetch the farmer's data";
       return rejectWithValue(message);
     } finally {
       signal.removeEventListener('abort', abortPolling);
@@ -166,18 +182,18 @@ const consentSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(searchFarmerConsent.pending, (state) => {
+      .addCase(createConsentRequestThunk.pending, (state) => {
         state.isLoadingConsent = true;
         state.consentError = null;
         state.consentDate = null;
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
       })
-      .addCase(searchFarmerConsent.fulfilled, (state, action) => {
+      .addCase(createConsentRequestThunk.fulfilled, (state, action) => {
         state.isLoadingConsent = false;
         state.consentRequestId = action.payload.consent_request;
       })
-      .addCase(searchFarmerConsent.rejected, (state, action) => {
+      .addCase(createConsentRequestThunk.rejected, (state, action) => {
         state.isLoadingConsent = false;
         state.consentError = action.payload as string;
       })
@@ -194,15 +210,18 @@ const consentSlice = createSlice({
         state.isVerifyingOtp = false;
         state.consentError = action.payload as string;
       })
-      .addCase(submitConsentThunk.pending, (state) => {
+      .addCase(resendOtpThunk.rejected, (state, action) => {
+        state.consentError = action.payload as string;
+      })
+      .addCase(fetchFarmerDataThunk.pending, (state) => {
         state.isSubmittingConsent = true;
         state.consentError = null;
       })
-      .addCase(submitConsentThunk.fulfilled, (state) => {
+      .addCase(fetchFarmerDataThunk.fulfilled, (state) => {
         state.isSubmittingConsent = false;
         state.consentDate = formatConsentDate();
       })
-      .addCase(submitConsentThunk.rejected, (state, action) => {
+      .addCase(fetchFarmerDataThunk.rejected, (state, action) => {
         state.isSubmittingConsent = false;
         state.consentError = action.payload as string;
       })
