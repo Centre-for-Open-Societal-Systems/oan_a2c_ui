@@ -103,7 +103,7 @@ export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProp
   };
 
   const handleCreatePublish = async () => {
-    const errors = validateProductForm(form);
+    const errors = validateProductForm(form, selectedCategoryTermIds);
     if (Object.keys(errors).length > 0) { setFieldErrors(errors); return; }
 
     const productName = form.productName.trim();

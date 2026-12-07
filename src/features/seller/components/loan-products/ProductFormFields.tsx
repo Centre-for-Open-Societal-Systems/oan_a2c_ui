@@ -3,7 +3,7 @@
 import type { TaxonomyAttribute } from '@/lib/api/api.schemas';
 import { NumericInput } from '@/components/ui/NumericInput';
 import { CheckCircle2, Image as ImageIcon, X } from 'lucide-react';
-import type { RefObject } from 'react';
+import { useId, type RefObject } from 'react';
 
 // Small shared pieces used by both AddLoanProductModal and EditLoanProductModal.
 // The two modals differ in visual density (Add is compact, Edit is roomier) and
@@ -66,14 +66,25 @@ export function ProductTextField({
   const style = styleFor(mode);
   const styles = TEXT_FIELD_STYLES[style];
   const hasDigitRestrictions = maxIntegerDigits !== undefined || maxDecimalDigits !== undefined || maxDigits !== undefined;
+  const inputId = useId();
+  const errorId = useId();
+  // Ties the label to the input and the message to the field it is about, so a screen
+  // reader announces both when the field is focused.
+  const a11y = {
+    id: inputId,
+    'aria-invalid': error ? true : undefined,
+    'aria-required': required ? true : undefined,
+    'aria-describedby': error ? errorId : undefined,
+  } as const;
 
   return (
     <div className={FIELD_WRAPPER[style]}>
-      <label className={styles.label}>
+      <label htmlFor={inputId} className={styles.label}>
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {hasDigitRestrictions ? (
         <NumericInput
+          {...a11y}
           type={type}
           min={min}
           max={max}
@@ -89,6 +100,7 @@ export function ProductTextField({
         />
       ) : (
         <input
+          {...a11y}
           type={type}
           min={min}
           max={max}
@@ -100,7 +112,7 @@ export function ProductTextField({
           className={`${error ? styles.inputError : styles.input} ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : ''}`}
         />
       )}
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p id={errorId} role="alert" className={styles.error}>{error}</p>}
     </div>
   );
 }
