@@ -44,6 +44,14 @@ export const consentService = {
     return validateResponse(consentOtpSentResponseSchema, response.data, 'consent.create_consent_request');
   },
 
+  /** Attach the signed form to the pending request; the Consent Manager accepts it only before the OTP is verified. */
+  async uploadEvidence(data: { consent_request: string; filename: string; content_base64: string }): Promise<void> {
+    await fetchApi(`${requestPath(data.consent_request)}/evidence`, {
+      method: 'POST',
+      body: JSON.stringify({ filename: data.filename, content_base64: data.content_base64 }),
+    });
+  },
+
   /** The farmer's OTP; a correct code approves the consent. */
   async verifyOtp(data: { leadId?: string | undefined; consent_request: string; otp_code: string }): Promise<VerifyOtpResponse> {
     const response = await fetchApi(`${requestPath(data.consent_request)}/verify-otp`, {

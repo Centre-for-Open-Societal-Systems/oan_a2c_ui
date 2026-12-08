@@ -71,7 +71,7 @@ export const createConsentRequestThunk = createAsyncThunk<
 
 export const verifyOtpThunk = createAsyncThunk<
   VerifyOtpResponse,
-  { otp_code: string; leadId?: string | undefined },
+  { otp_code: string; leadId?: string | undefined; evidence?: { filename: string; content_base64: string } | undefined },
   { state: RootState }
 >(
   'consent/verifyOtp',
@@ -81,6 +81,10 @@ export const verifyOtpThunk = createAsyncThunk<
       const consentRequestId = state.consent.consentRequestId;
       if (!consentRequestId) {
         throw new Error('No active consent request found. Please request OTP again.');
+      }
+      // The Consent Manager takes evidence only while the request is still pending, so before the code is verified.
+      if (payload.evidence) {
+        await consentService.uploadEvidence({ consent_request: consentRequestId, ...payload.evidence });
       }
       return await consentService.verifyOtp({
         leadId: payload.leadId,
