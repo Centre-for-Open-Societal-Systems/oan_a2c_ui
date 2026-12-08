@@ -357,17 +357,18 @@ function isAllowedRedirect(value: string): boolean {
  * creates the user on a first login, and returns their roles in this app.
  * Null on 401; throws when the backend could not answer.
  */
-export async function fetchIamUser(accessToken: string, clientIp: string): Promise<{ roles: string[] } | null> {
+export async function fetchIamUser(accessToken: string, clientIp: string): Promise<{ userType: string | undefined } | null> {
   const response = await callAuth(
     '/me',
     { method: 'GET', headers: { Authorization: `Bearer ${accessToken}` } },
     clientIp
   );
   if (response.status === 401 || response.status === 403) return null;
-  const body = (await response.json().catch(() => null)) as { data?: { roles?: unknown } } | null;
+  const body = (await response.json().catch(() => null)) as { data?: { profiles?: { a2c?: { user_type?: unknown } } } } | null;
   if (!response.ok) throw new Error(`/v1/auth/me answered ${response.status}`);
-  const roles = body?.data?.roles;
-  return { roles: Array.isArray(roles) ? roles.filter((r): r is string => typeof r === 'string') : [] };
+  // The backend classifies the user from what its roles grant; the UI holds no role names.
+  const userType = body?.data?.profiles?.a2c?.user_type;
+  return { userType: typeof userType === 'string' ? userType : undefined };
 }
 
 export type IamRefreshResult =

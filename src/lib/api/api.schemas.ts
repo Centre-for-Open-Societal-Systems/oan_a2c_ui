@@ -257,6 +257,7 @@ export const rawUserResponseSchema = z.object({
   full_name: z.string(),
   roles: z.array(z.string()),
   user_type: z.enum(['bank_admin', 'bank_agent', 'dev_agent', 'marketplace', 'farmer', 'unknown']),
+  permissions: z.array(z.string()).nullish(),
   bank: z.string().nullish(),
   bank_id: z.string().nullish(),
   bank_code: z.string().nullish(),

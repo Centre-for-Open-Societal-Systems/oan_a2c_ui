@@ -78,13 +78,13 @@ export const onboardingService = {
 
   async registerSeller(payload: RegisterSellerPayload): Promise<ApiResponse<{ message: string }>> {
     // Public self-registration endpoint (guest-accessible).
-    // Send role explicitly ('A2C Bank Admin') so registration assigns the role even if
-    // jwt_default_registration_role is unset in Frappe site_config.json.
+    // Sign up as an applicant: the only right it carries is registering the bank, and
+    // register_bank makes the user its Bank Admin together with the bank binding.
     return fetchApi('v1/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         ...payload,
-        role: payload.role || 'A2C Bank Admin',
+        role: payload.role || 'A2C Bank Applicant',
       }),
     }) as Promise<ApiResponse<{ message: string }>>;
   },

@@ -134,7 +134,7 @@ function decodeJwtClaims(token: string): { user_type?: string; exp?: number } | 
 }
 
 // Narrows the raw user_type claim to a known UserKind (or null).
-function toUserKind(userType: string | undefined): UserKind | null {
+export function toUserKind(userType: string | undefined): UserKind | null {
   if (
     userType === 'bank_admin' ||
     userType === 'bank_agent' ||
@@ -196,25 +196,6 @@ export function readRoutingSession(token: string | undefined): RoutingSession {
 
   const isExpired = claims.exp * 1000 <= Date.now();
   return { state: isExpired ? 'expired' : 'active', kind };
-}
-
-// Frappe role names, as the backend's `_classify_user_type` (oan_a2c/api/auth.py)
-// reads them. Same priority order: the bank-scoped roles first.
-const ROLE_KINDS: ReadonlyArray<readonly [string, UserKind]> = [
-  ['A2C Bank Admin', 'bank_admin'],
-  ['A2C Bank Agent', 'bank_agent'],
-  ['A2C Development Agent', 'dev_agent'],
-  ['A2C Administrator', 'marketplace'],
-  ['A2C Farmer', 'farmer'],
-];
-
-/**
- * The user kind for a role list. For SSO (IAM) sessions only, with the roles
- * `/v1/auth/me` returns: IAM tokens carry no `user_type` claim of ours.
- * Returns null when no role belongs to this app.
- */
-export function kindFromRoles(roles: ReadonlyArray<string>): UserKind | null {
-  return ROLE_KINDS.find(([role]) => roles.includes(role))?.[1] ?? null;
 }
 
 /**
