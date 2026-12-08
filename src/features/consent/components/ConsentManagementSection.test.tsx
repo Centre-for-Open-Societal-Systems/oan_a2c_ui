@@ -30,7 +30,7 @@ function renderSection(user: User) {
   );
 }
 
-const FARMER = { kind: 'farmer', email: 'a@oan.test', name: 'Abebe' } as const;
+const FARMER = { kind: 'farmer', email: 'a@oan.test', name: 'Abebe', permissions: [] as string[] } as const;
 
 describe("ConsentManagementSection — a farmer acts only for themselves (A2C-563)", () => {
   it('pre-fills the farmer\'s own Fayda ID and makes it read-only', () => {

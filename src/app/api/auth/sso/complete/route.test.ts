@@ -15,11 +15,16 @@ function complete(cookies: Record<string, string>, from = '/login/development-ag
   );
 }
 
-const me = (status: number, roles: string[] = []) =>
-  new Response(JSON.stringify({ data: { user: 'u1', roles } }), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
+const me = (status: number, userType?: string) =>
+  new Response(
+    JSON.stringify({
+      data: { user: 'u1', ...(userType ? { profiles: { a2c: { user_type: userType } } } : {}) },
+    }),
+    {
+      status,
+      headers: { 'content-type': 'application/json' },
+    }
+  );
 
 const fetchMock = vi.fn();
 
@@ -36,7 +41,7 @@ describe('/api/auth/sso/complete', () => {
   });
 
   it('decides access with /me, drops any local session, and answers a meta refresh', async () => {
-    fetchMock.mockResolvedValue(me(200, ['A2C Development Agent']));
+    fetchMock.mockResolvedValue(me(200, 'dev_agent'));
 
     const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN, auth_token: 'old' });
 
@@ -50,7 +55,7 @@ describe('/api/auth/sso/complete', () => {
   });
 
   it('sends a farmer to the farmer dashboard', async () => {
-    fetchMock.mockResolvedValue(me(200, ['A2C Farmer']));
+    fetchMock.mockResolvedValue(me(200, 'farmer'));
 
     const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN }, '/login/farmer');
 
@@ -58,7 +63,7 @@ describe('/api/auth/sso/complete', () => {
   });
 
   it('refuses a user with no role served through IAM, without logging them out of IAM', async () => {
-    fetchMock.mockResolvedValue(me(200, ['A2C Bank Admin']));
+    fetchMock.mockResolvedValue(me(200, 'bank_admin'));
 
     const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN }, '/login/farmer');
 

@@ -11,17 +11,17 @@ function throwContractViolation(detail: string): never {
   throw new Error(AUTH_CONTRACT_ERROR);
 }
 
-export type User = (
+type UserBase =
   | { kind: 'bank_admin'; email: string; name: string; bankId: string | null; bankCode: string | null; bankName: string | null; bankStatus: 'In Review' | 'Active' | 'Suspended' | null; userImage?: string | null }
   | { kind: 'bank_agent'; email: string; name: string; bankId: string; bankCode: string; bankName: string; bankStatus: 'In Review' | 'Active' | 'Suspended'; userImage?: string | null }
   | { kind: 'dev_agent'; email: string; name: string; userImage?: string | null }
   | { kind: 'marketplace'; email: string; name: string; userImage?: string | null }
-  | { kind: 'farmer'; email: string; name: string; faydaId?: string | null; userImage?: string | null }
-) & {
+  | { kind: 'farmer'; email: string; name: string; faydaId?: string | null; userImage?: string | null };
+
+export type User = UserBase & {
   /** `"<DocType>:<action>"` strings the backend grants through DocPerm; what the UI gates controls on. */
   permissions: string[];
 };
->>>>>>> 4dc6adc (refactor(auth): gate controls on DocPerm permissions, not role names)
 
 /**
  * The two ways a correct username/password pair can end.
@@ -48,7 +48,7 @@ export function classifyUser(raw: RawUserResponse): User {
   return { ...classifyKind(raw), permissions: raw.permissions ?? [] };
 }
 
-function classifyKind(raw: RawUserResponse) {
+function classifyKind(raw: RawUserResponse): UserBase {
   const {
     email,
     full_name: name,

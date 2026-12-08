@@ -15,7 +15,7 @@ function renderCard(
     preloadedState: {
       auth: {
         user: accountName
-          ? ({ kind: 'farmer', email: 'f@oan.test', name: accountName } as const)
+          ? { kind: 'farmer' as const, email: 'f@oan.test', name: accountName, permissions: [] }
           : null,
         status: 'succeeded' as const,
         error: null,
