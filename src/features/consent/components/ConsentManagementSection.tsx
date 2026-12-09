@@ -1,11 +1,11 @@
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectOfficerName } from '@/features/auth/store/authSlice';
+import { selectOfficerName, selectUser } from '@/features/auth/store/authSlice';
 import { logger } from '@/lib/logger';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { searchFarmerConsent, selectConsentState, type ConsentAudience } from '../store/consentSlice';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -39,6 +39,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const params = useParams();
   const leadId = leadIdProp || (audience === 'agent' ? (params?.id as string) : undefined);
   const isFarmer = audience === 'farmer';
+  // A farmer acts only for themselves (A2C-563): once the backend holds their Fayda
+  // ID it is pre-filled and cannot be changed. Before their first lookup there is
+  // none, so the field stays editable and the backend records the one it finds.
+  const user = useAppSelector(selectUser);
+  const ownFaydaId = isFarmer && user?.kind === 'farmer' ? user.faydaId?.trim() || null : null;
+  useEffect(() => {
+    if (ownFaydaId && farmerId !== ownFaydaId) dispatch(setFarmerId(ownFaydaId));
+  }, [ownFaydaId, farmerId, dispatch]);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
@@ -183,10 +191,11 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               <input
                 id="consent-farmer-id"
                 type="text"
-                value={farmerId}
+                value={ownFaydaId ?? farmerId}
+                readOnly={!!ownFaydaId}
                 onChange={(e) => dispatch(setFarmerId(e.target.value))}
                 placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
-                className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15"
+                className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
               />
               {!isFarmer && (
               <button

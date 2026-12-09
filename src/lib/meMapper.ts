@@ -20,6 +20,8 @@ interface MePayload {
       bank_code?: string | null;
       bank_name?: string | null;
       bank_status?: string | null;
+      // A farmer's own Fayda ID (A2C-563); null until their first registry lookup.
+      fayda_id?: string | null;
     };
   };
 }
@@ -51,5 +53,6 @@ export function flattenMe(me: MePayload | null | undefined): Record<string, unkn
     bank_code: a2c.bank_code ?? null,
     bank_name: a2c.bank_name ?? null,
     bank_status: a2c.bank_status ?? null,
+    fayda_id: a2c.fayda_id ?? null,
   };
 }

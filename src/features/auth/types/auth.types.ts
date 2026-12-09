@@ -16,7 +16,7 @@ export type User =
   | { kind: 'bank_agent'; email: string; name: string; bankId: string; bankCode: string; bankName: string; bankStatus: 'In Review' | 'Active' | 'Suspended'; userImage?: string | null }
   | { kind: 'dev_agent'; email: string; name: string; userImage?: string | null }
   | { kind: 'marketplace'; email: string; name: string; userImage?: string | null }
-  | { kind: 'farmer'; email: string; name: string; userImage?: string | null };
+  | { kind: 'farmer'; email: string; name: string; faydaId?: string | null; userImage?: string | null };
 
 /**
  * The two ways a correct username/password pair can end.
@@ -72,7 +72,7 @@ export function classifyUser(raw: RawUserResponse): User {
     case 'marketplace':
       return { kind: 'marketplace', email, name };
     case 'farmer':
-      return { kind: 'farmer', email, name };
+      return { kind: 'farmer', email, name, faydaId: raw.fayda_id ?? null };
     default:
       throwContractViolation(`Unrecognized user_type from API: ${user_type}`);
   }

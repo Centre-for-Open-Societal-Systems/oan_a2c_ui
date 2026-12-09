@@ -233,6 +233,8 @@ export const rawUserResponseSchema = z.object({
   bank_code: z.string().nullish(),
   bank_name: z.string().nullish(),
   bank_status: z.enum(['In Review', 'Active', 'Suspended']).nullish(),
+  // Farmers only: the Fayda ID the backend holds for them (A2C-563).
+  fayda_id: z.string().nullish(),
 });
 export type RawUserResponse = z.infer<typeof rawUserResponseSchema>;
 

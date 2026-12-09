@@ -31,7 +31,19 @@ describe('flattenMe', () => {
       bank_code: 'BNK001',
       bank_name: 'Example Bank',
       bank_status: 'Active',
+      fayda_id: null,
     });
+  });
+
+  it("lifts a farmer's own Fayda ID out of profiles.a2c", () => {
+    const user = flattenMe({
+      user: 'abc123@id.openagrinet.internal',
+      full_name: 'Abebe',
+      roles: ['A2C Farmer'],
+      profiles: { a2c: { user_type: 'farmer', fayda_id: '1234567890' } },
+    });
+
+    expect(user?.fayda_id).toBe('1234567890');
   });
 
   it('prefers the login email over a synthetic user id', () => {
