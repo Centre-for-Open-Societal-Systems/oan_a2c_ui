@@ -139,7 +139,13 @@ export function resolveProxyPath(path: string): string {
   return `/api/proxy/${finalPath}`;
 }
 
-export async function fetchApi(path: string, options: RequestInit = {}) {
+/**
+ * `timeoutMs` overrides the 15 s default for a call that legitimately takes longer,
+ * such as uploading a document of several MB over a slow connection.
+ */
+export type FetchApiOptions = RequestInit & { timeoutMs?: number };
+
+export async function fetchApi(path: string, { timeoutMs, ...options }: FetchApiOptions = {}) {
   const proxyPath = resolveProxyPath(path);
   const url = new URL(proxyPath, BASE_URL);
   
@@ -151,7 +157,7 @@ export async function fetchApi(path: string, options: RequestInit = {}) {
   let response = await fetchWithTimeout(url.toString(), {
     ...options,
     headers,
-  });
+  }, timeoutMs);
 
   if (response.status === 401 && typeof window !== 'undefined') {
     if (!activeRefresh) {
@@ -171,7 +177,7 @@ export async function fetchApi(path: string, options: RequestInit = {}) {
       response = await fetchWithTimeout(url.toString(), {
         ...options,
         headers,
-      });
+      }, timeoutMs);
     }
   }
 

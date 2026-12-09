@@ -90,9 +90,11 @@ describe('consentService', () => {
 
       const result = await consentService.submitConsent(payload);
 
+      // The signed consent PDF rides in this request, so it gets a longer timeout.
       expect(fetchApi).toHaveBeenCalledWith('v1/consent/requests', {
         method: 'POST',
         body: JSON.stringify(payload),
+        timeoutMs: 60_000,
       });
 
       expect(result).toEqual(mockResponse.data);

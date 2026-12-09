@@ -10,6 +10,12 @@ import {
 import type { BankProfile } from '@/features/seller/api/onboarding.service';
 import { getKycDocumentUrl, isKycDocumentUrl } from '@/features/seller/api/onboarding.service';
 import { toProxiedFileUrl } from '@/lib/utils';
+import {
+  MAX_PDF_BYTES,
+  MAX_PDF_MB,
+  PDF_TOO_LARGE_MESSAGE,
+  friendlyUploadError,
+} from '@/features/seller/utils/pdf-validation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { FileText, Loader2, Upload } from 'lucide-react';
 import React, { useRef, useState } from 'react';
@@ -93,6 +99,14 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
       event.target.value = '';
       return;
     }
+    // Checked here, before anything is read or sent, so a file over the limit is
+    // refused at once with a clear message instead of failing on the server.
+    if (file && file.size > MAX_PDF_BYTES) {
+      setUploadedFile(null);
+      setLocalError(PDF_TOO_LARGE_MESSAGE);
+      event.target.value = '';
+      return;
+    }
     setUploadedFile(file);
   };
 
@@ -168,7 +182,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                 <Upload size={20} className="text-gray-500 transition-all duration-300 hover:-translate-y-1 hover:text-green-500" />
               </div>
               <span className="mb-1 text-[14px] font-bold text-gray-900 transition-colors duration-300 hover:text-green-700">Click to upload</span>
-              <span className="text-[12px] text-gray-500">PDF only, max 10 MB recommended</span>
+              <span className="text-[12px] text-gray-500">PDF only, max {MAX_PDF_MB} MB</span>
             </button>
           ) : (
             <div className="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-4">
@@ -249,7 +263,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
 
           {localError || mutationError ? (
             <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
-              {localError ?? mutationError}
+              {localError ?? (mutationError ? friendlyUploadError(mutationError) : null)}
             </div>
           ) : null}
         </div>

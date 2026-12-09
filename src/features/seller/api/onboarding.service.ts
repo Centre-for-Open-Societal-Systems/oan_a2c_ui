@@ -8,6 +8,10 @@ import type {
     UploadKycDocumentPayload
 } from '../types/onboarding.types';
 
+// A document or image is sent base64-encoded in the request body, so a few MB on a
+// slow connection outlasts fetchApi's 15 s default.
+const UPLOAD_TIMEOUT_MS = 60_000;
+
 export interface BankProfile {
   bank_id: string;
   bank_code: string;
@@ -103,6 +107,7 @@ export const onboardingService = {
     const res = await fetchApi('v1/banks/me/kyc-documents', {
       method: 'POST',
       body: JSON.stringify(payload),
+      timeoutMs: UPLOAD_TIMEOUT_MS,
     }) as ApiResponse<{ message: string; file_url: string }>;
     if (res?.data) {
       res.data.file_url = getKycDocumentUrl();
@@ -137,6 +142,7 @@ export const onboardingService = {
     return fetchApi('v1/images', {
       method: 'POST',
       body: JSON.stringify(payload),
+      timeoutMs: UPLOAD_TIMEOUT_MS,
     }) as Promise<ApiResponse<{ message: string; file_url: string }>>;
   },
 };
