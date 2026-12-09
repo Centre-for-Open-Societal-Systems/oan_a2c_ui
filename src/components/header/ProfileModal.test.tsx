@@ -196,3 +196,59 @@ describe('ProfileModal — password update', () => {
     expect(changePassword).not.toHaveBeenCalled();
   });
 });
+
+describe('ProfileModal — fields marked * are required', () => {
+  const BANK_AGENT = EDITABLE_USERS[1] as User;
+  const save = () => fireEvent.click(screen.getByRole('button', { name: /save change/i }));
+
+  beforeEach(() => {
+    vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
+    vi.mocked(updateProfile).mockReset().mockResolvedValue(PROFILE);
+  });
+
+  it('blocks the save and names each empty field, sending no request', async () => {
+    vi.mocked(getUserProfile).mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, full_name: '', gender: '', phone_number: '', language: '' },
+    });
+    renderModal(BANK_AGENT);
+    await loaded();
+    // Language falls back to English on load, so it cannot be empty from the UI.
+    save();
+
+    expect(await screen.findByText('Full Name is required')).toBeInTheDocument();
+    expect(screen.getByText('Gender is required')).toBeInTheDocument();
+    expect(screen.getByText('Phone Number is required')).toBeInTheDocument();
+    expect(updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('ties each error to its field and clears it once the field is filled', async () => {
+    vi.mocked(getUserProfile).mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, full_name: '' },
+    });
+    renderModal(BANK_AGENT);
+    await loaded();
+    save();
+
+    const name = screen.getByLabelText(/full name/i);
+    expect(name).toHaveAttribute('aria-describedby', 'profile-full-name-error');
+    expect(screen.getByText('Full Name is required')).toHaveAttribute('id', 'profile-full-name-error');
+
+    fireEvent.change(name, { target: { value: 'Abebe' } });
+    expect(screen.queryByText('Full Name is required')).not.toBeInTheDocument();
+  });
+
+  it('keeps an untouched stored legacy phone number valid', async () => {
+    vi.mocked(getUserProfile).mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, phone_number: '+9991234' },
+    });
+    renderModal(BANK_AGENT);
+    await loaded();
+    save();
+
+    await waitFor(() => expect(updateProfile).toHaveBeenCalled());
+    expect(screen.queryByText('Phone Number is required')).not.toBeInTheDocument();
+  });
+});
