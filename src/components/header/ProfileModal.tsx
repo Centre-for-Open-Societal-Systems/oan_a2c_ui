@@ -15,6 +15,7 @@ import { validatePersonName } from '@/lib/validation/personName';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { SelectField } from '@/components/ui/SelectField';
+import { GENDER_OPTIONS, LANGUAGE_OPTIONS } from '@/lib/profileOptions';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -407,11 +408,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                           value={formData.gender}
                           error={fieldErrors.gender}
                           onChange={(val) => updateField({ gender: val }, 'gender')}
-                          options={[
-                            { label: 'Male', value: 'Male' },
-                            { label: 'Female', value: 'Female' },
-                            { label: 'Other', value: 'Other' }
-                          ]}
+                          options={GENDER_OPTIONS}
                           placeholder="Select Gender"
                         />
                       )}
@@ -484,11 +481,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                           value={formData.language}
                           error={fieldErrors.language}
                           onChange={(val) => updateField({ language: val }, 'language')}
-                          options={[
-                            { label: 'English', value: 'English' },
-                            { label: 'Swahili', value: 'Swahili' },
-                            { label: 'Amharic', value: 'Amharic' }
-                          ]}
+                          options={LANGUAGE_OPTIONS}
                           placeholder="Select Language"
                         />
                       )}

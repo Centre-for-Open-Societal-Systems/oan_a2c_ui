@@ -9,6 +9,11 @@ import { toast } from '@/lib/toast';
 import { ResetMemberPasswordModal } from '@/features/seller/components/profile/ResetMemberPasswordModal';
 import { generateTemporaryPassword } from '@/features/seller/utils/team.utils';
 import { useModalA11y } from '@/hooks/useModalA11y';
+import { usePhoneCountries } from '@/hooks/usePhoneCountries';
+import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
+import { SelectField } from '@/components/ui/SelectField';
+import { GENDER_OPTIONS, LANGUAGE_OPTIONS } from '@/lib/profileOptions';
+import { PHONE_NUMBER_ERROR, isValidLocalPhone, toLocalPhoneDigits } from '@/lib/validation/phone';
 import { useAppSelector } from '@/store/hooks';
 import { CheckCircle2, KeyRound, Search, Trash2, UserPlus, XCircle, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -45,7 +50,20 @@ function formatLastActive(value?: string | null): string {
   });
 }
 
+const EMPTY_INVITE: InviteTeamMemberPayload = {
+  email: '',
+  full_name: '',
+  role: 'A2C Bank Agent',
+  password: '',
+  phone_number: '',
+  gender: '',
+  language: '',
+};
+
 export default function TeamManagementTab() {
+  const phoneCountries = usePhoneCountries();
+  const [phoneCountryCode, setPhoneCountryCode] = useState('+251');
+  const [phoneLocalDigits, setPhoneLocalDigits] = useState('');
   const bankStatus = useAppSelector(selectBankStatus);
   // The backend refuses an invite from any bank that is not Active, so the button
   // is disabled for a known non-Active status (A2C-574). An unknown status (null)
@@ -54,7 +72,7 @@ export default function TeamManagementTab() {
   const [users, setUsers] = useState<TeamUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [inviteForm, setInviteForm] = useState<InviteTeamMemberPayload>({ email: '', full_name: '', role: 'A2C Bank Agent', password: '' });
+  const [inviteForm, setInviteForm] = useState<InviteTeamMemberPayload>(EMPTY_INVITE);
   const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({});
   const [inviting, setInviting] = useState(false);
   const [resetTarget, setResetTarget] = useState<TeamUser | null>(null);
@@ -78,13 +96,27 @@ export default function TeamManagementTab() {
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Phone, gender and language are mandatory for a Bank Agent (A2C-565). Checked
+    // here so each gap is named under its own field before anything is sent.
+    const nextErrors: Record<string, string> = {};
+    if (!phoneLocalDigits) nextErrors.phone_number = 'Phone Number is required';
+    else if (!isValidLocalPhone(phoneLocalDigits, phoneCountryCode)) nextErrors.phone_number = PHONE_NUMBER_ERROR;
+    if (!inviteForm.gender) nextErrors.gender = 'Gender is required';
+    if (!inviteForm.language) nextErrors.language = 'Language is required';
+    if (Object.keys(nextErrors).length > 0) {
+      setInviteErrors(nextErrors);
+      return;
+    }
     setInviting(true);
     setInviteErrors({});
     try {
-      const res = await teamService.inviteTeamMember(inviteForm);
+      const res = await teamService.inviteTeamMember({
+        ...inviteForm,
+        phone_number: `${phoneCountryCode}${phoneLocalDigits}`,
+      });
       toast.success(extractMessage(res) || 'Team member invited successfully');
       setIsInviteModalOpen(false);
-      setInviteForm({ email: '', full_name: '', role: 'A2C Bank Agent', password: '' });
+      setInviteForm(EMPTY_INVITE);
       fetchUsers();
     } catch (err) {
       const details = extractFieldErrors(err);
@@ -120,7 +152,9 @@ export default function TeamManagementTab() {
   const openInviteModal = () => {
     // The temporary password is minted here rather than typed: it is the credential
     // that gets emailed to the invitee, and the field below is read-only.
-    setInviteForm({ email: '', full_name: '', role: 'A2C Bank Agent', password: generateTemporaryPassword() });
+    setInviteForm({ ...EMPTY_INVITE, password: generateTemporaryPassword() });
+    setPhoneCountryCode('+251');
+    setPhoneLocalDigits('');
     setInviteErrors({});
     setIsInviteModalOpen(true);
   };
@@ -302,6 +336,72 @@ export default function TeamManagementTab() {
                 {inviteErrors.email && (
                   <p className="mt-1 text-xs text-red-500">{inviteErrors.email}</p>
                 )}
+              </div>
+              <div>
+                <label htmlFor="invite-phone" className="block text-sm font-medium text-gray-900 mb-1.5">
+                  Phone Number <span className="text-red-500">*</span>
+                </label>
+                <div className="flex gap-2">
+                  <CountryCodeSelect
+                    value={phoneCountryCode}
+                    onChange={(code) => {
+                      setPhoneCountryCode(code);
+                      setPhoneLocalDigits((digits) => toLocalPhoneDigits(digits, code));
+                    }}
+                    options={phoneCountries}
+                    showChevron
+                    triggerClassName="flex items-center justify-between gap-2 w-[110px] shrink-0 bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors cursor-pointer"
+                  />
+                  <input
+                    id="invite-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    value={phoneLocalDigits}
+                    onChange={(e) => {
+                      setPhoneLocalDigits(toLocalPhoneDigits(e.target.value, phoneCountryCode));
+                      setInviteErrors((prev) => ({ ...prev, phone_number: '' }));
+                    }}
+                    placeholder="Enter phone number"
+                    aria-invalid={inviteErrors.phone_number ? true : undefined}
+                    aria-describedby={inviteErrors.phone_number ? 'invite-phone-error' : undefined}
+                    className={`w-full px-3 py-2 bg-white border ${inviteErrors.phone_number ? 'border-red-500' : 'border-gray-300'} rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors`}
+                  />
+                </div>
+                {inviteErrors.phone_number && (
+                  <p id="invite-phone-error" className="mt-1 text-xs text-red-500">{inviteErrors.phone_number}</p>
+                )}
+              </div>
+              <div>
+                <label htmlFor="invite-gender" className="block text-sm font-medium text-gray-900 mb-1.5">
+                  Gender <span className="text-red-500">*</span>
+                </label>
+                <SelectField
+                  id="invite-gender"
+                  value={inviteForm.gender}
+                  error={inviteErrors.gender || undefined}
+                  onChange={(val) => {
+                    setInviteForm((f) => ({ ...f, gender: val }));
+                    setInviteErrors((prev) => ({ ...prev, gender: '' }));
+                  }}
+                  options={GENDER_OPTIONS}
+                  placeholder="Select Gender"
+                />
+              </div>
+              <div>
+                <label htmlFor="invite-language" className="block text-sm font-medium text-gray-900 mb-1.5">
+                  Language <span className="text-red-500">*</span>
+                </label>
+                <SelectField
+                  id="invite-language"
+                  value={inviteForm.language}
+                  error={inviteErrors.language || undefined}
+                  onChange={(val) => {
+                    setInviteForm((f) => ({ ...f, language: val }));
+                    setInviteErrors((prev) => ({ ...prev, language: '' }));
+                  }}
+                  options={LANGUAGE_OPTIONS}
+                  placeholder="Select Language"
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-900 mb-1.5">

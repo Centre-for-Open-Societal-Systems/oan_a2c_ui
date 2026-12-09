@@ -6,6 +6,11 @@ export interface InviteTeamMemberPayload {
   full_name: string;
   role: 'A2C Bank Agent';
   password: string;
+  // Mandatory for a Bank Agent (A2C-565). phone_number is the full number with its
+  // dial code, as the profile screen sends it.
+  phone_number: string;
+  gender: string;
+  language: string;
 }
 
 // Issues a fresh temporary password for a member who has forgotten theirs. The
