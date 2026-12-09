@@ -385,6 +385,32 @@ describe('newLeadService', () => {
     });
   });
 
+  describe('updateCreditInfo', () => {
+    it('PATCHes the entry with only the fields it is given', async () => {
+      vi.mocked(fetchApi).mockResolvedValue({ status: 'success', data: { credit_info_id: 'CI-9' } });
+
+      const result = await newLeadService.updateCreditInfo({
+        lead_id: 'LD-123',
+        credit_info_id: 'CI-9',
+        loan_product: 'P-1',
+        loan_amount: 75000,
+      });
+
+      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/credit-info/CI-9', {
+        method: 'PATCH',
+        body: JSON.stringify({ loan_product: 'P-1', loan_amount: 75000 }),
+      });
+      expect(result).toEqual({ credit_info_id: 'CI-9' });
+    });
+
+    it('propagates the backend refusal', async () => {
+      vi.mocked(fetchApi).mockRejectedValue(new Error('Credit information cannot be edited'));
+      await expect(
+        newLeadService.updateCreditInfo({ lead_id: 'LD-123', credit_info_id: 'CI-9', loan_amount: 1 })
+      ).rejects.toThrow('Credit information cannot be edited');
+    });
+  });
+
   describe('getCallDetails', () => {
     it('should fetch and return call logs on success', async () => {
       const mockResponse = {

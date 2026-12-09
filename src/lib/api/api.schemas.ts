@@ -207,6 +207,8 @@ export const creditInfoApiSchema = z.object({
   loan_type: z.string(),
   loan_amount: z.number(),
   purpose_message: z.string().optional(),
+  // The A2C Loan Product id; null on entries made before products were required.
+  loan_product: z.string().nullish(),
   created_by: z.string().optional(),
   creation: z.string().optional(),
 });

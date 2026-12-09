@@ -327,6 +327,21 @@ export const newLeadService = {
     return validateResponse(addCreditInfoResponseSchema, response.data, 'leads.add_lead_credit_info');
   },
 
+  // Edit the lead's one credit entry. Only the supplied fields change.
+  async updateCreditInfo(data: { lead_id: string; credit_info_id: string; loan_type?: string; loan_product?: string; loan_amount?: number; purpose_message?: string }): Promise<AddCreditInfoResponse> {
+    const cleanLeadId = cleanId(data.lead_id);
+    const response = await fetchApi(`v1/leads/${cleanLeadId}/credit-info/${encodeURIComponent(data.credit_info_id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        loan_type: data.loan_type,
+        loan_product: data.loan_product,
+        loan_amount: data.loan_amount,
+        purpose_message: data.purpose_message,
+      }),
+    }) as ApiResponse<AddCreditInfoResponse>;
+    return validateResponse(addCreditInfoResponseSchema, response.data, 'leads.update_lead_credit_info');
+  },
+
   // Fetch call details for a lead
   async getCallDetails(leadId: string): Promise<GetCallDetailsResponse> {
     const cleanLeadId = cleanId(leadId);

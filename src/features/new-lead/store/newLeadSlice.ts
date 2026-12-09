@@ -24,6 +24,9 @@ const LEAD_PHONE_COUNTRY_CODE = '+251';
 
 export interface CreditInfo {
   id: string;
+  /** The A2C Loan Product id, when the entry has one. */
+  productId?: string;
+  /** The loan type (the product's category) — the fallback label without a product. */
   type: string;
   amount: string;
   purpose: string;
@@ -210,7 +213,7 @@ export const addCreditInfoThunk = createAsyncThunk<
   { leadId: string; loan_product?: string; loan_type?: string; loan_amount: number | string; purpose_message?: string }
 >(
   'newLead/addCreditInfo',
-  async (payload, { rejectWithValue }) => {
+  async (payload, { rejectWithValue, dispatch }) => {
     try {
       const response = await newLeadService.addCreditInfo({
         lead_id: normalizeLeadId(payload.leadId),
@@ -219,12 +222,47 @@ export const addCreditInfoThunk = createAsyncThunk<
         loan_amount: Number(payload.loan_amount),
         ...(payload.purpose_message !== undefined ? { purpose_message: payload.purpose_message } : {})
       });
+      // The list and the audit history both changed on the server; reload them
+      // rather than guessing the row (the product name only exists there).
+      await Promise.all([
+        dispatch(fetchCreditInfoThunk(payload.leadId)),
+        dispatch(fetchActivitiesThunk(payload.leadId)),
+      ]);
       return { response, payload };
     } catch (error) {
       if (error instanceof ApiError) {
         return rejectWithValue(error.responseData);
       }
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to add credit info');
+    }
+  }
+);
+
+export const updateCreditInfoThunk = createAsyncThunk<
+  AddCreditInfoResponse,
+  { leadId: string; creditInfoId: string; loan_product?: string; loan_type?: string; loan_amount?: number | string; purpose_message?: string }
+>(
+  'newLead/updateCreditInfo',
+  async ({ leadId, creditInfoId, ...changes }, { rejectWithValue, dispatch }) => {
+    try {
+      const response = await newLeadService.updateCreditInfo({
+        lead_id: normalizeLeadId(leadId),
+        credit_info_id: creditInfoId,
+        ...(changes.loan_product !== undefined ? { loan_product: changes.loan_product } : {}),
+        ...(changes.loan_type !== undefined ? { loan_type: changes.loan_type } : {}),
+        ...(changes.loan_amount !== undefined ? { loan_amount: Number(changes.loan_amount) } : {}),
+        ...(changes.purpose_message !== undefined ? { purpose_message: changes.purpose_message } : {}),
+      });
+      await Promise.all([
+        dispatch(fetchCreditInfoThunk(leadId)),
+        dispatch(fetchActivitiesThunk(leadId)),
+      ]);
+      return response;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        return rejectWithValue(error.responseData);
+      }
+      return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to update credit info');
     }
   }
 );
@@ -375,6 +413,7 @@ const newLeadSlice = createSlice({
         const info = action.payload || [];
         state.creditInfo = info.map((item, index: number) => ({
           id: item.name || `cr-${index}`,
+          ...(item.loan_product ? { productId: item.loan_product } : {}),
           type: item.loan_type || 'Unknown',
           amount: String(item.loan_amount || '0'),
           purpose: item.purpose_message || ''
@@ -400,15 +439,6 @@ const newLeadSlice = createSlice({
           if (payload.lastName) state.leadLastName = payload.lastName;
           if (payload.phoneNumber) state.leadPhoneNumber = payload.phoneNumber;
         }
-      })
-      .addCase(addCreditInfoThunk.fulfilled, (state, action) => {
-        const { payload, response } = action.payload;
-        state.creditInfo.push({
-          id: response.credit_info_id, // Fallback just in case
-          type: payload.loan_product || payload.loan_type || 'Unknown',
-          amount: String(payload.loan_amount),
-          purpose: payload.purpose_message || ''
-        });
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {
         const payload = action.payload as { response?: { comment_id?: string; message?: { name?: string } }; content: string } | null;
@@ -476,4 +506,10 @@ export const selectIsLeadFinalized = (state: RootState) => {
   return ['rejected', 'processed', 'granted'].includes(status);
 };
 
-export const newLeadReducer = newLeadSlice.reducer;
+// From Verified onward the backend refuses a new credit entry (A2C-561).
+export const selectIsLeadVerifiedOrLater = (state: RootState) => {
+  const status = state.newLead.leadStatus?.toLowerCase() || '';
+  return ['verified', 'rejected', 'processed', 'granted'].includes(status);
+};
+
+export const newLeadReducer =newLeadSlice.reducer;
