@@ -18,6 +18,36 @@ interface CreditInformationModalProps {
   onSubmit: (data: CreditInfoFormData & { productId?: string }) => Promise<void>;
 }
 
+const FALLBACK_SUBMIT_ERROR = 'Failed to add credit information';
+
+/**
+ * Pull the backend's message (and per-field details) out of whatever the submit
+ * rejected with. The thunk rejects with the flat envelope `{ message, details }`
+ * (e.g. "This bank is not active, so its loan products cannot be selected."),
+ * a bare string for non-API failures, or, in an older shape, `{ message: { message } }`.
+ */
+export function readSubmitError(err: unknown): { message: string; details?: Record<string, string> } {
+  if (typeof err === 'string' && err) return { message: err };
+  if (err && typeof err === 'object') {
+    const { message, details } = err as { message?: unknown; details?: unknown };
+    const nested =
+      message && typeof message === 'object' ? (message as { message?: unknown; details?: unknown }) : undefined;
+    const text = typeof message === 'string' ? message : nested?.message;
+    const rawDetails = details ?? nested?.details;
+    const fieldErrors =
+      rawDetails && typeof rawDetails === 'object'
+        ? (Object.fromEntries(
+            Object.entries(rawDetails).filter(([, v]) => typeof v === 'string'),
+          ) as Record<string, string>)
+        : undefined;
+    return {
+      message: typeof text === 'string' && text ? text : FALLBACK_SUBMIT_ERROR,
+      ...(fieldErrors && Object.keys(fieldErrors).length ? { details: fieldErrors } : {}),
+    };
+  }
+  return { message: FALLBACK_SUBMIT_ERROR };
+}
+
 export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInformationModalProps) {
   const [products, setProducts] = useState<FarmerLoanProduct[]>([]);
 
@@ -95,12 +125,11 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInfo
       await onSubmit(payload);
     } catch (err) {
       setIsSubmitting(false);
-      const structuredMessage = (err as { message?: { message?: string; details?: Record<string, string> } })?.message;
-      const serverMessage = structuredMessage?.message || (typeof err === 'string' ? err : 'Failed to add credit information');
-      setError(serverMessage);
+      const { message, details } = readSubmitError(err);
+      setError(message);
 
-      if (structuredMessage?.details) {
-        setFieldErrors(structuredMessage.details);
+      if (details) {
+        setFieldErrors(details);
       }
     }
   };
