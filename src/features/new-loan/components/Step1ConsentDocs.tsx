@@ -1,22 +1,25 @@
 'use client';
 
-import { logger } from '@/lib/logger';
-import React, { useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStepAPI, selectLoanFormState } from '@/features/new-loan/store/newLoanFormSlice';
-import { loanService, type SupportingDocument } from '@/features/loans/api/loan.service';
-import { ArrowRight, CheckCircle2, FileText, FolderOpen, Eye, EyeOff, X, Check, Info, AlertTriangle } from 'lucide-react';
-import type { AppDispatch } from '@/store';
+import { Portal } from '@/components/Portal';
 import { UndoToast } from '@/components/ui/UndoToast';
-import { AddSupportingDocModal } from './AddSupportingDocModal';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { loanService, type SupportingDocument } from '@/features/loans/api/loan.service';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { newLeadService, type FarmerDetails } from '@/features/new-lead/api/newLead.service';
+import { nextStepAPI, selectLoanFormState } from '@/features/new-loan/store/newLoanFormSlice';
+import { logger } from '@/lib/logger';
+import type { AppDispatch } from '@/store';
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Eye, EyeOff, FileText, FolderOpen, Info, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { AddSupportingDocModal } from './AddSupportingDocModal';
 
 export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
   const dispatch = useDispatch<AppDispatch>();
   const { applicationId } = useSelector(selectLoanFormState);
 
-  const [faydaId, setFaydaId] = useState('**********');
-  const [showFaydaId, setShowFaydaId] = useState(false);
+  const [faydaId, setFaydaId] = useState('');
+  const [showFaydaId, setShowFaydaId] = useState(true);
   const [showConsentPopup, setShowConsentPopup] = useState(false);
   const [showConsentDocumentPopup, setShowConsentDocumentPopup] = useState(false);
 
@@ -31,7 +34,10 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
   useEffect(() => {
     if (leadId) {
       newLeadService.getLeadDetails(leadId)
-        .then(res => setFarmerDetails(res))
+        .then(res => {
+          setFarmerDetails(res);
+          if (res.faydaId) setFaydaId(res.faydaId);
+        })
         .catch(err => logger.error('Failed to get lead details', err));
     }
   }, [leadId]);
@@ -46,21 +52,24 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
 
   useEffect(() => {
     if (!selectedSupportingDoc) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSupportPreviewUrl(null);
       return;
     }
 
     if (selectedSupportingDoc.file) {
+      // URL.createObjectURL/revokeObjectURL is an imperative browser API with
+      // required cleanup — can't be computed during render, has to live in an effect.
       const url = URL.createObjectURL(selectedSupportingDoc.file);
       setSupportPreviewUrl(url);
       return () => URL.revokeObjectURL(url);
-    } else if (selectedSupportingDoc.id) {
-      const url = `/api/proxy/api/method/oan_a2c.api.v1.loan_applications.download_supporting_document?file_id=${selectedSupportingDoc.id}&view=1`;
+    } else if (selectedSupportingDoc.id && applicationId) {
+      const url = loanService.getSupportingDocumentUrl(applicationId, selectedSupportingDoc.id, 1);
       setSupportPreviewUrl(url);
     } else {
       setSupportPreviewUrl(null);
     }
-  }, [selectedSupportingDoc]);
+  }, [selectedSupportingDoc, applicationId]);
 
   const [showAddDocPopup, setShowAddDocPopup] = useState(false);
 
@@ -154,8 +163,8 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
       let url = '';
       if (doc.file) {
         url = URL.createObjectURL(doc.file);
-      } else if (doc.id) {
-        url = `/api/proxy/api/method/oan_a2c.api.v1.loan_applications.download_supporting_document?file_id=${doc.id}&view=0`;
+      } else if (doc.id && applicationId) {
+        url = loanService.getSupportingDocumentUrl(applicationId, doc.id, 0);
       }
 
       if (url) {
@@ -189,13 +198,8 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         onSuccess={() => applicationId && loadDocs(applicationId)}
       />
 
-      {showSupportingDocPopup && selectedSupportingDoc && (() => {
-        const fileType = selectedSupportingDoc.file?.type || '';
-        const fileName = selectedSupportingDoc.name.toLowerCase();
-        const isImage = fileType.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg|bmp)$/i.test(fileName);
-        const isPdf = fileType === 'application/pdf' || fileName.endsWith('.pdf');
-
-        return (
+      {showSupportingDocPopup && selectedSupportingDoc && (
+        <Portal>
           <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="w-full max-w-4xl rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh]">
               <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 bg-white shrink-0">
@@ -223,57 +227,61 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                 </div>
               </div>
               <div className="flex-1 bg-gray-100 p-6 overflow-auto flex items-center justify-center min-h-[500px]">
-                {supportPreviewUrl && isImage ? (
-                  <>
-                    {/* 
-                      Using native <img> instead of next/image here because the source is a local 
-                      object URL (blob:) created from file upload. Next.js image optimization is 
-                      impossible/irrelevant for temporary client-side blobs, and native <img> 
-                      prevents CLS risk without forcing arbitrary fixed width/height ratios.
-                    */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={supportPreviewUrl}
-                      alt="Document Preview"
-                      className="max-w-full rounded shadow-sm border border-gray-200 object-contain max-h-[70vh]"
-                    />
-                  </>
-                ) : supportPreviewUrl && isPdf ? (
-                  <iframe src={supportPreviewUrl} className="w-full h-[70vh] border border-gray-200 rounded shadow-sm bg-white" title="Document Preview" />
-                ) : (
-                  <div className="bg-white p-8 shadow-sm text-center w-full max-w-2xl min-h-[600px] border border-gray-200 flex flex-col items-center justify-center rounded-lg">
-                    <FileText className="h-16 w-16 text-gray-300 mb-4" />
-                    <p className="text-gray-500 text-lg font-medium">Document Preview</p>
-                    <p className="text-gray-400 text-sm mt-2">({selectedSupportingDoc.name})</p>
-                    <p className="text-gray-400 text-xs mt-1 mb-4">Preview not available for this file type.</p>
-                    {supportPreviewUrl && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const link = document.createElement('a');
-                          link.href = supportPreviewUrl;
-                          link.download = selectedSupportingDoc.name;
-                          document.body.appendChild(link);
-                          link.click();
-                          document.body.removeChild(link);
-                        }}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md bg-green-600 hover:bg-green-700 text-white shadow-sm transition-colors"
-                      >
-                        Download Document
-                      </button>
-                    )}
-                  </div>
-                )}
+                {(() => {
+                  const fileType = selectedSupportingDoc.file?.type || '';
+                  const fileName = selectedSupportingDoc.name.toLowerCase();
+                  const isImage = fileType.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg|bmp)$/i.test(fileName);
+                  const isPdf = fileType === 'application/pdf' || fileName.endsWith('.pdf');
+
+                  if (supportPreviewUrl && isImage) {
+                    return (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={supportPreviewUrl}
+                        alt="Document Preview"
+                        className="max-w-full rounded shadow-sm border border-gray-200 object-contain max-h-[70vh]"
+                      />
+                    );
+                  } else if (supportPreviewUrl && isPdf) {
+                    return <iframe src={supportPreviewUrl} className="w-full h-[70vh] border border-gray-200 rounded shadow-sm bg-white" title="Document Preview" />;
+                  } else {
+                    return (
+                      <div className="bg-white p-8 shadow-sm text-center w-full max-w-2xl min-h-[600px] border border-gray-200 flex flex-col items-center justify-center rounded-lg">
+                        <FileText className="h-16 w-16 text-gray-300 mb-4" />
+                        <p className="text-gray-500 text-lg font-medium">Document Preview</p>
+                        <p className="text-gray-400 text-sm mt-2">({selectedSupportingDoc.name})</p>
+                        <p className="text-gray-400 text-xs mt-1 mb-4">Preview not available for this file type.</p>
+                        {supportPreviewUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const link = document.createElement('a');
+                              link.href = supportPreviewUrl;
+                              link.download = selectedSupportingDoc.name;
+                              document.body.appendChild(link);
+                              link.click();
+                              document.body.removeChild(link);
+                            }}
+                            className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md bg-green-600 hover:bg-green-700 text-white shadow-sm transition-colors"
+                          >
+                            Download Document
+                          </button>
+                        )}
+                      </div>
+                    );
+                  }
+                })()}
               </div>
             </div>
           </div>
-        );
-      })()}
+        </Portal>
+      )}
 
       {showConsentDocumentPopup && consentFile && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-4xl rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 bg-white shrink-0">
+        <Portal>
+          <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="w-full max-w-4xl rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh]">
+              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 bg-white shrink-0">
               <h3 className="text-lg font-medium text-gray-900">{consentFile.name}</h3>
               <button type="button" onClick={() => setShowConsentDocumentPopup(false)} className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors">
                 <X className="h-5 w-5" />
@@ -308,11 +316,13 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {showConsentPopup && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-2xl rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200">
+        <Portal>
+          <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="w-full max-w-2xl rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
               <h3 className="text-lg font-medium text-gray-900">Signed Consent Form</h3>
               <button type="button" onClick={() => setShowConsentPopup(false)} className="text-gray-900 hover:text-gray-500 transition-colors">
@@ -338,11 +348,12 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6 relative z-0">
         {/* Consent Management Section */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="bg-white p-6 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">Consent Management</h2>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -362,12 +373,14 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                   </button>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600 font-bold">
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <button type="button" onClick={() => setShowConsentPopup(true)} className="font-bold text-green-700">
-                  View Consent Details
-                </button>
-                {consentDate && <span className="font-normal">provided on {consentDate}</span>}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 text-sm w-full">
+                <div className="flex items-center gap-2 font-bold text-gray-600">
+                  <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" />
+                  <button type="button" onClick={() => setShowConsentPopup(true)} className="font-bold text-green-700 text-left hover:underline">
+                    View Consent Details
+                  </button>
+                </div>
+                {consentDate && <span className="font-normal text-gray-500 sm:text-right pl-7 sm:pl-0">provided on {consentDate}</span>}
               </div>
               <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-[#f4f8ff] p-4">
                 <Info className="mt-0.5 shrink-0 text-blue-500" size={18} />
@@ -383,20 +396,20 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         </div>
 
         {/* Supporting Documents Section */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="bg-white p-6 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">
-            Supporting Documents <span className="text-red-500">*</span>
+            Supporting Documents
           </h2>
 
           {/* Drag & Drop Area */}
-          <div className="mb-6 mx-auto max-w-lg flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50/50 py-8 transition-colors hover:bg-gray-50">
+          <div className="mb-6 mx-auto max-w-lg flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50/50 py-8 px-4 text-center transition-colors hover:bg-gray-50 overflow-hidden">
             <div className="mb-3">
               <FolderOpen className="h-8 w-8 text-gray-500 fill-gray-500" />
             </div>
             <p className="mb-1 text-sm font-medium text-gray-900">Drag and drop files here</p>
             <p className="mb-1 text-sm text-gray-500">Or</p>
-            <p className="mb-4 text-sm font-medium text-gray-900">Click Browse files to select a file</p>
-            <button type="button" onClick={() => setShowAddDocPopup(true)} className="flex items-center gap-1.5 rounded text-sm font-semibold text-green-600 hover:text-green-700 bg-green-100 hover:bg-green-200 px-4 py-1">
+            <p className="mb-4 text-sm font-medium text-gray-900 break-words w-full">Click Browse files to select a file</p>
+            <button type="button" onClick={() => setShowAddDocPopup(true)} className="flex items-center justify-center gap-1.5 rounded text-sm font-semibold text-green-600 hover:text-green-700 bg-green-100 hover:bg-green-200 px-4 py-1.5 whitespace-nowrap">
               <span className="text-lg">+</span> Browse Files
             </button>
           </div>
@@ -444,7 +457,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         </div>
 
         {/* Bottom Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between rounded-xl border border-gray-200 bg-white px-4 sm:px-6 py-6 shadow-sm font-semibold gap-6 sm:gap-0 mt-8">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 font-semibold gap-6 sm:gap-0 mt-8 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 font-normal">
             <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-[#16335A]">
               <Check className="h-5 w-5 text-[#16335A]" /> Your progress is saved automatically
@@ -458,8 +471,9 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
 
       {/* Confirm removal dialog */}
       {docPendingConfirm && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden text-center p-8">
+        <Portal>
+          <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden text-center p-8">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-6">
               <AlertTriangle className="h-8 w-8 text-red-600" strokeWidth={2} />
             </div>
@@ -485,6 +499,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Undo window for an optimistically removed document */}
