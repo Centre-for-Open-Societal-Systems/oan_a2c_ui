@@ -2,11 +2,10 @@
   --dashboard-sidebar-width: 20rem;
   --dashboard-sidebar-width-collapsed: 4.5rem;
   display: grid;
-  height: 100vh;
+  min-height: 100vh;
   grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr);
   background: #F9FAFB;
   color: var(--text-primary);
-  overflow: hidden;
 }
 
 #dashboard-shell.dashboard-shell--collapsed {
@@ -17,18 +16,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  height: 100vh;
-  overflow-y: auto;
 }
 
 #dashboard-content {
   display: flex;
   flex: 1;
   flex-direction: column;
-  width: 100%;
-  min-width: 0;
   gap: 1.5rem;
   padding: 2rem;
 }

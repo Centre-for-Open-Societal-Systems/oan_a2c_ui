@@ -1,11 +1,20 @@
-import {
-    addCreditInfoResponseSchema, creditInfoApiSchema, validateResponse, type AddCreditInfoResponse, type CreditInfoAPI, 
-} from '@/lib/api/api.schemas';
+import { z } from 'zod';
 import { fetchApi } from '@/lib/api/fetchApi';
 import { normalizeLeadId } from '@/lib/utils';
 import type { ApiResponse } from '@/types/api';
-import type { RegistryView } from '@/types/registry-view';
-import { z } from 'zod';
+import {
+  sendOtpAndCreateConsentResponseSchema,
+  verifyOtpResponseSchema,
+  submitConsentResponseSchema,
+  creditInfoApiSchema,
+  addCreditInfoResponseSchema,
+  validateResponse,
+  type SendOtpAndCreateConsentResponse,
+  type VerifyOtpResponse,
+  type SubmitConsentResponse,
+  type CreditInfoAPI,
+  type AddCreditInfoResponse
+} from '@/lib/api/api.schemas';
 
 export interface FarmerDetails {
   firstName: string;
@@ -24,9 +33,6 @@ export interface FarmerDetails {
   farmer_profile_created?: boolean | undefined;
   consent_request_status?: string | undefined;
   consent_request_otp_verified?: boolean | undefined;
-  consent_request_name?: string | undefined;
-  faydaId?: string | undefined;
-  registryView?: RegistryView | null | undefined;
 }
 
 export interface ConsentReason {
@@ -195,18 +201,16 @@ export interface BasicProfileBackendData {
     name?: string;
     status?: string;
     otp_verified?: boolean;
-    farmer_fayda_id?: string;
   };
-  fayda_id?: string;
-  registry_view?: RegistryView | null;
 }
 
-const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
+const cleanId = (id: string): string => normalizeLeadId(id);
 
 export const newLeadService = {
   async searchFarmer(faydaId: string): Promise<FarmerDetails> {
-    const response = await fetchApi(`v1/consent/farmers?fayda_id=${encodeURIComponent(faydaId)}`, {
-      method: 'GET',
+    const response = await fetchApi('oan_a2c.api.v1.consent.api.search_farmer', {
+      method: 'POST',
+      body: JSON.stringify({ fayda_id: faydaId }),
     }) as ApiResponse<SearchFarmerBackendData | null>;
 
     const payload = response.data;
@@ -232,14 +236,74 @@ export const newLeadService = {
     throw new Error(`Farmer with Fayda ID '${faydaId}' not found.`);
   },
 
+  async sendOtpAndCreateConsent(data: { farmerId: string; leadId?: string }): Promise<SendOtpAndCreateConsentResponse> {
+    const cleanLeadId = data.leadId ? cleanId(data.leadId) : '';
+    const payload = {
+      lead_id: cleanLeadId,
+      fayda_id: data.farmerId,
+    };
+    const response = await fetchApi('oan_a2c.api.v1.consent.api.request_otp', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }) as ApiResponse<SendOtpAndCreateConsentResponse>;
+    return validateResponse(sendOtpAndCreateConsentResponseSchema, response.data, 'consent.request_otp');
+  },
+
+  async verifyOtp(data: { leadId?: string; consent_request: string; otp_code: string }): Promise<VerifyOtpResponse> {
+    if (!data.leadId) {
+      throw new Error('leadId is required for OTP verification');
+    }
+    const cleanLeadId = cleanId(data.leadId);
+    const response = await fetchApi('oan_a2c.api.v1.consent.api.verify_otp', {
+      method: 'POST',
+      body: JSON.stringify({
+        lead_id: cleanLeadId,
+        consent_request: data.consent_request,
+        otp_code: data.otp_code
+      }),
+    }) as ApiResponse<VerifyOtpResponse>;
+    return validateResponse(verifyOtpResponseSchema, response.data, 'consent.verify_otp');
+  },
+
+  async submitConsent(data: {
+    lead_id: string;
+    consent_request: string;
+    consent_type?: string | undefined;
+    consent_reason_id?: number | undefined;
+    validity_months?: number | undefined;
+    consent_form_filename: string;
+    consent_form_base64: string;
+    allowed_data_field_ids?: (number | string)[] | undefined;
+  }): Promise<SubmitConsentResponse> {
+    const cleanLeadId = cleanId(data.lead_id);
+    const response = await fetchApi('oan_a2c.api.v1.consent.api.submit_consent', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...data,
+        lead_id: cleanLeadId,
+      }),
+    }) as ApiResponse<SubmitConsentResponse>;
+    return validateResponse(submitConsentResponseSchema, response.data, 'consent.submit_consent');
+  },
+
+  async get_consent_reasons(): Promise<ConsentReason[]> {
+    const response = await fetchApi('oan_a2c.api.v1.consent.api.get_consent_reasons', {
+      method: 'GET',
+    }) as ApiResponse<ConsentReason[]>;
+    return response.data;
+  },
+
+  async get_consent_allowed_fields(): Promise<AllowedDataField[]> {
+    const response = await fetchApi('oan_a2c.api.v1.consent.api.get_consent_allowed_fields', {
+      method: 'GET',
+    }) as ApiResponse<AllowedDataField[]>;
+    return response.data;
+  },
 
   // Fetch basic details of a consent_request (farmer details, etc.)
-  async getLeadDetails(leadId?: string, signal?: AbortSignal): Promise<FarmerDetails> {
-    const fetchInit = signal ? { signal } : {};
-    const path = leadId
-      ? `v1/loan-applications/${cleanId(leadId)}/basic-profile?include_consent_data=1`
-      : 'v1/loan-applications/basic-profile?include_consent_data=1';
-    const response = await fetchApi(path, fetchInit) as ApiResponse<
+  async getLeadDetails(leadId: string): Promise<FarmerDetails> {
+    const cleanLeadId = cleanId(leadId);
+    const response = await fetchApi(`oan_a2c.api.v1.loan_applications.get_basic_profile?lead_id=${cleanLeadId}&include_consent_data=1`) as ApiResponse<
       BasicProfileBackendData | null
     >;
 
@@ -270,17 +334,14 @@ export const newLeadService = {
       requested_data_fields: lead.requested_data_fields ?? [],
       farmer_profile_created: lead.farmer_profile_created,
       consent_request_status: lead.consent_request?.status,
-      consent_request_otp_verified: lead.consent_request?.otp_verified,
-      consent_request_name: lead.consent_request?.name,
-      faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? '',
-      registryView: lead.registry_view ?? undefined
+      consent_request_otp_verified: lead.consent_request?.otp_verified
     };
   },
 
   // Fetch the specific lead profile to populate status robustly (especially on page reload)
   async getLeadProfile(leadId: string): Promise<SpecificLeadAPI[]> {
     const cleanLeadId = cleanId(leadId);
-    const response = await fetchApi(`v1/leads?search_query=${cleanLeadId}`) as ApiResponse<Array<{
+    const response = await fetchApi(`oan_a2c.api.v1.leads.get_leads?search_query=${cleanLeadId}`) as ApiResponse<Array<{
       name?: string;
       lead_id?: string;
       id?: string;
@@ -308,21 +369,15 @@ export const newLeadService = {
   // Fetch credit information for a lead
   async getCreditInfo(leadId: string): Promise<CreditInfoAPI[]> {
     const cleanLeadId = cleanId(leadId);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/credit-info`) as ApiResponse<CreditInfoAPI[]>;
+    const response = await fetchApi(`oan_a2c.api.v1.leads.get_lead_credit_infos?lead_id=${cleanLeadId}`) as ApiResponse<CreditInfoAPI[]>;
     return validateResponse(z.array(creditInfoApiSchema), response.data, 'leads.get_lead_credit_infos');
   },
 
   // Add credit information for a lead
-  async addCreditInfo(data: { lead_id: string; loan_type?: string; loan_product?: string; loan_amount: number; purpose_message?: string }): Promise<AddCreditInfoResponse> {
-    const cleanLeadId = cleanId(data.lead_id);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/credit-info`, {
+  async addCreditInfo(data: { lead_id: string; loan_type: string; loan_amount: number; purpose_message?: string }): Promise<AddCreditInfoResponse> {
+    const response = await fetchApi('oan_a2c.api.v1.leads.add_lead_credit_info', {
       method: 'POST',
-      body: JSON.stringify({
-        loan_type: data.loan_type,
-        loan_product: data.loan_product,
-        loan_amount: data.loan_amount,
-        purpose_message: data.purpose_message,
-      }),
+      body: JSON.stringify(data),
     }) as ApiResponse<AddCreditInfoResponse>;
     return validateResponse(addCreditInfoResponseSchema, response.data, 'leads.add_lead_credit_info');
   },
@@ -330,23 +385,23 @@ export const newLeadService = {
   // Fetch call details for a lead
   async getCallDetails(leadId: string): Promise<GetCallDetailsResponse> {
     const cleanLeadId = cleanId(leadId);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/call-logs`) as ApiResponse<GetCallDetailsResponse>;
+    const response = await fetchApi(`oan_a2c.api.v1.leads.get_lead_call_logs?lead_id=${cleanLeadId}`) as ApiResponse<GetCallDetailsResponse>;
     return response.data;
   },
 
   // Fetch activities (timeline) for a lead
   async getActivities(leadId: string): Promise<GetActivitiesResponse> {
     const cleanLeadId = cleanId(leadId);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/timeline`) as ApiResponse<GetActivitiesResponse>;
+    const response = await fetchApi(`oan_a2c.api.v1.leads.get_lead_timeline?lead_id=${cleanLeadId}`) as ApiResponse<GetActivitiesResponse>;
     return response.data;
   },
 
   // Add a new note/comment to the lead's timeline
   async addActivityNote(data: { leadId: string; content: string }): Promise<AddActivityNoteResponse> {
     const cleanLeadId = cleanId(data.leadId);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/comments`, {
+    const response = await fetchApi(`oan_a2c.api.v1.leads.add_lead_comment`, {
       method: 'POST',
-      body: JSON.stringify({ content: data.content }),
+      body: JSON.stringify({ lead_id: cleanLeadId, content: data.content }),
     }) as ApiResponse<AddActivityNoteResponse>;
     return response.data;
   },
@@ -363,7 +418,7 @@ export const newLeadService = {
     meeting_location: string;
     notes: string;
   }): Promise<ScheduleVisitResponse> {
-    const response = await fetchApi('v1/visit-schedules', {
+    const response = await fetchApi('oan_a2c.api.v1.leads.schedule_visit', {
       method: 'POST',
       body: JSON.stringify(data),
     }) as ApiResponse<ScheduleVisitResponse>;
@@ -373,31 +428,32 @@ export const newLeadService = {
   // Fetch visit schedules for a lead
   async getVisitSchedules(leadId: string): Promise<VisitScheduleAPI[]> {
     const cleanLeadId = cleanId(leadId);
-    const response = await fetchApi(`v1/visit-schedules?lead_id=${cleanLeadId}&start=0&page_length=50`) as ApiResponse<VisitScheduleAPI[]>;
+    const response = await fetchApi(`oan_a2c.api.v1.leads.get_visit_schedules?lead_id=${cleanLeadId}&start=0&page_length=50`) as ApiResponse<VisitScheduleAPI[]>;
     return response.data;
   },
 
   // Update visit schedule status
   async updateVisitScheduleStatus(data: { schedule_id: string; status: string }): Promise<UpdateVisitScheduleStatusResponse> {
-    const response = await fetchApi(`v1/visit-schedules/${encodeURIComponent(data.schedule_id)}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: data.status }),
+    const response = await fetchApi('oan_a2c.api.v1.leads.update_visit_schedule_status', {
+      method: 'POST',
+      body: JSON.stringify(data),
     }) as ApiResponse<UpdateVisitScheduleStatusResponse>;
     return response.data;
   },
 
   // Fetch assignable users matching search query
   async getAssignableUsers(searchQuery: string): Promise<AssignableUserAPI[]> {
-    const response = await fetchApi(`v1/leads/assignable-users?search_query=${encodeURIComponent(searchQuery)}`) as ApiResponse<AssignableUserAPI[]>;
+    const response = await fetchApi(`oan_a2c.api.v1.leads.get_assignable_users?search_query=${encodeURIComponent(searchQuery)}`) as ApiResponse<AssignableUserAPI[]>;
     return response.data || [];
   },
 
   // Hit the actual assign_lead API endpoint
   async assignLead(data: { leadId: string; assigneeName: string; assigneeId?: string; email?: string; region?: string }): Promise<AssignLeadResponse> {
     const cleanLeadId = cleanId(data.leadId);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/assignment`, {
-      method: 'PATCH',
+    const response = await fetchApi('oan_a2c.api.v1.leads.assign_lead', {
+      method: 'POST',
       body: JSON.stringify({
+        lead_id: cleanLeadId,
         assigned_to: data.email || data.assigneeId
       })
     }) as ApiResponse<AssignLeadBackendData>;
@@ -414,7 +470,7 @@ export const newLeadService = {
 
   // API to create a new lead
   async createLead(data: CreateLeadPayload): Promise<CreateLeadResponse> {
-    const response = await fetchApi('v1/leads', {
+    const response = await fetchApi('oan_a2c.api.v1.leads.create_lead', {
       method: 'POST',
       body: JSON.stringify(data),
     }) as ApiResponse<CreateLeadResponse>;
@@ -423,18 +479,19 @@ export const newLeadService = {
 
   // Fetch lead metadata (statuses, sources)
   async getLeadMetadata(): Promise<GetLeadMetadataResponse> {
-    const response = await fetchApi('v1/leads/metadata') as ApiResponse<GetLeadMetadataResponse>;
+    const response = await fetchApi('oan_a2c.api.v1.leads.get_lead_metadata') as ApiResponse<GetLeadMetadataResponse>;
     return response.data;
   },
 
   // Update lead status (e.g. Processed, Rejected)
   async updateLeadStatus(data: { lead_id: string; status: string; reason?: string }): Promise<UpdateLeadStatusResponse> {
     const cleanLeadId = cleanId(data.lead_id);
-    const response = await fetchApi(`v1/leads/${cleanLeadId}/status`, {
-      method: 'PATCH',
+    const response = await fetchApi('oan_a2c.api.v1.leads.update_lead_status', {
+      method: 'POST',
       body: JSON.stringify({
+        lead_id: cleanLeadId,
         status: data.status,
-        ...(data.reason ? { reason: data.reason } : {})
+        reason: data.reason
       }),
     }) as ApiResponse<UpdateLeadStatusResponse>;
     return response.data;

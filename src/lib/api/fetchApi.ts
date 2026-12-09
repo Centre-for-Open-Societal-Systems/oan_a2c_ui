@@ -7,7 +7,6 @@ const BASE_URL =
     : process.env.NEXT_PUBLIC_SITE_URL ?? `http://localhost:${process.env.PORT ?? 3000}`;
 
 import { ApiErrorCode, httpStatusToErrorCode } from './apiErrors';
-import { extractErrorMessage } from './authEnvelope';
 
 export class ApiError extends Error {
   responseData: unknown;
@@ -23,40 +22,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Field-level validation errors out of an error envelope.
- *
- * The backend replies flat — `{ message: string, details: { field: msg } }` —
- * which is the same shape `fetchApi` below reads to build its error message.
- *
- * Accepts any thrown value so callers can pass a bare `unknown` from `catch`.
- */
-export function extractFieldErrors(error: unknown): Record<string, string> {
-  const responseData = (error as { responseData?: unknown } | null | undefined)?.responseData;
-  if (!responseData || typeof responseData !== 'object') return {};
-  const { details } = responseData as { details?: unknown };
-  if (!details || typeof details !== 'object') return {};
-  return Object.fromEntries(
-    Object.entries(details).filter(([, v]) => typeof v === 'string')
-  ) as Record<string, string>;
-}
-
-/**
- * Fallback copy for a failed request, used when the response carries no usable
- * application message.
- *
- * The old fallback was `API Request failed with status <n>`, which told the
- * reader nothing they could act on. These say what happened in terms of what to
- * do next, and none of them reveal anything about the backend.
- */
-function genericMessageForStatus(status: number): string {
-  if (status === 429) return 'Too many requests. Please wait a moment and try again.';
-  if (status === 404) return 'We could not find what you were looking for.';
-  if (status >= 500) return 'The server ran into a problem. Please try again shortly.';
-  if (status >= 400) return 'We could not complete that request. Please check your input and try again.';
-  return 'Something went wrong. Please try again.';
-}
-
 let activeRefresh: Promise<boolean> | null = null;
 
 async function refreshSession(): Promise<boolean> {
@@ -66,44 +31,10 @@ async function refreshSession(): Promise<boolean> {
       headers: { 'Content-Type': 'application/json' },
     });
     return res.ok;
-  } catch {
+  } catch (e) {
     return false;
   }
 }
-/**
- * Same-origin GET that participates in the shared 401 → refresh → retry flow,
- * but hands back the raw `Response` instead of parsed JSON.
- *
- * `fetchApi` always parses the body as JSON, so it can't be used to pull a file
- * down as a blob. Without this, binary reads (PDF/image previews through
- * `/api/proxy/...`) were plain `fetch()` calls that simply failed on an expired
- * access token while every other request on the page silently recovered.
- */
-export async function fetchFileWithAuthRetry(url: string, init: RequestInit = {}): Promise<Response> {
-  const options: RequestInit = { credentials: 'same-origin', ...init };
-  let response = await fetch(url, options);
-
-  if (response.status === 401 && typeof window !== 'undefined') {
-    if (!activeRefresh) {
-      activeRefresh = refreshSession().then(
-        (success) => {
-          activeRefresh = null;
-          return success;
-        },
-        () => {
-          activeRefresh = null;
-          return false;
-        }
-      );
-    }
-    if (await activeRefresh) {
-      response = await fetch(url, options);
-    }
-  }
-
-  return response;
-}
-
 async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 15000) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(new Error('TimeoutError')), timeoutMs);
@@ -120,28 +51,20 @@ async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 1
     const response = await fetch(url, { ...options, signal: controller.signal });
     clearTimeout(timeoutId);
     return response;
-  } catch (error) {
+  } catch (error: any) {
     clearTimeout(timeoutId);
-    const err = error as { name?: string; message?: string };
-    if (err.name === 'AbortError' && options.signal?.aborted) {
+    if (error.name === 'AbortError' && options.signal?.aborted) {
       throw error; // Intentional abort from frontend (e.g. unmount)
     }
-    if (err.message === 'TimeoutError' || err.name === 'TimeoutError' || err.name === 'AbortError') {
+    if (error.message === 'TimeoutError' || error.name === 'TimeoutError' || error.name === 'AbortError') {
       throw new ApiError('The server is taking too long to respond. Please try again.', null, 408);
     }
     throw new ApiError('Network error. Please check your connection.', null, 0);
   }
 }
 
-export function resolveProxyPath(path: string): string {
-  const cleanPath = path.startsWith('/') ? path.slice(1) : path;
-  const finalPath = cleanPath.startsWith('v1/') ? cleanPath : `v1/${cleanPath}`;
-  return `/api/proxy/${finalPath}`;
-}
-
 export async function fetchApi(path: string, options: RequestInit = {}) {
-  const proxyPath = resolveProxyPath(path);
-  const url = new URL(proxyPath, BASE_URL);
+  const url = new URL(`/api/proxy/api/method/${path}`, BASE_URL);
   
   const headers = new Headers(options.headers || {});
   if (!(options.body instanceof FormData)) {
@@ -178,25 +101,8 @@ export async function fetchApi(path: string, options: RequestInit = {}) {
   let responseData;
   try {
     responseData = await response.json();
-  } catch (error) {
-    // A caller abort that lands after the response headers but before the body
-    // has been read rejects *here*, not in `fetchWithTimeout` — that fetch already
-    // resolved and cleared its timeout, so the only signal still able to error the
-    // body stream is the caller's. Swallowing it returned `null`, and callers read
-    // `null?.data` as a missing field — so a cancelled request surfaced as an
-    // '[API Contract Violation]' rather than as an abort. React StrictMode's
-    // double-mount makes this fire on the first render of any list that aborts its
-    // in-flight request on effect cleanup.
-    //
-    // `signal.aborted` alone is not the test, though: a caller can abort in the
-    // same tick that an empty 2xx body fails to parse, and that SyntaxError is
-    // not a cancellation — rethrowing it raw puts a parse error in front of the
-    // user instead of the contract-violation path below. The error has to be the
-    // abort itself, which is the check `fetchWithTimeout` above already makes.
-    const abortReason = options.signal?.aborted ? options.signal.reason : undefined;
-    const isAbort = (error as { name?: string } | null)?.name === 'AbortError' || error === abortReason;
-    if (options.signal?.aborted && isAbort) throw error;
-    if (!response.ok) throw new ApiError(genericMessageForStatus(response.status), null, response.status);
+  } catch (e) {
+    if (!response.ok) throw new Error(`API Request failed with status ${response.status}`);
     return null;
   }
 
@@ -207,21 +113,33 @@ export async function fetchApi(path: string, options: RequestInit = {}) {
     if (authCode === ApiErrorCode.Auth || authCode === ApiErrorCode.Forbidden) {
       throw new Error(authCode);
     }
-    const extracted = extractErrorMessage(responseData);
-    const errorMsg = extracted ?? genericMessageForStatus(response.status);
+    // 5xx still throws an ApiError carrying the parsed server message (callers may
+    // surface it in a toast); classifyError(error) recognizes it via .status.
+    let errorMsg = `API Request failed with status ${response.status}`;
+    if (responseData?._server_messages) {
+      try {
+        const msgs = JSON.parse(responseData._server_messages);
+        if (Array.isArray(msgs) && msgs.length > 0) {
+          const firstMsg = typeof msgs[0] === 'string' ? JSON.parse(msgs[0]) : msgs[0];
+          if (firstMsg?.message) {
+            errorMsg = firstMsg.message;
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+    } else if (responseData?.message?.message) {
+      errorMsg = responseData.message.message;
+    } else if (responseData?.message) {
+      errorMsg = typeof responseData.message === 'string' ? responseData.message : JSON.stringify(responseData.message);
+    }
     throw new ApiError(errorMsg, responseData, response.status);
   }
 
-  // Handle application-level errors returned with HTTP 200 OK
-  if (
-    responseData &&
-    typeof responseData === 'object' &&
-    'status' in responseData &&
-    responseData.status === 'error'
-  ) {
-    const errorMsg = extractErrorMessage(responseData) || 'Application Error';
-    throw new ApiError(errorMsg, responseData, response.status);
+  // Handle "200 OK" application-level errors
+  if (responseData?.message?.status === 'error') {
+    throw new ApiError(responseData.message.message || 'Application Error', responseData);
   }
 
-  return responseData;
+  return responseData?.message ?? responseData;
 }
