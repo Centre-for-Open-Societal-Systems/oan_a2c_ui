@@ -1,5 +1,7 @@
 'use client';
 import { teamService } from '@/features/seller/api/team.service';
+// eslint-disable-next-line boundaries/dependencies -- same existing cross-feature read as KycComplianceContent
+import { selectBankStatus } from '@/features/auth/store/authSlice';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
 import type { TeamUser } from '@/lib/api/api.schemas';
 import type { InviteTeamMemberPayload } from '@/features/seller/types/team.types';
@@ -7,6 +9,7 @@ import { toast } from '@/lib/toast';
 import { ResetMemberPasswordModal } from '@/features/seller/components/profile/ResetMemberPasswordModal';
 import { generateTemporaryPassword } from '@/features/seller/utils/team.utils';
 import { useModalA11y } from '@/hooks/useModalA11y';
+import { useAppSelector } from '@/store/hooks';
 import { CheckCircle2, KeyRound, Search, Trash2, UserPlus, XCircle, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -43,6 +46,11 @@ function formatLastActive(value?: string | null): string {
 }
 
 export default function TeamManagementTab() {
+  const bankStatus = useAppSelector(selectBankStatus);
+  // The backend refuses an invite from any bank that is not Active, so the button
+  // is disabled for a known non-Active status (A2C-574). An unknown status (null)
+  // leaves it enabled and lets the backend decide.
+  const canInvite = bankStatus === null || bankStatus === 'Active';
   const [users, setUsers] = useState<TeamUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
@@ -139,13 +147,20 @@ export default function TeamManagementTab() {
               </div>
               <button
                 onClick={openInviteModal}
-                className="bg-[#16A34A] hover:bg-[#15803d] text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 w-full sm:w-auto shrink-0"
+                disabled={!canInvite}
+                aria-describedby={canInvite ? undefined : 'invite-blocked-hint'}
+                className="bg-[#16A34A] hover:bg-[#15803d] text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 w-full sm:w-auto shrink-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#16A34A]"
               >
                 <UserPlus className="w-4 h-4" />
                 <span className='font-semibold'>Invite Member</span>
               </button>
             </div>
           </div>
+          {!canInvite ? (
+            <p id="invite-blocked-hint" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              Complete KYC and wait for approval to invite team members.
+            </p>
+          ) : null}
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full text-left text-sm whitespace-nowrap">
