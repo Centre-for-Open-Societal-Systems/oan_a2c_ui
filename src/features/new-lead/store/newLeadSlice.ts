@@ -1,26 +1,25 @@
-import type { AddCreditInfoResponse, CreditInfoAPI } from '@/lib/api/api.schemas';
-import { ApiError, extractFieldErrors } from '@/lib/api/fetchApi';
-import { normalizeLeadId } from '@/lib/utils';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
-    AddActivityNoteResponse,
-    CreateLeadResponse, GetActivitiesResponse, GetCallDetailsResponse, GetLeadMetadataResponse, newLeadService,
-    SpecificLeadAPI, UpdateLeadStatusResponse
+  newLeadService,
+  SpecificLeadAPI,
+  GetLeadMetadataResponse,
+  GetCallDetailsResponse,
+  GetActivitiesResponse,
+  AddActivityNoteResponse,
+  CreateLeadResponse,
+  UpdateLeadStatusResponse
 } from '../api/newLead.service';
-import { createLeadSchema } from '../schemas/lead.schema';
-import { clearForm, initializeLead } from './actions';
-import { fetchAssignmentInfoThunk } from './assignmentSlice';
-import { fetchLeadDetailsThunk } from './farmerSlice';
+import type { CreditInfoAPI, AddCreditInfoResponse } from '@/lib/api/api.schemas';
 import { formatTiming } from './helpers';
-import { scheduleVisitThunk } from './visitSlice';
+import { fetchAssignmentInfoThunk } from './assignmentSlice';
+import { initializeLead, clearForm } from './actions';
+import { fetchLeadDetailsThunk } from './farmerSlice';
+import { ApiError } from '@/lib/api/fetchApi';
+import { normalizeLeadId } from '@/lib/utils';
 
 
 
-
-// The lead phone field has no country-code selector (see lead.schema.ts) —
-// every lead created through this form is assumed Ethiopian.
-const LEAD_PHONE_COUNTRY_CODE = '+251';
 
 export interface CreditInfo {
   id: string;
@@ -155,7 +154,7 @@ export const addActivityNoteThunk = createAsyncThunk<
   async (payload, { getState, rejectWithValue }) => {
     try {
       const state = getState() as RootState;
-      const officerName = state.auth?.user?.name || 'Current User';
+      const officerName = state.auth?.user?.officerName || 'Current User';
       const cleanLeadId = (payload.leadId || '').replace(/^#/, '');
 
       if (cleanLeadId === 'new') {
@@ -206,16 +205,15 @@ export const fetchCreditInfoThunk = createAsyncThunk<
 );
 
 export const addCreditInfoThunk = createAsyncThunk<
-  { response: AddCreditInfoResponse; payload: { leadId: string; loan_product?: string; loan_type?: string; loan_amount: number | string; purpose_message?: string } },
-  { leadId: string; loan_product?: string; loan_type?: string; loan_amount: number | string; purpose_message?: string }
+  { response: AddCreditInfoResponse; payload: { leadId: string; loan_type: string; loan_amount: number | string; purpose_message?: string } },
+  { leadId: string; loan_type: string; loan_amount: number | string; purpose_message?: string }
 >(
   'newLead/addCreditInfo',
   async (payload, { rejectWithValue }) => {
     try {
       const response = await newLeadService.addCreditInfo({
         lead_id: normalizeLeadId(payload.leadId),
-        ...(payload.loan_product !== undefined ? { loan_product: payload.loan_product } : {}),
-        ...(payload.loan_type !== undefined ? { loan_type: payload.loan_type } : {}),
+        loan_type: payload.loan_type,
         loan_amount: Number(payload.loan_amount),
         ...(payload.purpose_message !== undefined ? { purpose_message: payload.purpose_message } : {})
       });
@@ -237,28 +235,9 @@ export const submitNewLeadThunk = createAsyncThunk<
   async (_, { getState, rejectWithValue }) => {
     try {
       const { draft } = (getState() as RootState).newLead;
-      // CreateLeadForm validates draft.phoneNumber against this same schema
-      // before dispatching, so reuse it here rather than re-deriving the
-      // sanitization by hand — the validated value and the sent value can't
-      // drift apart. LeadLayoutGrid's own submit path does not pre-validate,
-      // so fall back to the raw value (as before) rather than throwing when
-      // the schema rejects it; the backend remains the final validator for
-      // that path.
-      // The field itself only ever holds a bare local number (no
-      // country-code selector on this form) — the backend stores/matches
-      // leads by phone_number in "+251..." E.164 form (api-flow-backend.md),
-      // so the dial code is added here, once, at the payload boundary. Only
-      // do that when the value actually parsed as a bare local number —
-      // the raw fallback (see comment above) could be anything, and
-      // prepending +251 to it unconditionally would deform it further
-      // rather than passing it through as-is for the backend to validate.
-      const parsed = createLeadSchema.safeParse({ phoneNumber: draft.phoneNumber });
-      const phoneNumberForBackend = parsed.success
-        ? `${LEAD_PHONE_COUNTRY_CODE}${parsed.data.phoneNumber}`
-        : draft.phoneNumber;
 
       const payload = {
-        phone_number: phoneNumberForBackend,
+        phone_number: draft.phoneNumber,
         first_name: draft.firstName,
         last_name: draft.lastName,
         email: draft.email,
@@ -268,11 +247,7 @@ export const submitNewLeadThunk = createAsyncThunk<
 
       return await newLeadService.createLead(payload);
     } catch (error) {
-      if (error instanceof ApiError) {
-        const details = extractFieldErrors(error);
-        if (Object.keys(details).length > 0) return rejectWithValue({ message: error.message, details });
-      }
-      return rejectWithValue({ message: error instanceof Error ? error.message : 'Unknown Cause: Failed to create lead' });
+      return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to create lead');
     }
   }
 );
@@ -405,7 +380,7 @@ const newLeadSlice = createSlice({
         const { payload, response } = action.payload;
         state.creditInfo.push({
           id: response.credit_info_id, // Fallback just in case
-          type: payload.loan_product || payload.loan_type || 'Unknown',
+          type: payload.loan_type,
           amount: String(payload.loan_amount),
           purpose: payload.purpose_message || ''
         });
@@ -434,9 +409,6 @@ const newLeadSlice = createSlice({
       })
       .addCase(updateLeadStatusThunk.fulfilled, (state, action) => {
         state.leadStatus = action.payload.payload.status;
-        state.verificationBlocked = false;
-      })
-      .addCase(scheduleVisitThunk.fulfilled, (state) => {
         state.verificationBlocked = false;
       });
   }

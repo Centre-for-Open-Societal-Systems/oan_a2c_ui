@@ -1,13 +1,10 @@
 'use client';
 import { logger } from '@/lib/logger';
 
-import { GlobalLoader } from '@/components/GlobalLoader';
-import { FullPageLoader } from '@/components/ui/Loader';
-import { AuthBootstrapGate } from '@/features/auth/components/AuthBootstrapGate';
-import { store } from '@/store';
-import { Suspense, useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Provider as ReduxProvider } from 'react-redux';
-import { Toaster } from 'sonner';
+import { store } from '@/store';
+import { getMeThunk } from '@/features/auth/store/authSlice';
 
 export function Providers({ children }: { children: React.ReactNode }) {
 
@@ -15,16 +12,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
     process.env.NEXT_PUBLIC_API_MOCKING !== 'true'
   );
 
-  // Session restore is NOT kicked off here. It used to be, unconditionally on
-  // mount — which fired an authenticated `get_me` at the backend from the login
-  // screen, where there is no session cookie by definition, and got back a 401
-  // "Missing Authorization Header" every time. Harmless but alarming, and it was
-  // the first thing anyone saw in devtools right after setting a new password.
-  // `AuthBootstrapGate` owns the probe now and only runs it where a session can
-  // actually exist.
   useEffect(() => {
+    store.dispatch(getMeThunk());
+
     if (process.env.NEXT_PUBLIC_API_MOCKING === 'true') {
-      import('@/lib/mocks/browser').then(({ worker }) => {
+      import('@/mocks/browser').then(({ worker }) => {
         worker.start({
           onUnhandledRequest: 'bypass', // ignore requests to unmocked endpoints
         }).then(() => {
@@ -42,21 +34,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!mswReady) {
-    // Mock-mode only, and previously `null` — a blank white page for as long as
-    // the service worker took to register, with nothing to say it was working.
-    return <FullPageLoader label="Starting mock API…" />;
+    return null; // Or a loading spinner
   }
 
   return (
     <ReduxProvider store={store}>
-      {/* One activity bar and one blocking overlay for the whole app, mounted
-          above the routed tree so neither is torn down by a navigation.
-          `GlobalLoader` reads the URL, so it sits behind a Suspense boundary. */}
-      <Suspense fallback={null}>
-        <GlobalLoader />
-      </Suspense>
-      <AuthBootstrapGate>{children}</AuthBootstrapGate>
-      <Toaster position="top-right" richColors closeButton />
+      {children}
     </ReduxProvider>
   );
 }

@@ -1,10 +1,9 @@
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { Edit } from 'lucide-react';
-import dynamic from 'next/dynamic';
-import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { assignLeadThunk, selectAssignmentState, selectIsLeadFinalized } from '..';
-import type { AssignableUser } from './modals/AssignOwnerModal';
+import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { selectAssignmentState, selectIsLeadFinalized, assignLeadThunk } from '..';
+import { Edit } from 'lucide-react';
+import { useParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
 
 const AssignOwnerModal = dynamic(() => import('./modals/AssignOwnerModal'), {
   ssr: false,
@@ -20,7 +19,7 @@ export function LeadAssignmentCard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorFeedback, setErrorFeedback] = useState<string | null>(null);
 
-  const handleAssign = async (user: AssignableUser) => {
+  const handleAssign = async (user: any) => {
     const activeLeadId = params?.id as string;
     if (!activeLeadId) {
       setErrorFeedback("Missing Lead ID");

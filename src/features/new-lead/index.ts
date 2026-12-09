@@ -1,30 +1,74 @@
 // Selectors, actions, and thunks from newLeadSlice
-// Selectors, actions, and thunks from assignmentSlice
 export {
-    assignLeadThunk,
-    clearAssignmentState, fetchAssignmentInfoThunk, selectAssignmentState
-} from './store/assignmentSlice';
+  selectNewLeadState,
+  selectActiveLeadId,
+  selectLeadSource,
+  selectLeadStatus,
+  selectLeadSourcesOptions,
+  selectLeadStatusesOptions,
+  selectLoanTypesOptions,
+  selectCreditInfo,
+  selectCallDetails,
+  selectActivities,
+  selectIsSubmitting,
+  selectIsLeadFinalized,
+  initializeLead,
+  setLeadSource,
+  setLeadStatus,
+  addCreditInfo,
+  clearForm,
+  fetchLeadMetadataThunk,
+  fetchCallDetailsThunk,
+  fetchActivitiesThunk,
+  addActivityNoteThunk,
+  fetchCreditInfoThunk,
+  addCreditInfoThunk,
+  fetchLeadProfileThunk,
+  submitNewLeadThunk,
+  updateLeadStatusThunk,
+  selectLeadPhoneNumber,
+  selectLeadFirstName,
+  selectLeadLastName,
+} from './store/newLeadSlice';
+
 // Selectors, actions, thunks, and types from farmerSlice
 export {
-    clearFarmerState, fetchLeadDetailsThunk, searchFarmerThunk, selectDetailsError, selectFarmerState, selectIsPollingLong, setFarmerId,
-    updateFarmerDetails
+  searchFarmerThunk,
+  fetchLeadDetailsThunk,
+  setFarmerId,
+  updateFarmerDetails,
+  clearFarmerState,
+  selectFarmerState,
+  selectDetailsError,
+  selectIsPollingLong,
 } from './store/farmerSlice';
 export type { FarmerDetails } from './store/farmerSlice';
+
+// Selectors, actions, and thunks from consentSlice
 export {
-    addActivityNoteThunk, addCreditInfo, addCreditInfoThunk, clearForm, fetchActivitiesThunk, fetchCallDetailsThunk, fetchCreditInfoThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, initializeLead, selectActiveLeadId, selectActivities, selectCallDetails, selectCreditInfo, selectIsLeadFinalized, selectIsSubmitting, selectLeadFirstName,
-    selectLeadLastName, selectLeadPhoneNumber, selectLeadSource, selectLeadSourcesOptions, selectLeadStatus, selectLeadStatusesOptions,
-    selectLoanTypesOptions, selectNewLeadState, selectVerificationBlocked, setLeadSource,
-    setLeadStatus, submitNewLeadThunk,
-    updateLeadStatusThunk
-} from './store/newLeadSlice';
-export type { Activity, CallDetail, CreditInfo } from './store/newLeadSlice';
+  searchFarmerConsent,
+  verifyOtpThunk,
+  submitConsentThunk,
+  clearConsentState,
+  selectConsentState,
+} from './store/consentSlice';
+
 // Selectors, actions, and thunks from visitSlice
 export {
-    clearVisitState, fetchVisitSchedulesThunk,
-    scheduleVisitThunk, selectVisitState, setVisitSchedule, updateVisitScheduleStatusThunk
+  fetchVisitSchedulesThunk,
+  scheduleVisitThunk,
+  updateVisitScheduleStatusThunk,
+  setVisitSchedule,
+  clearVisitState,
+  selectVisitState,
 } from './store/visitSlice';
 
+// Selectors, actions, and thunks from assignmentSlice
+export {
+  fetchAssignmentInfoThunk,
+  assignLeadThunk,
+  clearAssignmentState,
+  selectAssignmentState,
+} from './store/assignmentSlice';
 
-
-
-
+export type { CreditInfo, CallDetail, Activity } from './store/newLeadSlice';

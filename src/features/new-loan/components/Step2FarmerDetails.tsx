@@ -1,27 +1,23 @@
 'use client';
 
-import { RegistryDataView } from '@/components/registry/RegistryDataView';
-import { SelectField } from '@/components/ui/SelectField';
-import { TextField } from '@/components/ui/TextField';
-// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { loanService } from '@/features/loans/api/loan.service';
-import {
-  DEFAULT_FARMER_DETAILS, FORM_SECTIONS, mapApiToFarmerDetails,
-  type FarmerDetails
-  // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-} from '@/features/loans/constants/form-sections';
-import { nextStepAPI, prevStepAPI, setFormData as setFormDataAction } from '@/features/new-loan/store/newLoanFormSlice';
 import { logger } from '@/lib/logger';
-import { maskSensitiveId } from '@/lib/utils';
-import type { AppDispatch, RootState } from '@/store';
-import type { RegistryView } from '@/types/registry-view';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { nextStepAPI, prevStepAPI, setFormData as setFormDataAction } from '@/features/new-loan/store/newLoanFormSlice';
+import { ArrowLeft, ArrowRight, Check, Loader2, Eye, EyeOff } from 'lucide-react';
+import { TextField } from '@/components/ui/TextField';
+import { maskSensitiveId } from '@/lib/utils';
+import { SelectField } from '@/components/ui/SelectField';
+import { GENDER_OPTIONS } from '@/features/loans/constants/loans.constants';
+import { loanService } from '@/features/loans/api/loan.service';
+import type { AppDispatch, RootState } from '@/store';
+import { 
+  FORM_SECTIONS, 
+  DEFAULT_FARMER_DETAILS, 
+  mapApiToFarmerDetails, 
+  type FarmerDetails 
+} from '@/features/loans/constants/form-sections';
 
-
-// The farmer's own details come from the registry view below, so only the loan's own section stays fixed.
-const LOAN_SECTIONS = FORM_SECTIONS.filter((section) => section.title === 'Loan Details');
 
 export function Step2FarmerDetails() {
   const dispatch = useDispatch<AppDispatch>();
@@ -39,7 +35,6 @@ export function Step2FarmerDetails() {
   };
 
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
-  const [registryView, setRegistryView] = useState<RegistryView | null>(null);
   // Tracks which sensitive fields (by key) the user has chosen to reveal.
   const [revealedFields, setRevealedFields] = useState<Record<string, boolean>>({});
 
@@ -55,7 +50,6 @@ export function Step2FarmerDetails() {
         const data = response?.data || {};
 
         setFormData(mapApiToFarmerDetails(data));
-        setRegistryView(response?.data?.registry_view ?? null);
       } catch (err) {
         logger.error("Failed to load full profile:", err);
       } finally {
@@ -82,8 +76,8 @@ export function Step2FarmerDetails() {
 
   return (
     <form onSubmit={handleSubmit} className="animate-in fade-in slide-in-from-right-8 duration-500 space-y-6">
-      {LOAN_SECTIONS.map((section, sectionIdx) => (
-        <div key={section.title} className="rounded-xl bg-white p-4 sm:p-6 shadow-sm relative border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
+      {FORM_SECTIONS.map((section, sectionIdx) => (
+        <div key={section.title} className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm relative">
           {sectionIdx === 0 && isLoadingProfile && (
             <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10 rounded-xl">
               <Loader2 className="h-6 w-6 animate-spin text-[#16335A]" />
@@ -163,10 +157,8 @@ export function Step2FarmerDetails() {
         </div>
       ))}
 
-      <RegistryDataView view={registryView} />
-
       {/* Bottom Actions */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between rounded-xl border border-gray-200 bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6">
           <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-[#16335A]">
             <Check className="h-5 w-5 text-[#16335A]" /> Your progress is saved automatically

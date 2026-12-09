@@ -1,6 +1,6 @@
-import { fetchApi } from '@/lib/api/fetchApi';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { newLeadService } from './newLead.service';
+import { fetchApi } from '@/lib/api/fetchApi';
 
 vi.mock('@/lib/api/fetchApi', () => ({
   fetchApi: vi.fn(),
@@ -37,8 +37,9 @@ describe('newLeadService', () => {
         gender: '',
         profileImageUrl: 'https://example.com/image.jpg',
       });
-      expect(fetchApi).toHaveBeenCalledWith('v1/consent/farmers?fayda_id=FID-123', {
-        method: 'GET',
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.consent.api.search_farmer', {
+        method: 'POST',
+        body: JSON.stringify({ fayda_id: 'FID-123' }),
       });
     });
 
@@ -96,9 +97,153 @@ describe('newLeadService', () => {
     });
   });
 
-  
-  
-  
+  describe('sendOtpAndCreateConsent', () => {
+    it('should call OTP api and return data', async () => {
+      const mockConsent = {
+        consent_request: 'REQ-123',
+        transaction_id: 'TX-999',
+        masked_phone: '******7890',
+      };
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: mockConsent,
+      });
+
+      const result = await newLeadService.sendOtpAndCreateConsent({
+        farmerId: 'FID-123',
+        leadId: 'LD-12345',
+      });
+
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.consent.api.request_otp', {
+        method: 'POST',
+        body: JSON.stringify({
+          lead_id: 'LD-12345',
+          fayda_id: 'FID-123',
+        }),
+      });
+      expect(result).toEqual(mockConsent);
+    });
+
+    it('should propagate error when fetchApi fails', async () => {
+      vi.mocked(fetchApi).mockRejectedValue(new Error('OTP service down'));
+
+      await expect(
+        newLeadService.sendOtpAndCreateConsent({
+          farmerId: 'FID-123',
+        })
+      ).rejects.toThrow('OTP service down');
+    });
+  });
+
+  describe('verifyOtp', () => {
+    it('should verify OTP and return consent details', async () => {
+      const mockVerifyResponse = {
+        lead_id: 'LD-12345',
+        consent_request: 'REQ-123',
+        transaction_id: 'TX-999',
+        status: 'OTP Verified',
+      };
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: mockVerifyResponse,
+      });
+
+      const result = await newLeadService.verifyOtp({
+        leadId: 'LD-12345',
+        consent_request: 'REQ-123',
+        otp_code: '123456',
+      });
+
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.consent.api.verify_otp', {
+        method: 'POST',
+        body: JSON.stringify({
+          lead_id: 'LD-12345',
+          consent_request: 'REQ-123',
+          otp_code: '123456',
+        }),
+      });
+      expect(result).toEqual(mockVerifyResponse);
+    });
+
+    it('should throw an error when leadId is missing', async () => {
+      await expect(
+        newLeadService.verifyOtp({
+          consent_request: 'REQ-123',
+          otp_code: '123456',
+        })
+      ).rejects.toThrow('leadId is required for OTP verification');
+    });
+
+    it('should propagate error when fetchApi rejects', async () => {
+      vi.mocked(fetchApi).mockRejectedValue(new Error('Invalid OTP code'));
+
+      await expect(
+        newLeadService.verifyOtp({
+          leadId: 'LD-123',
+          consent_request: 'REQ-123',
+          otp_code: '000000',
+        })
+      ).rejects.toThrow('Invalid OTP code');
+    });
+  });
+
+  describe('submitConsent', () => {
+    it('should submit consent with metadata and return response', async () => {
+      const mockSubmitResponse = {
+        lead_id: 'LD-12345',
+        consent_request: 'REQ-123',
+        status: 'Approved',
+        openg2p_consent_id: 'G2P-456',
+        consent_receipt: 'REC-789',
+        farmer_preview: {
+          given_name: 'John',
+          family_name: 'Doe',
+          email: '',
+          phone_no: ['1234567890'],
+        },
+      };
+
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: mockSubmitResponse,
+      });
+
+      const payload = {
+        lead_id: 'LD-12345',
+        consent_request: 'REQ-123',
+        consent_type: 'specific',
+        validity_months: 12,
+        consent_form_filename: 'consent.pdf',
+        consent_form_base64: 'base64str',
+        allowed_data_field_ids: ['given_name', 'family_name'],
+      };
+
+      const result = await newLeadService.submitConsent(payload);
+
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.consent.api.submit_consent', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...payload,
+          lead_id: 'LD-12345',
+        }),
+      });
+      expect(result).toEqual(mockSubmitResponse);
+    });
+
+    it('should propagate error when submit fetchApi rejects', async () => {
+      vi.mocked(fetchApi).mockRejectedValue(new Error('Failed to approve consent'));
+
+      await expect(
+        newLeadService.submitConsent({
+          lead_id: 'LD-12345',
+          consent_request: 'REQ-123',
+          consent_form_filename: 'consent.pdf',
+          consent_form_base64: 'base64str',
+        })
+      ).rejects.toThrow('Failed to approve consent');
+    });
+  });
+
   describe('getLeadDetails', () => {
     it('should return mapped farmer details on success', async () => {
       vi.mocked(fetchApi).mockResolvedValue({
@@ -127,10 +272,6 @@ describe('newLeadService', () => {
         validity_from: '',
         validity_to: '',
         websub_delivered_at: '',
-        farmer_profile_created: undefined,
-        consent_request_status: undefined,
-        consent_request_otp_verified: undefined,
-        faydaId: '',
       });
     });
 
@@ -156,35 +297,6 @@ describe('newLeadService', () => {
 
       await expect(newLeadService.getLeadDetails('LD-ERR'))
         .rejects.toThrow('Database offline');
-    });
-
-    it('should forward the abort signal to fetchApi when provided', async () => {
-      vi.mocked(fetchApi).mockResolvedValue({
-        status: 'success',
-        data: null,
-      });
-      const controller = new AbortController();
-
-      await newLeadService.getLeadDetails('LD-SIGNAL', controller.signal);
-
-      expect(fetchApi).toHaveBeenCalledWith(
-        expect.stringContaining('LD-SIGNAL'),
-        { signal: controller.signal }
-      );
-    });
-
-    it('should not pass a signal option to fetchApi when none is provided', async () => {
-      vi.mocked(fetchApi).mockResolvedValue({
-        status: 'success',
-        data: null,
-      });
-
-      await newLeadService.getLeadDetails('LD-NOSIGNAL');
-
-      expect(fetchApi).toHaveBeenCalledWith(
-        expect.stringContaining('LD-NOSIGNAL'),
-        {}
-      );
     });
   });
 
@@ -213,7 +325,7 @@ describe('newLeadService', () => {
 
       const result = await newLeadService.createLead(payload);
 
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads', {
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.create_lead', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -253,9 +365,10 @@ describe('newLeadService', () => {
         reason: 'Checks passed',
       });
 
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/status', {
-        method: 'PATCH',
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.update_lead_status', {
+        method: 'POST',
         body: JSON.stringify({
+          lead_id: 'LD-123',
           status: 'Processed',
           reason: 'Checks passed',
         }),
@@ -291,7 +404,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getLeadProfile('LD-123');
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads?search_query=LD-123');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_leads?search_query=LD-123');
       expect(result).toEqual([
         {
           lead_id: 'LD-NAME',
@@ -337,7 +450,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getCreditInfo('LD-123');
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/credit-info');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_lead_credit_infos?lead_id=LD-123');
       expect(result).toEqual(mockCreditInfo);
     });
 
@@ -362,13 +475,9 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.addCreditInfo(payload);
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/credit-info', {
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.add_lead_credit_info', {
         method: 'POST',
-        body: JSON.stringify({
-          loan_type: payload.loan_type,
-          loan_amount: payload.loan_amount,
-          purpose_message: payload.purpose_message,
-        }),
+        body: JSON.stringify(payload),
       });
       expect(result).toEqual(mockResponse);
     });
@@ -403,7 +512,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getCallDetails('LD-123');
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/call-logs');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_lead_call_logs?lead_id=LD-123');
       expect(result).toEqual(mockResponse);
     });
 
@@ -434,7 +543,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getActivities('LD-123');
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/timeline');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_lead_timeline?lead_id=LD-123');
       expect(result).toEqual(mockResponse);
     });
 
@@ -456,9 +565,9 @@ describe('newLeadService', () => {
         leadId: 'LD-123',
         content: 'Verification complete',
       });
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/comments', {
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.add_lead_comment', {
         method: 'POST',
-        body: JSON.stringify({ content: 'Verification complete' }),
+        body: JSON.stringify({ lead_id: 'LD-123', content: 'Verification complete' }),
       });
       expect(result).toEqual(mockResponse);
     });
@@ -494,7 +603,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.scheduleVisit(payload);
-      expect(fetchApi).toHaveBeenCalledWith('v1/visit-schedules', {
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.schedule_visit', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -535,7 +644,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getVisitSchedules('LD-123');
-      expect(fetchApi).toHaveBeenCalledWith('v1/visit-schedules?lead_id=LD-123&start=0&page_length=50');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_visit_schedules?lead_id=LD-123&start=0&page_length=50');
       expect(result).toEqual(mockResponse);
     });
 
@@ -555,9 +664,9 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.updateVisitScheduleStatus(payload);
-      expect(fetchApi).toHaveBeenCalledWith('v1/visit-schedules/SCHED-1/status', {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'Completed' }),
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.update_visit_schedule_status', {
+        method: 'POST',
+        body: JSON.stringify(payload),
       });
       expect(result).toEqual(mockResponse);
     });
@@ -589,7 +698,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getAssignableUsers('agent');
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/assignable-users?search_query=agent');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_assignable_users?search_query=agent');
       expect(result).toEqual(mockResponse);
     });
 
@@ -628,9 +737,10 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.assignLead(input);
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/assignment', {
-        method: 'PATCH',
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.assign_lead', {
+        method: 'POST',
         body: JSON.stringify({
+          lead_id: 'LD-123',
           assigned_to: 'agent@oan.com',
         }),
       });
@@ -664,7 +774,7 @@ describe('newLeadService', () => {
       });
 
       const result = await newLeadService.getLeadMetadata();
-      expect(fetchApi).toHaveBeenCalledWith('v1/leads/metadata');
+      expect(fetchApi).toHaveBeenCalledWith('oan_a2c.api.v1.leads.get_lead_metadata');
       expect(result).toEqual(mockResponse);
     });
 
