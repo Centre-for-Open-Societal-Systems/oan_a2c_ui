@@ -1,6 +1,7 @@
 'use client';
 
 import { Portal } from '@/components/Portal';
+import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import { toast } from '@/lib/toast';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import type { LoanStage } from '@/lib/api/api.schemas';
@@ -255,6 +256,14 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                   </div>
                 </div>
               </div>
+
+              {/* Everything the farmer registries returned (nested, so not in the flat list above) */}
+              {!isLoading && fullProfile?.registry_view?.registries?.length ? (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">DETAILED</h3>
+                  <RegistryDataView view={fullProfile.registry_view} bare />
+                </div>
+              ) : null}
 
               {/* Section 3: INTERNAL NOTES (Conditional) */}
               {fullProfile?.internal_notes && fullProfile.internal_notes.length > 0 && (
