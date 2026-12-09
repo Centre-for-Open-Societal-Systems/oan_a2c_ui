@@ -10,7 +10,7 @@
 // 'unsafe-inline' (that would also allow attacker-injected scripts) and we
 // can't hash them (the content changes per request), so the nonce is what lets
 // Next's own inline + chunk scripts run while injected scripts are blocked.
-// The nonce is propagated to Next via the request header above; pages must be
+// The nonce is propagated to Next via the request header set in proxy.ts; pages must be
 // dynamically rendered for it to be applied (see `dynamic` in app/layout.tsx).
 //
 // Third-party libraries that inject their own unnonced <style> tags at
