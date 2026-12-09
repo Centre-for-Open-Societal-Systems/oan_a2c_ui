@@ -91,8 +91,16 @@ export function BaseLoanProductModal({
 }: BaseLoanProductModalProps) {
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
   const titleId = useId();
+  const loanTypeLabelId = useId();
+  const loanTypeErrorId = useId();
 
   if (!isOpen) return null;
+
+  const loanTypeError = fieldErrors.category;
+  const handleChangeCategories = (ids: string[]) => {
+    onClearFieldError('category');
+    onChangeCategories(ids);
+  };
 
   const readOnly = mode === 'view';
   const resolvedTitle = title ?? MODE_HEADER[mode].title;
@@ -187,7 +195,7 @@ export function BaseLoanProductModal({
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="space-y-1.5">
-                      <label className={`block font-bold mb-1.5 ${labelClass}`}>
+                      <label id={loanTypeLabelId} className={`block font-bold mb-1.5 ${labelClass}`}>
                         Loan Type {!readOnly && <span className="text-red-500">*</span>}
                       </label>
                       <LoanTypeDropdown
@@ -196,9 +204,17 @@ export function BaseLoanProductModal({
                         placeholder="Select Loan Type"
                         singleSelect={true}
                         hideCheckbox={true}
-                        onChange={onChangeCategories}
+                        onChange={handleChangeCategories}
                         disabled={readOnly}
+                        labelledBy={loanTypeLabelId}
+                        describedBy={loanTypeError ? loanTypeErrorId : undefined}
+                        invalid={Boolean(loanTypeError)}
                       />
+                      {loanTypeError && (
+                        <p id={loanTypeErrorId} role="alert" className={mode === 'add' ? 'mt-1 text-[11px] text-red-600' : 'mt-1 text-[12px] text-red-600'}>
+                          {loanTypeError}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-1.5">
                       <label className={`block font-bold mb-1.5 ${labelClass}`}>

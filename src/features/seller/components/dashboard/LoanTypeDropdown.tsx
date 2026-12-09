@@ -22,10 +22,15 @@ interface LoanTypeDropdownProps {
   singleSelect?: boolean;
   hideCheckbox?: boolean;
   disabled?: boolean;
+  // Form wiring: the visible label, the error message element, and whether the
+  // field is currently in error, so a screen reader announces them.
+  labelledBy?: string | undefined;
+  describedBy?: string | undefined;
+  invalid?: boolean;
   onChange: (types: string[]) => void;
 }
 
-export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSelect = false, hideCheckbox = false, disabled = false, onChange }: LoanTypeDropdownProps) {
+export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSelect = false, hideCheckbox = false, disabled = false, labelledBy, describedBy, invalid = false, onChange }: LoanTypeDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -74,7 +79,10 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
         tabIndex={disabled ? -1 : 0}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`flex w-full ${disabled ? 'cursor-not-allowed opacity-70 bg-gray-50' : 'cursor-pointer'} items-center justify-between rounded-lg border border-[#D1D5DB] bg-white px-4 py-2.5 transition-all focus-within:border-[#16A34A] focus-within:ring-1 focus-within:ring-[#16A34A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C48C]`}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
+        className={`flex w-full ${disabled ? 'cursor-not-allowed opacity-70 bg-gray-50' : 'cursor-pointer'} items-center justify-between rounded-lg border ${invalid ? 'border-red-500' : 'border-[#D1D5DB]'} bg-white px-4 py-2.5 transition-all focus-within:border-[#16A34A] focus-within:ring-1 focus-within:ring-[#16A34A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C48C]`}
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
