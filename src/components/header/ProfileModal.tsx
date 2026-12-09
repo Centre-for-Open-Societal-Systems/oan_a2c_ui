@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast';
 import { logger } from '@/lib/logger';
 import { toProxiedFileUrl } from '@/lib/utils';
 import { PHONE_NUMBER_ERROR, isValidLocalPhone, splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
+import { validatePersonName } from '@/lib/validation/personName';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { SelectField } from '@/components/ui/SelectField';
@@ -131,7 +132,8 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     // Every field marked * must have a value. A stored legacy number still counts
     // as present and is not re-validated unless it was edited.
     const nextErrors: ProfileFieldErrors = {};
-    if (!formData.full_name.trim()) nextErrors.full_name = 'Full Name is required';
+    const nameError = validatePersonName(formData.full_name);
+    if (nameError) nextErrors.full_name = nameError;
     if (!formData.gender) nextErrors.gender = 'Gender is required';
     if (!formData.language) nextErrors.language = 'Language is required';
     const hasPhone = phoneChanged ? formData.phoneLocalDigits.trim() !== '' : originalPhoneNumber.trim() !== '';
@@ -152,7 +154,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     try {
       setIsSaving(true);
       const updated = await updateProfile({
-        full_name: formData.full_name,
+        full_name: formData.full_name.trim(),
         phone_number: phoneNumber,
         language: formData.language,
         gender: formData.gender,
@@ -371,7 +373,13 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         id="profile-full-name"
                         type="text"
                         value={isProfileReadOnly ? displayValue(formData.full_name) : formData.full_name}
-                        onChange={(e) => updateField({ full_name: e.target.value }, 'full_name')}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setFormData((prev) => ({ ...prev, full_name: value }));
+                          // Validate as they type, so a bad character is flagged at once.
+                          const message = validatePersonName(value);
+                          setFieldErrors(({ full_name: _previous, ...rest }) => (message ? { ...rest, full_name: message } : rest));
+                        }}
                         disabled={isProfileReadOnly}
                         aria-invalid={fieldErrors.full_name ? true : undefined}
                         aria-describedby={fieldErrors.full_name ? 'profile-full-name-error' : undefined}

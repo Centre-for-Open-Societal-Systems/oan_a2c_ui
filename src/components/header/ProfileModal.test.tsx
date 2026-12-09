@@ -252,3 +252,34 @@ describe('ProfileModal — fields marked * are required', () => {
     expect(screen.queryByText('Phone Number is required')).not.toBeInTheDocument();
   });
 });
+
+describe('ProfileModal — Full Name accepts only a real name', () => {
+  const BANK_AGENT = EDITABLE_USERS[1] as User;
+  const save = () => fireEvent.click(screen.getByRole('button', { name: /save change/i }));
+
+  beforeEach(() => {
+    vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
+    vi.mocked(updateProfile).mockReset().mockResolvedValue(PROFILE);
+  });
+
+  it('rejects special characters as they are typed and blocks the save', async () => {
+    renderModal(BANK_AGENT);
+    await loaded();
+
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Abebe @#$%' } });
+    expect(screen.getByText(/can contain only letters, spaces, hyphens, apostrophes and full stops/i)).toBeInTheDocument();
+
+    save();
+    expect(updateProfile).not.toHaveBeenCalled();
+  });
+
+  it.each(['Abebe Kebede', 'Meron Tesfaye-Bekele', "O'Brien", 'አበበ ከበደ'])('saves %s', async (name) => {
+    renderModal(BANK_AGENT);
+    await loaded();
+
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: name } });
+    save();
+
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ full_name: name })));
+  });
+});
