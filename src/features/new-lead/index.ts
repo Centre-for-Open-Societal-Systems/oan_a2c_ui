@@ -11,11 +11,11 @@ export {
 } from './store/farmerSlice';
 export type { FarmerDetails } from './store/farmerSlice';
 export {
-    addActivityNoteThunk, addCreditInfo, addCreditInfoThunk, clearForm, fetchActivitiesThunk, fetchCallDetailsThunk, fetchCreditInfoThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, initializeLead, selectActiveLeadId, selectActivities, selectCallDetails, selectCreditInfo, selectIsLeadFinalized, selectIsSubmitting, selectLeadFirstName,
+    addActivityNoteThunk, addCreditInfo, addCreditInfoThunk, clearForm, fetchActivitiesThunk, fetchCallDetailsThunk, fetchCreditInfoThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, initializeLead, selectActiveLeadId, selectActivities, selectCallDetails, selectCreditInfo, selectIsLeadFinalized, selectIsLeadVerifiedOrLater, selectIsSubmitting, selectLeadFirstName,
     selectLeadLastName, selectLeadPhoneNumber, selectLeadSource, selectLeadSourcesOptions, selectLeadStatus, selectLeadStatusesOptions,
     selectLoanTypesOptions, selectNewLeadState, selectVerificationBlocked, setLeadSource,
     setLeadStatus, submitNewLeadThunk,
-    updateLeadStatusThunk
+    updateCreditInfoThunk, updateLeadStatusThunk
 } from './store/newLeadSlice';
 export type { Activity, CallDetail, CreditInfo } from './store/newLeadSlice';
 // Selectors, actions, and thunks from visitSlice
