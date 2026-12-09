@@ -74,6 +74,8 @@ export const consentService = {
     const response = await fetchApi('v1/consent/requests', {
       method: 'POST',
       body: JSON.stringify(payload),
+      // Carries the signed consent PDF (up to 10 MB), which takes longer than the default.
+      timeoutMs: 60_000,
     }) as ApiResponse<SubmitConsentResponse>;
     return validateResponse(submitConsentResponseSchema, response.data, 'consent.submit_consent');
   },

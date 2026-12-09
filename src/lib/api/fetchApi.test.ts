@@ -290,3 +290,46 @@ describe('fetchApi', () => {
     });
   });
 });
+
+describe('fetchApi timeout (A2C-564)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  // A request that never answers and rejects the way fetch does once its signal aborts.
+  function hangUntilAborted() {
+    vi.spyOn(global, 'fetch').mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+        })
+    );
+  }
+
+  it('gives up after 15 s by default', async () => {
+    vi.useFakeTimers();
+    hangUntilAborted();
+
+    const result = fetchApi('slow').catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(15_001);
+
+    expect(await result).toMatchObject({ message: expect.stringContaining('taking too long'), status: 408 });
+  });
+
+  it('waits as long as timeoutMs when a call asks for more', async () => {
+    vi.useFakeTimers();
+    hangUntilAborted();
+
+    let settled = false;
+    const pending = fetchApi('upload', { timeoutMs: 60_000 }).catch(() => undefined).finally(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(settled).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(40_001);
+    await pending;
+    expect(settled).toBe(true);
+  });
+});
