@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from '@/lib/toast';
 import OrganizationManagementTab from './OrganizationManagementTab';
 
 const { getBankProfile, updateBankProfile } = vi.hoisted(() => ({
@@ -59,6 +60,25 @@ describe('OrganizationManagementTab registration number', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
 
     await waitFor(() => expect(screen.getAllByRole('button', { name: /Save Change/ })[0]).toBeEnabled());
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+});
+
+describe('OrganizationManagementTab registration number characters (A2C-597)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getBankProfile.mockResolvedValue({ data: { ...profile } });
+    updateBankProfile.mockResolvedValue({ data: { message: 'ok' } });
+  });
+
+  it('does not save a registration number that contains special characters', async () => {
+    const input = await renderTab();
+    fireEvent.change(input, { target: { value: '12-345678*' } });
+    fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Registration number can contain only letters and digits.'),
+    );
     expect(updateBankProfile).not.toHaveBeenCalled();
   });
 });

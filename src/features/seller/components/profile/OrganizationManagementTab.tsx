@@ -2,7 +2,10 @@
 
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
 import { POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
-import { isValidTaxRegistrationLength } from '@/lib/validation/taxRegistration';
+import {
+  hasValidTaxRegistrationCharacters,
+  isValidTaxRegistrationLength,
+} from '@/lib/validation/taxRegistration';
 import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
 import { toProxiedFileUrl } from '@/lib/utils';
@@ -59,6 +62,10 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
     // this rule shouldn't be unable to save an unrelated change (name, address,
     // logo) because of it.
     const bankCodeChanged = profile.bank_code !== originalBankCode;
+    if (bankCodeChanged && !hasValidTaxRegistrationCharacters(profile.bank_code)) {
+      toast.error('Registration number can contain only letters and digits.');
+      return;
+    }
     if (bankCodeChanged && !isValidTaxRegistrationLength(profile.bank_code)) {
       toast.error('Registration number must be 9-10 characters.');
       return;
