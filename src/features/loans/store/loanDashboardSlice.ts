@@ -97,6 +97,7 @@ export const updateLoanStatus = createAsyncThunk(
       const response = await loanService.updateLoanStatus(id, status, reason);
       // Re-fetch with the user's current filters/pagination (not the defaults) so the view doesn't silently reset.
       dispatch(fetchLoans(selectQueryParams(getState() as RootState)));
+      dispatch(fetchLoanSummary());
       return response;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update loan status';

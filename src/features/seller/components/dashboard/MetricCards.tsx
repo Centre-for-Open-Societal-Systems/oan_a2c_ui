@@ -3,7 +3,7 @@
 import { useCarouselScroll } from '@/hooks/useCarouselScroll';
 import { CountingNumber } from '@/components/motion/CountingNumber';
 import { MotionEffect } from '@/components/motion/MotionEffect';
-import { CheckCircle2, FileCheck, FileText, LucideIcon, Package, Users } from 'lucide-react';
+import { CheckCircle2, FileCheck, FileText, LucideIcon, Package } from 'lucide-react';
 
 interface MetricCard {
   label: string;
@@ -19,8 +19,6 @@ interface MetricCardsProps {
   pendingValue?: string;
   /** Applications filed — a farmer who applies three times counts three times. */
   totalApplications?: number;
-  /** Distinct farmers behind those applications — that same farmer counts once. */
-  totalApplicants?: number;
   activeProducts?: number;
   totalProducts?: number;
 }
@@ -40,7 +38,6 @@ export function MetricCards({
   pendingLabel = 'Pending Approvals',
   pendingValue,
   totalApplications = 0,
-  totalApplicants = 0,
   activeProducts = 0,
   totalProducts = 0,
 }: MetricCardsProps) {
@@ -48,13 +45,12 @@ export function MetricCards({
     { label: 'Active Products', value: activeProducts.toString(), icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-500' },
     { label: 'Total Products', value: totalProducts.toString(), icon: Package, iconBg: 'bg-blue-100', iconColor: 'text-blue-500' },
     { label: 'Total Applications', value: totalApplications.toString(), icon: FileText, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-500' },
-    { label: 'Total Applicants', value: totalApplicants.toString(), icon: Users, iconBg: 'bg-purple-100', iconColor: 'text-purple-500' },
     { label: pendingLabel, value: pendingValue ?? '0', icon: FileCheck, iconBg: 'bg-orange-100', iconColor: 'text-orange-500' },
   ];
 
   const { scrollRef, activeIndex, scrollTo } = useCarouselScroll({ enableWheelScroll: true });
 
-  // Five cards: on xl and up they are a grid. On smaller screens, they are a snap-scrolling flex container.
+  // Four cards: on xl and up they are a grid. On smaller screens, they are a snap-scrolling flex container.
   return (
     <div className="relative">
 
@@ -66,7 +62,7 @@ export function MetricCards({
       `}</style>
       <div
         ref={scrollRef}
-        className="flex xl:grid xl:grid-cols-5 gap-4 xl:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar pb-2 xl:pb-1 px-1 xl:px-0"
+        className="flex xl:grid xl:grid-cols-4 gap-4 xl:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar pb-2 xl:pb-1 px-1 xl:px-0"
       >
         {/* The animated element *is* the card — no wrapper. */}
         {metrics.map((metric, index) => {
@@ -95,15 +91,13 @@ export function MetricCards({
 
       {/* Pagination Dots (Mobile & Tablet) */}
       <div className="flex xl:hidden justify-center items-center gap-2 mt-4">
-        {[0, 1, 2].map((dotIndex) => {
-          // Map the 5 active states to 3 dots:
+        {[0, 1].map((dotIndex) => {
+          // Map the 4 active states to 2 dots:
           // Cards 0,1 -> Dot 0
-          // Card 2    -> Dot 1
-          // Cards 3,4 -> Dot 2
+          // Cards 2,3 -> Dot 1
           const isActive =
             (dotIndex === 0 && activeIndex <= 1) ||
-            (dotIndex === 1 && activeIndex === 2) ||
-            (dotIndex === 2 && activeIndex >= 3);
+            (dotIndex === 1 && activeIndex >= 2);
 
           return (
             <button

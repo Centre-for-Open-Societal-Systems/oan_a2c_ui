@@ -61,6 +61,7 @@ function renderWithStore(initialUser: Partial<Extract<User, { kind: 'bank_admin'
     bankCode: 'BNK001',
     bankName: 'Awash Bank',
     bankStatus: 'In Review',
+    permissions: [],
     ...initialUser,
   };
 

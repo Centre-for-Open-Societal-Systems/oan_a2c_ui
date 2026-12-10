@@ -3,33 +3,62 @@ import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
 import { KNOWN_COUNTRY_CODES, PHONE_NUMBER_ERROR, isValidLocalPhone } from '@/lib/validation/phone';
 
-// 1. consent.verify_otp
+// Consent requests follow the Consent Manager's own path:
+//   POST /v1/consent/requests                   open the request; the farmer is sent an OTP
+//   POST /v1/consent/requests/{id}/verify-otp   the OTP approves the consent
+//   POST /v1/consent/requests/{id}/resend-otp
+//   POST /v1/consent/requests/{id}/farmer-data  fetch the registry data under the consent
+//   GET  /v1/consent/requests/{id}
+
+// consent.create_consent_request / resend_consent_otp
+export const consentOtpSentResponseSchema = z.object({
+  consent_request: z.string(),
+  transaction_id: z.string(),
+  masked_phone: z.string().nullable().optional(),
+  otp_expires_at: z.string().nullable().optional(),
+});
+export type ConsentOtpSentResponse = z.infer<typeof consentOtpSentResponseSchema>;
+
+// consent.verify_consent_otp
 export const verifyOtpResponseSchema = z.object({
   lead_id: z.string().nullable().optional(),
   consent_request: z.string(),
   transaction_id: z.string(),
+  openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
   status: z.string(),
+  validity_from: z.string().nullable().optional(),
+  validity_to: z.string().nullable().optional(),
 });
 export type VerifyOtpResponse = z.infer<typeof verifyOtpResponseSchema>;
 
-// 2. consent.submit_consent
-export const submitConsentResponseSchema = z.object({
+// consent.fetch_consent_farmer_data
+export const fetchFarmerDataResponseSchema = z.object({
   lead_id: z.string().nullable().optional(),
   consent_request: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
   openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
   consent_receipt: z.string().nullable().optional(),
+  data_fetched_at: z.string().nullable().optional(),
   farmer_preview: z.record(z.string(), z.unknown()).nullable().optional(),
 }).nullable().optional();
-export type SubmitConsentResponse = z.infer<typeof submitConsentResponseSchema>;
+export type FetchFarmerDataResponse = z.infer<typeof fetchFarmerDataResponseSchema>;
 
-// 3. consent.request_otp
-export const sendOtpAndCreateConsentResponseSchema = z.object({
+// consent.get_consent_request
+export const consentRequestSchema = z.object({
   consent_request: z.string(),
-  transaction_id: z.string(),
-  masked_phone: z.string(),
+  status: z.string(),
+  next_step: z.enum(['verify_otp', 'fetch_farmer_data']).nullable().optional(),
+  lead_id: z.string().nullable().optional(),
+  purpose: z.string().nullable().optional(),
+  data_scopes: z.array(z.string()).default([]),
+  openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
+  validity_from: z.string().nullable().optional(),
+  validity_to: z.string().nullable().optional(),
+  otp_verified_at: z.string().nullable().optional(),
+  data_fetched_at: z.string().nullable().optional(),
+  consent_receipt: z.string().nullable().optional(),
 });
-export type SendOtpAndCreateConsentResponse = z.infer<typeof sendOtpAndCreateConsentResponseSchema>;
+export type ConsentRequest = z.infer<typeof consentRequestSchema>;
 
 export const loanApplicationStatusSchema = z
   .string()
@@ -109,13 +138,6 @@ export const loanApplicationFullSchema = z.object({
   registry_view: z.custom<RegistryView>(
     (val) => typeof val === 'object' && val !== null && Array.isArray((val as RegistryView).registries),
   ).nullable().optional(),
-  // What the farmer consented to share: the validity window and the requested fields (`purpose` is above).
-  validity_from: z.string().nullable().optional(),
-  validity_to: z.string().nullable().optional(),
-  requested_data_fields: z.array(z.object({
-    field_name: z.string(),
-    field_value: z.string().nullable().optional(),
-  })).nullable().optional(),
 });
 export type LoanApplicationFull = z.infer<typeof loanApplicationFullSchema>;
 
@@ -214,6 +236,8 @@ export const creditInfoApiSchema = z.object({
   loan_type: z.string(),
   loan_amount: z.number(),
   purpose_message: z.string().optional(),
+  // The A2C Loan Product id; null on entries made before products were required.
+  loan_product: z.string().nullish(),
   created_by: z.string().optional(),
   creation: z.string().optional(),
 });
@@ -233,11 +257,14 @@ export const rawUserResponseSchema = z.object({
   full_name: z.string(),
   roles: z.array(z.string()),
   user_type: z.enum(['bank_admin', 'bank_agent', 'dev_agent', 'marketplace', 'farmer', 'unknown']),
+  permissions: z.array(z.string()).nullish(),
   bank: z.string().nullish(),
   bank_id: z.string().nullish(),
   bank_code: z.string().nullish(),
   bank_name: z.string().nullish(),
   bank_status: z.enum(['In Review', 'Active', 'Suspended']).nullish(),
+  // Farmers only: the Fayda ID the backend holds for them (A2C-563).
+  fayda_id: z.string().nullish(),
 });
 export type RawUserResponse = z.infer<typeof rawUserResponseSchema>;
 
@@ -422,6 +449,20 @@ export const registerSellerSchema = z.object({
   ),
 });
 export type RegisterSellerSchemaPayload = z.infer<typeof registerSellerSchema>;
+
+export const PASSWORDS_DO_NOT_MATCH_ERROR = 'Passwords do not match';
+
+/**
+ * What the create-account form validates: the payload plus the second password
+ * entry. `confirm_password` is form-only — parse the result with
+ * `registerSellerSchema` to drop it before sending.
+ */
+export const registerSellerFormSchema = registerSellerSchema
+  .extend({ confirm_password: z.string() })
+  .refine((form) => form.password === form.confirm_password, {
+    message: PASSWORDS_DO_NOT_MATCH_ERROR,
+    path: ['confirm_password'],
+  });
 
 export const loanStageSchema = z.object({
   // Optional because `get_stages` does not send either: the owning bank is

@@ -27,6 +27,7 @@ export function SelectField({ id, label, placeholder, options, value, onChange, 
   const [activeIndex, setActiveIndex] = useState(-1);
   const ref = useRef<HTMLDivElement>(null);
   const listboxId = useId();
+  const errorId = `${listboxId}-error`;
 
   useClickOutside(ref, () => setIsOpen(false), isOpen);
 
@@ -88,6 +89,8 @@ export function SelectField({ id, label, placeholder, options, value, onChange, 
           aria-expanded={isOpen}
           aria-haspopup="listbox"
           aria-controls={listboxId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           aria-activedescendant={isOpen && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined}
           onClick={() => { if (disabled) return; setIsOpen(o => !o); }}
           onKeyDown={handleKeyDown}
@@ -115,7 +118,7 @@ export function SelectField({ id, label, placeholder, options, value, onChange, 
           })}
         </ul>
       </div>
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p id={errorId} className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }

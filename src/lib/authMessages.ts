@@ -10,8 +10,13 @@
 // The specific reason is not lost, only redirected: every route that returns one
 // of these logs what actually happened server-side first.
 export const AUTH_MESSAGES = {
-  /** Wrong password, unknown account, disabled account — all indistinguishable. */
+  /** Wrong password or unknown account — indistinguishable. */
   invalidCredentials: 'Incorrect email/phone number or password. Please check your credentials and try again.',
+  /**
+   * The account is disabled, or its bank is suspended. The one specific reason
+   * that is safe to show: the backend sends it only after the password matched.
+   */
+  userNotActive: 'User is not in active status.',
   /** The session could not be renewed; the team member has to sign in again. */
   sessionExpired: 'Your session has expired. Please sign in again.',
   /** The backend was reachable but failed. Nothing about it is the caller's business. */

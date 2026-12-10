@@ -24,6 +24,8 @@ export interface FarmerDetails {
   farmer_profile_created?: boolean | undefined;
   consent_request_status?: string | undefined;
   consent_request_otp_verified?: boolean | undefined;
+  /** The consent is Approved once the OTP is verified; this says whether the farmer's data was also fetched. */
+  consent_request_data_fetched?: boolean | undefined;
   consent_request_name?: string | undefined;
   faydaId?: string | undefined;
   registryView?: RegistryView | null | undefined;
@@ -195,6 +197,7 @@ export interface BasicProfileBackendData {
     name?: string;
     status?: string;
     otp_verified?: boolean;
+    data_fetched?: boolean;
     farmer_fayda_id?: string;
   };
   fayda_id?: string;
@@ -271,6 +274,7 @@ export const newLeadService = {
       farmer_profile_created: lead.farmer_profile_created,
       consent_request_status: lead.consent_request?.status,
       consent_request_otp_verified: lead.consent_request?.otp_verified,
+      consent_request_data_fetched: lead.consent_request?.data_fetched,
       consent_request_name: lead.consent_request?.name,
       faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? '',
       registryView: lead.registry_view ?? undefined
@@ -325,6 +329,21 @@ export const newLeadService = {
       }),
     }) as ApiResponse<AddCreditInfoResponse>;
     return validateResponse(addCreditInfoResponseSchema, response.data, 'leads.add_lead_credit_info');
+  },
+
+  // Edit the lead's one credit entry. Only the supplied fields change.
+  async updateCreditInfo(data: { lead_id: string; credit_info_id: string; loan_type?: string; loan_product?: string; loan_amount?: number; purpose_message?: string }): Promise<AddCreditInfoResponse> {
+    const cleanLeadId = cleanId(data.lead_id);
+    const response = await fetchApi(`v1/leads/${cleanLeadId}/credit-info/${encodeURIComponent(data.credit_info_id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        loan_type: data.loan_type,
+        loan_product: data.loan_product,
+        loan_amount: data.loan_amount,
+        purpose_message: data.purpose_message,
+      }),
+    }) as ApiResponse<AddCreditInfoResponse>;
+    return validateResponse(addCreditInfoResponseSchema, response.data, 'leads.update_lead_credit_info');
   },
 
   // Fetch call details for a lead

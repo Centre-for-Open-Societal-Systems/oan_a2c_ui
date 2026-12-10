@@ -4,18 +4,18 @@ import type { RootState } from '@/store';
 import { consentService } from '../api/consent.service';
 import { newLeadService } from '@/features/new-lead/api/newLead.service';
 import { initializeLead } from '@/features/new-lead/store/actions';
-import { consentReducer, submitConsentThunk } from './consentSlice';
 import { farmerReducer } from '@/features/new-lead/store/farmerSlice';
+import { fetchFarmerDataThunk, consentReducer } from './consentSlice';
 
 vi.mock('../api/consent.service', () => ({
   consentService: {
-    submitConsent: vi.fn(),
+    fetchFarmerData: vi.fn(),
   },
 }));
 
 vi.mock('@/features/new-lead/api/newLead.service', () => ({
   newLeadService: {
-  getLeadDetails: vi.fn(),
+    getLeadDetails: vi.fn(),
   },
 }));
 
@@ -32,34 +32,23 @@ const baseDetails = {
   gender: '',
 };
 
-const submitPayload = {
+const fetchPayload = {
   leadId: 'LEAD-1',
-  consent_type: 'Type A',
-  consent_reason_id: 1,
-  validity_months: 6,
-  allowed_data_field_ids: [1, 2],
-  consentFormFilename: 'consent.pdf',
-  consentFormBase64: 'base64==',
 };
 
 function createTestStore() {
   const store = configureStore({
     reducer: { consent: consentReducer, farmer: farmerReducer },
   });
-  // Seed an active consent request, as required by submitConsentThunk.
   store.dispatch(initializeLead({ consentRequestId: 'CR-123' }));
-  // `submitConsentThunk`/`fetchLeadDetailsThunk` are typed against the app's full
-  // RootState, but this test store only mounts the `consent`/`farmer` slices —
-  // cast dispatch's state param to RootState so tsc accepts it (the thunks under
-  // test never touch the other slices).
   const dispatch = store.dispatch as unknown as ThunkDispatch<RootState, unknown, UnknownAction>;
   return { ...store, dispatch };
 }
 
 const getLeadDetailsMock = vi.mocked(newLeadService.getLeadDetails);
-const submitConsentMock = vi.mocked(consentService.submitConsent);
+const fetchFarmerDataMock = vi.mocked(consentService.fetchFarmerData);
 
-describe('submitConsentThunk', () => {
+describe('fetchFarmerDataThunk', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
@@ -69,19 +58,23 @@ describe('submitConsentThunk', () => {
     vi.useRealTimers();
   });
 
-  it('resolves successfully when the demographic-sync poll reports the profile is created', async () => {
-    submitConsentMock.mockResolvedValue({ message: 'ok' } as never);
+  it('resolves when demographic sync reports the profile is created', async () => {
+    fetchFarmerDataMock.mockResolvedValue({ status: 'Data fetched' });
     getLeadDetailsMock.mockResolvedValue({ ...baseDetails, farmer_profile_created: true });
     const store = createTestStore();
 
-    const result = await store.dispatch(submitConsentThunk(submitPayload));
+    const result = await store.dispatch(fetchFarmerDataThunk(fetchPayload));
 
-    expect(result.type).toBe('consent/submitConsent/fulfilled');
+    expect(result.type).toBe('consent/fetchFarmerData/fulfilled');
+    expect(fetchFarmerDataMock).toHaveBeenCalledWith({
+      lead_id: 'LEAD-1',
+      consent_request: 'CR-123',
+    });
     expect(store.getState().consent.consentError).toBeNull();
   });
 
-  it('propagates the demographic-sync failure instead of silently succeeding', async () => {
-    submitConsentMock.mockResolvedValue({ message: 'ok' } as never);
+  it('propagates demographic-sync failure instead of silently succeeding', async () => {
+    fetchFarmerDataMock.mockResolvedValue({ status: 'Data fetched' });
     getLeadDetailsMock.mockResolvedValue({
       ...baseDetails,
       farmer_profile_created: false,
@@ -89,32 +82,29 @@ describe('submitConsentThunk', () => {
     });
     const store = createTestStore();
 
-    const result = await store.dispatch(submitConsentThunk(submitPayload));
+    const result = await store.dispatch(fetchFarmerDataThunk(fetchPayload));
 
-    expect(result.type).toBe('consent/submitConsent/rejected');
+    expect(result.type).toBe('consent/fetchFarmerData/rejected');
     expect(result.payload).toBe('Demographic sync failed. Please request a new OTP and re-submit the consent.');
     expect(store.getState().consent.consentError).toBe(
       'Demographic sync failed. Please request a new OTP and re-submit the consent.'
     );
   });
 
-  it('aborts the inner polling dispatch when the outer submit is aborted', async () => {
-    submitConsentMock.mockResolvedValue({ message: 'ok' } as never);
+  it('aborts demographic polling when the outer fetch is aborted', async () => {
+    fetchFarmerDataMock.mockResolvedValue({ status: 'Data fetched' });
     getLeadDetailsMock.mockResolvedValue({ ...baseDetails, farmer_profile_created: false });
     const store = createTestStore();
 
-    const request = store.dispatch(submitConsentThunk(submitPayload));
-
-    // Let submitConsent() resolve and the inner poll dispatch fire its first request.
+    const request = store.dispatch(fetchFarmerDataThunk(fetchPayload));
     await vi.advanceTimersByTimeAsync(0);
     request.abort();
 
     const result = await request;
-    expect(result.type).toBe('consent/submitConsent/rejected');
+    expect(result.type).toBe('consent/fetchFarmerData/rejected');
 
     const callsRightAfterAbort = getLeadDetailsMock.mock.calls.length;
     await vi.advanceTimersByTimeAsync(30000);
-    // The inner polling loop must not keep issuing requests after the outer abort.
     expect(getLeadDetailsMock.mock.calls.length).toBe(callsRightAfterAbort);
   });
 });

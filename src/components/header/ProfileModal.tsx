@@ -8,18 +8,23 @@ import { createPortal } from 'react-dom';
 import { getUserProfile, updateProfile, changePassword, type UserProfileResponse } from '@/features/auth/api/authApi';
 import { onboardingService } from '@/features/seller/api/onboarding.service';
 import { toast } from '@/lib/toast';
+import { blockPasteProps } from '@/lib/blockPaste';
 import { logger } from '@/lib/logger';
 import { toProxiedFileUrl } from '@/lib/utils';
 import { PHONE_NUMBER_ERROR, isValidLocalPhone, splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
+import { validatePersonName } from '@/lib/validation/personName';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { SelectField } from '@/components/ui/SelectField';
+import { GENDER_OPTIONS, LANGUAGE_OPTIONS } from '@/lib/profileOptions';
 
 interface ProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   role?: string;
 }
+
+type ProfileFieldErrors = Partial<Record<'full_name' | 'gender' | 'phone' | 'language', string>>;
 
 export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalProps) {
   const phoneCountries = usePhoneCountries();
@@ -45,6 +50,14 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     language: 'English',
     gender: '',
   });
+
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
+
+  /** Edits a field and clears its error, so the message goes as soon as it is filled in. */
+  const updateField = (patch: Partial<typeof formData>, errorKey: keyof ProfileFieldErrors) => {
+    setFormData((prev) => ({ ...prev, ...patch }));
+    setFieldErrors((prev) => (prev[errorKey] ? { ...prev, [errorKey]: undefined } : prev));
+  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -118,10 +131,21 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     const original = splitPhoneNumber(originalPhoneNumber);
     const phoneChanged =
       formData.phoneCountryCode !== original.countryCode || formData.phoneLocalDigits !== original.localDigits;
-    if (!isProfileReadOnly && phoneChanged && !isValidLocalPhone(formData.phoneLocalDigits, formData.phoneCountryCode)) {
-      toast.error(PHONE_NUMBER_ERROR);
-      return;
+    // Every field marked * must have a value. A stored legacy number still counts
+    // as present and is not re-validated unless it was edited.
+    const nextErrors: ProfileFieldErrors = {};
+    const nameError = validatePersonName(formData.full_name);
+    if (nameError) nextErrors.full_name = nameError;
+    if (!formData.gender) nextErrors.gender = 'Gender is required';
+    if (!formData.language) nextErrors.language = 'Language is required';
+    const hasPhone = phoneChanged ? formData.phoneLocalDigits.trim() !== '' : originalPhoneNumber.trim() !== '';
+    if (!hasPhone) {
+      nextErrors.phone = 'Phone Number is required';
+    } else if (phoneChanged && !isValidLocalPhone(formData.phoneLocalDigits, formData.phoneCountryCode)) {
+      nextErrors.phone = PHONE_NUMBER_ERROR;
     }
+    setFieldErrors(nextErrors);
+    if (!isProfileReadOnly && Object.keys(nextErrors).length > 0) return;
     // Untouched: send the original value through byte-for-byte rather than
     // re-deriving it from the split — splitPhoneNumber falls back to +251
     // for any dial code it doesn't recognize, and re-concatenating that
@@ -132,10 +156,10 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     try {
       setIsSaving(true);
       const updated = await updateProfile({
-        full_name: formData.full_name,
+        full_name: formData.full_name.trim(),
         phone_number: phoneNumber,
         language: formData.language,
-        ...(formData.gender ? { gender: formData.gender } : {}),
+        gender: formData.gender,
       });
       setProfile(updated);
       toast.success('Profile updated successfully');
@@ -351,10 +375,21 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         id="profile-full-name"
                         type="text"
                         value={isProfileReadOnly ? displayValue(formData.full_name) : formData.full_name}
-                        onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setFormData((prev) => ({ ...prev, full_name: value }));
+                          // Validate as they type, so a bad character is flagged at once.
+                          const message = validatePersonName(value);
+                          setFieldErrors(({ full_name: _previous, ...rest }) => (message ? { ...rest, full_name: message } : rest));
+                        }}
                         disabled={isProfileReadOnly}
+                        aria-invalid={fieldErrors.full_name ? true : undefined}
+                        aria-describedby={fieldErrors.full_name ? 'profile-full-name-error' : undefined}
                         className={isProfileReadOnly ? lockedFieldClass : editableFieldClass}
                       />
+                      {fieldErrors.full_name && (
+                        <p id="profile-full-name-error" className="mt-1 text-xs text-red-500">{fieldErrors.full_name}</p>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="profile-gender" className="block text-sm font-medium text-gray-900 mb-1.5">
@@ -370,13 +405,11 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         />
                       ) : (
                         <SelectField
+                          id="profile-gender"
                           value={formData.gender}
-                          onChange={(val) => setFormData({ ...formData, gender: val })}
-                          options={[
-                            { label: 'Male', value: 'Male' },
-                            { label: 'Female', value: 'Female' },
-                            { label: 'Other', value: 'Other' }
-                          ]}
+                          error={fieldErrors.gender}
+                          onChange={(val) => updateField({ gender: val }, 'gender')}
+                          options={GENDER_OPTIONS}
                           placeholder="Select Gender"
                         />
                       )}
@@ -419,11 +452,16 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                             type="tel"
                             inputMode="numeric"
                             value={formData.phoneLocalDigits}
-                            onChange={(e) => setFormData({ ...formData, phoneLocalDigits: toLocalPhoneDigits(e.target.value, formData.phoneCountryCode) })}
+                            onChange={(e) => updateField({ phoneLocalDigits: toLocalPhoneDigits(e.target.value, formData.phoneCountryCode) }, 'phone')}
                             placeholder="Enter phone number"
+                            aria-invalid={fieldErrors.phone ? true : undefined}
+                            aria-describedby={fieldErrors.phone ? 'profile-phone-error' : undefined}
                             className={editableFieldClass}
                           />
                         </div>
+                      )}
+                      {fieldErrors.phone && (
+                        <p id="profile-phone-error" className="mt-1 text-xs text-red-500">{fieldErrors.phone}</p>
                       )}
                     </div>
                     <div>
@@ -440,13 +478,11 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         />
                       ) : (
                         <SelectField
+                          id="profile-language"
                           value={formData.language}
-                          onChange={(val) => setFormData({ ...formData, language: val })}
-                          options={[
-                            { label: 'English', value: 'English' },
-                            { label: 'Swahili', value: 'Swahili' },
-                            { label: 'Amharic', value: 'Amharic' }
-                          ]}
+                          error={fieldErrors.language}
+                          onChange={(val) => updateField({ language: val }, 'language')}
+                          options={LANGUAGE_OPTIONS}
                           placeholder="Select Language"
                         />
                       )}
@@ -563,6 +599,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                             placeholder="Confirm password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
+                            {...blockPasteProps}
                             className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors font-mono tracking-widest text-gray-600"
                           />
                           <button

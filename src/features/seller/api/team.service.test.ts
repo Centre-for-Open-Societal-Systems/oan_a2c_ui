@@ -22,6 +22,9 @@ describe('teamService.inviteTeamMember', () => {
       full_name: 'New Agent',
       role: 'A2C Bank Agent',
       password: 'TempIssued1',
+      phone_number: '+251911000000',
+      gender: 'Female',
+      language: 'English',
     } as const;
 
     await teamService.inviteTeamMember(payload);
@@ -41,6 +44,9 @@ describe('teamService.inviteTeamMember', () => {
         full_name: 'New Agent',
         role: 'A2C Bank Agent',
         password: 'TempIssued1',
+        phone_number: '+251911000000',
+        gender: 'Female',
+        language: 'English',
       })
     ).rejects.toThrow('Invalid role.');
   });

@@ -16,6 +16,8 @@ import { AlertCircle } from 'lucide-react';
  */
 export interface ErrorAlertProps {
   children: React.ReactNode;
+  /** Lets a field point at the banner with `aria-describedby`. */
+  id?: string;
   /**
    * Drop the icon where the surrounding layout already signals the error state
    * (a field list that is entirely red, say). The role is announced either way.
@@ -25,9 +27,10 @@ export interface ErrorAlertProps {
   className?: string;
 }
 
-export function ErrorAlert({ children, icon = true, className = '' }: ErrorAlertProps) {
+export function ErrorAlert({ children, id, icon = true, className = '' }: ErrorAlertProps) {
   return (
     <div
+      id={id}
       role="alert"
       className={`w-full flex items-start gap-2.5 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium text-left animate-in fade-in slide-in-from-top-1 duration-200 ${className}`}
     >

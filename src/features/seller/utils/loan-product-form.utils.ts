@@ -34,12 +34,21 @@ export function toNumber(value: string): number | null {
 // Shared by AddLoanProductModal and EditLoanProductModal so both forms apply
 // the same field-level rules — previously only Add validated and surfaced
 // per-field errors, which is exactly the kind of drift duplicated JSX invites.
-export function validateProductForm(form: ProductFormState): Record<string, string> {
+//
+// Every field marked * in the form has a check here, so each one shows its own error
+// under the field when left empty. Errors are keyed by the form's field name.
+export const LOAN_TYPE_REQUIRED_MESSAGE = 'Loan Type is required.';
+
+export function validateProductForm(
+  form: ProductFormState,
+  selectedCategoryTermIds: readonly string[],
+): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!form.productName.trim()) errors.product_name = 'Product name is required.';
-  if (!form.minInterestRate.trim()) errors.min_interest_rate = 'Required.';
-  if (!form.maxAmount.trim()) errors.max_amount = 'Required.';
-  if (!form.tenureMonths.trim()) errors.tenure_months = 'Required.';
+  if (selectedCategoryTermIds.length === 0) errors.category = LOAN_TYPE_REQUIRED_MESSAGE;
+  if (!form.minInterestRate.trim()) errors.min_interest_rate = 'Minimum interest rate is required.';
+  if (!form.maxAmount.trim()) errors.max_amount = 'Maximum amount is required.';
+  if (!form.tenureMonths.trim()) errors.tenure_months = 'Tenure is required.';
   const minRate = toNumber(form.minInterestRate);
   const maxRate = form.maxInterestRate.trim() ? toNumber(form.maxInterestRate) : null;
   const minAmt = form.minAmount.trim() ? toNumber(form.minAmount) : null;

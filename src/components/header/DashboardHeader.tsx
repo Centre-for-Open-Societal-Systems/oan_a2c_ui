@@ -4,6 +4,7 @@ import { getUserProfile } from '@/features/auth/api/authApi';
 import { performGlobalLogout } from '@/features/auth/logout';
 import { selectBankName, selectOfficerName, selectUserImage, selectUserKind, setUserImage } from '@/features/auth/store/authSlice';
 import type { UserKind } from '@/features/auth/rbac';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Bell, Building2, ChevronDown, LogOut, Menu, UserRound, UsersRound } from 'lucide-react';
 import Image from 'next/image';
@@ -60,7 +61,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   const unreadCount = useAppSelector((state) => state.notifications.unreadCount);
 
   // Organization Settings & Team Management are admin-only surfaces.
-  const canManageOrganization = userKind === 'bank_admin';
+  const canManageOrganization = useCan('A2C Participating Bank', 'write');
 
   const config = (userKind && ROLE_CONFIG[userKind]) || FALLBACK_CONFIG;
 

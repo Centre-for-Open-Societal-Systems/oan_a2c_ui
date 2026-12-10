@@ -1,6 +1,7 @@
 'use client';
 
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { blockPasteProps } from '@/lib/blockPaste';
 import { setInitialPassword } from '@/features/auth/api/authApi';
 import { strongPasswordSchema } from '@/lib/api/api.schemas';
 import { logger } from '@/lib/logger';
@@ -158,6 +159,7 @@ export function SetInitialPasswordForm({
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                {...blockPasteProps}
                 placeholder="••••••••"
                 autoComplete="new-password"
                 required

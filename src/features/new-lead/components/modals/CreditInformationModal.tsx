@@ -12,18 +12,60 @@ import { NumericInput } from '@/components/ui/NumericInput';
 import { formatAmount, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
 import { creditInfoSchema, type CreditInfoFormData } from '../../schemas/credit.schema';
 
+/** The saved entry an edit starts from. */
+export interface CreditInfoInitialValues {
+  productId?: string;
+  loanType: string;
+  amount: string;
+  purpose: string;
+}
+
 interface CreditInformationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: CreditInfoFormData & { productId?: string }) => Promise<void>;
+  /** When set, the modal edits this entry instead of adding a new one. */
+  initial?: CreditInfoInitialValues;
 }
 
-export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInformationModalProps) {
+const FALLBACK_SUBMIT_ERROR = 'Failed to add credit information';
+
+/**
+ * Pull the backend's message (and per-field details) out of whatever the submit
+ * rejected with. The thunk rejects with the flat envelope `{ message, details }`
+ * (e.g. "This bank is not active, so its loan products cannot be selected."),
+ * a bare string for non-API failures, or, in an older shape, `{ message: { message } }`.
+ */
+export function readSubmitError(err: unknown): { message: string; details?: Record<string, string> } {
+  if (typeof err === 'string' && err) return { message: err };
+  if (err && typeof err === 'object') {
+    const { message, details } = err as { message?: unknown; details?: unknown };
+    const nested =
+      message && typeof message === 'object' ? (message as { message?: unknown; details?: unknown }) : undefined;
+    const text = typeof message === 'string' ? message : nested?.message;
+    const rawDetails = details ?? nested?.details;
+    const fieldErrors =
+      rawDetails && typeof rawDetails === 'object'
+        ? (Object.fromEntries(
+            Object.entries(rawDetails).filter(([, v]) => typeof v === 'string'),
+          ) as Record<string, string>)
+        : undefined;
+    return {
+      message: typeof text === 'string' && text ? text : FALLBACK_SUBMIT_ERROR,
+      ...(fieldErrors && Object.keys(fieldErrors).length ? { details: fieldErrors } : {}),
+    };
+  }
+  return { message: FALLBACK_SUBMIT_ERROR };
+}
+
+export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: CreditInformationModalProps) {
   const [products, setProducts] = useState<FarmerLoanProduct[]>([]);
 
-  const [loanType, setLoanType] = useState('');
-  const [loanAmount, setLoanAmount] = useState('');
-  const [purposeMessage, setPurposeMessage] = useState('');
+  // null = the field is untouched, so it shows the saved value when editing
+  // (the product label can only be worked out once the catalog has loaded).
+  const [typedLoanType, setLoanType] = useState<string | null>(null);
+  const [typedLoanAmount, setLoanAmount] = useState<string | null>(null);
+  const [typedPurposeMessage, setPurposeMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,9 +84,9 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInfo
       // via the early return below), so its form state must be reset here on
       // reopen rather than relying on unmount/remount to clear stale values.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLoanType('');
-      setLoanAmount('');
-      setPurposeMessage('');
+      setLoanType(null);
+      setLoanAmount(null);
+      setPurposeMessage(null);
       setError(null);
       setFieldErrors({});
       setIsSubmitting(false);
@@ -65,6 +107,14 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInfo
     (nameCounts.get(p.product_name) ?? 0) > 1
       ? `${p.product_name} — ${p.bank_name || p.bank}`
       : p.product_name;
+
+  // An edit starts from the saved product; one that is no longer in the catalog
+  // (e.g. withdrawn) keeps its loan type as the label and is sent as such.
+  const initialProduct = initial?.productId ? products.find((p) => p.name === initial.productId) : undefined;
+  const initialLoanType = initial ? (initialProduct ? optionLabel(initialProduct) : initial.loanType) : '';
+  const loanType = typedLoanType ?? initialLoanType;
+  const loanAmount = typedLoanAmount ?? initial?.amount ?? '';
+  const purposeMessage = typedPurposeMessage ?? initial?.purpose ?? '';
 
   const handleSubmit = async () => {
     // 1. Run local Zod schema validation
@@ -95,13 +145,9 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInfo
       await onSubmit(payload);
     } catch (err) {
       setIsSubmitting(false);
-      const structuredMessage = (err as { message?: { message?: string; details?: Record<string, string> } })?.message;
-      const serverMessage = structuredMessage?.message || (typeof err === 'string' ? err : 'Failed to add credit information');
-      setError(serverMessage);
-
-      if (structuredMessage?.details) {
-        setFieldErrors(structuredMessage.details);
-      }
+      const { message, details } = readSubmitError(err);
+      setError(message);
+      setFieldErrors(details ?? {});
     }
   };
 
@@ -140,7 +186,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit }: CreditInfo
           {/* Header */}
           <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-[#E5E7EB]">
             <h2 className="font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-[#0A0A0A]">
-              Credit Information
+              {initial ? 'Edit Credit Information' : 'Credit Information'}
             </h2>
             <button
               onClick={onClose}

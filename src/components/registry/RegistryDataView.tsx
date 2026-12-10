@@ -1,9 +1,26 @@
 'use client';
 
+import { formatDateTime } from '@/lib/format/dateTime';
 import { maskSensitiveId } from '@/lib/utils';
 import type { RegistryView, RegistryViewTable } from '@/types/registry-view';
 import { Database, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
+
+const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function formatRegistryValue(value: string): string {
+  if (ISO_DATETIME_RE.test(value)) return formatDateTime(value);
+  const dateMatch = ISO_DATE_RE.exec(value);
+  if (dateMatch) {
+    const [, y, m, d] = dateMatch;
+    const parsed = new Date(Number(y), Number(m) - 1, Number(d));
+    if (!isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+  }
+  return value;
+}
 
 type RegistryDataViewProps = {
   view: RegistryView | null | undefined;
@@ -23,7 +40,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
   if (registries.length === 0) return null;
 
   const shown = (id: string, value: string, sensitive: boolean) =>
-    sensitive && !revealed[id] ? maskSensitiveId(value) : value;
+    sensitive && !revealed[id] ? maskSensitiveId(value) : formatRegistryValue(value);
 
   const body = (
     <div className="space-y-8">
