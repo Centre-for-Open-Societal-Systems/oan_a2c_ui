@@ -12,7 +12,10 @@ import { ConsentManagementSection } from './ConsentManagementSection';
 
 vi.mock('next/navigation', () => ({ useParams: () => ({}) }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 function renderSection(user: User) {
   const store = configureStore({
@@ -65,9 +68,9 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
 
     renderSection({ ...FARMER, faydaId: '1234567890' });
 
-    expect(await screen.findByText('Consent Selection')).toBeInTheDocument();
+    expect(await screen.findByText('First Name')).toBeInTheDocument();
+    expect(screen.getByText('Consent Selection')).toBeInTheDocument();
     expect(screen.getByText('Signed Consent Form PDF')).toBeInTheDocument();
-    expect(screen.getByText('First Name')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
 
@@ -84,14 +87,56 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     });
   });
 
-  it('keeps the PDF upload visible even when consent metadata fails to load', async () => {
-    vi.spyOn(consentService, 'get_consent_reasons').mockRejectedValue(new Error('network error'));
-    vi.spyOn(consentService, 'get_consent_allowed_fields').mockRejectedValue(new Error('network error'));
+  it('keeps the PDF upload visible, disables submit, and retries when consent metadata fails to load', async () => {
+    const reasonsSpy = vi
+      .spyOn(consentService, 'get_consent_reasons')
+      .mockRejectedValueOnce(new Error('network error'))
+      .mockResolvedValueOnce([{ id: 1, name: 'LOAN_ASSESSMENT', description: 'Loan assessment' }]);
+    const fieldsSpy = vi
+      .spyOn(consentService, 'get_consent_allowed_fields')
+      .mockRejectedValueOnce(new Error('network error'))
+      .mockResolvedValueOnce([{ id: 1, name: 'First Name', code: 'first_name' }]);
 
     renderSection({ ...FARMER, faydaId: '1234567890' });
 
     expect(await screen.findByText(/could not load consent options/i)).toBeInTheDocument();
     expect(screen.getByText('Signed Consent Form PDF')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit & request otp/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+
+    expect(await screen.findByText('First Name')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit & request otp/i })).toBeEnabled();
+    expect(reasonsSpy).toHaveBeenCalledTimes(2);
+    expect(fieldsSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('locks required identity fields so they cannot be unchecked', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([
+      { id: 1, name: 'loan_origination', description: 'Loan origination' },
+    ]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([
+      { id: 1, name: 'FARMER_REGISTRY.farmer_personal_details', data_controller: 'farmer-reg' },
+      { id: 2, name: 'CROPSOWN_REGISTRY.crop_sown_details', data_controller: 'crop-reg' },
+    ]);
+
+    renderSection({ ...FARMER, faydaId: '1234567890' });
+
+    const personalCheckbox = (await screen.findByRole('checkbox', {
+      name: /farmer personal details/i,
+    })) as HTMLInputElement;
+    const cropCheckbox = screen.getByRole('checkbox', {
+      name: /crop sown details/i,
+    }) as HTMLInputElement;
+
+    expect(personalCheckbox).toBeDisabled();
+    expect(personalCheckbox).toBeChecked();
+    expect(cropCheckbox).toBeEnabled();
+    expect(cropCheckbox).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: /deselect all/i }));
+    expect(personalCheckbox).toBeChecked();
+    expect(cropCheckbox).not.toBeChecked();
   });
 
   it('clears attached PDF evidence when farmerId changes', async () => {

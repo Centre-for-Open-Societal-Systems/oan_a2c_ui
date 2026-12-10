@@ -54,6 +54,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [maskedPhone, setMaskedPhone] = useState<string>('');
   const [evidenceState, setEvidenceState] = useState<{ farmerId: string; file: ConsentEvidence } | undefined>();
   const [consentOptions, setConsentOptions] = useState<ConsentRequestOptionsPayload>({});
+  const [isOptionsReady, setIsOptionsReady] = useState(false);
 
   const activeEvidence =
     !isOtpVerified && evidenceState?.farmerId === farmerId ? evidenceState.file : undefined;
@@ -257,11 +258,12 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   evidence={activeEvidence}
                   onEvidenceChange={handleEvidenceChange}
                   onSelectionChange={setConsentOptions}
+                  onMetadataStatusChange={({ isReady }) => setIsOptionsReady(isReady)}
                 />
                 <button
                   type="button"
                   onClick={handleSendOtp}
-                  disabled={isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
+                  disabled={!isOptionsReady || isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
                   className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
                 >
                   <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>

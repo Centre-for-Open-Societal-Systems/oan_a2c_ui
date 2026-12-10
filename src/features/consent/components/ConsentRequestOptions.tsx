@@ -22,6 +22,23 @@ interface ConsentRequestOptionsProps {
   evidence?: ConsentEvidence | undefined;
   onEvidenceChange: (evidence: ConsentEvidence | undefined) => void;
   onSelectionChange?: (selection: ConsentRequestOptionsPayload) => void;
+  onMetadataStatusChange?: (status: { isReady: boolean }) => void;
+}
+
+const REQUIRED_IDENTITY_SCOPE_PATTERNS = [
+  'personal_details',
+  'given_name',
+  'first_name',
+  'uin',
+  'fayda',
+  'national_id',
+];
+
+function isRequiredIdentityField(field: AllowedDataField): boolean {
+  const scope = (field.name.includes('.') ? field.name.split('.').slice(1).join('.') : field.name)
+    .trim()
+    .toLowerCase();
+  return REQUIRED_IDENTITY_SCOPE_PATTERNS.some((pattern) => scope.includes(pattern));
 }
 
 const VALIDITY_PRESETS = [
@@ -51,11 +68,13 @@ export function ConsentRequestOptions({
   evidence,
   onEvidenceChange,
   onSelectionChange,
+  onMetadataStatusChange,
 }: ConsentRequestOptionsProps) {
   const [consentReasons, setConsentReasons] = useState<ConsentReason[]>([]);
   const [allowedFieldsList, setAllowedFieldsList] = useState<AllowedDataField[]>([]);
   const [isLoadingMetadata, setIsLoadingMetadata] = useState<boolean>(true);
   const [metadataError, setMetadataError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
 
   const [consentType, setConsentType] = useState<'specific' | 'baseline'>('specific');
   const [selectedReasonId, setSelectedReasonId] = useState<number | undefined>(undefined);
@@ -71,12 +90,22 @@ export function ConsentRequestOptions({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
 
+  const onMetadataStatusChangeRef = useRef(onMetadataStatusChange);
+  useEffect(() => {
+    onMetadataStatusChangeRef.current = onMetadataStatusChange;
+  });
+
+  useEffect(() => {
+    onMetadataStatusChangeRef.current?.({ isReady: !isLoadingMetadata && !metadataError });
+  }, [isLoadingMetadata, metadataError]);
+
   useEffect(() => {
     let active = true;
     const fetchMetadata = async () => {
       try {
         setIsLoadingMetadata(true);
         setMetadataError(null);
+        onMetadataStatusChangeRef.current?.({ isReady: false });
         const [reasons, fields] = await Promise.all([
           consentService.get_consent_reasons(),
           consentService.get_consent_allowed_fields(),
@@ -104,9 +133,11 @@ export function ConsentRequestOptions({
           allowed_data_field_ids:
             initialVisibleFields.length === 0 ? undefined : initialVisibleFields.map((f) => f.id),
         });
+        onMetadataStatusChangeRef.current?.({ isReady: true });
       } catch {
         if (active) {
           setMetadataError('Could not load consent options.');
+          onMetadataStatusChangeRef.current?.({ isReady: false });
         }
       } finally {
         if (active) {
@@ -118,7 +149,7 @@ export function ConsentRequestOptions({
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryNonce]);
 
   const displayedFile = evidence ? consentFile : null;
 
@@ -215,6 +246,8 @@ export function ConsentRequestOptions({
 
   const handleToggleField = (fieldId: number) => {
     if (consentType === 'baseline') return;
+    const field = visibleFields.find((f) => f.id === fieldId);
+    if (field && isRequiredIdentityField(field)) return;
     setSelectedFieldIds((prev) =>
       prev.includes(fieldId) ? prev.filter((id) => id !== fieldId) : [...prev, fieldId],
     );
@@ -223,8 +256,9 @@ export function ConsentRequestOptions({
   const handleToggleAllFields = () => {
     if (consentType === 'baseline') return;
     const allIds = visibleFields.map((f) => f.id);
+    const requiredIds = visibleFields.filter(isRequiredIdentityField).map((f) => f.id);
     const allSelected = allIds.length > 0 && allIds.every((id) => selectedFieldIds.includes(id));
-    setSelectedFieldIds(allSelected ? [] : allIds);
+    setSelectedFieldIds(allSelected ? requiredIds : allIds);
   };
 
   const handleReasonChange = (reasonId: number) => {
@@ -267,9 +301,16 @@ export function ConsentRequestOptions({
               <span>Loading consent reasons and registry fields...</span>
             </div>
           ) : metadataError ? (
-            <p className="text-xs text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
-              {metadataError} You can still proceed to request the OTP.
-            </p>
+            <div className="flex items-center justify-between gap-3 text-xs text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
+              <span>{metadataError}</span>
+              <button
+                type="button"
+                onClick={() => setRetryNonce((n) => n + 1)}
+                className="font-semibold text-[#16A34A] hover:underline shrink-0"
+              >
+                Retry
+              </button>
+            </div>
           ) : (
             <>
               <div className="flex flex-col gap-1.5">
@@ -439,23 +480,30 @@ export function ConsentRequestOptions({
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
                       {group.fields.map(({ field, label }) => {
-                        const checked = displayedFieldIds.includes(field.id);
+                        const required = isRequiredIdentityField(field);
+                        const checked = required || displayedFieldIds.includes(field.id);
+                        const disabled = isFieldDisabled || required;
                         return (
                           <label
                             key={field.id}
                             className={`flex items-center gap-2 p-1.5 rounded text-[12.5px] font-medium text-[#374151] ${
-                              isFieldDisabled ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer hover:bg-white'
+                              disabled ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer hover:bg-white'
                             }`}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
-                              disabled={isFieldDisabled}
+                              disabled={disabled}
                               onChange={() => handleToggleField(field.id)}
                               className="rounded border-gray-300 text-[#16A34A] focus:ring-[#16A34A]"
                             />
                             <span className="min-w-0 break-words" title={field.name}>
                               {label}
+                              {required && (
+                                <span className="ml-1 text-[10px] font-semibold text-[#6B7280]">
+                                  (Required)
+                                </span>
+                              )}
                             </span>
                           </label>
                         );
