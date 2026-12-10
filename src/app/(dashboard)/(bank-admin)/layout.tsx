@@ -60,7 +60,7 @@ export default function BankAdminLayout({ children }: { children: React.ReactNod
         items: [
           { path: '/dashboard', activePaths: ['/dashboard'], label: 'Dashboard', icon: LayoutDashboard },
           { path: '/loan-products', activePaths: ['/loan-products'], label: 'Loan Products', icon: Package },
-          { path: '/application-lists', activePaths: ['/application-lists'], label: 'Applications Lists', icon: FileText },
+          { path: '/application-lists', activePaths: ['/application-lists'], label: 'Application List', icon: FileText },
           {
             path: '/product-approvals',
             activePaths: ['/product-approvals'],
