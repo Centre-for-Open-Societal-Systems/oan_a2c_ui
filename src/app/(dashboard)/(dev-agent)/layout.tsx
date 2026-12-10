@@ -28,7 +28,7 @@ const navigationSections: NavSection[] = [
       {
         path: '/dev-application-lists',
         activePaths: ['/dev-application-lists'],
-        label: 'Application Lists',
+        label: 'Application List',
         icon: FileText,
       },
     ],

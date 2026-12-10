@@ -25,7 +25,7 @@ const navigationSections: NavSection[] = [
       {
         path: '/agent-application-lists',
         activePaths: ['/agent-application-lists'],
-        label: 'Applications Lists',
+        label: 'Application List',
         icon: FileText,
       },
       // No Discover Loans here. The catalog endpoints behind that page
