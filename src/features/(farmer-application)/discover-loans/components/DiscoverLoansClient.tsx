@@ -5,16 +5,34 @@ import CatalogCard from '@/components/loan-catalog/CatalogCard';
 import type { CatalogProduct } from '@/types/loan-catalog';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { getCatalog, removeBookmark, saveBookmark } from '../../api/farmerApi';
 
 export type DiscoverLoansPortal = 'farmer' | 'development-agent';
 
-export function applyHrefFor(portal: DiscoverLoansPortal, product: CatalogProduct): string {
-  return portal === 'development-agent' ? '/leads' : `/discover-loans/apply/${product.name}`;
+export function applyHrefFor(
+  portal: DiscoverLoansPortal,
+  product: CatalogProduct,
+  context?: { leadId?: string | null; creditInfoId?: string | null }
+): string {
+  if (portal !== 'development-agent') {
+    return `/discover-loans/apply/${product.name}`;
+  }
+  if (!context?.leadId) {
+    return '/leads';
+  }
+  const params = new URLSearchParams({ leadId: context.leadId });
+  if (context.creditInfoId) {
+    params.set('creditInfoId', context.creditInfoId);
+  }
+  return `/loan-discovery/apply/${product.name}?${params.toString()}`;
 }
 
 export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: DiscoverLoansPortal }) {
+  const searchParams = useSearchParams();
+  const leadId = searchParams?.get('leadId') ?? null;
+  const creditInfoId = searchParams?.get('creditInfoId') ?? null;
   // Rethrows: the card renders the new state optimistically and needs to know
   // when the write failed so it can put the bookmark back rather than keep
   // showing a save that never happened.
@@ -30,22 +48,27 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
   );
 
   const renderCard = useCallback(
-    (product: CatalogProduct, controls: CatalogCardControls) => (
-      <CatalogCard
-        key={product.name}
-        product={product}
-        {...(controls.onBookmarkToggle ? { onBookmarkToggle: controls.onBookmarkToggle } : {})}
-        actions={
-          <Link
-            href={applyHrefFor(portal, product)}
-            className="w-full bg-[#16A34A] hover:bg-green-700 !text-white font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
-          >
-            Apply Now <ArrowRight className="w-4 h-4" />
-          </Link>
-        }
-      />
-    ),
-    [portal]
+    (product: CatalogProduct, controls: CatalogCardControls) => {
+      const showApply = portal !== 'development-agent' || !!leadId;
+      return (
+        <CatalogCard
+          key={product.name}
+          product={product}
+          {...(controls.onBookmarkToggle ? { onBookmarkToggle: controls.onBookmarkToggle } : {})}
+          actions={
+            showApply ? (
+              <Link
+                href={applyHrefFor(portal, product, { leadId, creditInfoId })}
+                className="w-full bg-[#16A34A] hover:bg-green-700 !text-white font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
+              >
+                Apply Now <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : null
+          }
+        />
+      );
+    },
+    [portal, leadId, creditInfoId]
   );
 
   return (
