@@ -3,9 +3,10 @@ import type { User } from '@/features/auth/types/auth.types';
 import { farmerReducer } from '@/features/new-lead/store/farmerSlice';
 import { newLeadReducer } from '@/features/new-lead/store/newLeadSlice';
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { consentService } from '../api/consent.service';
 import { consentReducer } from '../store/consentSlice';
 import { ConsentManagementSection } from './ConsentManagementSection';
 
@@ -47,5 +48,35 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     const field = screen.getByLabelText(/your fayda id/i);
     expect(field).toHaveValue('');
     expect(field).not.toHaveAttribute('readonly');
+  });
+
+  it('shows consent selection & PDF upload in Step 1 and opens the OTP modal on submit', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([
+      { id: 1, name: 'LOAN_ASSESSMENT', description: 'Loan assessment' },
+    ]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([
+      { id: 1, name: 'First Name', code: 'first_name' },
+    ]);
+    vi.spyOn(consentService, 'createConsentRequest').mockResolvedValue({
+      consent_request: 'REQ-100',
+      transaction_id: 'TXN-100',
+      masked_phone: 'XXXX1234',
+    });
+
+    renderSection({ ...FARMER, faydaId: '1234567890' });
+
+    expect(await screen.findByText('Consent Selection')).toBeInTheDocument();
+    expect(screen.getByText('Signed Consent Form PDF')).toBeInTheDocument();
+    expect(screen.getByText('First Name')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Enter Verification Code')).toBeInTheDocument();
+    });
+    expect(consentService.createConsentRequest).toHaveBeenCalledWith({
+      farmerId: '1234567890',
+      leadId: 'LEAD-1',
+    });
   });
 });

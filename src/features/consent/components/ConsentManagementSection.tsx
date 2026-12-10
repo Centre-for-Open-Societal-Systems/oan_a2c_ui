@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react'
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ConsentEvidence, ConsentRequestOptions } from './ConsentRequestOptions';
 import { createConsentRequestThunk, resendOtpThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -50,6 +51,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
   const [maskedPhone, setMaskedPhone] = useState<string>('');
+  const [evidence, setEvidence] = useState<ConsentEvidence | undefined>();
 
   const isApproved = isFarmer
     ? !!consentDate
@@ -104,6 +106,8 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       setIsOtpModalOpen(true);
     }
   };
+
+  const canRequestConsent = isFarmer ? !!farmerId?.trim() : !!searchedFarmer?.firstName;
 
   const displayFaydaId = farmerId || farmerDetails?.faydaId || '***********';
 
@@ -228,13 +232,20 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
               </div>
             )}
+            {canRequestConsent && (
+              <ConsentRequestOptions
+                isFarmer={isFarmer}
+                evidence={evidence}
+                onEvidenceChange={setEvidence}
+              />
+            )}
             <button
               type="button"
               onClick={handleSendOtp}
-              disabled={(isFarmer ? !farmerId?.trim() : !searchedFarmer?.firstName) || isLoadingConsent || isSearchingFarmer}
+              disabled={!canRequestConsent || isLoadingConsent || isSearchingFarmer}
               className="w-full h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
             >
-              <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Request Consent (Send OTP)'}</span>
+              <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>
 
             </button>
             {(consentError || searchError) && (
@@ -258,6 +269,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         onResend={resendOtp}
         leadId={leadId}
         audience={audience}
+        evidence={evidence}
       />
 
       <ConsentDetailsModal

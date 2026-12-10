@@ -1,0 +1,387 @@
+import { SelectField } from '@/components/ui/SelectField';
+// eslint-disable-next-line boundaries/dependencies -- reuses the shared magic-header PDF validator rather than duplicating a weaker check here
+import { PdfValidationError, validateAndEncodePdf } from '@/features/seller/utils/pdf-validation';
+import { toast } from '@/lib/toast';
+import { Calendar, Eye, FileText, Folder, Loader2, Sparkles, Upload, X } from 'lucide-react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { AllowedDataField, ConsentReason, consentService } from '../api/consent.service';
+import { groupScopeFields } from '../utils/groupScopeFields';
+
+export interface ConsentEvidence {
+  filename: string;
+  content_base64: string;
+}
+
+interface ConsentRequestOptionsProps {
+  isFarmer: boolean;
+  evidence?: ConsentEvidence | undefined;
+  onEvidenceChange: (evidence: ConsentEvidence | undefined) => void;
+}
+
+const VALIDITY_PRESETS = [
+  { label: '1 Month', value: 1 },
+  { label: '3 Months', value: 3 },
+  { label: '6 Months', value: 6 },
+  { label: '1 Year', value: 12 },
+];
+
+/**
+ * Step 1 consent selection showcase (purpose, type, data scopes, validity) and
+ * optional signed consent PDF upload shown before the OTP is requested.
+ */
+export function ConsentRequestOptions({
+  isFarmer,
+  evidence,
+  onEvidenceChange,
+}: ConsentRequestOptionsProps) {
+  const [consentReasons, setConsentReasons] = useState<ConsentReason[]>([]);
+  const [allowedFieldsList, setAllowedFieldsList] = useState<AllowedDataField[]>([]);
+  const [isLoadingMetadata, setIsLoadingMetadata] = useState<boolean>(true);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
+
+  const [consentType, setConsentType] = useState<'specific' | 'baseline'>('specific');
+  const [selectedReasonId, setSelectedReasonId] = useState<number | undefined>(undefined);
+  const [selectedDuration, setSelectedDuration] = useState<number>(12);
+  const [selectedFieldIds, setSelectedFieldIds] = useState<number[]>([]);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [consentFile, setConsentFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const fetchMetadata = async () => {
+      try {
+        setIsLoadingMetadata(true);
+        setMetadataError(null);
+        const [reasons, fields] = await Promise.all([
+          consentService.get_consent_reasons(),
+          consentService.get_consent_allowed_fields(),
+        ]);
+        if (!active) return;
+        setConsentReasons(reasons);
+        setAllowedFieldsList(fields);
+        if (reasons[0]) setSelectedReasonId(reasons[0].id);
+        if (fields.length > 0) setSelectedFieldIds(fields.map((f) => f.id));
+      } catch {
+        if (active) {
+          setMetadataError('Could not load consent options.');
+        }
+      } finally {
+        if (active) {
+          setIsLoadingMetadata(false);
+        }
+      }
+    };
+    fetchMetadata();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (consentFile) {
+      const url = URL.createObjectURL(consentFile);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreviewUrl(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    setPreviewUrl(null);
+  }, [consentFile]);
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const { filename, filedata } = await validateAndEncodePdf(file);
+      setConsentFile(file);
+      setFileError(null);
+      onEvidenceChange({ filename, content_base64: filedata });
+    } catch (err) {
+      const errorMsg =
+        err instanceof PdfValidationError ? err.message : 'Failed to validate the selected PDF file.';
+      setFileError(errorMsg);
+      toast.error(errorMsg);
+      setConsentFile(null);
+      onEvidenceChange(undefined);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveConsentFile = () => {
+    setConsentFile(null);
+    setFileError(null);
+    onEvidenceChange(undefined);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleToggleField = (fieldId: number) => {
+    if (consentType === 'baseline') return;
+    setSelectedFieldIds((prev) =>
+      prev.includes(fieldId) ? prev.filter((id) => id !== fieldId) : [...prev, fieldId],
+    );
+  };
+
+  const handleToggleAllFields = () => {
+    if (consentType === 'baseline') return;
+    const allIds = allowedFieldsList.map((f) => f.id);
+    const allSelected = allIds.length > 0 && allIds.every((id) => selectedFieldIds.includes(id));
+    setSelectedFieldIds(allSelected ? [] : allIds);
+  };
+
+  const isFieldDisabled = consentType === 'baseline';
+  const displayedFieldIds = isFieldDisabled ? allowedFieldsList.map((f) => f.id) : selectedFieldIds;
+  const areAllFieldsSelected =
+    allowedFieldsList.length > 0 && allowedFieldsList.every((f) => displayedFieldIds.includes(f.id));
+  const scopeGroups = groupScopeFields(allowedFieldsList);
+
+  return (
+    <div className="flex flex-col gap-4 w-full pt-2 border-t border-[#E5E7EB]">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-[14px] font-semibold text-[#111827]">Consent Selection</h3>
+        <p className="text-[12.5px] text-[#6B7280]">
+          {isFarmer
+            ? 'Review the data scopes and validity before requesting an OTP.'
+            : 'Review the consent scope and optionally attach the signed consent PDF before sending the OTP.'}
+        </p>
+      </div>
+
+      {isLoadingMetadata ? (
+        <div className="flex items-center gap-2 py-4 text-sm text-[#4B5563]">
+          <Loader2 className="animate-spin text-[#16A34A]" size={18} />
+          <span>Loading consent reasons and registry fields...</span>
+        </div>
+      ) : metadataError ? (
+        <p className="text-xs text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
+          {metadataError} You can still proceed to request the OTP.
+        </p>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full">
+            {/* Left Column: Reason & Consent Type */}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5">
+                  <Sparkles size={14} className="text-[#16A34A]" />
+                  Consent Reason / Purpose
+                </label>
+                <div className="relative z-40">
+                  <SelectField
+                    options={consentReasons.map((r) => ({
+                      label: r.name + (r.description && r.description !== r.name ? ` — ${r.description}` : ''),
+                      value: String(r.id),
+                    }))}
+                    value={selectedReasonId ? String(selectedReasonId) : ''}
+                    onChange={(val) => setSelectedReasonId(Number(val))}
+                    placeholder="Select a reason..."
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[13.5px] font-semibold text-[#374151]">Consent Type</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setConsentType('specific')}
+                    className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-all ${
+                      consentType === 'specific'
+                        ? 'border-[#16A34A] bg-[#F0FDFA] ring-1 ring-[#16A34A]'
+                        : 'border-[#E5E7EB] bg-white hover:bg-gray-50'
+                    }`}
+                  >
+                    <span className="font-semibold text-[13px] text-[#111827]">Specific Consent</span>
+                    <span className="text-[11px] text-[#6B7280] mt-0.5 leading-4">
+                      Share selected registry fields only.
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setConsentType('baseline')}
+                    className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-all ${
+                      consentType === 'baseline'
+                        ? 'border-[#16A34A] bg-[#F0FDFA] ring-1 ring-[#16A34A]'
+                        : 'border-[#E5E7EB] bg-white hover:bg-gray-50'
+                    }`}
+                  >
+                    <span className="font-semibold text-[13px] text-[#111827]">Baseline</span>
+                    <span className="text-[11px] text-[#6B7280] mt-0.5 leading-4">
+                      Share all demographic data.
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Optional Signed Consent Form PDF */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="consent-form-upload"
+                className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5"
+              >
+                <Upload size={14} className="text-[#6B7280]" />
+                Signed Consent Form PDF{' '}
+                <span className="text-[12px] font-normal text-[#6B7280]">(optional)</span>
+              </label>
+              <div className="flex-1 flex flex-col justify-center p-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg">
+                {consentFile || evidence ? (
+                  <div className="flex items-center justify-between bg-white border border-[#E5E7EB] rounded-md p-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex justify-center items-center w-8 h-8 bg-[#FEF2F2] rounded-md shrink-0">
+                        <FileText size={15} className="text-[#DC2626]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-xs sm:text-sm text-[#111827] truncate max-w-[170px] sm:max-w-[200px]">
+                          {consentFile?.name || evidence?.filename}
+                        </p>
+                        {consentFile && (
+                          <p className="text-[11px] text-[#6B7280]">
+                            {(consentFile.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {previewUrl && (
+                        <a
+                          href={previewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center p-1.5 border border-[#E5E7EB] rounded-md hover:bg-gray-50 text-gray-600"
+                        >
+                          <Eye size={14} />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleRemoveConsentFile}
+                        aria-label="Remove signed consent PDF"
+                        className="flex items-center justify-center p-1.5 border border-red-200 text-red-600 rounded-md hover:bg-red-50"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => fileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
+                    className="flex flex-col items-center justify-center p-3 border border-dashed border-[#D1D5DB] hover:border-[#16A34A] rounded-lg bg-white hover:bg-gray-50 transition-all cursor-pointer min-h-[100px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"
+                  >
+                    <div className="flex justify-center items-center w-9 h-9 bg-gray-50 rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-1.5">
+                      <Folder size={16} className="text-[#9CA3AF] fill-current" />
+                    </div>
+                    <span className="font-medium text-xs text-center text-[#111827]">
+                      Click to upload signed consent PDF
+                    </span>
+                    <input
+                      id="consent-form-upload"
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      accept=".pdf,application/pdf"
+                      className="hidden"
+                    />
+                  </div>
+                )}
+              </div>
+              {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+            </div>
+          </div>
+
+          {/* Allowed Data Fields */}
+          {scopeGroups.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[13.5px] font-semibold text-[#374151]">
+                  Permitted Registry Data
+                </span>
+                {!isFieldDisabled && (
+                  <button
+                    type="button"
+                    onClick={handleToggleAllFields}
+                    className="text-xs font-semibold text-[#16A34A] hover:underline"
+                  >
+                    {areAllFieldsSelected ? 'Deselect All' : 'Select All'}
+                  </button>
+                )}
+              </div>
+              <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-3.5 space-y-3">
+                {scopeGroups.map((group) => (
+                  <div key={group.key} className="space-y-1.5">
+                    <h4 className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wide">
+                      {group.title}
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                      {group.fields.map(({ field, label }) => {
+                        const checked = displayedFieldIds.includes(field.id);
+                        return (
+                          <label
+                            key={field.id}
+                            className={`flex items-center gap-2 p-1.5 rounded text-[12.5px] font-medium text-[#374151] ${
+                              isFieldDisabled ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer hover:bg-white'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={isFieldDisabled}
+                              onChange={() => handleToggleField(field.id)}
+                              className="rounded border-gray-300 text-[#16A34A] focus:ring-[#16A34A]"
+                            />
+                            <span className="truncate" title={field.name}>
+                              {label}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Consent Validity Duration */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5">
+              <Calendar size={14} className="text-[#6B7280]" />
+              Consent Validity Duration
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {VALIDITY_PRESETS.map((preset) => {
+                const isActive = selectedDuration === preset.value;
+                return (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => setSelectedDuration(preset.value)}
+                    className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md border transition-all flex items-center justify-center ${
+                      isActive
+                        ? 'border-[#16A34A] bg-[#F0FDFA] text-[#15803D] ring-1 ring-[#16A34A]'
+                        : 'border-[#D1D5DB] bg-white text-[#374151] hover:bg-gray-50'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

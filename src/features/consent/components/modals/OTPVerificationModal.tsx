@@ -4,7 +4,7 @@ import { Check, ShieldCheck, X } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { validateAndEncodePdf } from '@/features/seller/utils/pdf-validation';
+import type { ConsentEvidence } from '../ConsentRequestOptions';
 // Imported from the slice directly, not the feature barrel: the barrel now also
 // exports the consent sections, and one of those renders this modal — going
 // through it would close an import cycle for no benefit.
@@ -27,9 +27,10 @@ interface OTPVerificationModalProps {
    */
   leadId?: string | undefined;
   audience?: ConsentAudience | undefined;
+  evidence?: ConsentEvidence | undefined;
 }
 
-export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, maskedPhone, onResend, leadId: leadIdProp, audience = 'agent' }: OTPVerificationModalProps) {
+export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, maskedPhone, onResend, leadId: leadIdProp, audience = 'agent', evidence }: OTPVerificationModalProps) {
   const dispatch = useAppDispatch();
   const { isVerifyingOtp } = useAppSelector(selectConsentState);
   const params = useParams();
@@ -37,7 +38,6 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
 
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [error, setError] = useState<string | null>(null);
-  const [evidence, setEvidence] = useState<{ filename: string; content_base64: string } | undefined>();
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const [resendCooldown, setResendCooldown] = useState(RESEND_COOLDOWN_SECONDS);
@@ -217,26 +217,6 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                   />
                 ))}
               </div>
-
-              <label className="flex flex-col gap-1 w-full text-[14px] text-[#374151]">
-                Signed consent form (PDF, optional)
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return setEvidence(undefined);
-                    try {
-                      const { filename, filedata } = await validateAndEncodePdf(file);
-                      setEvidence({ filename, content_base64: filedata });
-                      setError(null);
-                    } catch (err) {
-                      setEvidence(undefined);
-                      setError(err instanceof Error ? err.message : 'Invalid PDF.');
-                    }
-                  }}
-                />
-              </label>
 
               {error && (
                 <p className="text-red-500 text-sm font-medium -mt-2 mb-2">{error}</p>
