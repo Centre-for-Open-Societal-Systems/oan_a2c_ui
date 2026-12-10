@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from '@/lib/toast';
 import TeamManagementTab from './TeamManagementTab';
 
 const { listUsers, inviteTeamMember, bankStatus } = vi.hoisted(() => ({
@@ -69,9 +70,9 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
     fireEvent.change(screen.getByPlaceholderText('john@coopbank.com'), { target: { value: 'abebe@bank.com' } });
   };
 
-  const choose = (id: string, optionName: string) => {
+  const choose = (field: RegExp, optionName: string) => {
     // SelectField commits an option on mousedown, not click.
-    fireEvent.click(document.getElementById(id) as HTMLElement);
+    fireEvent.click(screen.getByRole('combobox', { name: field }));
     fireEvent.mouseDown(screen.getByRole('option', { name: optionName }));
   };
 
@@ -96,8 +97,8 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
   it('rejects an incomplete phone number', async () => {
     await openForm();
     fireEvent.change(screen.getByPlaceholderText('Enter phone number'), { target: { value: '91100' } });
-    choose('invite-gender', 'Female');
-    choose('invite-language', 'Amharic');
+    choose(/^Gender/, 'Female');
+    choose(/^Language/, 'Amharic');
     fireEvent.click(screen.getByRole('button', { name: /Send Invite/ }));
 
     expect(await screen.findByText('Enter a valid phone number.')).toBeInTheDocument();
@@ -107,8 +108,8 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
   it('sends the full phone number, gender and language with the invite', async () => {
     await openForm();
     fireEvent.change(screen.getByPlaceholderText('Enter phone number'), { target: { value: '0911000000' } });
-    choose('invite-gender', 'Female');
-    choose('invite-language', 'Amharic');
+    choose(/^Gender/, 'Female');
+    choose(/^Language/, 'Amharic');
     fireEvent.click(screen.getByRole('button', { name: /Send Invite/ }));
 
     await waitFor(() => expect(inviteTeamMember).toHaveBeenCalledTimes(1));
@@ -119,5 +120,94 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
       gender: 'Female',
       language: 'Amharic',
     });
+  });
+
+  const fillValid = () => {
+    fireEvent.change(screen.getByLabelText(/^Phone Number/), { target: { value: '911000000' } });
+    choose(/^Gender/, 'Female');
+    choose(/^Language/, 'Amharic');
+  };
+  const send = () => fireEvent.click(screen.getByRole('button', { name: /Send Invite/ }));
+
+  it('reports a whitespace-only name and a malformed email, and sends nothing', async () => {
+    await openForm();
+    fillValid();
+    fireEvent.change(screen.getByLabelText(/^Full Name/), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText(/^Email Address/), { target: { value: 'not-an-email' } });
+    send();
+
+    expect(await screen.findByText('Full Name is required')).toBeInTheDocument();
+    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
+    expect(inviteTeamMember).not.toHaveBeenCalled();
+  });
+
+  it('announces the phone error and clears it as soon as the number is edited', async () => {
+    await openForm();
+    send();
+
+    const phone = screen.getByLabelText(/^Phone Number/);
+    expect(screen.getByText('Phone Number is required')).toHaveAttribute('role', 'alert');
+    expect(phone).toHaveAccessibleDescription('Phone Number is required');
+
+    fireEvent.change(phone, { target: { value: '9' } });
+
+    expect(screen.queryByText('Phone Number is required')).not.toBeInTheDocument();
+    expect(phone).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('applies the chosen country code and its digit length', async () => {
+    await openForm();
+    fireEvent.click(screen.getByRole('button', { name: /^Country code/ }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /\+1\b/ }));
+    fireEvent.change(screen.getByLabelText(/^Phone Number/), { target: { value: '2025550123' } });
+    choose(/^Gender/, 'Male');
+    choose(/^Language/, 'English');
+    send();
+
+    await waitFor(() => expect(inviteTeamMember).toHaveBeenCalledTimes(1));
+    expect(inviteTeamMember.mock.calls[0]?.[0]).toMatchObject({ phone_number: '+12025550123' });
+  });
+
+  it('shows the field error the API sends back and keeps the dialog open', async () => {
+    inviteTeamMember.mockRejectedValue(
+      Object.assign(new Error('This phone number is already in use.'), {
+        responseData: { details: { phone_number: 'This phone number is already in use.' } },
+      }),
+    );
+    await openForm();
+    fillValid();
+    send();
+
+    await waitFor(() =>
+      expect(screen.getByLabelText(/^Phone Number/)).toHaveAccessibleDescription(
+        'This phone number is already in use.',
+      ),
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('keeps what was typed when the server fails', async () => {
+    inviteTeamMember.mockRejectedValue(new Error('The server ran into a problem. Please try again shortly.'));
+    await openForm();
+    fillValid();
+    send();
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('The server ran into a problem. Please try again shortly.'),
+    );
+    expect(screen.getByLabelText(/^Phone Number/)).toHaveValue('911000000');
+    expect(screen.getByRole('button', { name: /Send Invite/ })).toBeEnabled();
+  });
+
+  it('starts empty again after a successful invite', async () => {
+    await openForm();
+    fillValid();
+    send();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    fireEvent.click(await screen.findByRole('button', { name: /Invite Member/ }));
+
+    expect(screen.getByLabelText(/^Phone Number/)).toHaveValue('');
+    expect(screen.getByLabelText(/^Full Name/)).toHaveValue('');
   });
 });
