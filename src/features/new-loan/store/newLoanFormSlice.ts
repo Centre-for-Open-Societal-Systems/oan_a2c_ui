@@ -343,6 +343,7 @@ export const newLoanFormSlice = createSlice({
       state.applicationId = action.payload;
     },
     setLeadId: (state, action: PayloadAction<string>) => {
+      if (state.leadId !== action.payload) state.formData = {};
       state.leadId = action.payload;
     },
     setStep: (state, action: PayloadAction<number>) => {
