@@ -449,6 +449,20 @@ export const registerSellerSchema = z.object({
 });
 export type RegisterSellerSchemaPayload = z.infer<typeof registerSellerSchema>;
 
+export const PASSWORDS_DO_NOT_MATCH_ERROR = 'Passwords do not match';
+
+/**
+ * What the create-account form validates: the payload plus the second password
+ * entry. `confirm_password` is form-only — parse the result with
+ * `registerSellerSchema` to drop it before sending.
+ */
+export const registerSellerFormSchema = registerSellerSchema
+  .extend({ confirm_password: z.string() })
+  .refine((form) => form.password === form.confirm_password, {
+    message: PASSWORDS_DO_NOT_MATCH_ERROR,
+    path: ['confirm_password'],
+  });
+
 export const loanStageSchema = z.object({
   // Optional because `get_stages` does not send either: the owning bank is
   // reported once on the enclosing payload, not repeated per stage, and there is
