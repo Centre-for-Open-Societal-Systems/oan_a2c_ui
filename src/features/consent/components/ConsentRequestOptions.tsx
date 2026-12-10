@@ -126,10 +126,22 @@ export function ConsentRequestOptions({
         if (initialVisibleFields.length > 0) {
           setSelectedFieldIds(initialVisibleFields.map((f) => f.id));
         }
+        const initialLimits = initialVisibleFields
+          .map((f) => parseIsoDurationMonths(f.max_validity_duration))
+          .filter((m): m is number => m !== null);
+        const initialMaxMonths = initialLimits.length > 0 ? Math.min(...initialLimits) : null;
+        const initialPresets =
+          initialMaxMonths === null
+            ? VALIDITY_PRESETS
+            : VALIDITY_PRESETS.filter((p) => p.value <= initialMaxMonths);
+        const initialDuration =
+          initialPresets.length === 0 || initialPresets.some((p) => p.value === 12)
+            ? 12
+            : initialPresets[initialPresets.length - 1]!.value;
         onSelectionChangeRef.current?.({
           consent_type: 'specific',
           consent_reason_id: initialReason?.id,
-          validity_months: 12,
+          validity_months: initialDuration,
           allowed_data_field_ids:
             initialVisibleFields.length === 0 ? undefined : initialVisibleFields.map((f) => f.id),
         });
