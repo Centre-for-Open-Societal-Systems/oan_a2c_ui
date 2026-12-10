@@ -1,5 +1,5 @@
 import { setInitialPassword } from '@/features/auth/api/authApi';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SetInitialPasswordForm } from './SetInitialPasswordForm';
 
@@ -36,6 +36,16 @@ function submit() {
 describe('SetInitialPasswordForm', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+  });
+
+  it('does not accept a paste into Confirm New Password (A2C-602)', () => {
+    renderForm();
+    const confirm = screen.getByLabelText('Confirm New Password');
+
+    const paste = createEvent.paste(confirm);
+    fireEvent(confirm, paste);
+
+    expect(paste.defaultPrevented).toBe(true);
   });
 
   it('explains why the screen changed before showing the fields', () => {
