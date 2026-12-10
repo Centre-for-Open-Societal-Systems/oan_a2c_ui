@@ -27,7 +27,7 @@ const profile = {
 
 const renderTab = async () => {
   render(<OrganizationManagementTab />);
-  return screen.findByPlaceholderText('REG-ET-20231042');
+  return screen.findByPlaceholderText('ET20231042');
 };
 
 describe('OrganizationManagementTab registration number', () => {
@@ -77,7 +77,7 @@ describe('OrganizationManagementTab registration number characters (A2C-597)', (
     fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Registration number can contain only letters and digits.'),
+      expect(toast.error).toHaveBeenCalledWith('Tax registration number can contain only letters and digits.'),
     );
     expect(updateBankProfile).not.toHaveBeenCalled();
   });

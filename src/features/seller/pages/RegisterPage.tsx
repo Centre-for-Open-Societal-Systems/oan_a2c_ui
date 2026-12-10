@@ -89,6 +89,7 @@ export default function RegisterPage() {
       ...orgFields,
       ...addressFields,
       ...contactFields,
+      bank_code: orgFields.bank_code.trim(),
       website: addressFields.website || null,
     }));
     if (registerBank.fulfilled.match(result)) {
