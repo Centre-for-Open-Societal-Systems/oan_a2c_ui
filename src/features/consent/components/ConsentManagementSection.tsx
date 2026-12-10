@@ -1,12 +1,12 @@
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectOfficerName, selectUser } from '@/features/auth/store/authSlice';
+import { selectUser } from '@/features/auth/store/authSlice';
 import { logger } from '@/lib/logger';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { searchFarmerConsent, selectConsentState, type ConsentAudience } from '../store/consentSlice';
+import { createConsentRequestThunk, resendOtpThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { searchFarmerThunk, selectFarmerState, setFarmerId } from '@/features/new-lead/store/farmerSlice';
@@ -35,7 +35,6 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const { farmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
   const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
-  const officerName = useAppSelector(selectOfficerName) || 'AgriBank';
   const params = useParams();
   const leadId = leadIdProp || (audience === 'agent' ? (params?.id as string) : undefined);
   const isFarmer = audience === 'farmer';
@@ -65,31 +64,43 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // Highlight as a verification blocker only if a verify attempt failed and consent is not yet approved.
   const isMissingForVerification = verificationBlocked && !isApproved;
 
-  // Dispatches an OTP request and refreshes the masked phone. Returns true on success.
-  const requestOtp = async (): Promise<boolean> => {
+  // Opens a consent request; the Consent Manager sends the farmer an OTP. Returns true on success.
+  const createConsentRequest = async (): Promise<boolean> => {
     if (!farmerId) return false;
     try {
-      const resultAction = await dispatch(searchFarmerConsent({
-        farmerId,
-        partnerName: officerName,
-        leadId
-      }));
-      if (searchFarmerConsent.fulfilled.match(resultAction)) {
-        const payload = resultAction.payload;
-        if (payload?.masked_phone) {
-          setMaskedPhone(payload.masked_phone);
+      const resultAction = await dispatch(createConsentRequestThunk({ farmerId, leadId }));
+      if (createConsentRequestThunk.fulfilled.match(resultAction)) {
+        if (resultAction.payload?.masked_phone) {
+          setMaskedPhone(resultAction.payload.masked_phone);
         }
         return true;
       }
       return false;
     } catch (e) {
-      logger.error('Failed to request OTP', e);
+      logger.error('Failed to create consent request', e);
+      return false;
+    }
+  };
+
+  // A new code for the same consent request, as the Consent Manager's resend-otp does.
+  const resendOtp = async (): Promise<boolean> => {
+    try {
+      const resultAction = await dispatch(resendOtpThunk({ leadId }));
+      if (resendOtpThunk.fulfilled.match(resultAction)) {
+        if (resultAction.payload?.masked_phone) {
+          setMaskedPhone(resultAction.payload.masked_phone);
+        }
+        return true;
+      }
+      return false;
+    } catch (e) {
+      logger.error('Failed to resend OTP', e);
       return false;
     }
   };
 
   const handleSendOtp = async () => {
-    if (await requestOtp()) {
+    if (await createConsentRequest()) {
       setIsOtpModalOpen(true);
     }
   };
@@ -116,7 +127,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         )}
         {!isApproved && isOtpVerifiedReady && !isRedoingConsent && (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-full">
-            <CheckCircle2 size={13} /> OTP Verified • Finalization Pending
+            <CheckCircle2 size={13} /> Consent Approved • Farmer Data Pending
           </span>
         )}
       </div>
@@ -130,7 +141,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
             <div className="w-full bg-[#F9FAFB] border border-[#D1D5DB] rounded-md shadow-sm h-[42px] px-4 flex items-center justify-between">
               <span className="text-[14px] font-medium text-gray-700">{displayFaydaId}</span>
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                <CheckCircle2 size={14} /> {isApproved ? 'Verified' : 'OTP Verified'}
+                <CheckCircle2 size={14} /> {isApproved ? 'Verified' : 'Consent Approved'}
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -152,7 +163,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                       : farmerDetails?.validity_from
                         ? `valid until ${farmerDetails.validity_to || 'expiry'}`
                         : 'verified via registry'
-                    : 'OTP verified. Please complete and submit final consent below.'}
+                    : "Consent approved. Fetch the farmer's registry data below."}
                 </span>
               </div>
             </div>
@@ -223,7 +234,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               disabled={(isFarmer ? !farmerId?.trim() : !searchedFarmer?.firstName) || isLoadingConsent || isSearchingFarmer}
               className="w-full h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
             >
-              <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Send OTP'}</span>
+              <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Request Consent (Send OTP)'}</span>
 
             </button>
             {(consentError || searchError) && (
@@ -244,7 +255,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         }}
         farmerId={farmerId}
         maskedPhone={maskedPhone}
-        onResend={requestOtp}
+        onResend={resendOtp}
         leadId={leadId}
         audience={audience}
       />

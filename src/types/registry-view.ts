@@ -1,5 +1,5 @@
 // The generic view of a farmer's registry data, built by the backend
-// (oan_a2c/api/v1/consent/registry_view.py) from the stored Aggregation Layer record.
+// (oan_a2c/api/v1/consent/registry_view.py) from the stored composite farmer-profile message.
 // Nothing here names a scope or field: whatever the registries returned is listed.
 
 export interface RegistryViewField {
