@@ -437,7 +437,7 @@ const newLeadSlice = createSlice({
         if (payload) {
           if (payload.firstName) state.leadFirstName = payload.firstName;
           if (payload.lastName) state.leadLastName = payload.lastName;
-          if (payload.phoneNumber) state.leadPhoneNumber = payload.phoneNumber;
+          if (payload.phoneNumber && !state.leadPhoneNumber) state.leadPhoneNumber = payload.phoneNumber;
         }
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {

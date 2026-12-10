@@ -132,13 +132,34 @@ export const createAndVerifyLoanApplicationThunk = createAsyncThunk<
   }
 );
 
+function buildHydratedFormData(
+  fullProfile: Awaited<ReturnType<typeof loanService.getFullProfile>>['data'] | null,
+  application?: LoanApplicationSummary
+): Record<string, string> {
+  const amount = fullProfile?.loan_amount ?? application?.loan_amount;
+  const hydratedFormData: Record<string, string> = {};
+  const candidates: Record<string, string | undefined | null> = {
+    firstName: fullProfile?.first_name || application?.first_name,
+    lastName: fullProfile?.last_name || application?.last_name,
+    loanType: fullProfile?.loan_type || application?.loan_type,
+    purpose: fullProfile?.loan_reason,
+    requestedAmount: amount != null ? String(amount) : undefined,
+    mobilePhone: fullProfile?.phone_number || application?.phone_number,
+    region: application?.region,
+  };
+  for (const [key, val] of Object.entries(candidates)) {
+    if (val) hydratedFormData[key] = val;
+  }
+  return hydratedFormData;
+}
+
 export const fetchLoanApplicationAPI = createAsyncThunk<
-  LoanApplicationSummary & { lenderName: string | null },
+  LoanApplicationSummary & { lenderName: string | null; hydratedFormData?: Record<string, string> },
   string,
   { state: RootState }
 >(
   'loanForm/fetchApplication',
-  async (leadId: string, { rejectWithValue }) => {
+  async (leadId: string, { getState, rejectWithValue }) => {
     try {
       const cleanLeadId = normalizeLeadId(leadId);
       const application = await loanService.findApplicationByLeadId(cleanLeadId);
@@ -153,7 +174,21 @@ export const fetchLoanApplicationAPI = createAsyncThunk<
         }
       }
 
-      return { ...application, lenderName };
+      let fullProfile: Awaited<ReturnType<typeof loanService.getFullProfile>>['data'] | null = null;
+      if (application.application_id && !getState().loanForm.formData.purpose) {
+        try {
+          const profileRes = await loanService.getFullProfile(application.application_id);
+          fullProfile = profileRes?.data ?? null;
+        } catch (error) {
+          logger.error('Failed to hydrate loan application profile:', error);
+        }
+      }
+
+      return {
+        ...application,
+        lenderName,
+        hydratedFormData: buildHydratedFormData(fullProfile, application),
+      };
     } catch (err) {
       return rejectWithValue(err instanceof Error ? err.message : 'Failed to fetch application');
     }
@@ -267,12 +302,28 @@ export const uploadDocumentAPI = createAsyncThunk(
   }
 );
 
-export const submitApplicationAPI = createAsyncThunk(
+export const submitApplicationAPI = createAsyncThunk<
+  Awaited<ReturnType<typeof loanService.submitApplication>> & { hydratedFormData?: Record<string, string> },
+  string,
+  { state: RootState }
+>(
   'loanForm/submitApplication',
-  async (applicationId: string, { rejectWithValue }) => {
+  async (applicationId: string, { getState, rejectWithValue }) => {
     try {
       const response = await loanService.submitApplication(applicationId);
-      return response;
+      const { formData } = getState().loanForm;
+      let hydratedFormData: Record<string, string> | undefined;
+      if (!formData.purpose || !formData.requestedAmount) {
+        try {
+          const profileRes = await loanService.getFullProfile(applicationId);
+          if (profileRes?.data) {
+            hydratedFormData = buildHydratedFormData(profileRes.data);
+          }
+        } catch (error) {
+          logger.error('Failed to hydrate submitted application profile:', error);
+        }
+      }
+      return hydratedFormData ? { ...response, hydratedFormData } : response;
     } catch (err) {
       return rejectWithValue(err instanceof Error ? err.message : 'Failed to submit application');
     }
@@ -292,6 +343,7 @@ export const newLoanFormSlice = createSlice({
       state.applicationId = action.payload;
     },
     setLeadId: (state, action: PayloadAction<string>) => {
+      if (state.leadId !== action.payload) state.formData = {};
       state.leadId = action.payload;
     },
     setStep: (state, action: PayloadAction<number>) => {
@@ -352,6 +404,9 @@ export const newLoanFormSlice = createSlice({
         state.applicationId = app.application_id || null;
         state.lenderName = app.lenderName;
         state.submittedAt = app.submitted_at || null;
+        for (const [key, val] of Object.entries(app.hydratedFormData ?? {})) {
+          if (!state.formData[key]) state.formData[key] = val;
+        }
         if (app.step && typeof app.step === 'number') {
           state.currentStep = app.step;
         }
@@ -360,6 +415,7 @@ export const newLoanFormSlice = createSlice({
         state.applicationId = null;
         state.lenderName = null;
         state.submittedAt = null;
+        state.formData = {};
         state.currentStep = 1;
       }
     });
@@ -409,6 +465,9 @@ export const newLoanFormSlice = createSlice({
     builder.addCase(submitApplicationAPI.fulfilled, (state, action) => {
       state.loadingStates.submitApp = false;
       state.submittedAt = action.payload.data.submitted_at;
+      for (const [key, val] of Object.entries(action.payload.hydratedFormData ?? {})) {
+        if (!state.formData[key]) state.formData[key] = val;
+      }
     });
     builder.addCase(submitApplicationAPI.rejected, (state, action) => { state.loadingStates.submitApp = false; state.errors.submitApp = action.payload as string; });
   }

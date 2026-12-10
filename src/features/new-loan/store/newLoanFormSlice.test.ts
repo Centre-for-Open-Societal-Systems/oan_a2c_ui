@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchLoanApplicationAPI, loanFormReducer, submitApplicationAPI } from './newLoanFormSlice';
 
 vi.mock('@/features/loans/api/loan.service', () => ({
-  loanService: { findApplicationByLeadId: vi.fn(), submitApplication: vi.fn() },
+  loanService: { findApplicationByLeadId: vi.fn(), getFullProfile: vi.fn(), submitApplication: vi.fn() },
 }));
 
 vi.mock('@/lib/api/catalogApi', () => ({
@@ -52,5 +52,72 @@ describe('persisted loan application context', () => {
     await store.dispatch(submitApplicationAPI('APP-1') as never);
 
     expect(store.getState().loanForm.submittedAt).toBe('2026-11-09T08:42:00+03:00');
+  });
+
+  it('hydrates formData from the fetched application and full profile on reload', async () => {
+    vi.mocked(loanService.findApplicationByLeadId).mockResolvedValue({
+      application_id: 'APP-2',
+      status: 'Submitted',
+      step: 4,
+      creation: '2026-11-04',
+      submitted_at: '2026-11-04T10:15:00+03:00',
+      first_name: 'Selamawit',
+      last_name: 'Tadesse',
+      loan_type: 'Input Scheme',
+      loan_amount: 15000,
+      phone_number: '+251925577406',
+      region: 'Oromia',
+      is_terminal: false,
+      is_successful: false,
+    } as LoanApplicationSummary);
+    vi.mocked(loanService.getFullProfile).mockResolvedValue({
+      status: 'success',
+      data: {
+        application_id: 'APP-2',
+        loan_reason: 'Fertilizer purchase',
+      },
+    } as never);
+
+    const store = configureStore({ reducer: { loanForm: loanFormReducer } });
+    await store.dispatch(fetchLoanApplicationAPI('LD-0259') as never);
+
+    expect(loanService.getFullProfile).toHaveBeenCalledWith('APP-2');
+    expect(store.getState().loanForm.currentStep).toBe(4);
+    expect(store.getState().loanForm.formData).toEqual({
+      firstName: 'Selamawit',
+      lastName: 'Tadesse',
+      loanType: 'Input Scheme',
+      purpose: 'Fertilizer purchase',
+      requestedAmount: '15000',
+      mobilePhone: '+251925577406',
+      region: 'Oromia',
+    });
+  });
+
+  it('hydrates purpose and requestedAmount on submit when not yet in formData', async () => {
+    vi.mocked(loanService.submitApplication).mockResolvedValue({
+      status: 'success',
+      message: 'Application submitted successfully',
+      data: { submitted_at: '2026-11-09T08:42:00+03:00' },
+    });
+    vi.mocked(loanService.getFullProfile).mockResolvedValue({
+      status: 'success',
+      data: {
+        application_id: 'APP-3',
+        first_name: 'Abebe',
+        last_name: 'Kebede',
+        loan_type: 'Input Scheme',
+        loan_reason: 'Irrigation pump',
+        loan_amount: 25000,
+        phone_number: '+251911000000',
+      },
+    } as never);
+
+    const store = configureStore({ reducer: { loanForm: loanFormReducer } });
+    await store.dispatch(submitApplicationAPI('APP-3') as never);
+
+    expect(loanService.getFullProfile).toHaveBeenCalledWith('APP-3');
+    expect(store.getState().loanForm.formData.purpose).toBe('Irrigation pump');
+    expect(store.getState().loanForm.formData.requestedAmount).toBe('25000');
   });
 });
