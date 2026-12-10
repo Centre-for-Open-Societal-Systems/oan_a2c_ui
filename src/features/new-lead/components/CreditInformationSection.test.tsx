@@ -1,6 +1,5 @@
-import { ApiError } from '@/lib/api/fetchApi';
 import { configureStore } from '@reduxjs/toolkit';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { newLeadService } from '../api/newLead.service';
@@ -48,20 +47,26 @@ describe('CreditInformationSection', () => {
     vi.mocked(newLeadService.getActivities).mockResolvedValue({ timeline: [] } as never);
   });
 
-  it('offers + Add while the lead has no credit entry', async () => {
+  it('offers + Add link to loan discovery while the lead has no credit entry', async () => {
     vi.mocked(newLeadService.getCreditInfo).mockResolvedValue([]);
     renderSection();
     expect(await screen.findByText('No credit information added yet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '+ Add' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit credit information' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+ Add' })).toHaveAttribute(
+      'href',
+      '/loan-discovery?leadId=LD-1'
+    );
+    expect(screen.queryByRole('link', { name: 'Edit credit information' })).not.toBeInTheDocument();
   });
 
-  it('hides + Add once an entry exists and shows the product with its bank', async () => {
+  it('hides + Add once an entry exists and links Edit to loan discovery with creditInfoId', async () => {
     vi.mocked(newLeadService.getCreditInfo).mockResolvedValue([entry]);
     renderSection();
     expect(await screen.findByText('Crop Loan — Demo Bank')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '+ Add' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit credit information' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '+ Add' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit credit information' })).toHaveAttribute(
+      'href',
+      '/loan-discovery?leadId=LD-1&creditInfoId=CI-1'
+    );
   });
 
   it('falls back to the loan type for an entry without a product', async () => {
@@ -74,30 +79,7 @@ describe('CreditInformationSection', () => {
     vi.mocked(newLeadService.getCreditInfo).mockResolvedValue([entry]);
     renderSection('Processed');
     expect(await screen.findByText('Crop Loan — Demo Bank')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit credit information' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '+ Add' })).not.toBeInTheDocument();
-  });
-
-  it('shows the backend sentence when an edit is refused', async () => {
-    vi.mocked(newLeadService.getCreditInfo).mockResolvedValue([entry]);
-    vi.mocked(newLeadService.updateCreditInfo).mockRejectedValue(
-      new ApiError('refused', {
-        message: 'Credit information cannot be edited because a loan application exists for this lead.',
-      })
-    );
-    renderSection();
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit credit information' }));
-    expect(await screen.findByText('Edit Credit Information')).toBeInTheDocument();
-
-    const submit = screen.getByRole('button', { name: 'Submit' });
-    await waitFor(() => expect(submit).toBeEnabled());
-    fireEvent.click(submit);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Credit information cannot be edited because a loan application exists for this lead.'
-    );
-    expect(newLeadService.updateCreditInfo).toHaveBeenCalledWith(
-      expect.objectContaining({ lead_id: 'LD-1', credit_info_id: 'CI-1', loan_product: 'P-1', loan_amount: 500000 })
-    );
+    expect(screen.queryByRole('link', { name: 'Edit credit information' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '+ Add' })).not.toBeInTheDocument();
   });
 });

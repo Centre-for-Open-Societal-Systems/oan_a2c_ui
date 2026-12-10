@@ -2,11 +2,10 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 // eslint-disable-next-line boundaries/dependencies -- Credit information shows the product and bank names, which only the marketplace catalog has
 import { getCatalog } from '@/features/(farmer-application)/api/farmerApi';
 import { AlertCircle, CreditCard, Pencil } from 'lucide-react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { type CreditInfoFormData } from '../schemas/credit.schema';
-import { addCreditInfoThunk, fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectIsLeadVerifiedOrLater, selectVerificationBlocked, updateCreditInfoThunk, type CreditInfo } from '../store/newLeadSlice';
-import { CreditInformationModal } from './modals/CreditInformationModal';
+import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectIsLeadVerifiedOrLater, selectVerificationBlocked } from '../store/newLeadSlice';
 
 export function CreditInformationSection() {
   const dispatch = useAppDispatch();
@@ -16,15 +15,11 @@ export function CreditInformationSection() {
   const params = useParams();
   const leadId = params?.id as string;
   const isVerifiedOrLater = useAppSelector(selectIsLeadVerifiedOrLater);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  // The entry being edited; null means the modal adds a new one.
-  const [editing, setEditing] = useState<CreditInfo | null>(null);
   // Product id → "Name — Bank". The credit entry carries only the product id.
   const [productLabels, setProductLabels] = useState<Record<string, string>>({});
 
   // A lead has one credit entry (A2C-561): add only while there is none and the lead
-  // is not yet verified; edit until the lead is finalized. The backend also refuses
-  // an edit once a loan application exists, and says so in the modal.
+  // is not yet verified; edit until the lead is finalized.
   const canAdd = creditInfo.length === 0 && !isVerifiedOrLater;
   const canEdit = !isFinalized;
 
@@ -56,26 +51,7 @@ export function CreditInformationSection() {
     };
   }, []);
 
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setEditing(null);
-  };
-
-  const handleSubmit = async (data: CreditInfoFormData & { productId?: string }) => {
-    if (!leadId) return;
-
-    const fields = {
-      ...(data.productId ? { loan_product: data.productId } : { loan_type: data.loanType }),
-      loan_amount: data.loanAmount.toString(),
-      purpose_message: data.purposeMessage,
-    };
-    if (editing) {
-      await dispatch(updateCreditInfoThunk({ leadId, creditInfoId: editing.id, ...fields })).unwrap();
-    } else {
-      await dispatch(addCreditInfoThunk({ leadId, ...fields })).unwrap();
-    }
-    closeModal();
-  };
+  const addHref = leadId ? `/loan-discovery?leadId=${encodeURIComponent(leadId)}` : '/loan-discovery';
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-6 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>
@@ -91,16 +67,12 @@ export function CreditInformationSection() {
           )}
         </h2>
         {canAdd && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(null);
-              setIsModalOpen(true);
-            }}
+          <Link
+            href={addHref}
             className="flex flex-row justify-center items-center px-4 py-5 gap-2 h-8 bg-white border border-[#16A34A] rounded-lg text-[#16A34A] font-roboto font-bold text-base leading-6 hover:bg-[#F0FDFA] transition-colors"
           >
             + Add
-          </button>
+          </Link>
         )}
       </div>
 
@@ -142,18 +114,18 @@ export function CreditInformationSection() {
                   </div>
                   {canEdit && (
                     <div className="p-2 px-4 w-[72px] shrink-0 flex flex-col justify-center items-end">
-                      <button
-                        type="button"
+                      <Link
+                        href={
+                          leadId
+                            ? `/loan-discovery?leadId=${encodeURIComponent(leadId)}&creditInfoId=${encodeURIComponent(info.id)}`
+                            : '/loan-discovery'
+                        }
                         aria-label="Edit credit information"
                         title="Edit"
-                        onClick={() => {
-                          setEditing(info);
-                          setIsModalOpen(true);
-                        }}
                         className="p-1.5 rounded-md text-[#6B7280] hover:text-[#16A34A] hover:bg-[#F0FDFA] transition-colors"
                       >
                         <Pencil size={16} />
-                      </button>
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -171,15 +143,6 @@ export function CreditInformationSection() {
           </div>
         </div>
       </div>
-
-      <CreditInformationModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        onSubmit={handleSubmit}
-        {...(editing
-          ? { initial: { ...(editing.productId ? { productId: editing.productId } : {}), loanType: editing.type, amount: editing.amount, purpose: editing.purpose } }
-          : {})}
-      />
     </section>
   );
 }
