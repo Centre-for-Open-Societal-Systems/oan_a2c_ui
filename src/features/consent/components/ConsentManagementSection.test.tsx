@@ -139,4 +139,52 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
       expect(screen.queryByText('farmer-a.pdf')).not.toBeInTheDocument();
     });
   });
+
+  it('filters registry fields by allowed_purposes and clamps validity by max_validity_duration', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([
+      { id: 1, name: 'loan_origination', description: 'Loan origination' },
+      { id: 2, name: 'subsidy', description: 'Subsidy' },
+    ]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([
+      {
+        id: 1,
+        name: 'First Name',
+        data_controller: 'farmer-reg',
+        allowed_purposes: ['loan_origination'],
+        max_validity_duration: 'P180D',
+      },
+      {
+        id: 2,
+        name: 'Parcel ID',
+        data_controller: 'land-reg',
+        allowed_purposes: ['subsidy'],
+        max_validity_duration: 'P365D',
+      },
+    ]);
+    const createSpy = vi.spyOn(consentService, 'createConsentRequest').mockResolvedValue({
+      consent_request: 'REQ-200',
+      transaction_id: 'TXN-200',
+      masked_phone: 'XXXX1234',
+    });
+
+    renderSection({ ...FARMER, faydaId: '1234567890' });
+
+    expect(await screen.findByText('First Name')).toBeInTheDocument();
+    expect(screen.queryByText('Parcel ID')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '1 Year' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '6 Months' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
+
+    await waitFor(() => {
+      expect(createSpy).toHaveBeenCalledWith({
+        farmerId: '1234567890',
+        leadId: 'LEAD-1',
+        consent_type: 'specific',
+        consent_reason_id: 1,
+        validity_months: 6,
+        allowed_data_field_ids: [1],
+      });
+    });
+  });
 });

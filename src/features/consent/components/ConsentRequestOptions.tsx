@@ -3,7 +3,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { PdfValidationError, validateAndEncodePdf } from '@/features/seller/utils/pdf-validation';
 import { toast } from '@/lib/toast';
 import { Calendar, Eye, FileText, Folder, Loader2, Sparkles, Upload, X } from 'lucide-react';
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AllowedDataField,
   ConsentReason,
@@ -30,6 +30,17 @@ const VALIDITY_PRESETS = [
   { label: '6 Months', value: 6 },
   { label: '1 Year', value: 12 },
 ];
+
+function parseIsoDurationMonths(duration?: string | null): number | null {
+  if (!duration) return null;
+  const match = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?$/i.exec(duration.trim());
+  if (!match) return null;
+  const years = Number(match[1] ?? 0);
+  const months = Number(match[2] ?? 0);
+  const days = Number(match[3] ?? 0);
+  const totalMonths = years * 12 + months + Math.floor(days / 30);
+  return totalMonths > 0 ? totalMonths : null;
+}
 
 /**
  * Step 1 consent selection showcase (purpose, type, data scopes, validity) and
@@ -73,13 +84,25 @@ export function ConsentRequestOptions({
         if (!active) return;
         setConsentReasons(reasons);
         setAllowedFieldsList(fields);
-        if (reasons[0]) setSelectedReasonId(reasons[0].id);
-        if (fields.length > 0) setSelectedFieldIds(fields.map((f) => f.id));
+        const initialReason = reasons[0];
+        if (initialReason) setSelectedReasonId(initialReason.id);
+        const initialVisibleFields = initialReason
+          ? fields.filter(
+              (f) =>
+                !f.allowed_purposes ||
+                f.allowed_purposes.length === 0 ||
+                f.allowed_purposes.includes(initialReason.name),
+            )
+          : fields;
+        if (initialVisibleFields.length > 0) {
+          setSelectedFieldIds(initialVisibleFields.map((f) => f.id));
+        }
         onSelectionChangeRef.current?.({
           consent_type: 'specific',
-          consent_reason_id: reasons[0]?.id,
+          consent_reason_id: initialReason?.id,
           validity_months: 12,
-          allowed_data_field_ids: fields.length === 0 ? undefined : fields.map((f) => f.id),
+          allowed_data_field_ids:
+            initialVisibleFields.length === 0 ? undefined : initialVisibleFields.map((f) => f.id),
         });
       } catch {
         if (active) {
@@ -99,17 +122,57 @@ export function ConsentRequestOptions({
 
   const displayedFile = evidence ? consentFile : null;
 
+  const selectedReasonName = useMemo(
+    () => consentReasons.find((r) => r.id === selectedReasonId)?.name,
+    [consentReasons, selectedReasonId],
+  );
+
+  const visibleFields = useMemo(() => {
+    if (!selectedReasonName) return allowedFieldsList;
+    return allowedFieldsList.filter(
+      (f) =>
+        !f.allowed_purposes ||
+        f.allowed_purposes.length === 0 ||
+        f.allowed_purposes.includes(selectedReasonName),
+    );
+  }, [allowedFieldsList, selectedReasonName]);
+
+  const maxValidityMonths = useMemo(() => {
+    const limits = visibleFields
+      .map((f) => parseIsoDurationMonths(f.max_validity_duration))
+      .filter((m): m is number => m !== null);
+    return limits.length > 0 ? Math.min(...limits) : null;
+  }, [visibleFields]);
+
+  const availableValidityPresets = useMemo(
+    () =>
+      maxValidityMonths === null
+        ? VALIDITY_PRESETS
+        : VALIDITY_PRESETS.filter((p) => p.value <= maxValidityMonths),
+    [maxValidityMonths],
+  );
+
+  const effectiveDuration = useMemo(() => {
+    if (availableValidityPresets.length === 0) return selectedDuration;
+    if (availableValidityPresets.some((p) => p.value === selectedDuration)) {
+      return selectedDuration;
+    }
+    return availableValidityPresets[availableValidityPresets.length - 1]!.value;
+  }, [availableValidityPresets, selectedDuration]);
+
   useEffect(() => {
+    const visibleIds = new Set(visibleFields.map((f) => f.id));
+    const scopedFieldIds = selectedFieldIds.filter((id) => visibleIds.has(id));
     onSelectionChangeRef.current?.({
       consent_type: consentType,
       consent_reason_id: selectedReasonId,
-      validity_months: selectedDuration,
+      validity_months: effectiveDuration,
       allowed_data_field_ids:
-        consentType === 'baseline' || allowedFieldsList.length === 0
+        consentType === 'baseline' || visibleFields.length === 0
           ? undefined
-          : selectedFieldIds,
+          : scopedFieldIds,
     });
-  }, [consentType, selectedReasonId, selectedDuration, selectedFieldIds, allowedFieldsList.length]);
+  }, [consentType, selectedReasonId, effectiveDuration, selectedFieldIds, visibleFields]);
 
   useEffect(() => {
     if (displayedFile) {
@@ -159,16 +222,30 @@ export function ConsentRequestOptions({
 
   const handleToggleAllFields = () => {
     if (consentType === 'baseline') return;
-    const allIds = allowedFieldsList.map((f) => f.id);
+    const allIds = visibleFields.map((f) => f.id);
     const allSelected = allIds.length > 0 && allIds.every((id) => selectedFieldIds.includes(id));
     setSelectedFieldIds(allSelected ? [] : allIds);
   };
 
+  const handleReasonChange = (reasonId: number) => {
+    setSelectedReasonId(reasonId);
+    const reasonName = consentReasons.find((r) => r.id === reasonId)?.name;
+    const nextVisible = reasonName
+      ? allowedFieldsList.filter(
+          (f) =>
+            !f.allowed_purposes ||
+            f.allowed_purposes.length === 0 ||
+            f.allowed_purposes.includes(reasonName),
+        )
+      : allowedFieldsList;
+    setSelectedFieldIds(nextVisible.map((f) => f.id));
+  };
+
   const isFieldDisabled = consentType === 'baseline';
-  const displayedFieldIds = isFieldDisabled ? allowedFieldsList.map((f) => f.id) : selectedFieldIds;
+  const displayedFieldIds = isFieldDisabled ? visibleFields.map((f) => f.id) : selectedFieldIds;
   const areAllFieldsSelected =
-    allowedFieldsList.length > 0 && allowedFieldsList.every((f) => displayedFieldIds.includes(f.id));
-  const scopeGroups = groupScopeFields(allowedFieldsList);
+    visibleFields.length > 0 && visibleFields.every((f) => displayedFieldIds.includes(f.id));
+  const scopeGroups = groupScopeFields(visibleFields);
 
   return (
     <div className="flex flex-col gap-4 w-full pt-2 border-t border-[#E5E7EB]">
@@ -207,7 +284,7 @@ export function ConsentRequestOptions({
                       value: String(r.id),
                     }))}
                     value={selectedReasonId ? String(selectedReasonId) : ''}
-                    onChange={(val) => setSelectedReasonId(Number(val))}
+                    onChange={(val) => handleReasonChange(Number(val))}
                     placeholder="Select a reason..."
                   />
                 </div>
@@ -397,8 +474,8 @@ export function ConsentRequestOptions({
               Consent Validity Duration
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {VALIDITY_PRESETS.map((preset) => {
-                const isActive = selectedDuration === preset.value;
+              {availableValidityPresets.map((preset) => {
+                const isActive = effectiveDuration === preset.value;
                 return (
                   <button
                     key={preset.value}

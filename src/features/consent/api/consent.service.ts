@@ -22,7 +22,10 @@ export interface ConsentReason {
 export interface AllowedDataField {
   id: number;
   name: string;
-  code: string;
+  code?: string | undefined;
+  data_controller?: string | undefined;
+  allowed_purposes?: string[] | undefined;
+  max_validity_duration?: string | null | undefined;
 }
 
 export interface ConsentRequestOptionsPayload {
