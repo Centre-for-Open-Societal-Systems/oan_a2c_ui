@@ -1,4 +1,5 @@
 import { FormCard } from './FormCard';
+import { TAX_REGISTRATION_CHARACTERS_ERROR, hasValidTaxRegistrationCharacters } from '@/lib/validation/taxRegistration';
 import { InputField } from './InputField';
 
 export interface OrganisationFields {
@@ -50,7 +51,7 @@ export function OrganisationSection({ fields, onChange, errors = {} }: Organisat
           maxLength={10}
           value={fields.bank_code}
           onChange={(e) => onChange({ bank_code: e.target.value })}
-          error={errors.bank_code}
+          error={errors.bank_code ?? (hasValidTaxRegistrationCharacters(fields.bank_code) ? undefined : TAX_REGISTRATION_CHARACTERS_ERROR)}
         />
       </div>
     </FormCard>

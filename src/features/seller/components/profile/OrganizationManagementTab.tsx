@@ -2,7 +2,11 @@
 
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
 import { POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
-import { isValidTaxRegistrationLength } from '@/lib/validation/taxRegistration';
+import {
+  TAX_REGISTRATION_CHARACTERS_ERROR,
+  hasValidTaxRegistrationCharacters,
+  isValidTaxRegistrationLength,
+} from '@/lib/validation/taxRegistration';
 import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
 import { toProxiedFileUrl } from '@/lib/utils';
@@ -59,6 +63,10 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
     // this rule shouldn't be unable to save an unrelated change (name, address,
     // logo) because of it.
     const bankCodeChanged = profile.bank_code !== originalBankCode;
+    if (bankCodeChanged && !hasValidTaxRegistrationCharacters(profile.bank_code)) {
+      toast.error(TAX_REGISTRATION_CHARACTERS_ERROR);
+      return;
+    }
     if (bankCodeChanged && !isValidTaxRegistrationLength(profile.bank_code)) {
       toast.error('Registration number must be 9-10 characters.');
       return;
@@ -140,7 +148,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
           {[
             { label: 'Legal Name', name: 'bank_name', placeholder: 'Ethiopia OpenAgriNet PLC', required: true },
-            { label: 'Registration Number', name: 'bank_code', placeholder: 'REG-ET-20231042', required: true, maxLength: 10 },
+            { label: 'Registration Number', name: 'bank_code', placeholder: 'ET20231042', required: true, maxLength: 10 },
             { label: 'Street address', name: 'registered_street', placeholder: 'Enter Street address', required: true },
             { label: 'Postal code', name: 'registered_postal_code', placeholder: 'Enter Postal code', required: true, maxLength: POSTAL_CODE_MAX_LENGTH },
             { label: 'Organization Type', name: 'entity_type', placeholder: 'e.g. Bank, Microfinance Institution', required: true },

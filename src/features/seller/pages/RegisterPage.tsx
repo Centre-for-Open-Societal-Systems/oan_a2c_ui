@@ -10,7 +10,11 @@ import { performGlobalLogout } from '@/features/auth/logout';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectUser } from '@/features/auth/store/authSlice';
 import { registerBank, selectOnboardingRegistrationError, selectOnboardingRegistrationStatus } from '@/features/seller/store/onboardingSlice';
-import { isValidTaxRegistrationLength } from '@/lib/validation/taxRegistration';
+import {
+  TAX_REGISTRATION_CHARACTERS_ERROR,
+  hasValidTaxRegistrationCharacters,
+  isValidTaxRegistrationLength,
+} from '@/lib/validation/taxRegistration';
 import { toast } from '@/lib/toast';
 import type { AppDispatch } from '@/store';
 import { ArrowLeft } from 'lucide-react';
@@ -73,6 +77,10 @@ export default function RegisterPage() {
       toast.error(PHONE_NUMBER_ERROR);
       return;
     }
+    if (!hasValidTaxRegistrationCharacters(orgFields.bank_code)) {
+      toast.error(TAX_REGISTRATION_CHARACTERS_ERROR);
+      return;
+    }
     if (!isValidTaxRegistrationLength(orgFields.bank_code)) {
       toast.error('Tax registration number must be 9-10 characters.');
       return;
@@ -81,6 +89,7 @@ export default function RegisterPage() {
       ...orgFields,
       ...addressFields,
       ...contactFields,
+      bank_code: orgFields.bank_code.trim(),
       website: addressFields.website || null,
     }));
     if (registerBank.fulfilled.match(result)) {
