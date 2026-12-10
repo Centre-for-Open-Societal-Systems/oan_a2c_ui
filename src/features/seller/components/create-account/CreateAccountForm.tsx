@@ -9,7 +9,11 @@ import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { PHONE_NUMBER_ERROR, isValidLocalPhone, toLocalPhoneDigits } from '@/lib/validation/phone';
-import { registerSellerSchema } from '@/lib/api/api.schemas';
+import {
+  PASSWORDS_DO_NOT_MATCH_ERROR,
+  registerSellerFormSchema,
+  registerSellerSchema,
+} from '@/lib/api/api.schemas';
 import { toast } from '@/lib/toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ArrowRight, Eye, EyeOff, Info, Lock, Mail, User } from 'lucide-react';
@@ -28,6 +32,7 @@ export function CreateAccountForm() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -43,10 +48,11 @@ export function CreateAccountForm() {
 
     const fullMobileNumber = `${countryCode}${phoneNumber}`;
 
-    const validationResult = registerSellerSchema.safeParse({
+    const validationResult = registerSellerFormSchema.safeParse({
       email,
       full_name: fullName,
       password,
+      confirm_password: confirmPassword,
       phone_number: fullMobileNumber,
     });
 
@@ -56,7 +62,8 @@ export function CreateAccountForm() {
       return;
     }
 
-    const result = await dispatch(registerSeller(validationResult.data));
+    // Parsing with the payload schema drops the form-only confirm_password.
+    const result = await dispatch(registerSeller(registerSellerSchema.parse(validationResult.data)));
 
     if (registerSeller.fulfilled.match(result)) {
       const successMsg =
@@ -69,6 +76,7 @@ export function CreateAccountForm() {
 
   const isLoading = registrationStatus === 'loading';
   const displayError = localError || registrationError;
+  const isPasswordMismatch = localError === PASSWORDS_DO_NOT_MATCH_ERROR;
 
   return (
     <div className="max-w-[420px] mx-auto w-full flex-grow flex flex-col justify-center">
@@ -79,7 +87,11 @@ export function CreateAccountForm() {
         </p>
       </div>
 
-      {displayError && <ErrorAlert className="mb-4">{displayError}</ErrorAlert>}
+      {displayError && (
+        <ErrorAlert id="create-account-error" className="mb-4">
+          {displayError}
+        </ErrorAlert>
+      )}
 
       {/* Form Fields */}
       <form className="space-y-4 mb-6" onSubmit={handleRegisterSubmit} autoComplete="off">
@@ -153,7 +165,7 @@ export function CreateAccountForm() {
 
         {/* Password */}
         <div>
-          <label className="block text-[14px] font-bold text-gray-700 mb-1.5">
+          <label htmlFor="create-account-password" className="block text-[14px] font-bold text-gray-700 mb-1.5">
             Password <span className="text-red-500">*</span>
           </label>
           <div className="relative flex items-center mb-1.5">
@@ -161,6 +173,7 @@ export function CreateAccountForm() {
               <Lock className="w-4 h-4" />
             </div>
             <input
+              id="create-account-password"
               type={isPasswordVisible ? 'text' : 'password'}
               autoComplete="new-password"
               value={password}
@@ -180,6 +193,37 @@ export function CreateAccountForm() {
           <div className="flex items-center gap-1.5 text-[12px] text-gray-500 font-medium">
             <Info className="w-3.5 h-3.5 text-teal-600" />
             Min 8 chars, with at least 1 letter, 1 number, and 1 special char.
+          </div>
+        </div>
+
+        {/* Confirm Password */}
+        <div>
+          <label htmlFor="create-account-confirm-password" className="block text-[14px] font-bold text-gray-700 mb-1.5">
+            Confirm Password <span className="text-red-500">*</span>
+          </label>
+          <div className="relative flex items-center">
+            <div className="absolute left-3 text-gray-400">
+              <Lock className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <input
+              id="create-account-confirm-password"
+              type={isPasswordVisible ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (isPasswordMismatch) setLocalError(null);
+              }}
+              aria-invalid={isPasswordMismatch ? true : undefined}
+              aria-describedby={isPasswordMismatch ? 'create-account-error' : undefined}
+              placeholder="••••••••"
+              className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-1 text-sm text-gray-900 transition-colors ${
+                isPasswordMismatch
+                  ? 'border-red-500 dark:border-red-400 focus:ring-red-500 focus:border-red-500'
+                  : 'border-gray-200 focus:ring-[#16A34A] focus:border-[#16A34A]'
+              }`}
+              required
+            />
           </div>
         </div>
 
