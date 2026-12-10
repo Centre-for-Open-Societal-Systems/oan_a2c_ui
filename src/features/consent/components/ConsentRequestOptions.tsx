@@ -341,7 +341,7 @@ export function ConsentRequestOptions({
                               onChange={() => handleToggleField(field.id)}
                               className="rounded border-gray-300 text-[#16A34A] focus:ring-[#16A34A]"
                             />
-                            <span className="truncate" title={field.name}>
+                            <span className="min-w-0 break-words" title={field.name}>
                               {label}
                             </span>
                           </label>

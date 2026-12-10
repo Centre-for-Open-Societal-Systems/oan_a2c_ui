@@ -136,7 +136,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         )}
       </div>
 
-      <div className="flex flex-col items-start px-4 sm:px-6 w-full max-w-2xl gap-1">
+      <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
         <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-[#374151] mb-1">
           {isFarmer ? "Your Fayda ID / National ID" : "Farmer ID / Fayda ID"} <span className="text-red-500">*</span>
         </label>
@@ -202,52 +202,56 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 </button>
               </div>
             )}
-            <div className="flex flex-col sm:flex-row gap-3 w-full">
-              <input
-                id="consent-farmer-id"
-                type="text"
-                value={ownFaydaId ?? farmerId}
-                readOnly={!!ownFaydaId}
-                onChange={(e) => dispatch(setFarmerId(e.target.value))}
-                placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
-                className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
-              />
-              {!isFarmer && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (farmerId?.trim()) {
-                    dispatch(searchFarmerThunk(farmerId.trim()));
-                  }
-                }}
-                disabled={!farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
-                className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
-              >
-                {isSearchingFarmer ? 'Searching...' : 'Search'}
-              </button>
+            <div className="flex flex-col gap-3 w-full max-w-2xl">
+              <div className="flex flex-col sm:flex-row gap-3 w-full">
+                <input
+                  id="consent-farmer-id"
+                  type="text"
+                  value={ownFaydaId ?? farmerId}
+                  readOnly={!!ownFaydaId}
+                  onChange={(e) => dispatch(setFarmerId(e.target.value))}
+                  placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
+                  className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
+                />
+                {!isFarmer && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (farmerId?.trim()) {
+                      dispatch(searchFarmerThunk(farmerId.trim()));
+                    }
+                  }}
+                  disabled={!farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
+                  className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
+                >
+                  {isSearchingFarmer ? 'Searching...' : 'Search'}
+                </button>
+                )}
+              </div>
+              {!isFarmer && searchedFarmer?.firstName && (
+                <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
+                  {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
+                </div>
               )}
             </div>
-            {!isFarmer && searchedFarmer?.firstName && (
-              <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
-                {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
-              </div>
-            )}
             {canRequestConsent && (
-              <ConsentRequestOptions
-                isFarmer={isFarmer}
-                evidence={evidence}
-                onEvidenceChange={setEvidence}
-              />
-            )}
-            <button
-              type="button"
-              onClick={handleSendOtp}
-              disabled={!canRequestConsent || isLoadingConsent || isSearchingFarmer}
-              className="w-full h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
-            >
-              <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>
+              <>
+                <ConsentRequestOptions
+                  isFarmer={isFarmer}
+                  evidence={evidence}
+                  onEvidenceChange={setEvidence}
+                />
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={isLoadingConsent || isSearchingFarmer}
+                  className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
+                >
+                  <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>
 
-            </button>
+                </button>
+              </>
+            )}
             {(consentError || searchError) && (
               <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-[#FEF2F2] text-[#DC2626] p-3 rounded-md border border-[#FECACA]">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
