@@ -28,6 +28,7 @@ export function CreateAccountForm() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -38,6 +39,11 @@ export function CreateAccountForm() {
 
     if (!isValidLocalPhone(phoneNumber, countryCode)) {
       setLocalError(PHONE_NUMBER_ERROR);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setLocalError('Passwords do not match');
       return;
     }
 
@@ -180,6 +186,28 @@ export function CreateAccountForm() {
           <div className="flex items-center gap-1.5 text-[12px] text-gray-500 font-medium">
             <Info className="w-3.5 h-3.5 text-teal-600" />
             Min 8 chars, with at least 1 letter, 1 number, and 1 special char.
+          </div>
+        </div>
+
+        {/* Confirm Password */}
+        <div>
+          <label htmlFor="create-account-confirm-password" className="block text-[14px] font-bold text-gray-700 mb-1.5">
+            Confirm Password <span className="text-red-500">*</span>
+          </label>
+          <div className="relative flex items-center">
+            <div className="absolute left-3 text-gray-400">
+              <Lock className="w-4 h-4" />
+            </div>
+            <input
+              id="create-account-confirm-password"
+              type={isPasswordVisible ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
+              required
+            />
           </div>
         </div>
 
