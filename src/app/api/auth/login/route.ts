@@ -74,6 +74,16 @@ export async function POST(request: Request) {
       );
     }
 
+    // The password was correct but the account is disabled (which is also what
+    // suspending a bank does to its staff). Our own copy, not the backend's.
+    if (response.status === 403 && data?.code === 'USER_NOT_ACTIVE') {
+      logger.security(`Login refused for ${clientIp}: account is not active`);
+      return NextResponse.json(
+        { code: 'USER_NOT_ACTIVE', message: AUTH_MESSAGES.userNotActive },
+        { status: 403 }
+      );
+    }
+
     if (!response.ok) {
       // The backend's reason is logged, never returned. Relaying it verbatim is
       // what turns a login form into an enumeration oracle (and, on a 500, into
