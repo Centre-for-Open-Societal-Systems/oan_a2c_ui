@@ -135,7 +135,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
 
   // Extract dynamic values safely from data & fullProfile
   const farmerName = data.applicant || (fullProfile?.first_name || fullProfile?.last_name ? `${fullProfile.first_name || ''} ${fullProfile.last_name || ''}`.trim() : '—');
-  const phone = data.phone || fullProfile?.phone_number || '—';
+  const phone = fullProfile?.phone_number || data.phone || '—';
   const loanProduct = fullProfile?.loan_product_name || '—';
   const amount = data.amount || (data.loanAmount && data.loanAmount !== '—' ? `ETB ${data.loanAmount}` : null) || (fullProfile?.loan_amount ? `ETB ${fullProfile.loan_amount.toLocaleString()}` : ('—'));
   const appliedDate = data.updated || data.creation || '—';
