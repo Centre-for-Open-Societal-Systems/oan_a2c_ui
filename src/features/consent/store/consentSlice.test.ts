@@ -34,8 +34,6 @@ const baseDetails = {
 
 const fetchPayload = {
   leadId: 'LEAD-1',
-  consentFormFilename: 'consent.pdf',
-  consentFormBase64: 'base64==',
 };
 
 function createTestStore() {
@@ -71,8 +69,6 @@ describe('fetchFarmerDataThunk', () => {
     expect(fetchFarmerDataMock).toHaveBeenCalledWith({
       lead_id: 'LEAD-1',
       consent_request: 'CR-123',
-      consent_form_filename: 'consent.pdf',
-      consent_form_base64: 'base64==',
     });
     expect(store.getState().consent.consentError).toBeNull();
   });

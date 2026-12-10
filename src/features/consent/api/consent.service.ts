@@ -25,6 +25,13 @@ export interface AllowedDataField {
   code: string;
 }
 
+export interface ConsentRequestOptionsPayload {
+  consent_type?: 'specific' | 'baseline' | undefined;
+  consent_reason_id?: number | undefined;
+  validity_months?: number | undefined;
+  allowed_data_field_ids?: number[] | undefined;
+}
+
 const cleanId = (id: string): string => normalizeLeadId(id);
 
 const requestPath = (consentRequest: string): string =>
@@ -36,10 +43,17 @@ const withLead = <T extends object>(payload: T, leadId?: string): T & { lead_id?
 // Each call mirrors one Consent Manager / Aggregation Layer call made by the backend.
 export const consentService = {
   /** Open a consent request; the Consent Manager sends the farmer an OTP. */
-  async createConsentRequest(data: { farmerId: string; leadId?: string | undefined }): Promise<ConsentOtpSentResponse> {
+  async createConsentRequest(
+    data: { farmerId: string; leadId?: string | undefined } & ConsentRequestOptionsPayload
+  ): Promise<ConsentOtpSentResponse> {
+    const body: Record<string, unknown> = { fayda_id: data.farmerId };
+    if (data.consent_type !== undefined) body.consent_type = data.consent_type;
+    if (data.consent_reason_id !== undefined) body.consent_reason_id = data.consent_reason_id;
+    if (data.validity_months !== undefined) body.validity_months = data.validity_months;
+    if (data.allowed_data_field_ids !== undefined) body.allowed_data_field_ids = data.allowed_data_field_ids;
     const response = await fetchApi('v1/consent/requests', {
       method: 'POST',
-      body: JSON.stringify(withLead({ fayda_id: data.farmerId }, data.leadId)),
+      body: JSON.stringify(withLead(body, data.leadId)),
     }) as ApiResponse<ConsentOtpSentResponse>;
     return validateResponse(consentOtpSentResponseSchema, response.data, 'consent.create_consent_request');
   },
@@ -70,21 +84,14 @@ export const consentService = {
     return validateResponse(consentOtpSentResponseSchema, response.data, 'consent.resend_consent_otp');
   },
 
-  /** Fetch the farmer's registry data under the approved consent. The signed form is optional. */
+  /** Fetch the farmer's registry data under the approved consent. */
   async fetchFarmerData(data: {
     lead_id?: string | undefined;
     consent_request: string;
-    consent_form_filename?: string | undefined;
-    consent_form_base64?: string | undefined;
   }): Promise<FetchFarmerDataResponse> {
-    const payload: { consent_form_filename?: string; consent_form_base64?: string } = {};
-    if (data.consent_form_filename && data.consent_form_base64) {
-      payload.consent_form_filename = data.consent_form_filename;
-      payload.consent_form_base64 = data.consent_form_base64;
-    }
     const response = await fetchApi(`${requestPath(data.consent_request)}/farmer-data`, {
       method: 'POST',
-      body: JSON.stringify(withLead(payload, data.lead_id)),
+      body: JSON.stringify(withLead({}, data.lead_id)),
     }) as ApiResponse<FetchFarmerDataResponse>;
     return validateResponse(fetchFarmerDataResponseSchema, response.data, 'consent.fetch_consent_farmer_data');
   },

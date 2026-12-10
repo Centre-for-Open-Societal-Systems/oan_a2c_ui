@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react'
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { ConsentRequestOptionsPayload } from '../api/consent.service';
 import { ConsentEvidence, ConsentRequestOptions } from './ConsentRequestOptions';
 import { createConsentRequestThunk, resendOtpThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
 import { isConsentApproved } from '../utils/isConsentApproved';
@@ -51,7 +52,15 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
   const [maskedPhone, setMaskedPhone] = useState<string>('');
-  const [evidence, setEvidence] = useState<ConsentEvidence | undefined>();
+  const [evidenceState, setEvidenceState] = useState<{ farmerId: string; file: ConsentEvidence } | undefined>();
+  const [consentOptions, setConsentOptions] = useState<ConsentRequestOptionsPayload>({});
+
+  const activeEvidence =
+    !isOtpVerified && evidenceState?.farmerId === farmerId ? evidenceState.file : undefined;
+
+  const handleEvidenceChange = (file: ConsentEvidence | undefined) => {
+    setEvidenceState(file && farmerId ? { farmerId, file } : undefined);
+  };
 
   const isApproved = isFarmer
     ? !!consentDate
@@ -70,7 +79,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const createConsentRequest = async (): Promise<boolean> => {
     if (!farmerId) return false;
     try {
-      const resultAction = await dispatch(createConsentRequestThunk({ farmerId, leadId }));
+      const resultAction = await dispatch(
+        createConsentRequestThunk({ farmerId, leadId, ...consentOptions })
+      );
       if (createConsentRequestThunk.fulfilled.match(resultAction)) {
         if (resultAction.payload?.masked_phone) {
           setMaskedPhone(resultAction.payload.masked_phone);
@@ -108,6 +119,11 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   };
 
   const canRequestConsent = isFarmer ? !!farmerId?.trim() : !!searchedFarmer?.firstName;
+
+  const hasEmptySpecificSelection =
+    consentOptions.consent_type === 'specific' &&
+    Array.isArray(consentOptions.allowed_data_field_ids) &&
+    consentOptions.allowed_data_field_ids.length === 0;
 
   const displayFaydaId = farmerId || farmerDetails?.faydaId || '***********';
 
@@ -238,13 +254,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               <>
                 <ConsentRequestOptions
                   isFarmer={isFarmer}
-                  evidence={evidence}
-                  onEvidenceChange={setEvidence}
+                  evidence={activeEvidence}
+                  onEvidenceChange={handleEvidenceChange}
+                  onSelectionChange={setConsentOptions}
                 />
                 <button
                   type="button"
                   onClick={handleSendOtp}
-                  disabled={isLoadingConsent || isSearchingFarmer}
+                  disabled={isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
                   className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
                 >
                   <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>
@@ -273,7 +290,8 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         onResend={resendOtp}
         leadId={leadId}
         audience={audience}
-        evidence={evidence}
+        evidence={activeEvidence}
+        onVerified={() => setEvidenceState(undefined)}
       />
 
       <ConsentDetailsModal

@@ -91,8 +91,6 @@ describe('consentService', () => {
       const payload = {
         lead_id: 'LD-12345',
         consent_request: 'REQ-123',
-        consent_form_filename: 'signed_consent.pdf',
-        consent_form_base64: 'base64encodedstring',
       };
 
       const result = await consentService.fetchFarmerData(payload);
@@ -100,8 +98,6 @@ describe('consentService', () => {
       expect(fetchApi).toHaveBeenCalledWith('v1/consent/requests/REQ-123/farmer-data', {
         method: 'POST',
         body: JSON.stringify({
-          consent_form_filename: 'signed_consent.pdf',
-          consent_form_base64: 'base64encodedstring',
           lead_id: 'LD-12345',
         }),
       });

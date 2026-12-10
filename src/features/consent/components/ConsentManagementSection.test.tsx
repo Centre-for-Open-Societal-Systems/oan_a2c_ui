@@ -1,6 +1,6 @@
 import { authReducer } from '@/features/auth/store/authSlice';
 import type { User } from '@/features/auth/types/auth.types';
-import { farmerReducer } from '@/features/new-lead/store/farmerSlice';
+import { farmerReducer, searchFarmerThunk, setFarmerId } from '@/features/new-lead/store/farmerSlice';
 import { newLeadReducer } from '@/features/new-lead/store/newLeadSlice';
 import { configureStore } from '@reduxjs/toolkit';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -77,6 +77,66 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     expect(consentService.createConsentRequest).toHaveBeenCalledWith({
       farmerId: '1234567890',
       leadId: 'LEAD-1',
+      consent_type: 'specific',
+      consent_reason_id: 1,
+      validity_months: 12,
+      allowed_data_field_ids: [1],
+    });
+  });
+
+  it('keeps the PDF upload visible even when consent metadata fails to load', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockRejectedValue(new Error('network error'));
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockRejectedValue(new Error('network error'));
+
+    renderSection({ ...FARMER, faydaId: '1234567890' });
+
+    expect(await screen.findByText(/could not load consent options/i)).toBeInTheDocument();
+    expect(screen.getByText('Signed Consent Form PDF')).toBeInTheDocument();
+  });
+
+  it('clears attached PDF evidence when farmerId changes', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([
+      { id: 1, name: 'LOAN_ASSESSMENT', description: 'Loan assessment' },
+    ]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([
+      { id: 1, name: 'First Name', code: 'first_name' },
+    ]);
+
+    const store = configureStore({
+      reducer: {
+        auth: authReducer,
+        consent: consentReducer,
+        farmer: farmerReducer,
+        newLead: newLeadReducer,
+      },
+    });
+    store.dispatch(setFarmerId('1111111111'));
+    store.dispatch(
+      searchFarmerThunk.fulfilled(
+        { firstName: 'Farmer', lastName: 'One', phoneNumber: '+251900000001', location: '', email: '', gender: '' },
+        'req-1',
+        '1111111111'
+      )
+    );
+
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="agent" leadId="LEAD-1" />
+      </Provider>
+    );
+
+    const fileInput = (await screen.findByLabelText(/signed consent form pdf/i)) as HTMLInputElement;
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4 test');
+    const pdfFile = new File([pdfBytes], 'farmer-a.pdf', { type: 'application/pdf' });
+    fireEvent.change(fileInput, { target: { files: [pdfFile] } });
+
+    expect(await screen.findByText('farmer-a.pdf')).toBeInTheDocument();
+
+    const farmerInput = screen.getByLabelText(/farmer id \/ fayda id/i);
+    fireEvent.change(farmerInput, { target: { value: '2222222222' } });
+
+    await waitFor(() => {
+      expect(screen.queryByText('farmer-a.pdf')).not.toBeInTheDocument();
     });
   });
 });

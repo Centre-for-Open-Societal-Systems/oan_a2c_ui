@@ -28,9 +28,10 @@ interface OTPVerificationModalProps {
   leadId?: string | undefined;
   audience?: ConsentAudience | undefined;
   evidence?: ConsentEvidence | undefined;
+  onVerified?: () => void;
 }
 
-export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, maskedPhone, onResend, leadId: leadIdProp, audience = 'agent', evidence }: OTPVerificationModalProps) {
+export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, maskedPhone, onResend, leadId: leadIdProp, audience = 'agent', evidence, onVerified }: OTPVerificationModalProps) {
   const dispatch = useAppDispatch();
   const { isVerifyingOtp } = useAppSelector(selectConsentState);
   const params = useParams();
@@ -136,6 +137,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
 
     const result = await dispatch(verifyOtpThunk({ otp_code: code, leadId: leadId || undefined, evidence }));
     if (verifyOtpThunk.fulfilled.match(result)) {
+      onVerified?.();
       onClose(); // Verification successful, close modal
     } else {
       setError(result.payload as string || 'Verification failed. Try again.');

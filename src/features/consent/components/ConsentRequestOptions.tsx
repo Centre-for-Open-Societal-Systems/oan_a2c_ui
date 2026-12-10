@@ -4,7 +4,12 @@ import { PdfValidationError, validateAndEncodePdf } from '@/features/seller/util
 import { toast } from '@/lib/toast';
 import { Calendar, Eye, FileText, Folder, Loader2, Sparkles, Upload, X } from 'lucide-react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { AllowedDataField, ConsentReason, consentService } from '../api/consent.service';
+import {
+  AllowedDataField,
+  ConsentReason,
+  consentService,
+  type ConsentRequestOptionsPayload,
+} from '../api/consent.service';
 import { groupScopeFields } from '../utils/groupScopeFields';
 
 export interface ConsentEvidence {
@@ -16,6 +21,7 @@ interface ConsentRequestOptionsProps {
   isFarmer: boolean;
   evidence?: ConsentEvidence | undefined;
   onEvidenceChange: (evidence: ConsentEvidence | undefined) => void;
+  onSelectionChange?: (selection: ConsentRequestOptionsPayload) => void;
 }
 
 const VALIDITY_PRESETS = [
@@ -33,6 +39,7 @@ export function ConsentRequestOptions({
   isFarmer,
   evidence,
   onEvidenceChange,
+  onSelectionChange,
 }: ConsentRequestOptionsProps) {
   const [consentReasons, setConsentReasons] = useState<ConsentReason[]>([]);
   const [allowedFieldsList, setAllowedFieldsList] = useState<AllowedDataField[]>([]);
@@ -45,6 +52,10 @@ export function ConsentRequestOptions({
   const [selectedFieldIds, setSelectedFieldIds] = useState<number[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const onSelectionChangeRef = useRef(onSelectionChange);
+  useEffect(() => {
+    onSelectionChangeRef.current = onSelectionChange;
+  });
   const [consentFile, setConsentFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -64,6 +75,12 @@ export function ConsentRequestOptions({
         setAllowedFieldsList(fields);
         if (reasons[0]) setSelectedReasonId(reasons[0].id);
         if (fields.length > 0) setSelectedFieldIds(fields.map((f) => f.id));
+        onSelectionChangeRef.current?.({
+          consent_type: 'specific',
+          consent_reason_id: reasons[0]?.id,
+          validity_months: 12,
+          allowed_data_field_ids: fields.length === 0 ? undefined : fields.map((f) => f.id),
+        });
       } catch {
         if (active) {
           setMetadataError('Could not load consent options.');
@@ -80,15 +97,29 @@ export function ConsentRequestOptions({
     };
   }, []);
 
+  const displayedFile = evidence ? consentFile : null;
+
   useEffect(() => {
-    if (consentFile) {
-      const url = URL.createObjectURL(consentFile);
+    onSelectionChangeRef.current?.({
+      consent_type: consentType,
+      consent_reason_id: selectedReasonId,
+      validity_months: selectedDuration,
+      allowed_data_field_ids:
+        consentType === 'baseline' || allowedFieldsList.length === 0
+          ? undefined
+          : selectedFieldIds,
+    });
+  }, [consentType, selectedReasonId, selectedDuration, selectedFieldIds, allowedFieldsList.length]);
+
+  useEffect(() => {
+    if (displayedFile) {
+      const url = URL.createObjectURL(displayedFile);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setPreviewUrl(url);
       return () => URL.revokeObjectURL(url);
     }
     setPreviewUrl(null);
-  }, [consentFile]);
+  }, [displayedFile]);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -150,20 +181,20 @@ export function ConsentRequestOptions({
         </p>
       </div>
 
-      {isLoadingMetadata ? (
-        <div className="flex items-center gap-2 py-4 text-sm text-[#4B5563]">
-          <Loader2 className="animate-spin text-[#16A34A]" size={18} />
-          <span>Loading consent reasons and registry fields...</span>
-        </div>
-      ) : metadataError ? (
-        <p className="text-xs text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
-          {metadataError} You can still proceed to request the OTP.
-        </p>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full">
-            {/* Left Column: Reason & Consent Type */}
-            <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full">
+        {/* Left Column: Reason & Consent Type */}
+        <div className="flex flex-col gap-3">
+          {isLoadingMetadata ? (
+            <div className="flex items-center gap-2 py-4 text-sm text-[#4B5563]">
+              <Loader2 className="animate-spin text-[#16A34A]" size={18} />
+              <span>Loading consent reasons and registry fields...</span>
+            </div>
+          ) : metadataError ? (
+            <p className="text-xs text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
+              {metadataError} You can still proceed to request the OTP.
+            </p>
+          ) : (
+            <>
               <div className="flex flex-col gap-1.5">
                 <label className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5">
                   <Sparkles size={14} className="text-[#16A34A]" />
@@ -216,90 +247,95 @@ export function ConsentRequestOptions({
                   </button>
                 </div>
               </div>
-            </div>
+            </>
+          )}
+        </div>
 
-            {/* Right Column: Optional Signed Consent Form PDF */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="consent-form-upload"
-                className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5"
-              >
-                <Upload size={14} className="text-[#6B7280]" />
-                Signed Consent Form PDF{' '}
-                <span className="text-[12px] font-normal text-[#6B7280]">(optional)</span>
-              </label>
-              <div className="flex-1 flex flex-col justify-center p-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg">
-                {consentFile || evidence ? (
-                  <div className="flex items-center justify-between bg-white border border-[#E5E7EB] rounded-md p-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex justify-center items-center w-8 h-8 bg-[#FEF2F2] rounded-md shrink-0">
-                        <FileText size={15} className="text-[#DC2626]" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-xs sm:text-sm text-[#111827] truncate max-w-[170px] sm:max-w-[200px]">
-                          {consentFile?.name || evidence?.filename}
-                        </p>
-                        {consentFile && (
-                          <p className="text-[11px] text-[#6B7280]">
-                            {(consentFile.size / (1024 * 1024)).toFixed(2)} MB
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {previewUrl && (
-                        <a
-                          href={previewUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-center p-1.5 border border-[#E5E7EB] rounded-md hover:bg-gray-50 text-gray-600"
-                        >
-                          <Eye size={14} />
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleRemoveConsentFile}
-                        aria-label="Remove signed consent PDF"
-                        className="flex items-center justify-center p-1.5 border border-red-200 text-red-600 rounded-md hover:bg-red-50"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
+        {/* Right Column: Optional Signed Consent Form PDF (independent of metadata) */}
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="consent-form-upload"
+            className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5"
+          >
+            <Upload size={14} className="text-[#6B7280]" />
+            Signed Consent Form PDF{' '}
+            <span className="text-[12px] font-normal text-[#6B7280]">(optional)</span>
+          </label>
+          <div className="flex-1 flex flex-col justify-center p-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg">
+            {displayedFile || evidence ? (
+              <div className="flex items-center justify-between bg-white border border-[#E5E7EB] rounded-md p-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex justify-center items-center w-8 h-8 bg-[#FEF2F2] rounded-md shrink-0">
+                    <FileText size={15} className="text-[#DC2626]" />
                   </div>
-                ) : (
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => fileInputRef.current?.click()}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        fileInputRef.current?.click();
-                      }
-                    }}
-                    className="flex flex-col items-center justify-center p-3 border border-dashed border-[#D1D5DB] hover:border-[#16A34A] rounded-lg bg-white hover:bg-gray-50 transition-all cursor-pointer min-h-[100px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"
+                  <div className="min-w-0">
+                    <p className="font-medium text-xs sm:text-sm text-[#111827] truncate max-w-[170px] sm:max-w-[200px]">
+                      {displayedFile?.name || evidence?.filename}
+                    </p>
+                    {displayedFile && (
+                      <p className="text-[11px] text-[#6B7280]">
+                        {(displayedFile.size / (1024 * 1024)).toFixed(2)} MB
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {previewUrl && (
+                    <a
+                      href={previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center p-1.5 border border-[#E5E7EB] rounded-md hover:bg-gray-50 text-gray-600"
+                    >
+                      <Eye size={14} />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleRemoveConsentFile}
+                    aria-label="Remove signed consent PDF"
+                    className="flex items-center justify-center p-1.5 border border-red-200 text-red-600 rounded-md hover:bg-red-50"
                   >
-                    <div className="flex justify-center items-center w-9 h-9 bg-gray-50 rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-1.5">
-                      <Folder size={16} className="text-[#9CA3AF] fill-current" />
-                    </div>
-                    <span className="font-medium text-xs text-center text-[#111827]">
-                      Click to upload signed consent PDF
-                    </span>
-                    <input
-                      id="consent-form-upload"
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      accept=".pdf,application/pdf"
-                      className="hidden"
-                    />
-                  </div>
-                )}
+                    <X size={14} />
+                  </button>
+                </div>
               </div>
-              {fileError && <p className="text-xs text-red-600">{fileError}</p>}
-            </div>
+            ) : (
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className="flex flex-col items-center justify-center p-3 border border-dashed border-[#D1D5DB] hover:border-[#16A34A] rounded-lg bg-white hover:bg-gray-50 transition-all cursor-pointer min-h-[100px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"
+              >
+                <div className="flex justify-center items-center w-9 h-9 bg-gray-50 rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-1.5">
+                  <Folder size={16} className="text-[#9CA3AF] fill-current" />
+                </div>
+                <span className="font-medium text-xs text-center text-[#111827]">
+                  Click to upload signed consent PDF
+                </span>
+                <input
+                  id="consent-form-upload"
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept=".pdf,application/pdf"
+                  className="hidden"
+                />
+              </div>
+            )}
           </div>
+          {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+        </div>
+      </div>
+
+      {!isLoadingMetadata && !metadataError && (
+        <>
 
           {/* Allowed Data Fields */}
           {scopeGroups.length > 0 && (
