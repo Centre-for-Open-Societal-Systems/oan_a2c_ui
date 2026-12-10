@@ -1,8 +1,7 @@
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { toast } from '@/lib/toast';
-import { AlertCircle, Calendar, Database, Eye, FileText, Folder, Loader2, Sparkles, Upload, X } from 'lucide-react';
+import { AlertCircle, Calendar, Database, FileText, Loader2, Sparkles } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConsentRequest } from '@/lib/api/api.schemas';
 import { consentService } from '../api/consent.service';
 import { fetchFarmerDataThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
@@ -10,8 +9,6 @@ import { groupScopeFields } from '../utils/groupScopeFields';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectFarmerState, selectIsPollingLong } from '@/features/new-lead/store/farmerSlice';
-// eslint-disable-next-line boundaries/dependencies -- reuses the shared magic-header PDF validator rather than duplicating a weaker check here
-import { PdfValidationError, validateAndEncodePdf } from '@/features/seller/utils/pdf-validation';
 import { ProfileSyncLoadingModal } from './modals/ProfileSyncLoadingModal';
 
 interface ConsentFinalizationSectionProps {
@@ -40,13 +37,6 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
   const [isLoadingConsentRequest, setIsLoadingConsentRequest] = useState<boolean>(true);
   const [consentRequestError, setConsentRequestError] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-
-  // Signed Consent Form State
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [consentFile, setConsentFile] = useState<File | null>(null);
-  // Base64 payload produced once, at validation time, so submit doesn't re-read the file.
-  const [consentFileData, setConsentFileData] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   // Handle to the in-flight data fetch (which chains a demographic-sync
   // poll lasting up to 2 minutes) so it can be cancelled if the user navigates away.
@@ -88,19 +78,6 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
     };
   }, [isOtpVerifiedReady, isApproved, activeConsentRequest]);
 
-  useEffect(() => {
-    if (consentFile) {
-      // URL.createObjectURL/revokeObjectURL is an imperative browser API with
-      // required cleanup — can't be computed during render, has to live in an effect.
-      const url = URL.createObjectURL(consentFile);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPreviewUrl(url);
-      return () => URL.revokeObjectURL(url);
-    } else {
-      setPreviewUrl(null);
-    }
-  }, [consentFile]);
-
   // Only display once the consent is approved and the farmer's data has not been fetched yet
   if (!isOtpVerifiedReady || isApproved) {
     return null;
@@ -124,38 +101,6 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
     );
   }
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      // Extension/MIME are just a quick UX hint — the real check is the %PDF-
-      // magic-header + size/encoding validation below, which a renamed or
-      // MIME-spoofed non-PDF file cannot pass.
-      const { filedata } = await validateAndEncodePdf(file);
-      setConsentFile(file);
-      setConsentFileData(filedata);
-      if (localError) setLocalError(null);
-    } catch (err) {
-      const errorMsg = err instanceof PdfValidationError
-        ? err.message
-        : 'Failed to validate the selected PDF file.';
-      setLocalError(errorMsg);
-      toast.error(errorMsg);
-      setConsentFile(null);
-      setConsentFileData(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  const handleRemoveConsentFile = () => {
-    setConsentFile(null);
-    setConsentFileData(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
   const handleFetchFarmerData = async () => {
     setLocalError(null);
     if (audience === 'agent' && !leadId) {
@@ -165,8 +110,6 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
 
     const request = dispatch(fetchFarmerDataThunk({
       leadId: leadId || undefined,
-      consentFormFilename: consentFile && consentFileData ? consentFile.name : undefined,
-      consentFormBase64: consentFile && consentFileData ? consentFileData : undefined,
     }));
     submitRequestRef.current = request;
     await request;
@@ -233,104 +176,25 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
             </div>
           </div>
 
-          {/* Dynamic File Upload & Consent reason in side-by-side or clean row layout */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 w-full">
-            {/* Left Column: what was approved */}
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-[#16A34A]" />
-                  Purpose
-                </span>
-                <span className="text-[14px] text-[#111827] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
-                  {approvedConsent?.purpose || '—'}
-                </span>
-              </div>
-              <div className="flex flex-col gap-2">
-                <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
-                  <Calendar size={14} className="text-[#6B7280]" />
-                  Valid
-                </span>
-                <span className="text-[14px] text-[#111827] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
-                  {validity || '—'}
-                </span>
-              </div>
-            </div>
-
-            {/* Right Column: Upload signed consent form */}
+          {/* Approved consent metadata */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             <div className="flex flex-col gap-2">
-              <label htmlFor="consent-form-upload" className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
-                <Upload size={14} className="text-[#6B7280]" />
-                Signed Consent Form PDF <span className="text-[12px] font-normal text-[#6B7280]">(optional)</span>
-              </label>
-              <div className="flex-1 flex flex-col justify-center p-4 bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg">
-                {consentFile ? (
-                  <div className="flex flex-col gap-3 w-full">
-                    <div className="flex items-center justify-between bg-white border border-[#E5E7EB] rounded-md p-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex justify-center items-center w-9 h-9 bg-[#FEF2F2] rounded-md shrink-0">
-                          <FileText size={16} className="text-[#DC2626]" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-xs sm:text-sm text-[#111827] truncate max-w-[180px] sm:max-w-[220px]">
-                            {consentFile.name}
-                          </p>
-                          <p className="text-[11px] text-[#6B7280] mt-0.5">
-                            {(consentFile.size / (1024 * 1024)).toFixed(2)} MB
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {previewUrl && (
-                          <a
-                            href={previewUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-center p-1.5 border border-[#E5E7EB] rounded-md hover:bg-gray-50 text-gray-600"
-                          >
-                            <Eye size={14} />
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={handleRemoveConsentFile}
-                          className="flex items-center justify-center p-1.5 border border-red-200 text-red-600 rounded-md hover:bg-red-50"
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => fileInputRef.current?.click()}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        fileInputRef.current?.click();
-                      }
-                    }}
-                    className="flex flex-col items-center justify-center p-4 border border-dashed border-[#D1D5DB] hover:border-[#16A34A] rounded-lg bg-white hover:bg-gray-50 transition-all cursor-pointer min-h-[110px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"
-                  >
-                    <div className="flex justify-center items-center w-10 h-10 bg-gray-50 rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-2">
-                      <Folder size={18} className="text-[#9CA3AF] fill-current" />
-                    </div>
-                    <span className="font-medium text-xs sm:text-sm text-center text-[#111827]">
-                      Click or drag & drop to upload signed consent PDF
-                    </span>
-                    <input
-                      id="consent-form-upload"
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      accept=".pdf,application/pdf"
-                      className="hidden"
-                    />
-                  </div>
-                )}
-              </div>
+              <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
+                <Sparkles size={14} className="text-[#16A34A]" />
+                Purpose
+              </span>
+              <span className="text-[14px] text-[#111827] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
+                {approvedConsent?.purpose || '—'}
+              </span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
+                <Calendar size={14} className="text-[#6B7280]" />
+                Valid
+              </span>
+              <span className="text-[14px] text-[#111827] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
+                {validity || '—'}
+              </span>
             </div>
           </div>
 

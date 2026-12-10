@@ -6,6 +6,8 @@ import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react'
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { ConsentRequestOptionsPayload } from '../api/consent.service';
+import { ConsentEvidence, ConsentRequestOptions } from './ConsentRequestOptions';
 import { createConsentRequestThunk, resendOtpThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -50,6 +52,16 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
   const [maskedPhone, setMaskedPhone] = useState<string>('');
+  const [evidenceState, setEvidenceState] = useState<{ farmerId: string; file: ConsentEvidence } | undefined>();
+  const [consentOptions, setConsentOptions] = useState<ConsentRequestOptionsPayload>({});
+  const [isOptionsReady, setIsOptionsReady] = useState(false);
+
+  const activeEvidence =
+    !isOtpVerified && evidenceState?.farmerId === farmerId ? evidenceState.file : undefined;
+
+  const handleEvidenceChange = (file: ConsentEvidence | undefined) => {
+    setEvidenceState(file && farmerId ? { farmerId, file } : undefined);
+  };
 
   const isApproved = isFarmer
     ? !!consentDate
@@ -68,7 +80,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const createConsentRequest = async (): Promise<boolean> => {
     if (!farmerId) return false;
     try {
-      const resultAction = await dispatch(createConsentRequestThunk({ farmerId, leadId }));
+      const resultAction = await dispatch(
+        createConsentRequestThunk({ farmerId, leadId, ...consentOptions })
+      );
       if (createConsentRequestThunk.fulfilled.match(resultAction)) {
         if (resultAction.payload?.masked_phone) {
           setMaskedPhone(resultAction.payload.masked_phone);
@@ -105,6 +119,13 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     }
   };
 
+  const canRequestConsent = isFarmer ? !!farmerId?.trim() : !!searchedFarmer?.firstName;
+
+  const hasEmptySpecificSelection =
+    consentOptions.consent_type === 'specific' &&
+    Array.isArray(consentOptions.allowed_data_field_ids) &&
+    consentOptions.allowed_data_field_ids.length === 0;
+
   const displayFaydaId = farmerId || farmerDetails?.faydaId || '***********';
 
   return (
@@ -132,7 +153,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         )}
       </div>
 
-      <div className="flex flex-col items-start px-4 sm:px-6 w-full max-w-2xl gap-1">
+      <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
         <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-[#374151] mb-1">
           {isFarmer ? "Your Fayda ID / National ID" : "Farmer ID / Fayda ID"} <span className="text-red-500">*</span>
         </label>
@@ -198,45 +219,58 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 </button>
               </div>
             )}
-            <div className="flex flex-col sm:flex-row gap-3 w-full">
-              <input
-                id="consent-farmer-id"
-                type="text"
-                value={ownFaydaId ?? farmerId}
-                readOnly={!!ownFaydaId}
-                onChange={(e) => dispatch(setFarmerId(e.target.value))}
-                placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
-                className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
-              />
-              {!isFarmer && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (farmerId?.trim()) {
-                    dispatch(searchFarmerThunk(farmerId.trim()));
-                  }
-                }}
-                disabled={!farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
-                className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
-              >
-                {isSearchingFarmer ? 'Searching...' : 'Search'}
-              </button>
+            <div className="flex flex-col gap-3 w-full max-w-2xl">
+              <div className="flex flex-col sm:flex-row gap-3 w-full">
+                <input
+                  id="consent-farmer-id"
+                  type="text"
+                  value={ownFaydaId ?? farmerId}
+                  readOnly={!!ownFaydaId}
+                  onChange={(e) => dispatch(setFarmerId(e.target.value))}
+                  placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
+                  className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
+                />
+                {!isFarmer && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (farmerId?.trim()) {
+                      dispatch(searchFarmerThunk(farmerId.trim()));
+                    }
+                  }}
+                  disabled={!farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
+                  className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
+                >
+                  {isSearchingFarmer ? 'Searching...' : 'Search'}
+                </button>
+                )}
+              </div>
+              {!isFarmer && searchedFarmer?.firstName && (
+                <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
+                  {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
+                </div>
               )}
             </div>
-            {!isFarmer && searchedFarmer?.firstName && (
-              <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
-                {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={handleSendOtp}
-              disabled={(isFarmer ? !farmerId?.trim() : !searchedFarmer?.firstName) || isLoadingConsent || isSearchingFarmer}
-              className="w-full h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
-            >
-              <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Request Consent (Send OTP)'}</span>
+            {canRequestConsent && (
+              <>
+                <ConsentRequestOptions
+                  isFarmer={isFarmer}
+                  evidence={activeEvidence}
+                  onEvidenceChange={handleEvidenceChange}
+                  onSelectionChange={setConsentOptions}
+                  onMetadataStatusChange={({ isReady }) => setIsOptionsReady(isReady)}
+                />
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={!isOptionsReady || isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
+                  className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
+                >
+                  <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>
 
-            </button>
+                </button>
+              </>
+            )}
             {(consentError || searchError) && (
               <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-[#FEF2F2] text-[#DC2626] p-3 rounded-md border border-[#FECACA]">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
@@ -258,6 +292,8 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         onResend={resendOtp}
         leadId={leadId}
         audience={audience}
+        evidence={activeEvidence}
+        onVerified={() => setEvidenceState(undefined)}
       />
 
       <ConsentDetailsModal

@@ -1,7 +1,7 @@
 import type { ConsentOtpSentResponse, FetchFarmerDataResponse, VerifyOtpResponse } from '@/lib/api/api.schemas';
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { consentService } from '../api/consent.service';
+import { consentService, type ConsentRequestOptionsPayload } from '../api/consent.service';
 import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { clearForm, initializeLead } from '@/features/new-lead/store/actions';
@@ -22,8 +22,6 @@ interface ConsentState {
   isSubmittingConsent: boolean;
   consentRequestId: string | null;
   consentDate: string | null;
-  consentFormFilename: string | null;
-  consentFormBase64: string | null;
 }
 
 const initialState: ConsentState = {
@@ -34,16 +32,14 @@ const initialState: ConsentState = {
   isSubmittingConsent: false,
   consentRequestId: null,
   consentDate: null,
-  consentFormFilename: null,
-  consentFormBase64: null,
 };
 
 export const createConsentRequestThunk = createAsyncThunk<
   ConsentOtpSentResponse,
-  { farmerId: string; leadId?: string | undefined }
+  { farmerId: string; leadId?: string | undefined } & ConsentRequestOptionsPayload
 >(
   'consent/createConsentRequest',
-  async ({ farmerId, leadId }, { dispatch, rejectWithValue }) => {
+  async (payload, { dispatch, rejectWithValue }) => {
     try {
       // Clear legacy consent state when starting a fresh OTP flow (e.g. Redo Consent)
       dispatch({
@@ -62,7 +58,7 @@ export const createConsentRequestThunk = createAsyncThunk<
           requested_data_fields: undefined,
         }
       });
-      return await consentService.createConsentRequest({ farmerId, leadId });
+      return await consentService.createConsentRequest(payload);
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to request consent');
     }
@@ -120,8 +116,6 @@ export const fetchFarmerDataThunk = createAsyncThunk<
   FetchFarmerDataResponse,
   {
     leadId?: string | undefined;
-    consentFormFilename?: string | undefined;
-    consentFormBase64?: string | undefined;
   },
   { state: RootState }
 >(
@@ -146,8 +140,6 @@ export const fetchFarmerDataThunk = createAsyncThunk<
       const response = await consentService.fetchFarmerData({
         lead_id: payload.leadId,
         consent_request: consentRequestId,
-        consent_form_filename: payload.consentFormFilename,
-        consent_form_base64: payload.consentFormBase64,
       });
 
       if (signal.aborted) {
@@ -254,8 +246,6 @@ const consentSlice = createSlice({
           state.consentRequestId = null;
           state.isVerifyingOtp = false;
           state.isSubmittingConsent = false;
-          state.consentFormFilename = null;
-          state.consentFormBase64 = null;
         }
       })
       .addCase(fetchLeadDetailsThunk.rejected, (state, action) => {
@@ -275,8 +265,6 @@ const consentSlice = createSlice({
         state.isVerifyingOtp = false;
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
-        state.consentFormFilename = null;
-        state.consentFormBase64 = null;
       })
       .addCase(clearForm, () => {
         return initialState;
