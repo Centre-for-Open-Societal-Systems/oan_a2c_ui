@@ -42,7 +42,7 @@ const PROFILE: UserProfileResponse = {
   },
 };
 
-const FARMER: User = { kind: 'farmer', email: EMAIL, name: NAME };
+const FARMER: User = { kind: 'farmer', email: EMAIL, name: NAME, permissions: [] };
 
 /** Every role whose profile is still its own to edit. */
 const EDITABLE_USERS: readonly User[] = [
@@ -54,6 +54,7 @@ const EDITABLE_USERS: readonly User[] = [
     bankCode: 'B1',
     bankName: 'Bank One',
     bankStatus: 'Active',
+    permissions: [],
   },
   {
     kind: 'bank_agent',
@@ -63,9 +64,10 @@ const EDITABLE_USERS: readonly User[] = [
     bankCode: 'B1',
     bankName: 'Bank One',
     bankStatus: 'Active',
+    permissions: [],
   },
-  { kind: 'dev_agent', email: EMAIL, name: NAME },
-  { kind: 'marketplace', email: EMAIL, name: NAME },
+  { kind: 'dev_agent', email: EMAIL, name: NAME, permissions: [] },
+  { kind: 'marketplace', email: EMAIL, name: NAME, permissions: [] },
 ];
 
 function renderModal(user: User) {

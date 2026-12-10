@@ -32,6 +32,7 @@ describe('flattenMe', () => {
       bank_name: 'Example Bank',
       bank_status: 'Active',
       fayda_id: null,
+      permissions: [],
     });
   });
 

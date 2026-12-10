@@ -15,6 +15,7 @@ interface MePayload {
   profiles?: {
     a2c?: {
       user_type?: string | null;
+      permissions?: string[] | null;
       bank?: string | null;
       bank_id?: string | null;
       bank_code?: string | null;
@@ -48,6 +49,7 @@ export function flattenMe(me: MePayload | null | undefined): Record<string, unkn
     full_name: computedFullName,
     roles: me.roles ?? [],
     user_type: a2c.user_type ?? null,
+    permissions: a2c.permissions ?? [],
     bank: a2c.bank ?? null,
     bank_id: a2c.bank_id ?? null,
     bank_code: a2c.bank_code ?? null,
