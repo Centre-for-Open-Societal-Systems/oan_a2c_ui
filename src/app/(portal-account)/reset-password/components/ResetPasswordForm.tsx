@@ -1,6 +1,6 @@
 'use client';
 
-import { resetPassword } from '@/features/auth/api/authApi';
+import { forgotPassword, resetPassword } from '@/features/auth/api/authApi';
 import { toast } from '@/lib/toast';
 import { strongPasswordSchema } from '@/lib/api/api.schemas';
 import { Loader, Spinner } from '@/components/ui/Loader';
@@ -9,18 +9,23 @@ import { Eye, EyeOff, KeyRound, Mail, Lock } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, useEffect } from 'react';
 
+const RESEND_COOLDOWN_SECONDS = 60;
+
 function ResetPasswordFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
+  const [otpIsLinkKey, setOtpIsLinkKey] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
 
   useEffect(() => {
     // Seeds form fields from the URL's query params, which can only be read
@@ -29,8 +34,33 @@ function ResetPasswordFormContent() {
     const keyParam = searchParams.get('key');
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (emailParam) setEmail(emailParam);
-    if (keyParam) setOtp(keyParam);
+    // Arriving from the forgot-password modal means a code was just sent.
+    if (emailParam && !keyParam) setResendIn(RESEND_COOLDOWN_SECONDS);
+    if (keyParam) {
+      setOtp(keyParam);
+      setOtpIsLinkKey(true);
+    }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const timer = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendIn]);
+
+  const handleResend = async () => {
+    if (!email || resendIn > 0 || isResending) return;
+    setIsResending(true);
+    try {
+      await forgotPassword(email);
+      toast.success('If that account exists, a new code has been sent.');
+      setResendIn(RESEND_COOLDOWN_SECONDS);
+    } catch (error) {
+      toast.error((error instanceof Error && error.message) || 'Failed to resend code');
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +79,7 @@ function ResetPasswordFormContent() {
 
     setIsSubmitting(true);
     try {
-      await resetPassword(email, otp, newPassword);
+      await resetPassword(email, otp, newPassword, otpIsLinkKey);
       toast.success('Password reset successfully');
       router.push('/login');
     } catch (error) {
@@ -94,10 +124,23 @@ function ResetPasswordFormContent() {
               type="text"
               required
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
+              onChange={(e) => {
+                setOtp(e.target.value);
+                setOtpIsLinkKey(false);
+              }}
               placeholder="Enter 6-digit OTP"
               className="w-full pl-12 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all uppercase"
             />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={!email || resendIn > 0 || isResending}
+              className="text-[13px] font-semibold text-[#16A34A] disabled:text-gray-400 disabled:cursor-not-allowed hover:underline"
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
+            </button>
           </div>
         </div>
 
