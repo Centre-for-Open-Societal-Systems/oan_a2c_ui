@@ -264,12 +264,17 @@ export async function forgotPassword(email: string): Promise<void> {
   });
 }
 
-export async function resetPassword(email: string, key: string, new_password: string): Promise<void> {
-  // If an email reset key was passed, authenticate via `key`.
-  // Otherwise, fallback to phone-based SMS verification { usr, otp, new_password }.
-  const body = key
-    ? { key, new_password }
-    : { usr: email, otp: key, new_password };
+export async function resetPassword(
+  email: string,
+  codeOrKey: string,
+  new_password: string,
+  isLinkKey = false,
+): Promise<void> {
+  // A key from a reset link authenticates on its own; the typed code is sent with the
+  // identifier it was issued to ({ usr, otp, new_password }).
+  const body = isLinkKey
+    ? { key: codeOrKey, new_password }
+    : { usr: email, otp: codeOrKey, new_password };
 
   await fetchApi('v1/auth/password/reset', {
     method: 'POST',

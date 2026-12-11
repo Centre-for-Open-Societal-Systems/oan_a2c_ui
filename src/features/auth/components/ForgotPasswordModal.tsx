@@ -69,7 +69,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <p className="text-[14px] text-gray-500 mb-4">
-                  Enter the email address associated with your account and we&apos;ll send you a link to reset your password.
+                  Enter the email address associated with your account and we&apos;ll send you a code to reset your password.
                 </p>
                 <div className="space-y-1.5">
                   <label className="text-[14px] font-bold text-[#1F2937]">Email Address</label>
