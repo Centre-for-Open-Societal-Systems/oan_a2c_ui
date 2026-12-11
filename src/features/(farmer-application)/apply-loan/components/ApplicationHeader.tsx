@@ -1,5 +1,5 @@
 "use client";
-import { formatAmount, formatRate, formatTenure } from '../../format';
+import { formatAmount, formatRateRange, formatTenure } from '../../format';
 import type { DetailedLoanProduct, BankDetails } from '../../types';
 import { Landmark, Globe, MapPin, Building2, Tag } from 'lucide-react';
 
@@ -115,9 +115,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
           <div className="text-xl font-bold text-[#16A34A]">
-            {loan.min_interest_rate !== undefined && loan.max_interest_rate !== undefined && loan.min_interest_rate !== loan.max_interest_rate
-              ? `${formatRate(loan.min_interest_rate)} - ${formatRate(loan.max_interest_rate)}`
-              : formatRate(loan.min_interest_rate ?? loan.max_interest_rate)}
+            {formatRateRange(loan.min_interest_rate, loan.max_interest_rate)}
           </div>
           <div className="text-sm text-gray-500 font-medium mt-1">Interest p.a</div>
         </div>

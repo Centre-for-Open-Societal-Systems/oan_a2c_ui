@@ -68,8 +68,11 @@ describe('DevAgentApplyLoanClient', () => {
     renderPage();
 
     expect(await screen.findByText('Crop Input Loan')).toBeInTheDocument();
-    expect(screen.getByLabelText(/requested amount/i)).toHaveValue(10000);
+    expect(screen.getByLabelText(/requested amount/i)).toHaveValue(null);
 
+    fireEvent.change(screen.getByLabelText(/requested amount/i), {
+      target: { value: '10000' },
+    });
     fireEvent.change(screen.getByLabelText(/purpose message/i), {
       target: { value: 'Fertilizer and seeds' },
     });
