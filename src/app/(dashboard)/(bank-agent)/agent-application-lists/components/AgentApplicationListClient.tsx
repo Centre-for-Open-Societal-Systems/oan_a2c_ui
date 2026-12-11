@@ -3,6 +3,8 @@
 import { AccessDenied } from '@/components/AccessDenied';
 import { NotificationRecordTarget } from '@/components/header/NotificationRecordTarget';
 import { ConnectionError } from '@/components/ConnectionError';
+import { selectUserKind } from '@/features/auth/store/authSlice';
+import { loanService } from '@/features/loans/api/loan.service';
 import {
   BankApplicationRow,
   fetchBankApplicationSummary,
@@ -13,6 +15,10 @@ import {
   selectBankQueryParams,
   selectBankTotalCount,
 } from '@/features/loans/store/bankApplicationsSlice';
+import {
+  fetchBankPipelineStages,
+  selectOrderedBankPipelineStages,
+} from '@/features/loans/store/loanDashboardSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import dynamic from 'next/dynamic';
@@ -20,9 +26,14 @@ import { useCallback, useEffect, useState } from 'react';
 import AgentApplicationTable from './AgentApplicationTable';
 import StatCards from './KPICards';
 
-// Read-only summary. A bank reviews an application here; it does not edit one,
-// so this is the same view the Development Agent's dashboard opens.
-const LoanApplicationModal = dynamic(
+// A bank user can move an application to another stage from here.
+const BankApplicationModal = dynamic(
+  () => import('@/features/loans/components/modals/LoanApplicationModal'),
+  { ssr: false }
+);
+
+// Read-only summary, for the Development Agent.
+const ReadOnlyApplicationModal = dynamic(
   () => import('@/features/loans/components/modals/LoanApplicationModalLegacy'),
   { ssr: false }
 );
@@ -42,6 +53,9 @@ function ApplicationList() {
   const error = useAppSelector(selectBankApplicationsError);
   const isLoading = useAppSelector(selectBankApplicationsLoading);
   const totalCount = useAppSelector(selectBankTotalCount);
+  const userKind = useAppSelector(selectUserKind);
+  const isBankUser = userKind === 'bank_admin' || userKind === 'bank_agent';
+  const pipelineStages = useAppSelector(selectOrderedBankPipelineStages);
 
   const [selectedRow, setSelectedRow] = useState<BankApplicationRow | null>(null);
 
@@ -63,6 +77,17 @@ function ApplicationList() {
     dispatch(fetchBankApplicationSummary());
     dispatch(fetchBankStages());
   }, [dispatch]);
+
+  // `get_stages` is a bank API: it answers 403 for a Development Agent.
+  useEffect(() => {
+    if (isBankUser) dispatch(fetchBankPipelineStages());
+  }, [dispatch, isBankUser]);
+
+  const handleStatusChange = async (id: string, status: string, reason?: string) => {
+    await loanService.updateLoanStatus(id, status, reason);
+    loadApplications();
+    dispatch(fetchBankApplicationSummary());
+  };
 
   const handleView = useCallback((row: BankApplicationRow) => {
     setSelectedRow(row);
@@ -91,11 +116,21 @@ function ApplicationList() {
         <AgentApplicationTable onView={handleView} />
       </div>
 
-      <LoanApplicationModal
-        isOpen={!!selectedRow}
-        onClose={() => setSelectedRow(null)}
-        data={selectedRow}
-      />
+      {isBankUser ? (
+        <BankApplicationModal
+          isOpen={!!selectedRow}
+          onClose={() => setSelectedRow(null)}
+          data={selectedRow}
+          stages={pipelineStages}
+          onStatusChange={handleStatusChange}
+        />
+      ) : (
+        <ReadOnlyApplicationModal
+          isOpen={!!selectedRow}
+          onClose={() => setSelectedRow(null)}
+          data={selectedRow}
+        />
+      )}
     </div>
   );
 }
