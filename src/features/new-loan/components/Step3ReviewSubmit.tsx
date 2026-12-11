@@ -3,9 +3,8 @@
 import { updateLeadStatusThunk } from '@/features/new-lead';
 import { prevStep, selectLoanFormState, setStepAPI, submitApplicationAPI } from '@/features/new-loan/store/newLoanFormSlice';
 import { logger } from '@/lib/logger';
-import { Portal } from '@/components/Portal';
 import type { AppDispatch } from '@/store';
-import { AlertCircle, ArrowLeft, Check, ChevronDown, Folder, Loader2, Send, User } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Folder, Loader2, Send, User } from 'lucide-react';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -13,9 +12,7 @@ export function Step3ReviewSubmit() {
   const dispatch = useDispatch<AppDispatch>();
   const { leadId, applicationId, loadingStates, errors } = useSelector(selectLoanFormState);
 
-  const [acknowledged, setAcknowledged] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
-  const [showValidationPopup, setShowValidationPopup] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   // Note: there is no draft save here. This is the review step and has no fields
@@ -27,10 +24,6 @@ export function Step3ReviewSubmit() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLocalError(null);
-    if (!acknowledged) {
-      setShowValidationPopup(true);
-      return;
-    }
 
     try {
       if (applicationId) {
@@ -126,20 +119,6 @@ export function Step3ReviewSubmit() {
             </div>
           </div>
         </div>
-
-        <div className="mt-8">
-          <label className="flex cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={acknowledged}
-              onChange={(e) => setAcknowledged(e.target.checked)}
-              className="h-5 w-5 rounded border-gray-300 text-green-600 focus:ring-green-600 cursor-pointer shrink-0"
-            />
-            <span className="text-sm font-medium text-gray-700">
-              I acknowledge that the information provided is true and correct to the best of my knowledge.
-            </span>
-          </label>
-        </div>
       </div>
 
       {/* Bottom Actions */}
@@ -168,29 +147,6 @@ export function Step3ReviewSubmit() {
           </button>
         </div>
       </div>
-      {/* Validation Popup */}
-      {showValidationPopup && (
-        <Portal>
-          <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden text-center p-8">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-6">
-                <AlertCircle className="h-8 w-8 text-red-600" strokeWidth={2} />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Acknowledgment Required</h3>
-              <p className="text-[15px] text-gray-600 mb-8">
-                Please check the box to acknowledge that the information provided is correct before submitting the application.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowValidationPopup(false)}
-                className="w-full rounded-xl bg-[#16A34A] py-3.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#15803d] transition-colors"
-              >
-                <span className='font-semibold'>Got it</span>
-              </button>
-            </div>
-          </div>
-        </Portal>
-      )}
     </form>
   );
 }

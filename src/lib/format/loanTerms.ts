@@ -37,6 +37,6 @@ export function formatRateRange(
   max: number | null | undefined
 ): string {
   if (min == null && max == null) return NO_VALUE;
-  if (min != null && max != null && max !== min) return `${min}% - ${max}%`;
+  if (min != null && max != null && max > min) return `${min}% - ${max}%`;
   return formatRate(min ?? max);
 }
