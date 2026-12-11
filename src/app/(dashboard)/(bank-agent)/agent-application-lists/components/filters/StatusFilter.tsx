@@ -1,6 +1,7 @@
 'use client';
 
 import { Portal } from '@/components/Portal';
+import { useFitPopup } from '@/hooks/useFitPopup';
 import { useState } from 'react';
 import { FilterCheckboxRow, FilterTrigger } from './FilterControls';
 import { useColumnFilterDropdown } from './useColumnFilterDropdown';
@@ -37,6 +38,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
     menuWidth: 300,
     onOpen: () => setTempSelected(selectedValues),
   });
+  useFitPopup(menuRef, isOpen, dropdownPos);
 
   const isAllSelected = options.length > 0 && tempSelected.length === options.length;
 
@@ -74,7 +76,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
               <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">Status</span>
             </div>
 
-            <div role="group" aria-label="Status" className="flex flex-col py-2 max-h-[300px] overflow-y-auto">
+            <div role="group" aria-label="Status" className="flex min-h-0 flex-col py-2 max-h-[300px] overflow-y-auto">
               {options.length === 0 ? (
                 // Not an empty menu over a live Apply button: a bank that has not
                 // defined its pipeline yet has nothing to filter by, and saying so
