@@ -120,7 +120,7 @@ export function ActivitySection() {
                       {activity.timestamp}
                     </span>
                   </div>
-                  <p className="font-roboto font-normal text-[14px] leading-6 text-[#374151] w-full whitespace-pre-line mt-1.5">
+                  <p className="font-roboto font-normal text-[14px] leading-6 text-[#374151] w-full whitespace-pre-line break-words mt-1.5">
                     {activity.content}
                   </p>
                 </div>

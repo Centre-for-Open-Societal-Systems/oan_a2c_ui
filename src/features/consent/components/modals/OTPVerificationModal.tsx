@@ -197,7 +197,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                 Enter Verification Code
               </h3>
               <p className="font-inter font-normal text-[14px] leading-5 text-center text-[#6B7280] m-0">
-                A 6-digit code has been sent to {audience === 'farmer' ? 'your' : "the farmer's"} registered phone {maskedPhone}.
+                A 6-digit code has been sent to {audience === 'farmer' ? 'your' : "the farmer's"} registered phone{maskedPhone && /\d/.test(maskedPhone) ? ` ${maskedPhone}` : ''}.
               </p>
 
               {/* Inputs */}
