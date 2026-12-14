@@ -1,30 +1,23 @@
 'use client';
 import { selectBankName, selectOfficerName, selectUserKind, setUserImage } from '@/features/auth/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { Camera, Eye, EyeOff, X, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { getUserProfile, updateProfile, changePassword, type UserProfileResponse } from '@/features/auth/api/authApi';
-import { onboardingService } from '@/features/seller/api/onboarding.service';
+import { getUserProfile, changePassword, type UserProfileResponse } from '@/features/auth/api/authApi';
 import { toast } from '@/lib/toast';
 import { blockPasteProps } from '@/lib/blockPaste';
 import { logger } from '@/lib/logger';
 import { toProxiedFileUrl } from '@/lib/utils';
-import { PHONE_NUMBER_ERROR, isValidLocalPhone, splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
-import { validatePersonName } from '@/lib/validation/personName';
-import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
+import { splitPhoneNumber } from '@/lib/validation/phone';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
-import { SelectField } from '@/components/ui/SelectField';
-import { GENDER_OPTIONS, LANGUAGE_OPTIONS } from '@/lib/profileOptions';
 
 interface ProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   role?: string;
 }
-
-type ProfileFieldErrors = Partial<Record<'full_name' | 'gender' | 'phone' | 'language', string>>;
 
 export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalProps) {
   const phoneCountries = usePhoneCountries();
@@ -40,8 +33,6 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
   const [profile, setProfile] = useState<UserProfileResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     full_name: '',
@@ -51,38 +42,22 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     gender: '',
   });
 
-  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
-
-  /** Edits a field and clears its error, so the message goes as soon as it is filled in. */
-  const updateField = (patch: Partial<typeof formData>, errorKey: keyof ProfileFieldErrors) => {
-    setFormData((prev) => ({ ...prev, ...patch }));
-    setFieldErrors((prev) => (prev[errorKey] ? { ...prev, [errorKey]: undefined } : prev));
-  };
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const fallbackOfficerName = useAppSelector(selectOfficerName) || 'User';
   const fallbackOrganization = useAppSelector(selectBankName) || 'Organization';
   const userKind = useAppSelector(selectUserKind);
 
-  // A farmer's identity is not A2C's to edit. Name, gender, phone and photo come
-  // from the farmer registry and A2C holds a copy, so an edit made here would
-  // either be silently overwritten by the next sync or -- worse -- survive it and
-  // leave the platform disagreeing with the registry about who someone is.
-  //
-  // Personal Information only. Security below stays editable for everyone: a
-  // password is A2C's own credential, not a registry attribute.
-  //
-  // This is UX, not an authorization boundary. `oan_a2c.api.auth.update_profile`
-  // still accepts these fields from any signed-in user; closing that is a
-  // separate backend change.
-  const isProfileReadOnly = userKind === 'farmer';
+  // The profile is shown, never edited, for every role. Name, phone, language,
+  // gender and photo come from the account, the bank record or the farmer registry,
+  // and `PATCH /v1/me/profile` refuses every role (403 PROFILE_NOT_EDITABLE), so
+  // offering a field or a Save button would only lead to an error.
+  const isFarmer = userKind === 'farmer';
+  // A Bank Admin account stands for an organisation, not a person: no Gender, and
+  // the password is changed only through Forgot Password on the login page.
+  const isBankAdmin = userKind === 'bank_admin';
   const phoneCountryFlagUrl = phoneCountries.find((c) => c.code === formData.phoneCountryCode)?.flagUrl;
 
   // A locked field looks locked the way this modal already locks one -- the
   // Account Information fields below have always rendered like this.
-  const editableFieldClass =
-    'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors';
   const lockedFieldClass = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600';
 
   /** A stored value, or an honest admission that there isn't one. */
@@ -123,54 +98,6 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
     }
   }, [isOpen, loadProfile]);
 
-  const handleSaveProfile = async () => {
-    // Only validate the phone format when the phone was actually edited this
-    // session. A stored number may predate it (a legacy or foreign number), and
-    // an unrelated save (name/language) shouldn't be blocked by that.
-    const originalPhoneNumber = profile?.personal_information.phone_number || '';
-    const original = splitPhoneNumber(originalPhoneNumber);
-    const phoneChanged =
-      formData.phoneCountryCode !== original.countryCode || formData.phoneLocalDigits !== original.localDigits;
-    // Every field marked * must have a value. A stored legacy number still counts
-    // as present and is not re-validated unless it was edited.
-    const nextErrors: ProfileFieldErrors = {};
-    const nameError = validatePersonName(formData.full_name);
-    if (nameError) nextErrors.full_name = nameError;
-    if (!formData.gender) nextErrors.gender = 'Gender is required';
-    if (!formData.language) nextErrors.language = 'Language is required';
-    const hasPhone = phoneChanged ? formData.phoneLocalDigits.trim() !== '' : originalPhoneNumber.trim() !== '';
-    if (!hasPhone) {
-      nextErrors.phone = 'Phone Number is required';
-    } else if (phoneChanged && !isValidLocalPhone(formData.phoneLocalDigits, formData.phoneCountryCode)) {
-      nextErrors.phone = PHONE_NUMBER_ERROR;
-    }
-    setFieldErrors(nextErrors);
-    if (!isProfileReadOnly && Object.keys(nextErrors).length > 0) return;
-    // Untouched: send the original value through byte-for-byte rather than
-    // re-deriving it from the split — splitPhoneNumber falls back to +251
-    // for any dial code it doesn't recognize, and re-concatenating that
-    // fallback would corrupt a legacy/foreign number nobody actually edited.
-    const phoneNumber = phoneChanged
-      ? `${formData.phoneCountryCode}${formData.phoneLocalDigits}`
-      : originalPhoneNumber;
-    try {
-      setIsSaving(true);
-      const updated = await updateProfile({
-        full_name: formData.full_name.trim(),
-        phone_number: phoneNumber,
-        language: formData.language,
-        gender: formData.gender,
-      });
-      setProfile(updated);
-      toast.success('Profile updated successfully');
-    } catch (error) {
-      logger.error('updateProfile failed', { error });
-      toast.error((error instanceof Error && error.message) || 'Failed to update profile');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
       toast.error('New passwords do not match');
@@ -197,47 +124,6 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
       toast.error((error instanceof Error && error.message) || 'Failed to update password');
     } finally {
       setIsChangingPassword(false);
-    }
-  };
-
-  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    try {
-      setIsUploading(true);
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64Data = reader.result as string;
-        // The endpoint expects just the base64 part, not the data URI prefix
-        const base64Content = base64Data.split(',')[1] ?? '';
-
-        try {
-          const uploadRes = await onboardingService.uploadImage({
-            filename: file.name,
-            filedata: base64Content,
-          });
-
-          if (uploadRes.data?.file_url) {
-            const updated = await updateProfile({
-              user_image: uploadRes.data.file_url
-            });
-            setProfile(updated);
-            dispatch(setUserImage(uploadRes.data.file_url));
-            toast.success('Photo updated successfully');
-          }
-        } catch (error) {
-          logger.error('Photo upload failed', { error });
-          toast.error('Failed to upload photo');
-        } finally {
-          setIsUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch (error) {
-      logger.error('Failed to read photo file', { error });
-      toast.error('Failed to read file');
-      setIsUploading(false);
     }
   };
 
@@ -280,122 +166,61 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
             <>
               {/* Personal Information Section */}
               <section className="bg-white rounded-xl border border-gray-200 shadow-sm">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 p-6 pb-5 border-b border-gray-200">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-800">Personal Information</h3>
-                    {isProfileReadOnly && (
-                      <p className="text-sm text-gray-500 mt-1">
-                        These details come from the farmer registry and cannot be changed here.
-                      </p>
-                    )}
-                  </div>
-                  {/* No Save button in read-only mode. A disabled one would still
-                      say "there is a change to save here", which is the claim
-                      being withdrawn. */}
-                  {!isProfileReadOnly && (
-                    <button
-                      onClick={handleSaveProfile}
-                      disabled={isSaving}
-                      className="w-full sm:w-auto justify-center bg-[#16A34A] hover:bg-[#15803d] disabled:opacity-70 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center shrink-0"
-                    >
-                      {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                      <span className='font-semibold'>Save Change</span>
-                    </button>
-                  )}
+                <div className="p-6 pb-5 border-b border-gray-200">
+                  <h3 className="text-lg font-bold text-gray-800">Personal Information</h3>
+                  <p className="text-sm text-gray-500 mt-1">
+                    {isFarmer
+                      ? 'These details come from the farmer registry and cannot be changed here.'
+                      : 'These details come from your account and cannot be changed here.'}
+                  </p>
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-8 p-6 pt-6">
                   {/* Avatar Column */}
                   <div className="flex flex-col items-center justify-center min-w-[200px]">
-                    <div className="relative">
-                      {profile?.personal_information.user_image ? (
-                        <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-sm">
-                          <Image
-                            src={toProxiedFileUrl(profile.personal_information.user_image)!}
-                            alt="Profile"
-                            fill
-                            sizes="96px"
-                            className="object-cover"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-24 h-24 rounded-full bg-[#F59E0B] flex items-center justify-center text-white text-3xl font-bold shadow-sm">
-                          {initials}
-                        </div>
-                      )}
-
-                      {!isProfileReadOnly && (
-                        <>
-                          <button
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={isUploading}
-                            className="absolute bottom-0 right-0 w-8 h-8 bg-[#16A34A] border-2 border-white rounded-full flex items-center justify-center hover:bg-[#15803d] transition-colors cursor-pointer shadow-sm disabled:opacity-70"
-                          >
-                            {isUploading ? <Loader2 className="w-3.5 h-3.5 text-white animate-spin" /> : <Camera className="w-3.5 h-3.5 text-white" />}
-                          </button>
-                          <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handlePhotoUpload}
-                            accept="image/*"
-                            className="hidden"
-                          />
-                        </>
-                      )}
-                    </div>
+                    {profile?.personal_information.user_image ? (
+                      <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-sm">
+                        <Image
+                          src={toProxiedFileUrl(profile.personal_information.user_image)!}
+                          alt="Profile"
+                          fill
+                          sizes="96px"
+                          className="object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-24 h-24 rounded-full bg-[#F59E0B] flex items-center justify-center text-white text-3xl font-bold shadow-sm">
+                        {initials}
+                      </div>
+                    )}
                     <h4 className="mt-4 font-bold text-gray-900 text-center">{officerName}</h4>
                     <p className="text-xs text-gray-500 mt-1 text-center">
                       {profile?.account_information.user_role || role} &middot; {organization}
                     </p>
-                    {!isProfileReadOnly && (
-                      <button
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isUploading}
-                        className="mt-3 text-sm font-medium text-[#16A34A] hover:text-[#15803d] transition-colors disabled:opacity-70"
-                      >
-                        <span className='font-medium'>{isUploading ? 'Uploading...' : 'Upload new photo'}</span>
-                      </button>
-                    )}
                   </div>
 
-                  {/* Form Column.
-
-                      Read-only renders plain disabled inputs rather than disabled
-                      selects: a greyed-out dropdown still reads as a control that
-                      is temporarily unavailable, and an unset one would show
-                      "Select Gender" - a prompt to fill in a form that is not
-                      being offered. The required markers go too; nothing here is
-                      required of someone who cannot supply it. */}
+                  {/* Form Column. Plain disabled inputs rather than disabled selects: a
+                      greyed-out dropdown still reads as a control that is temporarily
+                      unavailable, and an unset one would show "Select Gender" - a prompt
+                      to fill in a form that is not being offered. */}
                   <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                     <div>
                       <label htmlFor="profile-full-name" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Full Name {!isProfileReadOnly && <span className="text-red-500">*</span>}
+                        Full Name
                       </label>
                       <input
                         id="profile-full-name"
                         type="text"
-                        value={isProfileReadOnly ? displayValue(formData.full_name) : formData.full_name}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          setFormData((prev) => ({ ...prev, full_name: value }));
-                          // Validate as they type, so a bad character is flagged at once.
-                          const message = validatePersonName(value);
-                          setFieldErrors(({ full_name: _previous, ...rest }) => (message ? { ...rest, full_name: message } : rest));
-                        }}
-                        disabled={isProfileReadOnly}
-                        aria-invalid={fieldErrors.full_name ? true : undefined}
-                        aria-describedby={fieldErrors.full_name ? 'profile-full-name-error' : undefined}
-                        className={isProfileReadOnly ? lockedFieldClass : editableFieldClass}
+                        value={displayValue(formData.full_name)}
+                        disabled
+                        className={lockedFieldClass}
                       />
-                      {fieldErrors.full_name && (
-                        <p id="profile-full-name-error" className="mt-1 text-xs text-red-500">{fieldErrors.full_name}</p>
-                      )}
                     </div>
-                    <div>
-                      <label htmlFor="profile-gender" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Gender {!isProfileReadOnly && <span className="text-red-500">*</span>}
-                      </label>
-                      {isProfileReadOnly ? (
+                    {!isBankAdmin && (
+                      <div>
+                        <label htmlFor="profile-gender" className="block text-sm font-medium text-gray-900 mb-1.5">
+                          Gender
+                        </label>
                         <input
                           id="profile-gender"
                           type="text"
@@ -403,89 +228,43 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                           disabled
                           className={lockedFieldClass}
                         />
-                      ) : (
-                        <SelectField
-                          id="profile-gender"
-                          value={formData.gender}
-                          error={fieldErrors.gender}
-                          onChange={(val) => updateField({ gender: val }, 'gender')}
-                          options={GENDER_OPTIONS}
-                          placeholder="Select Gender"
-                        />
-                      )}
-                    </div>
+                      </div>
+                    )}
                     <div>
                       <label htmlFor="profile-phone" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Phone Number {!isProfileReadOnly && <span className="text-red-500">*</span>}
+                        Phone Number
                       </label>
-                      {isProfileReadOnly ? (
-                        <div className="flex gap-2">
-                          <div
-                            aria-hidden="true"
-                            className="flex items-center gap-2 w-[110px] shrink-0 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
-                          >
-                            {phoneCountryFlagUrl && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={phoneCountryFlagUrl} alt="" width={20} height={16} className="w-5 h-4 rounded-sm object-cover" />
-                            )}
-                            <span>{formData.phoneCountryCode}</span>
-                          </div>
-                          <input
-                            id="profile-phone"
-                            type="tel"
-                            value={displayValue(formData.phoneLocalDigits)}
-                            disabled
-                            className={lockedFieldClass}
-                          />
+                      <div className="flex gap-2">
+                        <div
+                          aria-hidden="true"
+                          className="flex items-center gap-2 w-[110px] shrink-0 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
+                        >
+                          {phoneCountryFlagUrl && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={phoneCountryFlagUrl} alt="" width={20} height={16} className="w-5 h-4 rounded-sm object-cover" />
+                          )}
+                          <span>{formData.phoneCountryCode}</span>
                         </div>
-                      ) : (
-                        <div className="flex gap-2">
-                          <CountryCodeSelect
-                            value={formData.phoneCountryCode}
-                            onChange={(code) => setFormData({ ...formData, phoneCountryCode: code })}
-                            options={phoneCountries}
-                            showChevron
-                            triggerClassName="flex items-center justify-between gap-2 w-[110px] shrink-0 bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors cursor-pointer"
-                          />
-                          <input
-                            id="profile-phone"
-                            type="tel"
-                            inputMode="numeric"
-                            value={formData.phoneLocalDigits}
-                            onChange={(e) => updateField({ phoneLocalDigits: toLocalPhoneDigits(e.target.value, formData.phoneCountryCode) }, 'phone')}
-                            placeholder="Enter phone number"
-                            aria-invalid={fieldErrors.phone ? true : undefined}
-                            aria-describedby={fieldErrors.phone ? 'profile-phone-error' : undefined}
-                            className={editableFieldClass}
-                          />
-                        </div>
-                      )}
-                      {fieldErrors.phone && (
-                        <p id="profile-phone-error" className="mt-1 text-xs text-red-500">{fieldErrors.phone}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="profile-language" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Language {!isProfileReadOnly && <span className="text-red-500">*</span>}
-                      </label>
-                      {isProfileReadOnly ? (
                         <input
-                          id="profile-language"
-                          type="text"
-                          value={displayValue(formData.language)}
+                          id="profile-phone"
+                          type="tel"
+                          value={displayValue(formData.phoneLocalDigits)}
                           disabled
                           className={lockedFieldClass}
                         />
-                      ) : (
-                        <SelectField
-                          id="profile-language"
-                          value={formData.language}
-                          error={fieldErrors.language}
-                          onChange={(val) => updateField({ language: val }, 'language')}
-                          options={LANGUAGE_OPTIONS}
-                          placeholder="Select Language"
-                        />
-                      )}
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="profile-language" className="block text-sm font-medium text-gray-900 mb-1.5">
+                        Language
+                      </label>
+                      <input
+                        id="profile-language"
+                        type="text"
+                        value={displayValue(formData.language)}
+                        disabled
+                        className={lockedFieldClass}
+                      />
                     </div>
                   </div>
                 </div>
@@ -514,10 +293,13 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-1.5">Employee Email Address</label>
+                    <label htmlFor="profile-email" className="block text-sm font-medium text-gray-900 mb-1.5">Email ID</label>
+                    {/* The address the account was registered with; an account that signed
+                        up with a phone number only has none. */}
                     <input
+                      id="profile-email"
                       type="text"
-                      value={profile?.account_information.employee_id || 'N/A'}
+                      value={profile?.personal_information.email_address || '—'}
                       disabled
                       className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
                     />
@@ -534,7 +316,9 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                 </div>
               </section>
 
-              {/* Security Section */}
+              {/* Security Section. Not for a Bank Admin: their password is reset through
+                  Forgot Password on the login page. */}
+              {!isBankAdmin && (
               <section className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-0">
                   <div>
@@ -626,6 +410,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                   </div>
                 )}
               </section>
+              )}
             </>
           )}
 
