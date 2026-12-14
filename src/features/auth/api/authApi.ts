@@ -208,7 +208,8 @@ export interface UserProfileResponse {
   personal_information: {
     user_image: string | null;
     full_name: string;
-    email_address: string;
+    /** The address the account was registered with; null for an account that signed up with a phone number only. */
+    email_address: string | null;
     gender: string;
     phone_number: string;
     language: string;
@@ -237,26 +238,6 @@ export async function getUserProfile(): Promise<UserProfileResponse> {
   return data;
 }
 
-
-export interface UpdateProfilePayload {
-  full_name?: string;
-  phone_number?: string;
-  language?: string;
-  gender?: string;
-  user_image?: string;
-}
-
-export async function updateProfile(payload: UpdateProfilePayload): Promise<UserProfileResponse> {
-  const res = await fetchApi('v1/me/profile', {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-  });
-  const data = res.data as UserProfileResponse;
-  if (data?.personal_information?.user_image) {
-    data.personal_information.user_image = normalizeFileUrl(data.personal_information.user_image);
-  }
-  return data;
-}
 
 export async function forgotPassword(email: string): Promise<void> {
   await fetchApi('v1/auth/password/forgot', {
