@@ -155,6 +155,134 @@ describe('OrganizationManagementTab field lengths (A2C-595)', () => {
   });
 });
 
+describe('OrganizationManagementTab messages under the fields (A2C-601)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getBankProfile.mockResolvedValue({ data: { ...profile, registered_postal_code: '1000', website: 'https://demo.bank' } });
+    updateBankProfile.mockResolvedValue({ data: { message: 'ok' } });
+  });
+
+  const save = () => fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
+
+  it('blocks a postal code with letters, with the message under the field and no request', async () => {
+    await renderTab();
+    const input = screen.getByLabelText(/Postal code/);
+    fireEvent.change(input, { target: { value: '12AB' } });
+    save();
+
+    expect(await screen.findByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('blocks a postal code that is empty', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Postal code/), { target: { value: '' } });
+    save();
+
+    expect(await screen.findByText('Postal code is required.')).toBeInTheDocument();
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('blocks a website that is not an address', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Website URL/), { target: { value: 'abc' } });
+    save();
+
+    expect(await screen.findByText('Enter a valid website, e.g. https://www.example.com.')).toBeInTheDocument();
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('asks for a Region and a Zone when they are empty', async () => {
+    getBankProfile.mockResolvedValue({ data: { ...profile, registered_region: '', registered_zone: '' } });
+    await renderTab();
+    save();
+
+    expect(await screen.findByText('Region is required.')).toBeInTheDocument();
+    expect(screen.getByText('Zone is required.')).toBeInTheDocument();
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('shows every wrong field its own message, with one summary toast', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Legal Name/), { target: { value: 'A' } });
+    fireEvent.change(screen.getByLabelText(/Postal code/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/Website URL/), { target: { value: 'abc' } });
+    save();
+
+    expect(await screen.findByText('Legal entity name must be 2–140 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+    expect(screen.getByText('Enter a valid website, e.g. https://www.example.com.')).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith('Please correct the highlighted fields.');
+  });
+
+  it('shows the registration number message with the others, under one summary toast', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByPlaceholderText('0012345678'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/Postal code/), { target: { value: '12' } });
+    save();
+
+    expect(await screen.findByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+    expect(screen.getByText('Tax registration number must be 9–10 digits, with no spaces or special characters.')).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears a field\'s message as soon as it is edited', async () => {
+    await renderTab();
+    const input = screen.getByLabelText(/Postal code/);
+    fireEvent.change(input, { target: { value: '12' } });
+    save();
+    expect(await screen.findByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: '1234' } });
+
+    expect(screen.queryByText('Postal code must be 4–6 digits.')).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('puts an error the API sends under the right field, in plain words, with one summary toast', async () => {
+    updateBankProfile.mockRejectedValue(
+      Object.assign(new Error('Validation failed'), {
+        responseData: { details: { registered_postal_code: 'Postal code must be 4–6 digits.', website: 'Enter a valid website, e.g. https://www.example.com.' } },
+      }),
+    );
+    await renderTab();
+    save();
+
+    expect(await screen.findByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Postal code/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Enter a valid website, e.g. https://www.example.com.')).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith('Please correct the highlighted fields.');
+    expect(screen.queryByText(/String should match/)).not.toBeInTheDocument();
+  });
+
+  it('shows a registration number that is already in use as a toast, not under a field', async () => {
+    updateBankProfile.mockRejectedValue(new Error('This registration number is already in use.'));
+    const input = await renderTab();
+    fireEvent.change(input, { target: { value: '9876543210' } });
+    save();
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('This registration number is already in use.'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('saves valid changes and clears every message', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Postal code/), { target: { value: '12' } });
+    save();
+    expect(await screen.findByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Postal code/), { target: { value: '1234' } });
+    save();
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Organization profile updated successfully'));
+    expect(updateBankProfile).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Postal code must be 4–6 digits.')).not.toBeInTheDocument();
+  });
+});
+
 describe('OrganizationManagementTab registration number digits (A2C-597)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -176,7 +304,7 @@ describe('OrganizationManagementTab registration number digits (A2C-597)', () =>
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Tax registration number must be 9–10 digits, with no spaces or special characters.');
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(toast.error).toHaveBeenCalledWith('Tax registration number must be 9–10 digits, with no spaces or special characters.');
+    expect(toast.error).toHaveBeenCalledWith('Please correct the highlighted fields.');
     expect(updateBankProfile).not.toHaveBeenCalled();
   });
 

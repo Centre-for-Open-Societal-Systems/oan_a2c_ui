@@ -43,15 +43,60 @@ describe('brand_name (optional, 2–140 when entered)', () => {
   });
 });
 
-describe('website (optional, at most 140)', () => {
-  it('may be empty, a single character, or 140 characters', () => {
+// A web address of exactly `length` characters: https://, a run of letters, then .com
+const url = (length: number) => `https://${'a'.repeat(length - 'https://'.length - '.com'.length)}.com`;
+
+describe('website (optional, a valid address, at most 140)', () => {
+  it('may be left empty', () => {
     expect(validateOrganisationField('website', '')).toBeUndefined();
-    expect(validateOrganisationField('website', of(1))).toBeUndefined();
-    expect(validateOrganisationField('website', of(140))).toBeUndefined();
+    expect(validateOrganisationField('website', '   ')).toBeUndefined();
   });
 
-  it('rejects 141 characters', () => {
-    expect(validateOrganisationField('website', of(141))).toBe('Website must be at most 140 characters.');
+  it.each(['https://www.example.com', 'http://example.com', 'www.example.com', 'example.com', 'https://demo.bank/about?x=1'])(
+    'accepts %s',
+    (value) => {
+      expect(validateOrganisationField('website', value)).toBeUndefined();
+    },
+  );
+
+  it.each(['abc', 'a', 'https://', 'example', 'not a site', 'https://example'])('rejects %s', (value) => {
+    expect(validateOrganisationField('website', value)).toBe('Enter a valid website, e.g. https://www.example.com.');
+  });
+
+  it('accepts 140 characters and rejects 141', () => {
+    expect(validateOrganisationField('website', url(140))).toBeUndefined();
+    expect(validateOrganisationField('website', url(141))).toBe('Website must be at most 140 characters.');
+  });
+});
+
+describe('registered_postal_code (required, 4–6 digits)', () => {
+  it.each(['1000', '12345', '123456'])('accepts %s', (value) => {
+    expect(validateOrganisationField('registered_postal_code', value)).toBeUndefined();
+  });
+
+  it.each(['123', '1234567', '12AB', '12 34', '١٢٣٤'])('rejects %s', (value) => {
+    expect(validateOrganisationField('registered_postal_code', value)).toBe('Postal code must be 4–6 digits.');
+  });
+
+  it('treats empty and spaces only as missing, and trims before checking', () => {
+    expect(validateOrganisationField('registered_postal_code', '')).toBe('Postal code is required.');
+    expect(validateOrganisationField('registered_postal_code', '    ')).toBe('Postal code is required.');
+    expect(validateOrganisationField('registered_postal_code', ' 1000 ')).toBeUndefined();
+  });
+});
+
+describe.each([
+  ['registered_region', 'Region'],
+  ['registered_zone', 'Zone'],
+] as const)('%s (required)', (field, label) => {
+  it('is required, spaces only counting as empty', () => {
+    expect(validateOrganisationField(field, '')).toBe(`${label} is required.`);
+    expect(validateOrganisationField(field, '  ')).toBe(`${label} is required.`);
+    expect(validateOrganisationField(field, undefined)).toBe(`${label} is required.`);
+  });
+
+  it('accepts any value once it is chosen', () => {
+    expect(validateOrganisationField(field, 'Addis Ababa')).toBeUndefined();
   });
 });
 

@@ -3,8 +3,10 @@
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
 import {
+  ORGANISATION_FIELDS,
   validateOrganisationFields,
   type OrganisationFieldErrors,
+  type OrganisationTextField,
 } from '@/features/seller/utils/organisation-fields';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
 import {
@@ -19,6 +21,9 @@ import { ArrowRight, Camera } from 'lucide-react';
 import { LocationSelects, type LocationValue } from '@/components/ui/LocationSelects';
 import { useEffect, useRef, useState } from 'react';
 
+/** One short toast when fields are highlighted; the reasons are under the fields. */
+const CORRECT_FIELDS_MESSAGE = 'Please correct the highlighted fields.';
+
 const inputClass = (disabled: boolean) =>
   `w-full px-3.5 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-[#16A34A] ${disabled ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-gray-300 bg-white text-gray-900'
   }`;
@@ -32,6 +37,13 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
   const [saving, setSaving] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+
+  /** A field's message goes as soon as that field is edited. */
+  const clearFieldErrors = (...fields: OrganisationTextField[]) =>
+    setFieldErrors(
+      (prev) =>
+        Object.fromEntries(Object.entries(prev).filter(([key]) => !fields.includes(key as OrganisationTextField))) as OrganisationFieldErrors,
+    );
 
   useEffect(() => {
     onboardingService.getBankProfile()
@@ -51,13 +63,15 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       const { name, value } = e.target;
       const isBankCode = name === 'bank_code';
       if (isBankCode) setBankCodeError(null);
-      if (name in fieldErrors) setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+      clearFieldErrors(name as OrganisationTextField);
       setProfile({ ...profile, [name]: isBankCode ? toTaxRegistrationDigits(value) : value });
     }
   };
 
   const handleLocationChange = (next: Partial<LocationValue>) => {
     if (readOnly || !profile) return;
+    if (next.region !== undefined) clearFieldErrors('registered_region');
+    if (next.zone !== undefined) clearFieldErrors('registered_zone');
     setProfile({
       ...profile,
       ...(next.region !== undefined && { registered_region: next.region }),
@@ -74,26 +88,24 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
     // this rule shouldn't be unable to save an unrelated change (name, address,
     // logo) because of it.
     const bankCodeChanged = profile.bank_code !== originalBankCode;
-    if (bankCodeChanged && !isValidTaxRegistrationNumber(profile.bank_code)) {
-      setBankCodeError(TAX_REGISTRATION_NUMBER_ERROR);
-      toast.error(TAX_REGISTRATION_NUMBER_ERROR);
-      return;
-    }
-    // The same rules the API enforces, shown under each field instead of after a round trip.
-    const lengthErrors = validateOrganisationFields({
+    const taxNumberError =
+      bankCodeChanged && !isValidTaxRegistrationNumber(profile.bank_code) ? TAX_REGISTRATION_NUMBER_ERROR : null;
+    // The same rules as bank registration (and the API), shown under each field
+    // instead of after a round trip.
+    const rulesErrors = validateOrganisationFields({
       bank_name: profile.bank_name,
       brand_name: profile.brand_name,
       entity_type: profile.entity_type,
       registered_street: profile.registered_street,
+      registered_postal_code: profile.registered_postal_code,
+      registered_region: profile.registered_region,
+      registered_zone: profile.registered_zone,
       website: profile.website,
     });
-    setFieldErrors(lengthErrors);
-    if (Object.keys(lengthErrors).length > 0) {
-      toast.error('Please correct the highlighted fields.');
-      return;
-    }
-    if (!profile.registered_zone?.trim()) {
-      toast.error('Zone is required.');
+    setBankCodeError(taxNumberError);
+    setFieldErrors(rulesErrors);
+    if (taxNumberError || Object.keys(rulesErrors).length > 0) {
+      toast.error(CORRECT_FIELDS_MESSAGE);
       return;
     }
     setSaving(true);
@@ -115,19 +127,24 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
         ...(logoPreview || profile.logo ? { logo: logoPreview || profile.logo } : {}),
       });
       setOriginalBankCode(profile.bank_code);
+      setBankCodeError(null);
+      setFieldErrors({});
       toast.success('Organization profile updated successfully');
     } catch (err) {
+      // A message the API sends for one of these fields goes under that field, in
+      // the API's own plain wording. Anything else (a registration number already
+      // in use, an invalid logo) is one toast with the API's message.
       const apiErrors = extractFieldErrors(err);
-      setBankCodeError(apiErrors.bank_code ?? null);
-      // A message the API sends for one of these fields is shown under it too.
-      setFieldErrors({
-        ...(apiErrors.bank_name && { bank_name: apiErrors.bank_name }),
-        ...(apiErrors.brand_name && { brand_name: apiErrors.brand_name }),
-        ...(apiErrors.entity_type && { entity_type: apiErrors.entity_type }),
-        ...(apiErrors.registered_street && { registered_street: apiErrors.registered_street }),
-        ...(apiErrors.website && { website: apiErrors.website }),
-      });
-      toast.error((err instanceof Error && err.message) || 'Failed to update profile');
+      const apiFieldErrors: OrganisationFieldErrors = {};
+      for (const field of ORGANISATION_FIELDS) {
+        const message = apiErrors[field];
+        if (message) apiFieldErrors[field] = message;
+      }
+      const apiTaxNumberError = apiErrors.bank_code ?? null;
+      setBankCodeError(apiTaxNumberError);
+      setFieldErrors(apiFieldErrors);
+      const hasFieldErrors = apiTaxNumberError !== null || Object.keys(apiFieldErrors).length > 0;
+      toast.error(hasFieldErrors ? CORRECT_FIELDS_MESSAGE : (err instanceof Error && err.message) || 'Failed to update profile');
     } finally {
       setSaving(false);
     }
@@ -182,7 +199,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             { label: 'Legal Name', name: 'bank_name', placeholder: 'Ethiopia OpenAgriNet PLC', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.bank_name },
             { label: 'Registration Number', name: 'bank_code', placeholder: '0012345678', required: true, inputMode: 'numeric' as const, error: bankCodeError },
             { label: 'Street address', name: 'registered_street', placeholder: 'Enter Street address', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.registered_street },
-            { label: 'Postal code', name: 'registered_postal_code', placeholder: 'Enter Postal code', required: true, maxLength: POSTAL_CODE_MAX_LENGTH },
+            { label: 'Postal code', name: 'registered_postal_code', placeholder: 'Enter Postal code', required: true, maxLength: POSTAL_CODE_MAX_LENGTH, error: fieldErrors.registered_postal_code },
             { label: 'Organization Type', name: 'entity_type', placeholder: 'e.g. Bank, Microfinance Institution', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.entity_type },
             { label: 'Website URL', name: 'website', placeholder: 'https://www.example.com', type: 'text', maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.website },
           ].map(({ label, name, placeholder, required, type, maxLength, inputMode, error }) => (
@@ -221,6 +238,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             onChange={handleLocationChange}
             labels={{ woreda: 'Woreda / District', kebele: 'Kebele / Village' }}
             required={{ region: true, zone: true }}
+            errors={{ region: fieldErrors.registered_region, zone: fieldErrors.registered_zone }}
           />
         </div>
       </div>
