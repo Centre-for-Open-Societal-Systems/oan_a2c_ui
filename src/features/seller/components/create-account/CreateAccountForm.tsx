@@ -14,6 +14,7 @@ import {
   registerSellerFormSchema,
   registerSellerSchema,
 } from '@/lib/api/api.schemas';
+import { blockPasteProps } from '@/lib/blockPaste';
 import { toast } from '@/lib/toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ArrowRight, Eye, EyeOff, Info, Lock, Mail, User } from 'lucide-react';
@@ -34,6 +35,7 @@ export function CreateAccountForm() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmVisible, setIsConfirmVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const handleRegisterSubmit = async (event: React.FormEvent) => {
@@ -185,6 +187,7 @@ export function CreateAccountForm() {
             <button
               type="button"
               onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+              aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
               className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
             >
               {isPasswordVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -207,9 +210,10 @@ export function CreateAccountForm() {
             </div>
             <input
               id="create-account-confirm-password"
-              type={isPasswordVisible ? 'text' : 'password'}
+              type={isConfirmVisible ? 'text' : 'password'}
               autoComplete="new-password"
               value={confirmPassword}
+              {...blockPasteProps}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
                 if (isPasswordMismatch) setLocalError(null);
@@ -217,13 +221,21 @@ export function CreateAccountForm() {
               aria-invalid={isPasswordMismatch ? true : undefined}
               aria-describedby={isPasswordMismatch ? 'create-account-error' : undefined}
               placeholder="••••••••"
-              className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-1 text-sm text-gray-900 transition-colors ${
+              className={`w-full pl-9 pr-10 py-2.5 border rounded-xl focus:outline-none focus:ring-1 text-sm text-gray-900 transition-colors ${
                 isPasswordMismatch
                   ? 'border-red-500 dark:border-red-400 focus:ring-red-500 focus:border-red-500'
                   : 'border-gray-200 focus:ring-[#16A34A] focus:border-[#16A34A]'
               }`}
               required
             />
+            <button
+              type="button"
+              onClick={() => setIsConfirmVisible(!isConfirmVisible)}
+              aria-label={isConfirmVisible ? 'Hide confirm password' : 'Show confirm password'}
+              className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+            >
+              {isConfirmVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
