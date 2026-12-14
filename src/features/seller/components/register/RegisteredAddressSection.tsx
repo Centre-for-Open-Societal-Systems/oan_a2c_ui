@@ -30,9 +30,10 @@ export function RegisteredAddressSection({
   errors = {},
   submitAttempted = false,
 }: RegisteredAddressSectionProps) {
-  const [touched, setTouched] = useState<Partial<Record<'registered_street' | 'website', boolean>>>({});
-  const touch = (field: 'registered_street' | 'website') => setTouched((prev) => ({ ...prev, [field]: true }));
-  const lengthError = (field: 'registered_street' | 'website') =>
+  type CheckedField = 'registered_street' | 'registered_postal_code' | 'website';
+  const [touched, setTouched] = useState<Partial<Record<CheckedField, boolean>>>({});
+  const touch = (field: CheckedField) => setTouched((prev) => ({ ...prev, [field]: true }));
+  const lengthError = (field: CheckedField) =>
     errors[field] ?? (touched[field] || submitAttempted ? validateOrganisationField(field, fields[field]) : undefined);
 
   return (
@@ -80,9 +81,11 @@ export function RegisteredAddressSection({
           required
           placeholder="Enter Postal code"
           maxLength={POSTAL_CODE_MAX_LENGTH}
+          inputMode="numeric"
           value={fields.registered_postal_code}
           onChange={(e) => onChange({ registered_postal_code: e.target.value })}
-          error={errors.registered_postal_code}
+          onBlur={() => touch('registered_postal_code')}
+          error={lengthError('registered_postal_code')}
         />
         <InputField
           label="Website"

@@ -6,9 +6,8 @@ import { PHONE_NUMBER_MAX_DIGITS } from '@/lib/validation/phone';
 /** Local mobile number digits (excludes the country/dial code prefix). */
 export const PHONE_NUMBER_MAX_LENGTH = PHONE_NUMBER_MAX_DIGITS;
 
-/** Postal / ZIP code digits — intentionally generous (1–10) to cover all
- *  country-specific formats (e.g. Ethiopia 4, US 5, India 6, UK up to 8). */
-export const POSTAL_CODE_MAX_LENGTH = 10;
+/** Postal code digits: the API accepts 4 to 6 (oan_a2c_service #209). */
+export const POSTAL_CODE_MAX_LENGTH = 6;
 
 /** Organisation text fields (Legal entity name, Brand / display name, Entity type,
  *  Street address) must be 2–140 characters once trimmed; Website has no minimum

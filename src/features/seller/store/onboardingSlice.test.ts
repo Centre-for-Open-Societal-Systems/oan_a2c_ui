@@ -40,6 +40,9 @@ vi.mock('../api/onboarding.service', () => ({
 }));
 
 const {
+  registerBank,
+  selectOnboardingRegistrationFieldErrors,
+  selectOnboardingRegistrationError,
   fetchBankProfile,
   saveOrgContacts,
   uploadKycDocument,
@@ -118,5 +121,52 @@ describe('onboardingSlice — bankProfile and KYC flow', () => {
     expect(profile?.gro_mobile).toBe('+251999999999');
     expect(profile?.ops_name).toBe('New OPS');
     expect(profile?.ops_mobile).toBe('+251988888888');
+  });
+});
+
+describe('onboardingSlice — registerBank field errors (A2C-596)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const payload = {
+    bank_name: 'Demo Bank',
+    brand_name: '',
+    entity_type: 'Bank',
+    bank_code: '0012345678',
+    registered_street: 'Bole Road',
+    registered_zone: 'Zone 1',
+    registered_region: 'Addis Ababa',
+    registered_country: 'Ethiopia',
+    registered_postal_code: '12AB',
+    registered_email: 'admin@bank.com',
+    registered_phone: '+251911223344',
+    website: null,
+  };
+
+  it('keeps the message the API sent for each refused field', async () => {
+    serviceMock.registerBank.mockRejectedValueOnce(
+      Object.assign(new Error('Validation failed'), {
+        responseData: { details: { registered_postal_code: 'Postal code must be 4–6 digits.' } },
+      }),
+    );
+    const store = createTestStore();
+
+    await (store.dispatch as AppDispatch)(registerBank(payload));
+
+    const state = store.getState() as unknown as RootState;
+    expect(selectOnboardingRegistrationFieldErrors(state)).toEqual({ registered_postal_code: 'Postal code must be 4–6 digits.' });
+    expect(selectOnboardingRegistrationError(state)).toBe('Validation failed');
+  });
+
+  it('has no field errors when the failure belongs to no field', async () => {
+    serviceMock.registerBank.mockRejectedValueOnce(new Error('This registration number is already in use.'));
+    const store = createTestStore();
+
+    await (store.dispatch as AppDispatch)(registerBank(payload));
+
+    const state = store.getState() as unknown as RootState;
+    expect(selectOnboardingRegistrationFieldErrors(state)).toEqual({});
+    expect(selectOnboardingRegistrationError(state)).toBe('This registration number is already in use.');
   });
 });

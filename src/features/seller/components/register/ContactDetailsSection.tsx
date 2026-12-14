@@ -18,9 +18,25 @@ interface ContactDetailsSectionProps {
   setIsAgreed: (agreed: boolean) => void;
   errors?: Record<string, string>;
   onPhoneValidityChange?: (isValid: boolean) => void;
+  /** The email is the one the account was created with, so it is shown and not editable. */
+  lockedEmail?: boolean;
+  /** Same for the phone number, shown with its country code. */
+  lockedPhone?: boolean;
+  /** The account's email and phone are still being fetched. */
+  isLoading?: boolean;
 }
 
-export function ContactDetailsSection({ fields, onChange, isAgreed, setIsAgreed, errors = {}, onPhoneValidityChange }: ContactDetailsSectionProps) {
+export function ContactDetailsSection({
+  fields,
+  onChange,
+  isAgreed,
+  setIsAgreed,
+  errors = {},
+  onPhoneValidityChange,
+  lockedEmail = false,
+  lockedPhone = false,
+  isLoading = false,
+}: ContactDetailsSectionProps) {
   const phoneCountries = usePhoneCountries();
   const initialPhone = splitPhoneNumber(fields.registered_phone);
   const [selectedPhoneCode, setSelectedPhoneCode] = useState(initialPhone.countryCode || '+251');
@@ -39,32 +55,61 @@ export function ContactDetailsSection({ fields, onChange, isAgreed, setIsAgreed,
     onPhoneValidityChange?.(isValidLocalPhone(digits, code));
   };
 
+  const lockedPhoneParts = splitPhoneNumber(fields.registered_phone);
+  const lockedFieldClass =
+    'w-full px-3 py-2.5 bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg text-[14px] text-[#6B7280] cursor-not-allowed';
+
   return (
     <FormCard title="Contact Details" bodyClassName="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-1.5">
-          <label className="text-[14px] font-semibold text-[#374151]">
+          <label htmlFor="register-work-email" className="text-[14px] font-semibold text-[#374151]">
             Work email <span className="text-red-500">*</span>
           </label>
           <input
+            id="register-work-email"
             type="email"
             autoComplete="off"
             value={fields.registered_email}
             onChange={(e) => onChange({ registered_email: e.target.value })}
-            placeholder="Enter email address"
-            className={`w-full px-3 py-2.5 bg-white border ${errors.registered_email ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`}
+            placeholder={isLoading ? 'Loading...' : 'Enter email address'}
+            disabled={lockedEmail || isLoading}
+            aria-invalid={errors.registered_email ? true : undefined}
+            aria-describedby={errors.registered_email ? 'register-work-email-error' : undefined}
+            className={
+              lockedEmail || isLoading
+                ? lockedFieldClass
+                : `w-full px-3 py-2.5 bg-white border ${errors.registered_email ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`
+            }
           />
           {errors.registered_email ? (
-            <span className="text-[12px] text-red-500">{errors.registered_email}</span>
+            <span id="register-work-email-error" className="text-[12px] text-red-500">{errors.registered_email}</span>
+          ) : lockedEmail ? (
+            <span className="text-[12px] text-[#6B7280]">The email you created your account with — this is your portal login</span>
           ) : (
             <span className="text-[12px] text-[#6B7280]">Use your work email — this will be your portal login</span>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[14px] font-semibold text-[#374151]">
+          <label htmlFor="register-phone" className="text-[14px] font-semibold text-[#374151]">
             Phone <span className="text-red-500">*</span>
           </label>
+          {lockedPhone || isLoading ? (
+            <div className="flex space-x-3">
+              <div aria-hidden="true" className="flex items-center w-[100px] px-3 py-2.5 bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg text-[14px] text-[#6B7280]">
+                {lockedPhone ? lockedPhoneParts.countryCode : '+251'}
+              </div>
+              <input
+                id="register-phone"
+                type="tel"
+                value={lockedPhone ? lockedPhoneParts.localDigits : ''}
+                placeholder={isLoading ? 'Loading...' : 'Enter phone number'}
+                disabled
+                className={`flex-1 ${lockedFieldClass}`}
+              />
+            </div>
+          ) : (
           <div className="flex space-x-3">
             <CountryCodeSelect
               value={selectedPhoneCode}
@@ -78,6 +123,7 @@ export function ContactDetailsSection({ fields, onChange, isAgreed, setIsAgreed,
               triggerClassName="flex items-center justify-between gap-2 w-[100px] px-3 py-2.5 bg-white border border-[#D1D5DB] rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/20 transition-all cursor-pointer"
             />
             <input
+              id="register-phone"
               type="tel"
               inputMode="numeric"
               autoComplete="off"
@@ -92,6 +138,7 @@ export function ContactDetailsSection({ fields, onChange, isAgreed, setIsAgreed,
               className={`flex-1 px-3 py-2.5 bg-white border ${errors.registered_phone || phoneLengthError ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`}
             />
           </div>
+          )}
           {errors.registered_phone || phoneLengthError ? (
             <span className="text-[12px] text-red-500 block mt-1">{errors.registered_phone || phoneLengthError}</span>
           ) : null}
