@@ -1,5 +1,5 @@
 import { authReducer } from '@/features/auth/store/authSlice';
-import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,27 +18,31 @@ function renderCard({
   permissions: string[];
   assigneeName?: string;
 }) {
-  const store = configureStore({
-    reducer: {
-      auth: authReducer,
-      assignment: assignmentReducer,
-      newLead: newLeadReducer,
+  const rootReducer = combineReducers({
+    auth: authReducer,
+    assignment: assignmentReducer,
+    newLead: newLeadReducer,
+  });
+
+  const preloadedState = {
+    auth: {
+      user: {
+        kind,
+        email: `${kind}@test.com`,
+        name: kind,
+        permissions,
+      },
+      status: 'authenticated',
+      error: null,
     },
-    preloadedState: {
-      auth: {
-        user: {
-          kind,
-          email: `${kind}@test.com`,
-          name: kind,
-          permissions,
-        },
-        status: 'authenticated',
-        error: null,
-      },
-      assignment: {
-        assignment: assigneeName ? { agentId: 'AG-1', assigneeName, region: 'Oromia' } : null,
-      },
-    } as never,
+    assignment: {
+      assignment: assigneeName ? { agentId: 'AG-1', assigneeName, region: 'Oromia' } : null,
+    },
+  } as unknown as ReturnType<typeof rootReducer>;
+
+  const store = configureStore({
+    reducer: rootReducer,
+    preloadedState,
   });
 
   return render(
