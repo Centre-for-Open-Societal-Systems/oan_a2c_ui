@@ -29,7 +29,8 @@ interface LoanApplicationModalProps {
 }
 
 /** Stages an application can no longer be moved out of; the API 400s on these. */
-const TERMINAL_ARCHETYPES = new Set(['Completed', 'Rejected', 'Cancelled']);
+const REJECTED_ARCHETYPE = 'Rejected';
+const TERMINAL_ARCHETYPES = new Set(['Completed', REJECTED_ARCHETYPE, 'Cancelled']);
 
 /** Matches the endpoint's own cap on the audit remark. */
 const REASON_MAX_LENGTH = 2000;
@@ -111,7 +112,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
   const availableStages = stages.filter((stage) => {
     if (!currentStage) return true;
     if (stage.stage_id === currentStage.stage_id) return false;
-    return stage.sequence > currentStage.sequence || stage.archetype_state === 'Rejected';
+    return stage.sequence > currentStage.sequence || stage.archetype_state === REJECTED_ARCHETYPE;
   });
   const canChangeStatus = Boolean(onStatusChange) && !isTerminal && availableStages.length > 0;
 

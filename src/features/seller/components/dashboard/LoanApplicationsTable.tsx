@@ -281,7 +281,7 @@ export function LoanApplicationsTable() {
             if (reason) payload.reason = reason;
             return dispatch(updateLoanStatus(payload)).unwrap().catch((error: unknown) => {
               // Another user may have moved the application meanwhile; show it as it is now.
-              loadLoans();
+              void loadLoans();
               throw error;
             });
           }}

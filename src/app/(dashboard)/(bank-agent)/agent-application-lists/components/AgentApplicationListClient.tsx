@@ -20,6 +20,7 @@ import {
   selectOrderedBankPipelineStages,
 } from '@/features/loans/store/loanDashboardSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
+import { logger } from '@/lib/logger';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
@@ -83,15 +84,21 @@ function ApplicationList() {
     if (isBankUser) dispatch(fetchBankPipelineStages());
   }, [dispatch, isBankUser]);
 
-  const refreshList = () => Promise.allSettled([loadApplications(), dispatch(fetchBankApplicationSummary())]);
+  const refreshList = async () => {
+    const results = await Promise.allSettled([loadApplications(), dispatch(fetchBankApplicationSummary())]);
+    for (const result of results) {
+      if (result.status === 'rejected') logger.error('Refreshing the application list failed', { reason: result.reason });
+    }
+  };
 
   const handleStatusChange = async (id: string, status: string, reason?: string) => {
     try {
       await loanService.updateLoanStatus(id, status, reason);
     } catch (error) {
       // A refused change leaves the application as it was; another user may have moved
-      // it in the meantime, so show the row as it really is.
-      await refreshList();
+      // it in the meantime, so show the row as it really is. Not awaited: the error
+      // reaches the person at once, and the list catches up behind it.
+      void refreshList();
       throw error;
     }
     // The status is already saved at this point, so a failed refresh must not make the

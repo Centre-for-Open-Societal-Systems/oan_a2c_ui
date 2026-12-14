@@ -3,6 +3,7 @@ import { loanService } from '@/features/loans/api/loan.service';
 import { loanStagesService } from '@/features/loans/api/loanStages.service';
 import { bankApplicationsReducer } from '@/features/loans/store/bankApplicationsSlice';
 import { loanDashboardReducer } from '@/features/loans/store/loanDashboardSlice';
+import type { LoanStagesData } from '@/lib/api/api.schemas';
 import { toast } from '@/lib/toast';
 import { configureStore } from '@reduxjs/toolkit';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -37,8 +38,8 @@ vi.mock('./AgentApplicationTable', () => ({
 }));
 
 const stages = [
-  { stage_id: 'review', label: 'Under Review', sequence: 1, archetype_state: 'In Transition' },
-  { stage_id: 'approved', label: 'Approved', sequence: 2, archetype_state: 'Completed' },
+  { stage_id: 'review', label: 'Under Review', sequence: 1, archetype_state: 'In Transition', application_count: 0 },
+  { stage_id: 'approved', label: 'Approved', sequence: 2, archetype_state: 'Completed', application_count: 0 },
 ];
 
 function showList(kind: 'bank_admin' | 'bank_agent' | 'dev_agent') {
@@ -122,19 +123,16 @@ describe('changing status from the Application List', () => {
   });
 
   it('offers only later stages and Rejected, never an earlier one (A2C-605)', async () => {
-    vi.mocked(loanStagesService.getStages).mockResolvedValue({
-      status: 'success',
-      message: '',
-      data: {
-        stages: [
-          { stage_id: 'received', label: 'Received', sequence: 1, archetype_state: 'In Transition' },
-          { stage_id: 'review', label: 'Under Review', sequence: 2, archetype_state: 'In Transition' },
-          { stage_id: 'visit', label: 'Field Visit', sequence: 3, archetype_state: 'In Transition' },
-          { stage_id: 'approved', label: 'Approved', sequence: 4, archetype_state: 'Completed' },
-          { stage_id: 'declined', label: 'Declined', sequence: 5, archetype_state: 'Rejected' },
-        ],
-      },
-    } as never);
+    const pipeline: LoanStagesData = {
+      stages: [
+        { stage_id: 'received', label: 'Received', sequence: 1, archetype_state: 'In Transition', application_count: 0 },
+        { stage_id: 'review', label: 'Under Review', sequence: 2, archetype_state: 'In Transition', application_count: 0 },
+        { stage_id: 'visit', label: 'Field Visit', sequence: 3, archetype_state: 'In Transition', application_count: 0 },
+        { stage_id: 'approved', label: 'Approved', sequence: 4, archetype_state: 'Completed', application_count: 0 },
+        { stage_id: 'declined', label: 'Declined', sequence: 5, archetype_state: 'Rejected', application_count: 0 },
+      ],
+    };
+    vi.mocked(loanStagesService.getStages).mockResolvedValue({ status: 'success', message: '', data: pipeline });
     showList('bank_admin');
     fireEvent.click(screen.getByRole('button', { name: 'View' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Update Status' }, SLOW));
