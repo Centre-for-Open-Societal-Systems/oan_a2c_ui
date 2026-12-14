@@ -2,7 +2,16 @@ import { ORG_TEXT_MAX_LENGTH, ORG_TEXT_MIN_LENGTH } from '@/features/seller/cons
 import { z } from 'zod';
 
 /** The organisation fields that have a rule the screen checks before sending. */
-export const ORGANISATION_FIELDS = ['bank_name', 'brand_name', 'entity_type', 'registered_street', 'website'] as const;
+export const ORGANISATION_FIELDS = [
+  'bank_name',
+  'brand_name',
+  'entity_type',
+  'registered_street',
+  'registered_postal_code',
+  'registered_region',
+  'registered_zone',
+  'website',
+] as const;
 
 export type OrganisationTextField = (typeof ORGANISATION_FIELDS)[number];
 
@@ -18,6 +27,9 @@ const LABELS: Record<OrganisationTextField, string> = {
   brand_name: 'Brand / display name',
   entity_type: 'Entity type',
   registered_street: 'Street address',
+  registered_postal_code: 'Postal code',
+  registered_region: 'Region',
+  registered_zone: 'Zone',
   website: 'Website',
 };
 
@@ -26,8 +38,14 @@ const REQUIRED: Record<OrganisationTextField, boolean> = {
   brand_name: false,
   entity_type: true,
   registered_street: true,
+  registered_postal_code: true,
+  registered_region: true,
+  registered_zone: true,
   website: false,
 };
+
+// Postal code: 4 to 6 ASCII digits, as the API checks it (oan_a2c_service #209).
+const POSTAL_CODE_PATTERN = /^[0-9]{4,6}$/;
 
 // Same expression the API uses for a website, so a value the screen lets through is
 // one the API accepts: an optional http(s) scheme and "www.", then a host with a
@@ -45,7 +63,7 @@ const orgText = (label: string) => {
   return z.string().min(ORG_TEXT_MIN_LENGTH, message).max(ORG_TEXT_MAX_LENGTH, message);
 };
 
-// The same rules the API enforces (oan_a2c_service #207), so a value the screen lets
+// The same rules the API enforces (oan_a2c_service #207, #209), so a value the screen lets
 // through is one the API accepts. They run on the trimmed, non-empty value; an empty
 // one is "required" or fine, depending on the field.
 const SCHEMAS: Record<OrganisationTextField, z.ZodType<string>> = {
@@ -53,6 +71,10 @@ const SCHEMAS: Record<OrganisationTextField, z.ZodType<string>> = {
   brand_name: orgText(LABELS.brand_name),
   entity_type: orgText(LABELS.entity_type),
   registered_street: orgText(LABELS.registered_street),
+  registered_postal_code: z.string().regex(POSTAL_CODE_PATTERN, 'Postal code must be 4–6 digits.'),
+  // A region and a zone are chosen from a list; once chosen they have no further rule.
+  registered_region: z.string(),
+  registered_zone: z.string(),
   website: z
     .string()
     .max(ORG_TEXT_MAX_LENGTH, `${LABELS.website} must be at most ${ORG_TEXT_MAX_LENGTH} characters.`)
