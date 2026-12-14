@@ -29,7 +29,8 @@ interface LoanApplicationModalProps {
 }
 
 /** Stages an application can no longer be moved out of; the API 400s on these. */
-const TERMINAL_ARCHETYPES = new Set(['Completed', 'Rejected', 'Cancelled']);
+const REJECTED_ARCHETYPE = 'Rejected';
+const TERMINAL_ARCHETYPES = new Set(['Completed', REJECTED_ARCHETYPE, 'Cancelled']);
 
 /** Matches the endpoint's own cap on the audit remark. */
 const REASON_MAX_LENGTH = 2000;
@@ -102,9 +103,17 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       stage.stage_id.toLowerCase() === (data.status || '').toLowerCase()
   );
   const isTerminal = currentStage ? TERMINAL_ARCHETYPES.has(currentStage.archetype_state) : false;
-  // Moving a stage to itself is not a transition; offering it invites a call
-  // that changes nothing but still writes an audit entry.
-  const availableStages = stages.filter((stage) => stage.stage_id !== currentStage?.stage_id);
+  // An application only moves forward: a later stage (higher `sequence`, skipping
+  // allowed) or Rejected, which is open from any stage that is not final. The API
+  // refuses anything else, so offering it would only lead to an error. Moving a
+  // stage to itself is not a transition either, and would still write an audit entry.
+  // With no match for the current stage there is nothing to compare against, so
+  // every other stage is offered and the API decides.
+  const availableStages = stages.filter((stage) => {
+    if (!currentStage) return true;
+    if (stage.stage_id === currentStage.stage_id) return false;
+    return stage.sequence > currentStage.sequence || stage.archetype_state === REJECTED_ARCHETYPE;
+  });
   const canChangeStatus = Boolean(onStatusChange) && !isTerminal && availableStages.length > 0;
 
   // Keyed on the archetype, not on the label: 'Approved' and 'Rejected' were the

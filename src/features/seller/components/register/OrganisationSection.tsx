@@ -1,4 +1,6 @@
 import { FormCard } from './FormCard';
+import { ORG_TEXT_MAX_LENGTH } from '@/features/seller/constants/field-limits';
+import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
 import {
   TAX_REGISTRATION_NUMBER_ERROR,
   isValidTaxRegistrationNumber,
@@ -33,32 +35,44 @@ export function OrganisationSection({
   const showTaxNumberError =
     (isTaxNumberTouched || submitAttempted) && !isValidTaxRegistrationNumber(fields.bank_code);
 
+  const { errorFor, touch } = useShownFieldErrors(
+    { bank_name: fields.bank_name, brand_name: fields.brand_name, entity_type: fields.entity_type },
+    errors,
+    submitAttempted,
+  );
+
   return (
     <FormCard title="Organisation" bodyClassName="space-y-5">
       <InputField
         label="Legal entity name"
         required
         placeholder="Enter Legal entity name"
+        maxLength={ORG_TEXT_MAX_LENGTH}
         value={fields.bank_name}
         onChange={(e) => onChange({ bank_name: e.target.value })}
-        error={errors.bank_name}
+        onBlur={() => touch('bank_name')}
+        error={errorFor('bank_name')}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <InputField
           label="Brand / display name"
           placeholder="Enter if different from legal name"
           hint="If different from legal name"
+          maxLength={ORG_TEXT_MAX_LENGTH}
           value={fields.brand_name}
           onChange={(e) => onChange({ brand_name: e.target.value })}
-          error={errors.brand_name}
+          onBlur={() => touch('brand_name')}
+          error={errorFor('brand_name')}
         />
         <InputField
           label="Entity type"
           required
           placeholder="Enter Entity type"
+          maxLength={ORG_TEXT_MAX_LENGTH}
           value={fields.entity_type}
           onChange={(e) => onChange({ entity_type: e.target.value })}
-          error={errors.entity_type}
+          onBlur={() => touch('entity_type')}
+          error={errorFor('entity_type')}
         />
         <InputField
           label="Tax registration number"
