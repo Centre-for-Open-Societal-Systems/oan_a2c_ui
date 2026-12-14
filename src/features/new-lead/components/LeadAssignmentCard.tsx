@@ -1,3 +1,4 @@
+import { selectPermissions, selectUserKind } from '@/store';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Edit } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -15,6 +16,8 @@ const FeedbackModal = dynamic(() => import('@/components/ui/FeedbackModal').then
 export function LeadAssignmentCard() {
   const { assignment } = useAppSelector(selectAssignmentState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
+  const userKind = useAppSelector(selectUserKind);
+  const permissions = useAppSelector(selectPermissions);
   const dispatch = useAppDispatch();
   const params = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,16 +29,28 @@ export function LeadAssignmentCard() {
       setErrorFeedback("Missing Lead ID");
       return;
     }
-    await dispatch(assignLeadThunk({
+    const result = await dispatch(assignLeadThunk({
       leadId: activeLeadId,
       assigneeName: user.name,
       assigneeId: user.id,
       email: user.email,
       region: user.region
     }));
+    if (assignLeadThunk.rejected.match(result)) {
+      setIsModalOpen(false);
+      setErrorFeedback(
+        typeof result.payload === 'string'
+          ? result.payload
+          : result.error?.message || 'Failed to assign lead'
+      );
+      return;
+    }
     setIsModalOpen(false);
   };
   const hasAssignment = !!assignment?.assigneeName;
+  const isPlatformAdmin = userKind === 'marketplace';
+  const hasLeadWrite = isPlatformAdmin || permissions.length === 0 || permissions.includes('A2C Lead:write');
+  const canAssignOrReassign = hasLeadWrite && (!hasAssignment || isPlatformAdmin);
 
   return (
     <section className="flex flex-col items-start pb-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
@@ -79,17 +94,19 @@ export function LeadAssignmentCard() {
           </div>
         )}
 
-        <button
-          type="button"
-          disabled={isFinalized}
-          onClick={() => setIsModalOpen(true)}
-          className={`flex flex-row justify-center items-center px-4 py-3 gap-2 w-full rounded-lg font-roboto font-bold text-base transition-colors mt-2 ${isFinalized
-            ? 'bg-[#E5E7EB] border border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
-            : 'bg-[#16A34A] text-white hover:bg-[#15803d]'
-            }`}
-        >
-          {hasAssignment ? 'Change Assignee' : 'Assign Owner'}
-        </button>
+        {canAssignOrReassign && (
+          <button
+            type="button"
+            disabled={isFinalized}
+            onClick={() => setIsModalOpen(true)}
+            className={`flex flex-row justify-center items-center px-4 py-3 gap-2 w-full rounded-lg font-roboto font-bold text-base transition-colors mt-2 ${isFinalized
+              ? 'bg-[#E5E7EB] border border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
+              : 'bg-[#16A34A] text-white hover:bg-[#15803d]'
+              }`}
+          >
+            {hasAssignment ? 'Change Assignee' : 'Assign Owner'}
+          </button>
+        )}
       </div>
 
       {isModalOpen && (
