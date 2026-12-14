@@ -44,33 +44,31 @@ const PROFILE: UserProfileResponse = {
 
 const FARMER: User = { kind: 'farmer', email: EMAIL, name: NAME, permissions: [] };
 
+const BANK_ADMIN: User = {
+  kind: 'bank_admin',
+  email: EMAIL,
+  name: NAME,
+  bankId: 'BANK-1',
+  bankCode: 'B1',
+  bankName: 'Bank One',
+  bankStatus: 'Active',
+  permissions: [],
+};
+const BANK_AGENT: User = {
+  kind: 'bank_agent',
+  email: EMAIL,
+  name: NAME,
+  bankId: 'BANK-1',
+  bankCode: 'B1',
+  bankName: 'Bank One',
+  bankStatus: 'Active',
+  permissions: [],
+};
+const DEV_AGENT: User = { kind: 'dev_agent', email: EMAIL, name: NAME, permissions: [] };
+const MARKETPLACE: User = { kind: 'marketplace', email: EMAIL, name: NAME, permissions: [] };
+
 /** Every role other than the farmer. */
-const STAFF_USERS: readonly User[] = [
-  {
-    kind: 'bank_admin',
-    email: EMAIL,
-    name: NAME,
-    bankId: 'BANK-1',
-    bankCode: 'B1',
-    bankName: 'Bank One',
-    bankStatus: 'Active',
-    permissions: [],
-  },
-  {
-    kind: 'bank_agent',
-    email: EMAIL,
-    name: NAME,
-    bankId: 'BANK-1',
-    bankCode: 'B1',
-    bankName: 'Bank One',
-    bankStatus: 'Active',
-    permissions: [],
-  },
-  { kind: 'dev_agent', email: EMAIL, name: NAME, permissions: [] },
-  { kind: 'marketplace', email: EMAIL, name: NAME, permissions: [] },
-];
-const BANK_ADMIN = STAFF_USERS[0] as User;
-const BANK_AGENT = STAFF_USERS[1] as User;
+const STAFF_USERS: readonly User[] = [BANK_ADMIN, BANK_AGENT, DEV_AGENT, MARKETPLACE];
 const ALL_USERS: readonly User[] = [FARMER, ...STAFF_USERS];
 
 function renderModal(user: User) {
@@ -167,7 +165,7 @@ describe('ProfileModal — Bank Admin (A2C-598)', () => {
   it.each([
     ['Bank Agent', BANK_AGENT],
     ['Farmer', FARMER],
-    ['Development Agent', STAFF_USERS[2] as User],
+    ['Development Agent', DEV_AGENT],
   ])('still shows Gender and Update Password to a %s', async (_name, user) => {
     renderModal(user);
     await loaded();
