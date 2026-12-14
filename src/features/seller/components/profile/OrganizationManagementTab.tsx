@@ -158,10 +158,11 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             { label: 'Website URL', name: 'website', placeholder: 'https://www.example.com', type: 'text' },
           ].map(({ label, name, placeholder, required, type, maxLength, inputMode, error }) => (
             <div key={name}>
-              <label className="block text-xs font-bold text-gray-900 mb-1.5">
+              <label htmlFor={`org-${name}`} className="block text-xs font-bold text-gray-900 mb-1.5">
                 {label} {required && <span className="text-red-500">*</span>}
               </label>
               <input
+                id={`org-${name}`}
                 type={type ?? 'text'}
                 name={name}
                 value={(profile as unknown as Record<string, string>)[name] || ''}
