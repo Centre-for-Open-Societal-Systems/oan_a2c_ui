@@ -21,9 +21,7 @@ export default function CreditInformation({ product }: CreditInformationProps) {
 
   const isConsentCompleted = !!consentDate;
 
-  const defaultAmount = product.min_amount ? String(product.min_amount) : '100000';
-
-  const [requestedAmount, setRequestedAmount] = useState(defaultAmount);
+  const [requestedAmount, setRequestedAmount] = useState('');
   const [loanPurpose, setLoanPurpose] = useState('');
 
   const [isSavingDraft, setIsSavingDraft] = useState(false);
