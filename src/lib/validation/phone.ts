@@ -109,6 +109,22 @@ export function splitPhoneNumber(value: string): { countryCode: string; localDig
 }
 
 /**
+ * A stored phone number for display, with its dial code apart from the rest:
+ * "+251911223344" -> "+251 911223344".
+ *
+ * A number whose dial code this app does not know (a foreign number) is shown exactly
+ * as stored: there is no way to tell where its dial code ends, and `splitPhoneNumber`
+ * would call it "+251" and misreport it.
+ */
+export function formatPhoneForDisplay(value: string | null | undefined): string {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return '';
+  const { countryCode, localDigits } = splitPhoneNumber(trimmed);
+  if (trimmed.startsWith('+') && !trimmed.startsWith(countryCode)) return trimmed;
+  return localDigits ? `${countryCode} ${localDigits}` : trimmed;
+}
+
+/**
  * Most digits a phone-style login identifier can hold. With a `+` any country is
  * allowed (E.164 max); without one the number defaults to +251, so it is an
  * Ethiopian local number, plus the trunk 0 or the dial code when present.

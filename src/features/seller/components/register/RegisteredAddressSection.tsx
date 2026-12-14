@@ -30,7 +30,13 @@ export function RegisteredAddressSection({
   submitAttempted = false,
 }: RegisteredAddressSectionProps) {
   const { errorFor, touch } = useShownFieldErrors(
-    { registered_street: fields.registered_street, website: fields.website },
+    {
+      registered_street: fields.registered_street,
+      registered_postal_code: fields.registered_postal_code,
+      registered_region: fields.registered_region,
+      registered_zone: fields.registered_zone,
+      website: fields.website,
+    },
     errors,
     submitAttempted,
   );
@@ -65,7 +71,7 @@ export function RegisteredAddressSection({
           }
           labels={{ woreda: 'Woreda / District', kebele: 'Kebele / Village' }}
           required={{ region: true, zone: true }}
-          errors={{ region: errors.registered_region, zone: errors.registered_zone }}
+          errors={{ region: errorFor('registered_region'), zone: errorFor('registered_zone') }}
         />
         <InputField
           label="Country"
@@ -80,9 +86,11 @@ export function RegisteredAddressSection({
           required
           placeholder="Enter Postal code"
           maxLength={POSTAL_CODE_MAX_LENGTH}
+          inputMode="numeric"
           value={fields.registered_postal_code}
           onChange={(e) => onChange({ registered_postal_code: e.target.value })}
-          error={errors.registered_postal_code}
+          onBlur={() => touch('registered_postal_code')}
+          error={errorFor('registered_postal_code')}
         />
         <InputField
           label="Website"

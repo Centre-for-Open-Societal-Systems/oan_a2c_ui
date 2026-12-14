@@ -56,3 +56,47 @@ describe('RegisteredAddressSection field lengths (A2C-595)', () => {
     expect(screen.getByText('Street address must be 2-140 characters.')).toBeInTheDocument();
   });
 });
+
+describe('RegisteredAddressSection postal code and website (A2C-596)', () => {
+  const postal = () => screen.getByPlaceholderText('Enter Postal code');
+
+  it('stops typing at 6 characters in the postal code', () => {
+    render(<RegisteredAddressSection fields={fields()} onChange={vi.fn()} />);
+
+    expect(postal()).toHaveAttribute('maxlength', '6');
+  });
+
+  it('reports a postal code with letters once the field is left, in plain words', () => {
+    render(<RegisteredAddressSection fields={fields({ registered_postal_code: '12AB' })} onChange={vi.fn()} />);
+    expect(screen.queryByText('Postal code must be 4–6 digits.')).not.toBeInTheDocument();
+
+    fireEvent.blur(postal());
+
+    expect(screen.getByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
+  });
+
+  it('reports a missing postal code after a submit attempt', () => {
+    render(<RegisteredAddressSection fields={fields({ registered_postal_code: '' })} onChange={vi.fn()} submitAttempted />);
+
+    expect(screen.getByText('Postal code is required.')).toBeInTheDocument();
+  });
+
+  it('reports a website that is not an address, with the example', () => {
+    render(<RegisteredAddressSection fields={fields({ website: 'abc' })} onChange={vi.fn()} submitAttempted />);
+
+    expect(screen.getByText('Enter a valid website, e.g. https://www.example.com.')).toBeInTheDocument();
+  });
+
+  it('shows no message for a valid postal code and website', () => {
+    render(
+      <RegisteredAddressSection
+        fields={fields({ registered_postal_code: '1000', website: 'https://www.example.com' })}
+        onChange={vi.fn()}
+        submitAttempted
+      />,
+    );
+
+    expect(screen.queryByText(/Postal code/, { selector: 'span' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/valid website/)).not.toBeInTheDocument();
+  });
+});
