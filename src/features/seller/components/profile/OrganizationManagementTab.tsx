@@ -3,8 +3,11 @@
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
 import {
+  ORGANISATION_FIELDS,
+  isOrganisationField,
   validateOrganisationFields,
   type OrganisationFieldErrors,
+  type OrganisationTextField,
 } from '@/features/seller/utils/organisation-fields';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
 import {
@@ -33,6 +36,17 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
+  /** A field's message goes as soon as that field is edited. */
+  const clearFieldErrors = (...fields: OrganisationTextField[]) =>
+    setFieldErrors((prev) => {
+      const next: OrganisationFieldErrors = {};
+      for (const field of ORGANISATION_FIELDS) {
+        const message = prev[field];
+        if (message && !fields.includes(field)) next[field] = message;
+      }
+      return next;
+    });
+
   useEffect(() => {
     onboardingService.getBankProfile()
       .then((res) => {
@@ -51,7 +65,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       const { name, value } = e.target;
       const isBankCode = name === 'bank_code';
       if (isBankCode) setBankCodeError(null);
-      if (name in fieldErrors) setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+      if (isOrganisationField(name)) clearFieldErrors(name);
       setProfile({ ...profile, [name]: isBankCode ? toTaxRegistrationDigits(value) : value });
     }
   };
@@ -120,13 +134,12 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       const apiErrors = extractFieldErrors(err);
       setBankCodeError(apiErrors.bank_code ?? null);
       // A message the API sends for one of these fields is shown under it too.
-      setFieldErrors({
-        ...(apiErrors.bank_name && { bank_name: apiErrors.bank_name }),
-        ...(apiErrors.brand_name && { brand_name: apiErrors.brand_name }),
-        ...(apiErrors.entity_type && { entity_type: apiErrors.entity_type }),
-        ...(apiErrors.registered_street && { registered_street: apiErrors.registered_street }),
-        ...(apiErrors.website && { website: apiErrors.website }),
-      });
+      const apiFieldErrors: OrganisationFieldErrors = {};
+      for (const field of ORGANISATION_FIELDS) {
+        const message = apiErrors[field];
+        if (message) apiFieldErrors[field] = message;
+      }
+      setFieldErrors(apiFieldErrors);
       toast.error((err instanceof Error && err.message) || 'Failed to update profile');
     } finally {
       setSaving(false);
@@ -277,7 +290,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                   id="org-brand_name"
                   type="text"
                   name="brand_name"
-                  value={profile.brand_name || profile.bank_name || ''}
+                  value={profile.brand_name ?? ''}
                   onChange={handleChange}
                   disabled={readOnly}
                   placeholder="Ethiopia OpenAgriNet"

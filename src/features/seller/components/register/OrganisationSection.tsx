@@ -1,6 +1,6 @@
 import { FormCard } from './FormCard';
 import { ORG_TEXT_MAX_LENGTH } from '@/features/seller/constants/field-limits';
-import { validateOrganisationField } from '@/features/seller/utils/organisation-fields';
+import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
 import {
   TAX_REGISTRATION_NUMBER_ERROR,
   isValidTaxRegistrationNumber,
@@ -35,12 +35,11 @@ export function OrganisationSection({
   const showTaxNumberError =
     (isTaxNumberTouched || submitAttempted) && !isValidTaxRegistrationNumber(fields.bank_code);
 
-  // A length message appears once a field has been left, or after a submit attempt.
-  // A message the server sent for the field comes first.
-  const [touched, setTouched] = useState<Partial<Record<'bank_name' | 'brand_name' | 'entity_type', boolean>>>({});
-  const touch = (field: 'bank_name' | 'brand_name' | 'entity_type') => setTouched((prev) => ({ ...prev, [field]: true }));
-  const lengthError = (field: 'bank_name' | 'brand_name' | 'entity_type') =>
-    errors[field] ?? (touched[field] || submitAttempted ? validateOrganisationField(field, fields[field]) : undefined);
+  const { errorFor, touch } = useShownFieldErrors(
+    { bank_name: fields.bank_name, brand_name: fields.brand_name, entity_type: fields.entity_type },
+    errors,
+    submitAttempted,
+  );
 
   return (
     <FormCard title="Organisation" bodyClassName="space-y-5">
@@ -52,7 +51,7 @@ export function OrganisationSection({
         value={fields.bank_name}
         onChange={(e) => onChange({ bank_name: e.target.value })}
         onBlur={() => touch('bank_name')}
-        error={lengthError('bank_name')}
+        error={errorFor('bank_name')}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <InputField
@@ -63,7 +62,7 @@ export function OrganisationSection({
           value={fields.brand_name}
           onChange={(e) => onChange({ brand_name: e.target.value })}
           onBlur={() => touch('brand_name')}
-          error={lengthError('brand_name')}
+          error={errorFor('brand_name')}
         />
         <InputField
           label="Entity type"
@@ -73,7 +72,7 @@ export function OrganisationSection({
           value={fields.entity_type}
           onChange={(e) => onChange({ entity_type: e.target.value })}
           onBlur={() => touch('entity_type')}
-          error={lengthError('entity_type')}
+          error={errorFor('entity_type')}
         />
         <InputField
           label="Tax registration number"

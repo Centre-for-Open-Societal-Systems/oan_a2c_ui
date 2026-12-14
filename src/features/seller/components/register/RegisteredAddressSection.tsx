@@ -1,6 +1,5 @@
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
-import { validateOrganisationField } from '@/features/seller/utils/organisation-fields';
-import { useState } from 'react';
+import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
 import { LocationSelects } from '@/components/ui/LocationSelects';
 import { FormCard } from './FormCard';
 import { InputField } from './InputField';
@@ -30,10 +29,11 @@ export function RegisteredAddressSection({
   errors = {},
   submitAttempted = false,
 }: RegisteredAddressSectionProps) {
-  const [touched, setTouched] = useState<Partial<Record<'registered_street' | 'website', boolean>>>({});
-  const touch = (field: 'registered_street' | 'website') => setTouched((prev) => ({ ...prev, [field]: true }));
-  const lengthError = (field: 'registered_street' | 'website') =>
-    errors[field] ?? (touched[field] || submitAttempted ? validateOrganisationField(field, fields[field]) : undefined);
+  const { errorFor, touch } = useShownFieldErrors(
+    { registered_street: fields.registered_street, website: fields.website },
+    errors,
+    submitAttempted,
+  );
 
   return (
     <FormCard title="Registered Address" bodyClassName="space-y-5">
@@ -45,7 +45,7 @@ export function RegisteredAddressSection({
         value={fields.registered_street}
         onChange={(e) => onChange({ registered_street: e.target.value })}
         onBlur={() => touch('registered_street')}
-        error={lengthError('registered_street')}
+        error={errorFor('registered_street')}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <LocationSelects
@@ -93,7 +93,7 @@ export function RegisteredAddressSection({
           value={fields.website}
           onChange={(e) => onChange({ website: e.target.value })}
           onBlur={() => touch('website')}
-          error={lengthError('website')}
+          error={errorFor('website')}
         />
       </div>
     </FormCard>
