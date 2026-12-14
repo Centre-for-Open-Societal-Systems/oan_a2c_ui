@@ -64,6 +64,124 @@ describe('OrganizationManagementTab registration number', () => {
   });
 });
 
+describe('OrganizationManagementTab field lengths (A2C-595)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getBankProfile.mockResolvedValue({ data: { ...profile, brand_name: 'Demo', website: 'https://demo.bank' } });
+    updateBankProfile.mockResolvedValue({ data: { message: 'ok' } });
+  });
+
+  const save = () => fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
+
+  it('stops typing at 140 characters in all five fields', async () => {
+    await renderTab();
+
+    for (const label of [/Legal Name/, /Street address/, /Organization Type/, /Website URL/, /Display Name/]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute('maxlength', '140');
+    }
+  });
+
+  it.each([
+    [/Legal Name/, 'Legal entity name must be 2–140 characters.'],
+    [/Street address/, 'Street address must be 2–140 characters.'],
+    [/Organization Type/, 'Entity type must be 2–140 characters.'],
+    [/Display Name/, 'Brand / display name must be 2–140 characters.'],
+  ])('blocks a one-character %s with a message under the field', async (label, message) => {
+    await renderTab();
+    const input = screen.getByLabelText(label);
+    fireEvent.change(input, { target: { value: 'A' } });
+    save();
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(toast.error).toHaveBeenCalledWith('Please correct the highlighted fields.');
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('blocks a required field made only of spaces', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Legal Name/), { target: { value: '     ' } });
+    save();
+
+    expect(await screen.findByText('Legal entity name is required.')).toBeInTheDocument();
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('clears the message once the field is edited', async () => {
+    await renderTab();
+    const input = screen.getByLabelText(/Legal Name/);
+    fireEvent.change(input, { target: { value: 'A' } });
+    save();
+    expect(await screen.findByText('Legal entity name must be 2–140 characters.')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'Ab' } });
+
+    expect(screen.queryByText('Legal entity name must be 2–140 characters.')).not.toBeInTheDocument();
+  });
+
+  it('sends the trimmed values and the Entity type', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Legal Name/), { target: { value: '  New Bank  ' } });
+    fireEvent.change(screen.getByLabelText(/Organization Type/), { target: { value: ' Microfinance ' } });
+    fireEvent.change(screen.getByLabelText(/Street address/), { target: { value: ' Bole Road ' } });
+    save();
+
+    await waitFor(() => expect(updateBankProfile).toHaveBeenCalledTimes(1));
+    expect(updateBankProfile.mock.calls[0]?.[0]).toMatchObject({
+      bank_name: 'New Bank',
+      entity_type: 'Microfinance',
+      registered_street: 'Bole Road',
+    });
+  });
+
+  it('shows an empty Display Name when none is set, not the Legal Name', async () => {
+    getBankProfile.mockResolvedValue({ data: { ...profile, bank_name: 'Demo Bank' } });
+    await renderTab();
+
+    expect(screen.getByLabelText(/Display Name/)).toHaveValue('');
+  });
+
+  it('lets the Display Name be cleared to empty and sends it empty', async () => {
+    await renderTab();
+    const input = screen.getByLabelText(/Display Name/);
+    fireEvent.change(input, { target: { value: '' } });
+
+    expect(input).toHaveValue('');
+    save();
+    await waitFor(() => expect(updateBankProfile).toHaveBeenCalledTimes(1));
+    expect(updateBankProfile.mock.calls[0]?.[0]).toMatchObject({ brand_name: '' });
+  });
+
+  it('blocks a website that uses a scheme other than http or https', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Website URL/), { target: { value: 'javascript:alert.com' } });
+    save();
+
+    expect(await screen.findByText('Enter a valid website, e.g. https://www.example.com.')).toBeInTheDocument();
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('saves with the Display Name and Website left empty', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Display Name/), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/Website URL/), { target: { value: '' } });
+    save();
+
+    await waitFor(() => expect(updateBankProfile).toHaveBeenCalledTimes(1));
+    expect(updateBankProfile.mock.calls[0]?.[0]).toMatchObject({ brand_name: '', website: '' });
+  });
+
+  it('shows a length message the API sends under its field', async () => {
+    updateBankProfile.mockRejectedValue(
+      Object.assign(new Error('failed'), { responseData: { details: { registered_street: 'Street address must be 2-140 characters.' } } }),
+    );
+    await renderTab();
+    save();
+
+    expect(await screen.findByText('Street address must be 2-140 characters.')).toBeInTheDocument();
+  });
+});
+
 describe('OrganizationManagementTab registration number digits (A2C-597)', () => {
   beforeEach(() => {
     vi.clearAllMocks();

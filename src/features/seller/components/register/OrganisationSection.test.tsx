@@ -13,6 +13,47 @@ const fields = (bank_code: string) => ({
 
 const taxInput = () => screen.getByPlaceholderText('Enter Tax registration number');
 
+describe('OrganisationSection field lengths (A2C-595)', () => {
+  const legalName = () => screen.getByPlaceholderText('Enter Legal entity name');
+
+  it('stops typing at 140 characters in each of the three text fields', () => {
+    render(<OrganisationSection fields={fields('')} onChange={vi.fn()} />);
+
+    expect(legalName()).toHaveAttribute('maxlength', '140');
+    expect(screen.getByPlaceholderText('Enter if different from legal name')).toHaveAttribute('maxlength', '140');
+    expect(screen.getByPlaceholderText('Enter Entity type')).toHaveAttribute('maxlength', '140');
+  });
+
+  it('reports a one-character name once the field is left, not while typing', () => {
+    render(<OrganisationSection fields={{ ...fields(''), bank_name: 'A' }} onChange={vi.fn()} />);
+    expect(screen.queryByText('Legal entity name must be 2–140 characters.')).not.toBeInTheDocument();
+
+    fireEvent.blur(legalName());
+
+    expect(screen.getByText('Legal entity name must be 2–140 characters.')).toBeInTheDocument();
+  });
+
+  it('reports every field after a submit attempt', () => {
+    render(
+      <OrganisationSection
+        fields={{ bank_name: '  ', brand_name: 'B', entity_type: 'E', bank_code: '' }}
+        onChange={vi.fn()}
+        submitAttempted
+      />,
+    );
+
+    expect(screen.getByText('Legal entity name is required.')).toBeInTheDocument();
+    expect(screen.getByText('Brand / display name must be 2–140 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Entity type must be 2–140 characters.')).toBeInTheDocument();
+  });
+
+  it('does not require the Brand / display name', () => {
+    render(<OrganisationSection fields={{ ...fields(''), brand_name: '' }} onChange={vi.fn()} submitAttempted />);
+
+    expect(screen.queryByText(/Brand \/ display name/, { selector: 'span' })).not.toBeInTheDocument();
+  });
+});
+
 describe('OrganisationSection tax registration number (A2C-597)', () => {
   it('passes only digits up, keeping leading zeros', () => {
     const onChange = vi.fn();

@@ -1,7 +1,14 @@
 'use client';
 
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
-import { POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
+import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
+import {
+  ORGANISATION_FIELDS,
+  isOrganisationField,
+  validateOrganisationFields,
+  type OrganisationFieldErrors,
+  type OrganisationTextField,
+} from '@/features/seller/utils/organisation-fields';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
 import {
   TAX_REGISTRATION_NUMBER_ERROR,
@@ -23,10 +30,22 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
   const [profile, setProfile] = useState<BankProfile | null>(null);
   const [originalBankCode, setOriginalBankCode] = useState('');
   const [bankCodeError, setBankCodeError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<OrganisationFieldErrors>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+
+  /** A field's message goes as soon as that field is edited. */
+  const clearFieldErrors = (...fields: OrganisationTextField[]) =>
+    setFieldErrors((prev) => {
+      const next: OrganisationFieldErrors = {};
+      for (const field of ORGANISATION_FIELDS) {
+        const message = prev[field];
+        if (message && !fields.includes(field)) next[field] = message;
+      }
+      return next;
+    });
 
   useEffect(() => {
     onboardingService.getBankProfile()
@@ -46,6 +65,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       const { name, value } = e.target;
       const isBankCode = name === 'bank_code';
       if (isBankCode) setBankCodeError(null);
+      if (isOrganisationField(name)) clearFieldErrors(name);
       setProfile({ ...profile, [name]: isBankCode ? toTaxRegistrationDigits(value) : value });
     }
   };
@@ -73,6 +93,19 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       toast.error(TAX_REGISTRATION_NUMBER_ERROR);
       return;
     }
+    // The same rules the API enforces, shown under each field instead of after a round trip.
+    const lengthErrors = validateOrganisationFields({
+      bank_name: profile.bank_name,
+      brand_name: profile.brand_name,
+      entity_type: profile.entity_type,
+      registered_street: profile.registered_street,
+      website: profile.website,
+    });
+    setFieldErrors(lengthErrors);
+    if (Object.keys(lengthErrors).length > 0) {
+      toast.error('Please correct the highlighted fields.');
+      return;
+    }
     if (!profile.registered_zone?.trim()) {
       toast.error('Zone is required.');
       return;
@@ -80,11 +113,12 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
     setSaving(true);
     try {
       await onboardingService.updateBankProfile({
-        bank_name: profile.bank_name,
+        bank_name: profile.bank_name.trim(),
         ...(bankCodeChanged && { bank_code: profile.bank_code.trim() }),
-        ...(profile.brand_name !== undefined && { brand_name: profile.brand_name }),
-        ...(profile.website !== undefined && { website: profile.website }),
-        registered_street: profile.registered_street,
+        ...(profile.brand_name !== undefined && { brand_name: profile.brand_name.trim() }),
+        entity_type: profile.entity_type.trim(),
+        ...(profile.website !== undefined && { website: profile.website.trim() }),
+        registered_street: profile.registered_street.trim(),
         ...(profile.registered_kebele_village !== undefined && { registered_kebele_village: profile.registered_kebele_village }),
         ...(profile.registered_woreda_district !== undefined && { registered_woreda_district: profile.registered_woreda_district }),
         registered_zone: profile.registered_zone,
@@ -97,7 +131,15 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       setOriginalBankCode(profile.bank_code);
       toast.success('Organization profile updated successfully');
     } catch (err) {
-      setBankCodeError(extractFieldErrors(err).bank_code ?? null);
+      const apiErrors = extractFieldErrors(err);
+      setBankCodeError(apiErrors.bank_code ?? null);
+      // A message the API sends for one of these fields is shown under it too.
+      const apiFieldErrors: OrganisationFieldErrors = {};
+      for (const field of ORGANISATION_FIELDS) {
+        const message = apiErrors[field];
+        if (message) apiFieldErrors[field] = message;
+      }
+      setFieldErrors(apiFieldErrors);
       toast.error((err instanceof Error && err.message) || 'Failed to update profile');
     } finally {
       setSaving(false);
@@ -150,12 +192,12 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
 
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
           {[
-            { label: 'Legal Name', name: 'bank_name', placeholder: 'Ethiopia OpenAgriNet PLC', required: true },
+            { label: 'Legal Name', name: 'bank_name', placeholder: 'Ethiopia OpenAgriNet PLC', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.bank_name },
             { label: 'Registration Number', name: 'bank_code', placeholder: '0012345678', required: true, inputMode: 'numeric' as const, error: bankCodeError },
-            { label: 'Street address', name: 'registered_street', placeholder: 'Enter Street address', required: true },
+            { label: 'Street address', name: 'registered_street', placeholder: 'Enter Street address', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.registered_street },
             { label: 'Postal code', name: 'registered_postal_code', placeholder: 'Enter Postal code', required: true, maxLength: POSTAL_CODE_MAX_LENGTH },
-            { label: 'Organization Type', name: 'entity_type', placeholder: 'e.g. Bank, Microfinance Institution', required: true },
-            { label: 'Website URL', name: 'website', placeholder: 'https://www.example.com', type: 'text' },
+            { label: 'Organization Type', name: 'entity_type', placeholder: 'e.g. Bank, Microfinance Institution', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.entity_type },
+            { label: 'Website URL', name: 'website', placeholder: 'https://www.example.com', type: 'text', maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.website },
           ].map(({ label, name, placeholder, required, type, maxLength, inputMode, error }) => (
             <div key={name}>
               <label htmlFor={`org-${name}`} className="block text-xs font-bold text-gray-900 mb-1.5">
@@ -241,18 +283,27 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             {/* Right half: Display Name and Save Button */}
             <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 w-full">
               <div className="flex-1 w-full">
-                <label className="block text-xs font-bold text-gray-900 mb-1.5">
-                  Display Name <span className="text-red-500">*</span>
+                <label htmlFor="org-brand_name" className="block text-xs font-bold text-gray-900 mb-1.5">
+                  Display Name
                 </label>
                 <input
+                  id="org-brand_name"
                   type="text"
                   name="brand_name"
-                  value={profile.brand_name || profile.bank_name || ''}
+                  value={profile.brand_name ?? ''}
                   onChange={handleChange}
                   disabled={readOnly}
                   placeholder="Ethiopia OpenAgriNet"
-                  className={inputClass(readOnly)}
+                  maxLength={ORG_TEXT_MAX_LENGTH}
+                  aria-invalid={fieldErrors.brand_name ? true : undefined}
+                  aria-describedby={fieldErrors.brand_name ? 'brand_name-error' : undefined}
+                  className={cn(inputClass(readOnly), fieldErrors.brand_name && 'border-red-500')}
                 />
+                {fieldErrors.brand_name && (
+                  <p id="brand_name-error" role="alert" className="mt-1 text-xs text-red-500">
+                    {fieldErrors.brand_name}
+                  </p>
+                )}
               </div>
               {!readOnly && (
                 <button

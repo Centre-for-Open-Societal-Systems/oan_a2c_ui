@@ -1,4 +1,5 @@
-import { POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
+import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
+import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
 import { LocationSelects } from '@/components/ui/LocationSelects';
 import { FormCard } from './FormCard';
 import { InputField } from './InputField';
@@ -18,18 +19,33 @@ interface RegisteredAddressSectionProps {
   fields: RegisteredAddressFields;
   onChange: (fields: Partial<RegisteredAddressFields>) => void;
   errors?: Record<string, string>;
+  /** After a submit attempt, every length message is shown, not only those of fields already left. */
+  submitAttempted?: boolean;
 }
 
-export function RegisteredAddressSection({ fields, onChange, errors = {} }: RegisteredAddressSectionProps) {
+export function RegisteredAddressSection({
+  fields,
+  onChange,
+  errors = {},
+  submitAttempted = false,
+}: RegisteredAddressSectionProps) {
+  const { errorFor, touch } = useShownFieldErrors(
+    { registered_street: fields.registered_street, website: fields.website },
+    errors,
+    submitAttempted,
+  );
+
   return (
     <FormCard title="Registered Address" bodyClassName="space-y-5">
       <InputField
         label="Street address"
         required
         placeholder="Enter Street address"
+        maxLength={ORG_TEXT_MAX_LENGTH}
         value={fields.registered_street}
         onChange={(e) => onChange({ registered_street: e.target.value })}
-        error={errors.registered_street}
+        onBlur={() => touch('registered_street')}
+        error={errorFor('registered_street')}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <LocationSelects
@@ -73,9 +89,11 @@ export function RegisteredAddressSection({ fields, onChange, errors = {} }: Regi
           type="text"
           placeholder="Enter Website"
           hint="Your website - used as your network address - can be added later"
+          maxLength={ORG_TEXT_MAX_LENGTH}
           value={fields.website}
           onChange={(e) => onChange({ website: e.target.value })}
-          error={errors.website}
+          onBlur={() => touch('website')}
+          error={errorFor('website')}
         />
       </div>
     </FormCard>

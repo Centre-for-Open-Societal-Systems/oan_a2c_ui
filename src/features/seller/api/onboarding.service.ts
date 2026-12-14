@@ -42,6 +42,7 @@ export interface UpdateBankProfilePayload {
   bank_name?: string;
   bank_code?: string;
   brand_name?: string;
+  entity_type?: string;
   website?: string;
   registered_street?: string;
   registered_kebele_village?: string;
