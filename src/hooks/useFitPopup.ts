@@ -34,7 +34,7 @@ export function useFitPopup(
   ref: RefObject<HTMLElement | null>,
   isOpen: boolean,
   position?: { top: number }
-) {
+): void {
   const hasScrolled = useRef(false);
 
   useEffect(() => {

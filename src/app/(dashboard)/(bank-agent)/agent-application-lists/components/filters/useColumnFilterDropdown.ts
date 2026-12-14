@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /** Room a menu needs to show its heading, several options and the footer buttons. */
 const MENU_HEIGHT = 420;
 
+/** Space kept between the menu, its heading and the edges of the viewport. */
+const EDGE_GAP = 8;
+
 interface UseColumnFilterDropdownProps {
   /** Width of the dropdown menu in pixels, used to prevent right-edge overflow. */
   menuWidth?: number;
@@ -26,8 +29,8 @@ export function useColumnFilterDropdown({
       // Open under the heading, or higher up when that would push the footer
       // buttons off the bottom of the screen. This menu is portalled to <body>,
       // so scrolling the page would not bring them into view.
-      const lowestTop = window.innerHeight - MENU_HEIGHT - 8;
-      const top = Math.max(8, Math.min(rect.bottom + 8, lowestTop)) + window.scrollY;
+      const lowestTop = window.innerHeight - MENU_HEIGHT - EDGE_GAP;
+      const top = Math.max(EDGE_GAP, Math.min(rect.bottom + EDGE_GAP, lowestTop)) + window.scrollY;
       let left = rect.left + window.scrollX;
 
       // Prevent the dropdown from overflowing the right edge of the screen
