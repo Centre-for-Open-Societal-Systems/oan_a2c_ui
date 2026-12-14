@@ -173,7 +173,7 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
     }
 
     if (!canEdit) {
-      setLocalError('Active or pending loan products cannot be edited.');
+      setLocalError('Only pending approval or rejected loan products can be edited.');
       return;
     }
 

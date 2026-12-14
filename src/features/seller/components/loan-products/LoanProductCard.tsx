@@ -61,22 +61,20 @@ export interface LoanProductCardProps {
 /**
  * Whether this product's terms may still be changed.
  *
- * Not a role check — agents author products too. What the status forbids it
- * forbids for everyone: a live or in-review product would otherwise have its
- * terms changed underneath farmers already applying, or underneath the admin's
- * own approval queue.
+ * Not a role check: Bank Admin and Bank Agent follow the same rule, and the API
+ * enforces it for both (anything else answers 403).
  *
- * Archived counts as forbidden. It is a retired product, not a draft: it accepts
- * no new applications, and rewriting the terms of a loan that has already been
- * taken off the marketplace changes the record of what was once offered. This
- * used to return true, which was harmless only for as long as archived products
- * never appeared in a list — the bank catalog now shows them, so the Edit button
- * would have been real.
+ * - Pending Approval and Rejected are editable. Saving never publishes: a
+ *   Pending Approval product stays that way and a Rejected one goes back to it.
+ *   Only the Approve action, with its reason, makes a product Active.
+ * - Active is not: its terms would change underneath farmers already applying.
+ * - Archived is not: it is retired, and rewriting the terms of a loan already
+ *   taken off the marketplace rewrites the record of what was once offered.
  */
 export function canEditLoanProduct(status: string | null | undefined): boolean {
   if (!status) return false;
   const s = status.toLowerCase();
-  return s !== 'active' && s !== 'pending approval' && s !== 'archived';
+  return s === 'pending approval' || s === 'rejected';
 }
 
 /**
