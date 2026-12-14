@@ -9,6 +9,7 @@ import {
   toTaxRegistrationDigits,
 } from '@/lib/validation/taxRegistration';
 import { logger } from '@/lib/logger';
+import { splitPhoneNumber } from '@/lib/validation/phone';
 import { toast } from '@/lib/toast';
 import { cn, toProxiedFileUrl } from '@/lib/utils';
 import { ArrowRight, Camera } from 'lucide-react';
@@ -18,6 +19,15 @@ import { useEffect, useRef, useState } from 'react';
 const inputClass = (disabled: boolean) =>
   `w-full px-3.5 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-[#16A34A] ${disabled ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-gray-300 bg-white text-gray-900'
   }`;
+
+const NOT_PROVIDED = 'Not provided';
+
+/** The phone as entered at registration, with its country code: "+251 911234567". */
+function formatRegisteredPhone(value: string | null | undefined): string {
+  if (!value?.trim()) return NOT_PROVIDED;
+  const { countryCode, localDigits } = splitPhoneNumber(value);
+  return localDigits ? `${countryCode} ${localDigits}` : NOT_PROVIDED;
+}
 
 export default function OrganizationManagementTab({ readOnly = false }: { readOnly?: boolean }) {
   const [profile, setProfile] = useState<BankProfile | null>(null);
@@ -90,8 +100,6 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
         registered_zone: profile.registered_zone,
         registered_region: profile.registered_region,
         registered_postal_code: profile.registered_postal_code,
-        registered_email: profile.registered_email,
-        registered_phone: profile.registered_phone,
         ...(logoPreview || profile.logo ? { logo: logoPreview || profile.logo } : {}),
       });
       setOriginalBankCode(profile.bank_code);
@@ -180,6 +188,18 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                   {error}
                 </p>
               )}
+            </div>
+          ))}
+          {/* Entered at registration and not editable here, for Bank Admin and Bank Agent alike. */}
+          {[
+            { label: 'Email ID', name: 'registered_email', value: profile.registered_email?.trim() || NOT_PROVIDED },
+            { label: 'Phone Number', name: 'registered_phone', value: formatRegisteredPhone(profile.registered_phone) },
+          ].map(({ label, name, value }) => (
+            <div key={name}>
+              <label htmlFor={`org-${name}`} className="block text-xs font-bold text-gray-900 mb-1.5">
+                {label}
+              </label>
+              <input id={`org-${name}`} type="text" value={value} disabled readOnly className={inputClass(true)} />
             </div>
           ))}
           <LocationSelects
