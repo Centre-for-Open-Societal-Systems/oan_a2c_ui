@@ -137,7 +137,9 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       onClose();
     } catch (error: unknown) {
       // A thunk's `unwrap` rejects with the message string, a service call with an Error.
-      const message = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+      let message = '';
+      if (error instanceof Error) message = error.message;
+      else if (typeof error === 'string') message = error;
       toast.error(message || 'Failed to update loan status');
     } finally {
       submittingRef.current = false;
@@ -377,6 +379,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                       type="button"
                       onClick={handleConfirmStatusChange}
                       disabled={!selectedStage || isSubmitting}
+                      aria-busy={isSubmitting}
                       className={`w-full sm:w-auto px-5 py-2 text-white font-bold rounded-xl text-sm transition-colors shadow-sm disabled:cursor-not-allowed disabled:opacity-50 flex justify-center ${tone.button}`}
                     >
                       {isSubmitting ? 'Updating...' : 'Update Status'}
