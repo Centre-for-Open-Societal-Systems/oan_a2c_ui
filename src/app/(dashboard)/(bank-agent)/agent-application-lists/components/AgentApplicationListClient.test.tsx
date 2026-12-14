@@ -5,7 +5,7 @@ import { bankApplicationsReducer } from '@/features/loans/store/bankApplications
 import { loanDashboardReducer } from '@/features/loans/store/loanDashboardSlice';
 import { toast } from '@/lib/toast';
 import { configureStore } from '@reduxjs/toolkit';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AgentApplicationListClient from './AgentApplicationListClient';
@@ -91,7 +91,7 @@ describe('changing status from the Application List', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('shows the server error, keeps the pop-up open and does not refresh when the change fails', async () => {
+  it('shows the server error and keeps the pop-up open when the change fails, and reloads the list', async () => {
     vi.mocked(loanService.updateLoanStatus).mockRejectedValue(new Error('Application was already moved'));
     showList('bank_admin');
     await chooseApproved();
@@ -101,7 +101,8 @@ describe('changing status from the Application List', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Application was already moved'));
     expect(toast.success).not.toHaveBeenCalled();
-    expect(loanService.getLoans).toHaveBeenCalledTimes(listCalls);
+    // Another user may have moved it meanwhile, so the row is shown as it really is.
+    await waitFor(() => expect(loanService.getLoans).toHaveBeenCalledTimes(listCalls + 1));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Update Status' })).toBeEnabled();
   });
@@ -118,6 +119,30 @@ describe('changing status from the Application List', () => {
     expect(loanService.updateLoanStatus).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Updating...' })).toBeDisabled();
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('offers only later stages and Rejected, never an earlier one (A2C-605)', async () => {
+    vi.mocked(loanStagesService.getStages).mockResolvedValue({
+      status: 'success',
+      message: '',
+      data: {
+        stages: [
+          { stage_id: 'received', label: 'Received', sequence: 1, archetype_state: 'In Transition' },
+          { stage_id: 'review', label: 'Under Review', sequence: 2, archetype_state: 'In Transition' },
+          { stage_id: 'visit', label: 'Field Visit', sequence: 3, archetype_state: 'In Transition' },
+          { stage_id: 'approved', label: 'Approved', sequence: 4, archetype_state: 'Completed' },
+          { stage_id: 'declined', label: 'Declined', sequence: 5, archetype_state: 'Rejected' },
+        ],
+      },
+    } as never);
+    showList('bank_admin');
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Status' }, SLOW));
+
+    const options = within(screen.getByLabelText('Move to stage')).getAllByRole('option').map((o) => o.textContent);
+    // The application is at "Under Review" (sequence 2): Received is earlier and the
+    // current stage is not a move. Rejected is always offered.
+    expect(options).toEqual(['Select a stage...', 'Field Visit', 'Approved', 'Declined']);
   });
 
   it('offers no status change on a completed application', async () => {

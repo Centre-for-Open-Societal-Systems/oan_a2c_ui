@@ -83,11 +83,20 @@ function ApplicationList() {
     if (isBankUser) dispatch(fetchBankPipelineStages());
   }, [dispatch, isBankUser]);
 
+  const refreshList = () => Promise.allSettled([loadApplications(), dispatch(fetchBankApplicationSummary())]);
+
   const handleStatusChange = async (id: string, status: string, reason?: string) => {
-    await loanService.updateLoanStatus(id, status, reason);
+    try {
+      await loanService.updateLoanStatus(id, status, reason);
+    } catch (error) {
+      // A refused change leaves the application as it was; another user may have moved
+      // it in the meantime, so show the row as it really is.
+      await refreshList();
+      throw error;
+    }
     // The status is already saved at this point, so a failed refresh must not make the
     // change look like it failed; wait for both so the list is current when the modal closes.
-    await Promise.allSettled([loadApplications(), dispatch(fetchBankApplicationSummary())]);
+    await refreshList();
   };
 
   const handleView = useCallback((row: BankApplicationRow) => {
