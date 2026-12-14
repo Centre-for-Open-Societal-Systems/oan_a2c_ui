@@ -1,5 +1,6 @@
 
 import { rawUserResponseSchema, validateResponse, type RawUserResponse } from '@/lib/api/api.schemas';
+import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
 import { fetchApi } from '@/lib/api/fetchApi';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { logger } from '@/lib/logger';
@@ -270,16 +271,24 @@ export async function resetPassword(
   new_password: string,
   isLinkKey = false,
 ): Promise<void> {
+  const trimmedCodeOrKey = codeOrKey.trim();
   // A key from a reset link authenticates on its own; the typed code is sent with the
   // identifier it was issued to ({ usr, otp, new_password }).
   const body = isLinkKey
-    ? { key: codeOrKey, new_password }
-    : { usr: email, otp: codeOrKey, new_password };
+    ? { key: trimmedCodeOrKey, new_password }
+    : { usr: email, otp: trimmedCodeOrKey, new_password };
 
-  await fetchApi('v1/auth/password/reset', {
-    method: 'POST',
-    body: JSON.stringify(body),
-  });
+  try {
+    await fetchApi('v1/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    if (classifyError(error) === ApiErrorCode.Auth) {
+      throw new Error('Invalid or expired reset code. Request a new one and try again.');
+    }
+    throw error;
+  }
 }
 
 export async function changePassword(current_password: string, new_password: string): Promise<void> {
