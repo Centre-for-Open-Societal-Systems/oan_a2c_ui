@@ -1,6 +1,6 @@
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loginUser, logoutUser, setInitialPassword } from './authApi';
+import { loginUser, logoutUser, resetPassword, setInitialPassword } from './authApi';
 
 const okJson = (body: unknown, ok = true, status = 200) =>
   ({ ok, status, json: async () => body }) as Response;
@@ -207,5 +207,46 @@ describe('logoutUser', () => {
     vi.spyOn(global, 'fetch').mockRejectedValue(new Error('network down'));
 
     await expect(logoutUser()).resolves.toBe(false);
+  });
+});
+
+describe('resetPassword', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('sends { usr, otp, new_password } with trimmed otp for a typed code', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(okJson({ status: 'success' }));
+
+    await resetPassword('agent@bank.com', ' 123456 ', 'NewPass123!');
+
+    const body = JSON.parse(String((fetchSpy.mock.calls[0]?.[1] as RequestInit).body));
+    expect(body).toEqual({
+      usr: 'agent@bank.com',
+      otp: '123456',
+      new_password: 'NewPass123!',
+    });
+  });
+
+  it('sends { key, new_password } when resetting with a link key', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(okJson({ status: 'success' }));
+
+    await resetPassword('agent@bank.com', ' reset-key-abc ', 'NewPass123!', true);
+
+    const body = JSON.parse(String((fetchSpy.mock.calls[0]?.[1] as RequestInit).body));
+    expect(body).toEqual({
+      key: 'reset-key-abc',
+      new_password: 'NewPass123!',
+    });
+  });
+
+  it('maps a 401 response to a clear invalid-or-expired reset code message', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJson({ message: 'Invalid or expired reset code' }, false, 401)
+    );
+
+    await expect(resetPassword('agent@bank.com', '000000', 'NewPass123!')).rejects.toThrow(
+      'Invalid or expired reset code. Request a new one and try again.'
+    );
   });
 });
