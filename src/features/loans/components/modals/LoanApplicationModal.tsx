@@ -193,6 +193,8 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
             </div>
           </div>
           <button
+            type="button"
+            aria-label="Close"
             onClick={handleClose}
             disabled={isSubmitting}
             className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"

@@ -85,8 +85,9 @@ function ApplicationList() {
 
   const handleStatusChange = async (id: string, status: string, reason?: string) => {
     await loanService.updateLoanStatus(id, status, reason);
-    loadApplications();
-    dispatch(fetchBankApplicationSummary());
+    // The status is already saved at this point, so a failed refresh must not make the
+    // change look like it failed; wait for both so the list is current when the modal closes.
+    await Promise.allSettled([loadApplications(), dispatch(fetchBankApplicationSummary())]);
   };
 
   const handleView = useCallback((row: BankApplicationRow) => {
