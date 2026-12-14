@@ -11,6 +11,7 @@ import { performGlobalLogout } from '@/features/auth/logout';
 import { selectAuthStatus, selectUser } from '@/features/auth/store/authSlice';
 import { registerBank, selectOnboardingRegistrationError, selectOnboardingRegistrationStatus } from '@/features/seller/store/onboardingSlice';
 import { TAX_REGISTRATION_NUMBER_ERROR, isValidTaxRegistrationNumber } from '@/lib/validation/taxRegistration';
+import { validateOrganisationFields } from '@/features/seller/utils/organisation-fields';
 import { toast } from '@/lib/toast';
 import type { AppDispatch } from '@/store';
 import { ArrowLeft } from 'lucide-react';
@@ -79,12 +80,28 @@ export default function RegisterPage() {
       toast.error(TAX_REGISTRATION_NUMBER_ERROR);
       return;
     }
+    // The same rules the API enforces. The messages are already under the fields.
+    const lengthErrors = validateOrganisationFields({
+      bank_name: orgFields.bank_name,
+      brand_name: orgFields.brand_name,
+      entity_type: orgFields.entity_type,
+      registered_street: addressFields.registered_street,
+      website: addressFields.website,
+    });
+    if (Object.keys(lengthErrors).length > 0) {
+      toast.error('Please correct the highlighted fields.');
+      return;
+    }
     const result = await dispatch(registerBank({
       ...orgFields,
       ...addressFields,
       ...contactFields,
+      bank_name: orgFields.bank_name.trim(),
+      brand_name: orgFields.brand_name.trim(),
+      entity_type: orgFields.entity_type.trim(),
       bank_code: orgFields.bank_code.trim(),
-      website: addressFields.website || null,
+      registered_street: addressFields.registered_street.trim(),
+      website: addressFields.website.trim() || null,
     }));
     if (registerBank.fulfilled.match(result)) {
       const message = (result.payload as { message?: string } | undefined)?.message;
@@ -175,6 +192,7 @@ export default function RegisterPage() {
             fields={addressFields}
             onChange={(partial) => setAddressFields((prev) => ({ ...prev, ...partial }))}
             errors={parsedErrors}
+            submitAttempted={submitAttempted}
           />
           <ContactDetailsSection
             fields={contactFields}
