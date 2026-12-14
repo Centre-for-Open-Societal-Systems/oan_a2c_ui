@@ -36,6 +36,10 @@ export function useFitPopup(
   position?: { top: number }
 ): void {
   const hasScrolled = useRef(false);
+  // Depend on the number, not the object: callers build `position` on each render, and
+  // the resize listener should not be torn down and re-added every time.
+  const hasPosition = position !== undefined;
+  const placedTop = position?.top;
 
   useEffect(() => {
     if (!isOpen) {
@@ -43,12 +47,12 @@ export function useFitPopup(
       return;
     }
     const popup = ref.current;
-    if (!popup || position?.top === 0) return;
+    if (!popup || placedTop === 0) return;
 
     const fit = () => {
       // A placed popup animates to its position, so measuring it now would read
       // where it is coming from rather than where it will be.
-      const top = position ? position.top - window.scrollY : popup.getBoundingClientRect().top;
+      const top = placedTop !== undefined ? placedTop - window.scrollY : popup.getBoundingClientRect().top;
       const room = visibleBottom(popup) - top - GAP;
       popup.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.floor(room))}px`;
     };
@@ -56,7 +60,7 @@ export function useFitPopup(
     fit();
     // A portalled popup is already placed on screen; only one inside the table
     // may need bringing into view.
-    if (!position && !hasScrolled.current) {
+    if (!hasPosition && !hasScrolled.current) {
       hasScrolled.current = true;
       popup.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
       fit();
@@ -64,5 +68,5 @@ export function useFitPopup(
 
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [ref, isOpen, position]);
+  }, [ref, isOpen, hasPosition, placedTop]);
 }

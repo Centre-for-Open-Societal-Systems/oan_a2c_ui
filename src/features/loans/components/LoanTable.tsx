@@ -578,75 +578,75 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                       </div>
 
                       <div className="min-h-0 overflow-y-auto">
-                      <div className="space-y-2 mb-4">
-                        {[
-                          { label: 'Today', days: 0 },
-                          { label: 'Yesterday', days: 1 },
-                          { label: 'Last 7 Days', days: 7 },
-                          { label: 'Last 30 Days', days: 30 },
-                          { label: 'Last 90 Days', days: 90 },
-                        ].map((o) => {
-                          const isChecked = tempQuickDate === o.label;
-                          return (
-                            <button
-                              key={o.label}
-                              type="button"
-                              onClick={() => {
-                                setTempQuickDate(o.label);
-                                const to = new Date();
-                                const from = new Date();
-                                if (o.days === 1) {
-                                  from.setDate(from.getDate() - 1);
-                                  to.setDate(to.getDate() - 1);
-                                } else {
-                                  from.setDate(from.getDate() - o.days);
-                                }
-                                setTempDateFrom(from.toISOString().split('T')[0] ?? '');
-                                setTempDateTo(to.toISOString().split('T')[0] ?? '');
-                              }}
-                              className="flex w-full items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-left focus:outline-none focus-visible:bg-gray-50"
-                            >
-                              <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isChecked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300'}`}>
-                                {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                              </div>
-                              <span className="text-sm font-medium text-gray-700">{o.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                        <div className="space-y-2 mb-4">
+                          {[
+                            { label: 'Today', days: 0 },
+                            { label: 'Yesterday', days: 1 },
+                            { label: 'Last 7 Days', days: 7 },
+                            { label: 'Last 30 Days', days: 30 },
+                            { label: 'Last 90 Days', days: 90 },
+                          ].map((o) => {
+                            const isChecked = tempQuickDate === o.label;
+                            return (
+                              <button
+                                key={o.label}
+                                type="button"
+                                onClick={() => {
+                                  setTempQuickDate(o.label);
+                                  const to = new Date();
+                                  const from = new Date();
+                                  if (o.days === 1) {
+                                    from.setDate(from.getDate() - 1);
+                                    to.setDate(to.getDate() - 1);
+                                  } else {
+                                    from.setDate(from.getDate() - o.days);
+                                  }
+                                  setTempDateFrom(from.toISOString().split('T')[0] ?? '');
+                                  setTempDateTo(to.toISOString().split('T')[0] ?? '');
+                                }}
+                                className="flex w-full items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-left focus:outline-none focus-visible:bg-gray-50"
+                              >
+                                <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isChecked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300'}`}>
+                                  {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                </div>
+                                <span className="text-sm font-medium text-gray-700">{o.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                      <div className="border-t border-gray-100 pt-3 space-y-2">
-                        <span className="block text-sm font-bold text-gray-500">Default Date</span>
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                          <div>
-                            <span className="block text-[12px] text-gray-400 mb-1">From</span>
-                            <input
-                              type="date"
-                              value={tempDateFrom}
-                              onChange={(e) => setTempDateFrom(e.target.value)}
-                              className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
-                            />
-                          </div>
-                          <div>
-                            <span className="block text-[12px] text-gray-400 mb-1">To</span>
-                            <input
-                              type="date"
-                              value={tempDateTo}
-                              onChange={(e) => setTempDateTo(e.target.value)}
-                              className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
-                            />
+                        <div className="border-t border-gray-100 pt-3 space-y-2">
+                          <span className="block text-sm font-bold text-gray-500">Default Date</span>
+                          <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                              <span className="block text-[12px] text-gray-400 mb-1">From</span>
+                              <input
+                                type="date"
+                                value={tempDateFrom}
+                                onChange={(e) => setTempDateFrom(e.target.value)}
+                                className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
+                              />
+                            </div>
+                            <div>
+                              <span className="block text-[12px] text-gray-400 mb-1">To</span>
+                              <input
+                                type="date"
+                                value={tempDateTo}
+                                onChange={(e) => setTempDateTo(e.target.value)}
+                                className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
-                      </div>
-                        <button
-                          type="button"
-                          onClick={handleApplyDate}
-                          className="w-full shrink-0 mt-3 py-3 bg-[#16A34A] text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
-                        >
+                      <button
+                        type="button"
+                        onClick={handleApplyDate}
+                        className="w-full shrink-0 mt-3 py-3 bg-[#16A34A] text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
+                      >
 
-                          <span className='font-semibold'> Apply Search</span>
-                        </button>
+                        <span className='font-semibold'> Apply Search</span>
+                      </button>
                     </div>
                   )}
                 </div>
