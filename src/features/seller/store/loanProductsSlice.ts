@@ -148,15 +148,18 @@ export const fetchDashboardStats = createAsyncThunk(
 );
 
 /**
- * Publishes a product straight to Active when the acting user is a Bank Admin.
+ * Publishes a newly created product straight to Active when the acting user is a
+ * Bank Admin. Only creation: an edit never publishes (the API keeps a Pending
+ * Approval product pending and sends a Rejected one back to it), so approval
+ * stays a separate action with its own reason.
  *
  * A Bank Admin is the person who would otherwise sit in the approval queue, so
  * routing their own product through it just to have them approve it themselves
  * is a no-op with extra clicks. Every other user kind — Bank Agents especially —
  * still lands in Pending Approval and needs a real review.
  *
- * Returns whether the product ended up approved so callers refetch exactly once:
- * `setProductStatus` already refetches, a plain create/edit does not.
+ * Returns whether the product ended up approved so the caller refetches exactly
+ * once: `setProductStatus` already refetches, a plain create does not.
  */
 async function autoApproveIfBankAdmin(
   productId: string,
@@ -197,10 +200,9 @@ async function autoApproveIfBankAdmin(
  * `seller.list_products` that lands in `products`, so refetching this slice
  * leaves that page untouched.
  *
- * Called from exactly one place per mutation. `createProductCompound` and
- * `updateProductCompound` delegate to `setProductStatus` when they
- * auto-approve, and calling this on both sides would fire two catalog requests
- * for one edit.
+ * Called from exactly one place per mutation. `createProductCompound` delegates
+ * to `setProductStatus` when it auto-approves, and calling this on both sides
+ * would fire two catalog requests for one create.
  */
 async function refreshProductViews(
   refetchParams: ListProductsParams | undefined,
@@ -258,7 +260,7 @@ export const updateProductCompound = createAsyncThunk<
   { state: RootState; dispatch: AppDispatch }
 >(
   'sellerProducts/updateProductCompound',
-  async (input, { dispatch, getState, rejectWithValue }) => {
+  async (input, { dispatch, rejectWithValue }) => {
     try {
       const updated = await loanProductsService.updateProduct(input.payload);
       const productId = input.payload.product_id;
@@ -273,11 +275,9 @@ export const updateProductCompound = createAsyncThunk<
         await taxonomyService.setProductAttributes(productId, input.attributes);
       }
 
-      const approved = await autoApproveIfBankAdmin(productId, input.refetchParams, dispatch, getState);
-      // Skipped when approval succeeded: `setProductStatus` refreshed already.
-      if (!approved) {
-        await refreshProductViews(input.refetchParams, dispatch);
-      }
+      // Refetched so the card shows the status the API now holds, which is
+      // never Active after an edit.
+      await refreshProductViews(input.refetchParams, dispatch);
 
       return updated.data;
     } catch (error) {

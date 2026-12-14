@@ -2,19 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { canEditLoanProduct } from './LoanProductCard';
 
 describe('LoanProductCard - canEditLoanProduct access rules', () => {
-  it('denies edit access for active and pending approval products', () => {
+  it('denies edit access for active products', () => {
     expect(canEditLoanProduct('Active')).toBe(false);
     expect(canEditLoanProduct('active')).toBe(false);
     expect(canEditLoanProduct('ACTIVE')).toBe(false);
-    expect(canEditLoanProduct('Pending Approval')).toBe(false);
-    expect(canEditLoanProduct('pending approval')).toBe(false);
   });
 
-  it('allows edit access for rejected and unrecognised statuses', () => {
+  it('allows edit access for pending approval and rejected products', () => {
+    expect(canEditLoanProduct('Pending Approval')).toBe(true);
+    expect(canEditLoanProduct('pending approval')).toBe(true);
     expect(canEditLoanProduct('Rejected')).toBe(true);
     expect(canEditLoanProduct('rejected')).toBe(true);
-    // Defensive: any status that isn't active/pending/archived stays editable.
-    expect(canEditLoanProduct('Unknown')).toBe(true);
+  });
+
+  it('denies edit access for a status it does not recognise', () => {
+    // The API answers 403 for these, so offering Edit would only lead to an error.
+    expect(canEditLoanProduct('Unknown')).toBe(false);
   });
 
   it('denies edit access for archived products', () => {
