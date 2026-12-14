@@ -134,6 +134,33 @@ describe('OrganizationManagementTab field lengths (A2C-595)', () => {
     });
   });
 
+  it('shows an empty Display Name when none is set, not the Legal Name', async () => {
+    getBankProfile.mockResolvedValue({ data: { ...profile, bank_name: 'Demo Bank' } });
+    await renderTab();
+
+    expect(screen.getByLabelText(/Display Name/)).toHaveValue('');
+  });
+
+  it('lets the Display Name be cleared to empty and sends it empty', async () => {
+    await renderTab();
+    const input = screen.getByLabelText(/Display Name/);
+    fireEvent.change(input, { target: { value: '' } });
+
+    expect(input).toHaveValue('');
+    save();
+    await waitFor(() => expect(updateBankProfile).toHaveBeenCalledTimes(1));
+    expect(updateBankProfile.mock.calls[0]?.[0]).toMatchObject({ brand_name: '' });
+  });
+
+  it('blocks a website that uses a scheme other than http or https', async () => {
+    await renderTab();
+    fireEvent.change(screen.getByLabelText(/Website URL/), { target: { value: 'javascript:alert.com' } });
+    save();
+
+    expect(await screen.findByText('Enter a valid website, e.g. https://www.example.com.')).toBeInTheDocument();
+    expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
   it('saves with the Display Name and Website left empty', async () => {
     await renderTab();
     fireEvent.change(screen.getByLabelText(/Display Name/), { target: { value: '' } });
