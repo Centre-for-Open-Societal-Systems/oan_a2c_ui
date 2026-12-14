@@ -22,7 +22,7 @@ const profile = {
   registered_postal_code: '1000',
   entity_type: 'Bank',
   registered_email: 'info@demo.bank',
-  registered_phone: '251911000000',
+  registered_phone: '+251911234567',
 };
 
 const renderTab = async () => {
@@ -61,6 +61,57 @@ describe('OrganizationManagementTab registration number', () => {
 
     await waitFor(() => expect(screen.getAllByRole('button', { name: /Save Change/ })[0]).toBeEnabled());
     expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+});
+
+describe('OrganizationManagementTab email and phone (A2C-600)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getBankProfile.mockResolvedValue({ data: { ...profile } });
+    updateBankProfile.mockResolvedValue({ data: { message: 'ok' } });
+  });
+
+  it('shows the email and the phone with its country code, both read-only', async () => {
+    await renderTab();
+
+    const email = screen.getByLabelText('Email ID');
+    const phone = screen.getByLabelText('Phone Number');
+    expect(email).toHaveValue('info@demo.bank');
+    expect(phone).toHaveValue('+251 911234567');
+    expect(email).toBeDisabled();
+    expect(phone).toBeDisabled();
+  });
+
+  it('shows a phone number with an unrecognised dial code exactly as stored', async () => {
+    getBankProfile.mockResolvedValue({ data: { ...profile, registered_phone: '+447911123456' } });
+    await renderTab();
+
+    expect(screen.getByLabelText('Phone Number')).toHaveValue('+447911123456');
+  });
+
+  it('shows Not provided when a value is missing', async () => {
+    getBankProfile.mockResolvedValue({ data: { ...profile, registered_email: '', registered_phone: '' } });
+    await renderTab();
+
+    expect(screen.getByLabelText('Email ID')).toHaveValue('Not provided');
+    expect(screen.getByLabelText('Phone Number')).toHaveValue('Not provided');
+  });
+
+  it('shows both fields to a Bank Agent too, who sees the tab read-only', async () => {
+    render(<OrganizationManagementTab readOnly />);
+
+    expect(await screen.findByLabelText('Email ID')).toHaveValue('info@demo.bank');
+    expect(screen.getByLabelText('Phone Number')).toHaveValue('+251 911234567');
+  });
+
+  it('does not send the email or the phone when saving', async () => {
+    await renderTab();
+    fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
+
+    await waitFor(() => expect(updateBankProfile).toHaveBeenCalledTimes(1));
+    const payload = updateBankProfile.mock.calls[0]?.[0];
+    expect(payload).not.toHaveProperty('registered_email');
+    expect(payload).not.toHaveProperty('registered_phone');
   });
 });
 
