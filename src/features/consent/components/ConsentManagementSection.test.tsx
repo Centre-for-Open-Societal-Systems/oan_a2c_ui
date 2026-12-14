@@ -232,4 +232,48 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
       });
     });
   });
+
+  it('falls back to searchedFarmer phoneNumber when masked_phone is a channel name like PHONE', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([
+      { id: 1, name: 'LOAN_ASSESSMENT', description: 'Loan assessment' },
+    ]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([
+      { id: 1, name: 'First Name', code: 'first_name' },
+    ]);
+    vi.spyOn(consentService, 'createConsentRequest').mockResolvedValue({
+      consent_request: 'REQ-300',
+      transaction_id: 'TXN-300',
+      masked_phone: 'PHONE',
+    });
+
+    const store = configureStore({
+      reducer: {
+        auth: authReducer,
+        consent: consentReducer,
+        farmer: farmerReducer,
+        newLead: newLeadReducer,
+      },
+    });
+    store.dispatch(setFarmerId('1234567890'));
+    store.dispatch(
+      searchFarmerThunk.fulfilled(
+        { firstName: 'Farmer', lastName: 'One', phoneNumber: '+251******123', location: '', email: '', gender: '' },
+        'req-1',
+        '1234567890'
+      )
+    );
+
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="agent" leadId="LEAD-1" />
+      </Provider>
+    );
+
+    expect(await screen.findByText('First Name')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/A 6-digit code has been sent to the farmer's registered phone \+251\*\*\*\*\*\*123\./)).toBeInTheDocument();
+    });
+  });
 });

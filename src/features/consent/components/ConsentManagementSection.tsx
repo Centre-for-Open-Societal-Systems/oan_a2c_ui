@@ -76,6 +76,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // Highlight as a verification blocker only if a verify attempt failed and consent is not yet approved.
   const isMissingForVerification = verificationBlocked && !isApproved;
 
+  const resolveMaskedPhone = (apiMaskedPhone?: string | null): string => {
+    const trimmed = apiMaskedPhone?.trim();
+    if (trimmed && /\d/.test(trimmed)) {
+      return trimmed;
+    }
+    return searchedFarmer?.phoneNumber?.trim() || farmerDetails?.phoneNumber?.trim() || '';
+  };
+
   // Opens a consent request; the Consent Manager sends the farmer an OTP. Returns true on success.
   const createConsentRequest = async (): Promise<boolean> => {
     if (!farmerId) return false;
@@ -84,8 +92,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         createConsentRequestThunk({ farmerId, leadId, ...consentOptions })
       );
       if (createConsentRequestThunk.fulfilled.match(resultAction)) {
-        if (resultAction.payload?.masked_phone) {
-          setMaskedPhone(resultAction.payload.masked_phone);
+        const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);
+        if (resolvedPhone) {
+          setMaskedPhone(resolvedPhone);
         }
         return true;
       }
@@ -101,8 +110,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     try {
       const resultAction = await dispatch(resendOtpThunk({ leadId }));
       if (resendOtpThunk.fulfilled.match(resultAction)) {
-        if (resultAction.payload?.masked_phone) {
-          setMaskedPhone(resultAction.payload.masked_phone);
+        const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);
+        if (resolvedPhone) {
+          setMaskedPhone(resolvedPhone);
         }
         return true;
       }
