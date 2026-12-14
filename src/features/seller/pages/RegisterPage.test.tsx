@@ -4,14 +4,17 @@ import { toast } from '@/lib/toast';
 import { TAX_REGISTRATION_NUMBER_ERROR } from '@/lib/validation/taxRegistration';
 import RegisterPage from './RegisterPage';
 
-const { registerBank, dispatch, getUserProfile, registration } = vi.hoisted(() => ({
+const { registerBank, dispatch, registration } = vi.hoisted(() => ({
   registerBank: Object.assign(
     vi.fn((payload: unknown) => ({ type: 'register', payload })),
     { fulfilled: { match: () => false }, rejected: { match: () => false } }
   ),
   dispatch: vi.fn(),
-  getUserProfile: vi.fn(),
-  registration: { fieldErrors: {} as Record<string, string> },
+  registration: {
+    fieldErrors: {} as Record<string, string>,
+    contact: null as { email: string; phone: string } | null,
+    status: 'succeeded' as 'idle' | 'loading' | 'succeeded' | 'failed',
+  },
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }) }));
@@ -24,9 +27,11 @@ vi.mock('@/features/auth/store/authSlice', () => ({
   selectAuthStatus: () => 'succeeded',
   selectUser: () => null,
 }));
-vi.mock('@/features/auth/api/authApi', () => ({ getUserProfile }));
 vi.mock('@/features/seller/store/onboardingSlice', () => ({
   registerBank,
+  fetchAccountContact: () => ({ type: 'account' }),
+  selectAccountContact: () => registration.contact,
+  selectAccountContactStatus: () => registration.status,
   selectOnboardingRegistrationError: () => null,
   selectOnboardingRegistrationFieldErrors: () => registration.fieldErrors,
   selectOnboardingRegistrationStatus: () => 'idle',
@@ -36,16 +41,16 @@ vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/features/seller/components/register/RegisteredAddressSection', () => ({
   RegisteredAddressSection: (props: { onChange: (fields: Record<string, string>) => void }) => (
     <>
-      <button type="button" onClick={() => props.onChange({ registered_street: '  Bole Road  ', registered_postal_code: ' 1000 ' })}>
+      <button type="button" onClick={() => props.onChange({ registered_region: 'Addis Ababa', registered_zone: 'Zone 1', registered_street: '  Bole Road  ', registered_postal_code: ' 1000 ' })}>
         Fill address
       </button>
-      <button type="button" onClick={() => props.onChange({ registered_street: 'B', registered_postal_code: '1000' })}>
+      <button type="button" onClick={() => props.onChange({ registered_region: 'Addis Ababa', registered_zone: 'Zone 1', registered_street: 'B', registered_postal_code: '1000' })}>
         Fill short address
       </button>
-      <button type="button" onClick={() => props.onChange({ registered_street: 'Bole Road', registered_postal_code: '12AB' })}>
+      <button type="button" onClick={() => props.onChange({ registered_region: 'Addis Ababa', registered_zone: 'Zone 1', registered_street: 'Bole Road', registered_postal_code: '12AB' })}>
         Fill bad postal code
       </button>
-      <button type="button" onClick={() => props.onChange({ registered_street: 'Bole Road', registered_postal_code: '1000', website: 'abc' })}>
+      <button type="button" onClick={() => props.onChange({ registered_region: 'Addis Ababa', registered_zone: 'Zone 1', registered_street: 'Bole Road', registered_postal_code: '1000', website: 'abc' })}>
         Fill bad website
       </button>
     </>
@@ -56,14 +61,14 @@ vi.mock('@/features/seller/components/register/ContactDetailsSection', () => ({
   ContactDetailsSection: (props: {
     fields: { registered_email: string; registered_phone: string };
     errors?: Record<string, string>;
-    lockedEmail?: boolean;
-    lockedPhone?: boolean;
+    isEmailLocked?: boolean;
+    isPhoneLocked?: boolean;
     isLoading?: boolean;
     setIsAgreed: (agreed: boolean) => void;
     onPhoneValidityChange?: (valid: boolean) => void;
   }) => (
     <div>
-      <p data-testid="contact">{JSON.stringify({ email: props.fields.registered_email, phone: props.fields.registered_phone, lockedEmail: props.lockedEmail, lockedPhone: props.lockedPhone, isLoading: props.isLoading })}</p>
+      <p data-testid="contact">{JSON.stringify({ email: props.fields.registered_email, phone: props.fields.registered_phone, isEmailLocked: props.isEmailLocked, isPhoneLocked: props.isPhoneLocked, isLoading: props.isLoading })}</p>
       {props.errors?.registered_email && <p>{props.errors.registered_email}</p>}
       {props.errors?.registered_phone && <p>{props.errors.registered_phone}</p>}
       <button
@@ -82,8 +87,8 @@ vi.mock('@/features/seller/components/register/ContactDetailsSection', () => ({
 const contact = () => JSON.parse(screen.getByTestId('contact').textContent ?? '{}') as {
   email: string;
   phone: string;
-  lockedEmail: boolean;
-  lockedPhone: boolean;
+  isEmailLocked: boolean;
+  isPhoneLocked: boolean;
   isLoading: boolean;
 };
 
@@ -107,51 +112,57 @@ const submitWithTaxNumber = (value: string) => {
   fireEvent.submit(submit.closest('form')!);
 };
 
-const accountProfile = (email: string | null, phone: string | null) => ({
-  personal_information: { email_address: email, phone_number: phone },
-});
+/** Sets what the account holds, as the thunk would have stored it. */
+const setAccount = (email: string, phone: string) => {
+  registration.contact = { email, phone };
+  registration.status = 'succeeded';
+};
 
 describe('RegisterPage contact details from the account (A2C-596)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     registration.fieldErrors = {};
+    registration.contact = null;
+    registration.status = 'succeeded';
     dispatch.mockResolvedValue({ type: 'register' });
-    getUserProfile.mockResolvedValue(accountProfile('admin@bank.com', '+251911223344'));
+    setAccount('admin@bank.com', '+251911223344');
   });
 
   it('fills the work email and phone from the account and locks them', async () => {
     render(<RegisterPage />);
 
-    await waitFor(() => expect(contact().lockedEmail).toBe(true));
-    expect(contact()).toMatchObject({ email: 'admin@bank.com', phone: '+251911223344', lockedPhone: true, isLoading: false });
+    await waitFor(() => expect(contact().isEmailLocked).toBe(true));
+    expect(contact()).toMatchObject({ email: 'admin@bank.com', phone: '+251911223344', isPhoneLocked: true, isLoading: false });
   });
 
   it('shows a loading state until the account has been read', async () => {
-    getUserProfile.mockReturnValue(new Promise(() => {}));
+    registration.contact = null;
+    registration.status = 'loading';
     render(<RegisterPage />);
 
     expect(contact().isLoading).toBe(true);
   });
 
   it('leaves a value the account does not have for the person to enter', async () => {
-    getUserProfile.mockResolvedValue(accountProfile(null, '+251911223344'));
+    setAccount('', '+251911223344');
     render(<RegisterPage />);
 
-    await waitFor(() => expect(contact().lockedPhone).toBe(true));
-    expect(contact()).toMatchObject({ email: '', lockedEmail: false });
+    await waitFor(() => expect(contact().isPhoneLocked).toBe(true));
+    expect(contact()).toMatchObject({ email: '', isEmailLocked: false });
   });
 
   it('leaves both editable when the account cannot be read', async () => {
-    getUserProfile.mockRejectedValue(new Error('offline'));
+    registration.contact = null;
+    registration.status = 'failed';
     render(<RegisterPage />);
 
     await waitFor(() => expect(contact().isLoading).toBe(false));
-    expect(contact()).toMatchObject({ lockedEmail: false, lockedPhone: false });
+    expect(contact()).toMatchObject({ isEmailLocked: false, isPhoneLocked: false });
   });
 
   it('sends the account email and phone exactly as they came, with the phone in international format', async () => {
     render(<RegisterPage />);
-    await waitFor(() => expect(contact().lockedPhone).toBe(true));
+    await waitFor(() => expect(contact().isPhoneLocked).toBe(true));
     fillOrganisation();
     fireEvent.click(screen.getByRole('button', { name: 'Fill address' }));
     fireEvent.change(screen.getByPlaceholderText('Enter Tax registration number'), { target: { value: '0012345678' } });
@@ -181,8 +192,10 @@ describe('RegisterPage postal code and website (A2C-596)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     registration.fieldErrors = {};
+    registration.contact = null;
+    registration.status = 'succeeded';
     dispatch.mockResolvedValue({ type: 'register' });
-    getUserProfile.mockResolvedValue(accountProfile('admin@bank.com', '+251911223344'));
+    setAccount('admin@bank.com', '+251911223344');
   });
 
   const submitWith = async (fillButton: string) => {
@@ -221,8 +234,10 @@ describe('RegisterPage field lengths (A2C-595)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     registration.fieldErrors = {};
+    registration.contact = null;
+    registration.status = 'succeeded';
     dispatch.mockResolvedValue({ type: 'register' });
-    getUserProfile.mockResolvedValue(accountProfile('admin@bank.com', '+251911223344'));
+    setAccount('admin@bank.com', '+251911223344');
   });
 
   const completeAndSubmit = () => {
@@ -293,8 +308,10 @@ describe('RegisterPage tax registration number', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     registration.fieldErrors = {};
+    registration.contact = null;
+    registration.status = 'succeeded';
     dispatch.mockResolvedValue({ type: 'register' });
-    getUserProfile.mockResolvedValue(accountProfile('admin@bank.com', '+251911223344'));
+    setAccount('admin@bank.com', '+251911223344');
   });
 
   it('does not register when fewer than 9 digits remain', () => {

@@ -1,4 +1,6 @@
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { getUserProfile } from '@/features/auth/api/authApi';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { getMeThunk } from '@/features/auth/store/authSlice';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
 import { logger } from '@/lib/logger';
@@ -27,6 +29,9 @@ interface OnboardingState {
   registrationError: string | null;
   /** The API's message for each field it refused, keyed by request field name. */
   registrationFieldErrors: Record<string, string>;
+  /** The email and phone the signed-in account was created with ('' when it has none). */
+  accountContact: { email: string; phone: string } | null;
+  accountContactStatus: AsyncStatus;
   mutationError: string | null;
   mutationSource: MutationSource;
 }
@@ -39,6 +44,8 @@ const initialState: OnboardingState = {
   mutationStatus: 'idle',
   registrationError: null,
   registrationFieldErrors: {},
+  accountContact: null,
+  accountContactStatus: 'idle',
   mutationError: null,
   mutationSource: null,
 };
@@ -47,6 +54,27 @@ interface RegisterBankRejection {
   message: string;
   fieldErrors: Record<string, string>;
 }
+
+/**
+ * Reads the email and phone the signed-in account was created with, so bank
+ * registration can fill them in. Both are returned exactly as the profile holds them.
+ */
+export const fetchAccountContact = createAsyncThunk(
+  'sellerOnboarding/fetchAccountContact',
+  async (_: void, { rejectWithValue }) => {
+    try {
+      const profile = await getUserProfile();
+      return {
+        email: profile.personal_information.email_address?.trim() ?? '',
+        phone: profile.personal_information.phone_number?.trim() ?? '',
+      };
+    } catch (error) {
+      // Not fatal: registration leaves the fields editable, and the API checks what is sent.
+      logger.error('fetchAccountContact failed', error);
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to read the account details');
+    }
+  }
+);
 
 export const registerBank = createAsyncThunk<
   Awaited<ReturnType<typeof onboardingService.registerBank>>['data'],
@@ -148,6 +176,9 @@ const onboardingSlice = createSlice({
         s.registrationError = action.payload?.message ?? action.error.message ?? 'Failed to register bank organisation';
         s.registrationFieldErrors = action.payload?.fieldErrors ?? {};
       })
+      .addCase(fetchAccountContact.pending, (s) => { s.accountContactStatus = 'loading'; })
+      .addCase(fetchAccountContact.fulfilled, (s, action) => { s.accountContactStatus = 'succeeded'; s.accountContact = action.payload; })
+      .addCase(fetchAccountContact.rejected, (s) => { s.accountContactStatus = 'failed'; s.accountContact = null; })
       .addCase(registerSeller.pending, (s) => { s.registrationStatus = 'loading'; s.registrationError = null; })
       .addCase(registerSeller.fulfilled, (s) => { s.registrationStatus = 'succeeded'; })
       .addCase(registerSeller.rejected, (s, action) => { s.registrationStatus = 'failed'; s.registrationError = action.payload as string; })
@@ -193,6 +224,8 @@ export default onboardingSlice.reducer;
 
 export const selectOnboardingRegistrationStatus = (state: RootState) => state.sellerOnboarding.registrationStatus;
 export const selectOnboardingRegistrationError = (state: RootState) => state.sellerOnboarding.registrationError;
+export const selectAccountContact = (state: RootState) => state.sellerOnboarding.accountContact;
+export const selectAccountContactStatus = (state: RootState) => state.sellerOnboarding.accountContactStatus;
 export const selectOnboardingRegistrationFieldErrors = (state: RootState) => state.sellerOnboarding.registrationFieldErrors;
 export const selectOnboardingMutationStatus = (state: RootState) => state.sellerOnboarding.mutationStatus;
 export const selectOnboardingMutationError = (state: RootState) => state.sellerOnboarding.mutationError;

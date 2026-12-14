@@ -4,6 +4,7 @@ import { onboardingService, type BankProfile } from '@/features/seller/api/onboa
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
 import {
   ORGANISATION_FIELDS,
+  isOrganisationField,
   validateOrganisationFields,
   type OrganisationFieldErrors,
   type OrganisationTextField,
@@ -40,10 +41,14 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
 
   /** A field's message goes as soon as that field is edited. */
   const clearFieldErrors = (...fields: OrganisationTextField[]) =>
-    setFieldErrors(
-      (prev) =>
-        Object.fromEntries(Object.entries(prev).filter(([key]) => !fields.includes(key as OrganisationTextField))) as OrganisationFieldErrors,
-    );
+    setFieldErrors((prev) => {
+      const next: OrganisationFieldErrors = {};
+      for (const field of ORGANISATION_FIELDS) {
+        const message = prev[field];
+        if (message && !fields.includes(field)) next[field] = message;
+      }
+      return next;
+    });
 
   useEffect(() => {
     onboardingService.getBankProfile()
@@ -63,7 +68,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       const { name, value } = e.target;
       const isBankCode = name === 'bank_code';
       if (isBankCode) setBankCodeError(null);
-      clearFieldErrors(name as OrganisationTextField);
+      if (isOrganisationField(name)) clearFieldErrors(name);
       setProfile({ ...profile, [name]: isBankCode ? toTaxRegistrationDigits(value) : value });
     }
   };
@@ -295,7 +300,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                   id="org-brand_name"
                   type="text"
                   name="brand_name"
-                  value={profile.brand_name || profile.bank_name || ''}
+                  value={profile.brand_name ?? ''}
                   onChange={handleChange}
                   disabled={readOnly}
                   placeholder="Ethiopia OpenAgriNet"

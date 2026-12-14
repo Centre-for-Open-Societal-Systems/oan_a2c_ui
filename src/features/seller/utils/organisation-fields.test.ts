@@ -45,8 +45,9 @@ describe('brand_name (optional, 2–140 when entered)', () => {
 
 // A web address of exactly `length` characters: https://, a run of letters, then .com
 const url = (length: number) => `https://${'a'.repeat(length - 'https://'.length - '.com'.length)}.com`;
+const WEBSITE_MESSAGE = 'Enter a valid website, e.g. https://www.example.com.';
 
-describe('website (optional, a valid address, at most 140)', () => {
+describe('website (optional, a valid web address, at most 140)', () => {
   it('may be left empty', () => {
     expect(validateOrganisationField('website', '')).toBeUndefined();
     expect(validateOrganisationField('website', '   ')).toBeUndefined();
@@ -60,7 +61,18 @@ describe('website (optional, a valid address, at most 140)', () => {
   );
 
   it.each(['abc', 'a', 'https://', 'example', 'not a site', 'https://example'])('rejects %s', (value) => {
-    expect(validateOrganisationField('website', value)).toBe('Enter a valid website, e.g. https://www.example.com.');
+    expect(validateOrganisationField('website', value)).toBe(WEBSITE_MESSAGE);
+  });
+
+  it.each(['javascript:alert.com', 'JavaScript:alert(1)//x.com', 'data:text/html;base64,PHNjcmlwdD4.com', 'vbscript:x.com', 'file://host.com/x'])(
+    'rejects an address that uses a scheme other than http or https: %s',
+    (value) => {
+      expect(validateOrganisationField('website', value)).toBe(WEBSITE_MESSAGE);
+    },
+  );
+
+  it('accepts a port on a normal address', () => {
+    expect(validateOrganisationField('website', 'www.example.com:8080/path')).toBeUndefined();
   });
 
   it('accepts 140 characters and rejects 141', () => {

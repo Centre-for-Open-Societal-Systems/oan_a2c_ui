@@ -10,15 +10,14 @@ import { performGlobalLogout } from '@/features/auth/logout';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectUser } from '@/features/auth/store/authSlice';
 import {
+  fetchAccountContact,
   registerBank,
+  selectAccountContact,
+  selectAccountContactStatus,
   selectOnboardingRegistrationError,
   selectOnboardingRegistrationFieldErrors,
   selectOnboardingRegistrationStatus,
 } from '@/features/seller/store/onboardingSlice';
-// eslint-disable-next-line boundaries/dependencies -- the account's own email and phone come from the shared profile API
-import { getUserProfile } from '@/features/auth/api/authApi';
-import { logger } from '@/lib/logger';
-import { splitPhoneNumber } from '@/lib/validation/phone';
 import { TAX_REGISTRATION_NUMBER_ERROR, isValidTaxRegistrationNumber } from '@/lib/validation/taxRegistration';
 import { validateOrganisationFields } from '@/features/seller/utils/organisation-fields';
 import { toast } from '@/lib/toast';
@@ -80,37 +79,23 @@ export default function RegisterPage() {
   // Work email and phone are the ones the account was created with. They are filled in
   // from the profile and not editable; one the account does not have (a signup without
   // an email, or without a phone) is left for the person to enter.
-  const [accountContact, setAccountContact] = useState<{ email: string; phone: string } | null>(null);
-  const [isAccountLoading, setIsAccountLoading] = useState(true);
+  const accountContact = useSelector(selectAccountContact);
+  const accountContactStatus = useSelector(selectAccountContactStatus);
+  const isAccountLoading = accountContactStatus === 'idle' || accountContactStatus === 'loading';
 
   useEffect(() => {
-    if (!authResolved || alreadyProvisioned) return;
-    let cancelled = false;
-    getUserProfile()
-      .then((profile) => {
-        if (cancelled) return;
-        const email = profile.personal_information.email_address?.trim() ?? '';
-        const phone = profile.personal_information.phone_number?.trim() ?? '';
-        setAccountContact({ email, phone });
-        setContactFields((prev) => ({
-          registered_email: email || prev.registered_email,
-          registered_phone: phone ? `${splitPhoneNumber(phone).countryCode}${splitPhoneNumber(phone).localDigits}` : prev.registered_phone,
-        }));
-      })
-      .catch((error) => {
-        // Not fatal: the fields stay editable, and the API checks what is sent.
-        logger.error('getUserProfile failed on registration', { error });
-      })
-      .finally(() => {
-        if (!cancelled) setIsAccountLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authResolved, alreadyProvisioned]);
+    if (authResolved && !alreadyProvisioned) void dispatch(fetchAccountContact());
+  }, [dispatch, authResolved, alreadyProvisioned]);
 
-  const lockedEmail = Boolean(accountContact?.email);
-  const lockedPhone = Boolean(accountContact?.phone);
+  const isEmailLocked = Boolean(accountContact?.email);
+  const isPhoneLocked = Boolean(accountContact?.phone);
+  // What the account holds wins over anything typed. The phone goes in exactly as the
+  // account holds it: it is not split and put back together, which would change a
+  // number whose dial code this app does not know.
+  const contactValues: ContactFields = {
+    registered_email: accountContact?.email || contactFields.registered_email,
+    registered_phone: accountContact?.phone || contactFields.registered_phone,
+  };
 
   const isLoading = registrationStatus === 'loading';
 
@@ -118,7 +103,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setSubmitAttempted(true);
     // A phone number that comes from the account is not re-checked here.
-    if (!lockedPhone && !isPhoneValid) {
+    if (!isPhoneLocked && !isPhoneValid) {
       toast.error(PHONE_NUMBER_ERROR);
       return;
     }
@@ -133,6 +118,8 @@ export default function RegisterPage() {
       entity_type: orgFields.entity_type,
       registered_street: addressFields.registered_street,
       registered_postal_code: addressFields.registered_postal_code,
+      registered_region: addressFields.registered_region,
+      registered_zone: addressFields.registered_zone,
       website: addressFields.website,
     });
     if (Object.keys(lengthErrors).length > 0) {
@@ -142,7 +129,7 @@ export default function RegisterPage() {
     const result = await dispatch(registerBank({
       ...orgFields,
       ...addressFields,
-      ...contactFields,
+      ...contactValues,
       bank_name: orgFields.bank_name.trim(),
       brand_name: orgFields.brand_name.trim(),
       entity_type: orgFields.entity_type.trim(),
@@ -244,10 +231,10 @@ export default function RegisterPage() {
             submitAttempted={submitAttempted}
           />
           <ContactDetailsSection
-            fields={contactFields}
+            fields={contactValues}
             onChange={(partial) => setContactFields((prev) => ({ ...prev, ...partial }))}
-            lockedEmail={lockedEmail}
-            lockedPhone={lockedPhone}
+            isEmailLocked={isEmailLocked}
+            isPhoneLocked={isPhoneLocked}
             isLoading={isAccountLoading}
             isAgreed={isAgreed}
             setIsAgreed={setIsAgreed}

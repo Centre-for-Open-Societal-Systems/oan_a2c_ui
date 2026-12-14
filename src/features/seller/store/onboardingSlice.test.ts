@@ -35,11 +35,17 @@ const serviceMock = {
   uploadImage: vi.fn(),
 };
 
+const getUserProfile = vi.hoisted(() => vi.fn());
+vi.mock('@/features/auth/api/authApi', () => ({ getUserProfile }));
+
 vi.mock('../api/onboarding.service', () => ({
   onboardingService: serviceMock,
 }));
 
 const {
+  fetchAccountContact,
+  selectAccountContact,
+  selectAccountContactStatus,
   registerBank,
   selectOnboardingRegistrationFieldErrors,
   selectOnboardingRegistrationError,
@@ -168,5 +174,44 @@ describe('onboardingSlice — registerBank field errors (A2C-596)', () => {
     const state = store.getState() as unknown as RootState;
     expect(selectOnboardingRegistrationFieldErrors(state)).toEqual({});
     expect(selectOnboardingRegistrationError(state)).toBe('This registration number is already in use.');
+  });
+});
+
+describe('onboardingSlice — account contact details (A2C-596)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('keeps the email and phone exactly as the account holds them', async () => {
+    getUserProfile.mockResolvedValueOnce({
+      personal_information: { email_address: ' admin@bank.com ', phone_number: '+44 7911 123456' },
+    });
+    const store = createTestStore();
+
+    await (store.dispatch as AppDispatch)(fetchAccountContact());
+
+    const state = store.getState() as unknown as RootState;
+    expect(selectAccountContactStatus(state)).toBe('succeeded');
+    expect(selectAccountContact(state)).toEqual({ email: 'admin@bank.com', phone: '+44 7911 123456' });
+  });
+
+  it('uses empty values for what the account does not have', async () => {
+    getUserProfile.mockResolvedValueOnce({ personal_information: { email_address: null, phone_number: null } });
+    const store = createTestStore();
+
+    await (store.dispatch as AppDispatch)(fetchAccountContact());
+
+    expect(selectAccountContact(store.getState() as unknown as RootState)).toEqual({ email: '', phone: '' });
+  });
+
+  it('leaves no contact details when the account cannot be read', async () => {
+    getUserProfile.mockRejectedValueOnce(new Error('offline'));
+    const store = createTestStore();
+
+    await (store.dispatch as AppDispatch)(fetchAccountContact());
+
+    const state = store.getState() as unknown as RootState;
+    expect(selectAccountContactStatus(state)).toBe('failed');
+    expect(selectAccountContact(state)).toBeNull();
   });
 });

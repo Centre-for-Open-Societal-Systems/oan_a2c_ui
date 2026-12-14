@@ -1,20 +1,8 @@
 import { ORG_TEXT_MAX_LENGTH, ORG_TEXT_MIN_LENGTH } from '@/features/seller/constants/field-limits';
+import { z } from 'zod';
 
 /** The organisation fields that have a rule the screen checks before sending. */
-export type OrganisationTextField =
-  | 'bank_name'
-  | 'brand_name'
-  | 'entity_type'
-  | 'registered_street'
-  | 'registered_postal_code'
-  | 'registered_region'
-  | 'registered_zone'
-  | 'website';
-
-export type OrganisationFieldErrors = Partial<Record<OrganisationTextField, string>>;
-
-/** Every field a message can land under, for mapping an API response onto the screen. */
-export const ORGANISATION_FIELDS: readonly OrganisationTextField[] = [
+export const ORGANISATION_FIELDS = [
   'bank_name',
   'brand_name',
   'entity_type',
@@ -23,18 +11,38 @@ export const ORGANISATION_FIELDS: readonly OrganisationTextField[] = [
   'registered_region',
   'registered_zone',
   'website',
-];
+] as const;
 
-interface FieldRule {
-  label: string;
-  required: boolean;
-  /** `null` when the field has no minimum length. */
-  min: number | null;
-  /** Whether the 2–140 length rule applies (it does not to a postal code or a region). */
-  checkLength: boolean;
-  pattern?: RegExp;
-  patternMessage?: string;
+export type OrganisationTextField = (typeof ORGANISATION_FIELDS)[number];
+
+export type OrganisationFieldErrors = Partial<Record<OrganisationTextField, string>>;
+
+/** Narrows an input's `name` (or an API field key) to one of the checked fields. */
+export function isOrganisationField(name: string): name is OrganisationTextField {
+  return ORGANISATION_FIELDS.some((field) => field === name);
 }
+
+const LABELS: Record<OrganisationTextField, string> = {
+  bank_name: 'Legal entity name',
+  brand_name: 'Brand / display name',
+  entity_type: 'Entity type',
+  registered_street: 'Street address',
+  registered_postal_code: 'Postal code',
+  registered_region: 'Region',
+  registered_zone: 'Zone',
+  website: 'Website',
+};
+
+const REQUIRED: Record<OrganisationTextField, boolean> = {
+  bank_name: true,
+  brand_name: false,
+  entity_type: true,
+  registered_street: true,
+  registered_postal_code: true,
+  registered_region: true,
+  registered_zone: true,
+  website: false,
+};
 
 // Postal code: 4 to 6 ASCII digits, as the API checks it (oan_a2c_service #209).
 const POSTAL_CODE_PATTERN = /^[0-9]{4,6}$/;
@@ -44,49 +52,43 @@ const POSTAL_CODE_PATTERN = /^[0-9]{4,6}$/;
 // 2-6 character ending.
 const WEBSITE_PATTERN =
   /^(https?:\/\/)?(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{2,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)$/;
+// Any scheme other than http(s), such as "javascript:" or "data:". The pattern above
+// would let "javascript:alert.com" through, because ":" is allowed in a host.
+const OTHER_SCHEME = /^(?!https?:)[a-z][a-z0-9+-]*:/i;
+const WEBSITE_MESSAGE = 'Enter a valid website, e.g. https://www.example.com.';
+
+/** A 2–140 character text field. */
+const orgText = (label: string) => {
+  const message = `${label} must be ${ORG_TEXT_MIN_LENGTH}–${ORG_TEXT_MAX_LENGTH} characters.`;
+  return z.string().min(ORG_TEXT_MIN_LENGTH, message).max(ORG_TEXT_MAX_LENGTH, message);
+};
 
 // The same rules the API enforces (oan_a2c_service #207, #209), so a value the screen lets
-// through is one the API accepts. Values are trimmed before they are checked.
-const RULES: Record<OrganisationTextField, FieldRule> = {
-  bank_name: { label: 'Legal entity name', required: true, min: ORG_TEXT_MIN_LENGTH, checkLength: true },
-  brand_name: { label: 'Brand / display name', required: false, min: ORG_TEXT_MIN_LENGTH, checkLength: true },
-  entity_type: { label: 'Entity type', required: true, min: ORG_TEXT_MIN_LENGTH, checkLength: true },
-  registered_street: { label: 'Street address', required: true, min: ORG_TEXT_MIN_LENGTH, checkLength: true },
-  registered_postal_code: {
-    label: 'Postal code',
-    required: true,
-    min: null,
-    checkLength: false,
-    pattern: POSTAL_CODE_PATTERN,
-    patternMessage: 'Postal code must be 4–6 digits.',
-  },
-  registered_region: { label: 'Region', required: true, min: null, checkLength: false },
-  registered_zone: { label: 'Zone', required: true, min: null, checkLength: false },
-  website: {
-    label: 'Website',
-    required: false,
-    min: null,
-    checkLength: true,
-    pattern: WEBSITE_PATTERN,
-    patternMessage: 'Enter a valid website, e.g. https://www.example.com.',
-  },
+// through is one the API accepts. They run on the trimmed, non-empty value; an empty
+// one is "required" or fine, depending on the field.
+const SCHEMAS: Record<OrganisationTextField, z.ZodType<string>> = {
+  bank_name: orgText(LABELS.bank_name),
+  brand_name: orgText(LABELS.brand_name),
+  entity_type: orgText(LABELS.entity_type),
+  registered_street: orgText(LABELS.registered_street),
+  registered_postal_code: z.string().regex(POSTAL_CODE_PATTERN, 'Postal code must be 4–6 digits.'),
+  // A region and a zone are chosen from a list; once chosen they have no further rule.
+  registered_region: z.string(),
+  registered_zone: z.string(),
+  website: z
+    .string()
+    .max(ORG_TEXT_MAX_LENGTH, `${LABELS.website} must be at most ${ORG_TEXT_MAX_LENGTH} characters.`)
+    .regex(WEBSITE_PATTERN, WEBSITE_MESSAGE)
+    .refine((value) => !OTHER_SCHEME.test(value), WEBSITE_MESSAGE),
 };
 
 /** The message for one field, or `undefined` when the value is acceptable. */
 export function validateOrganisationField(field: OrganisationTextField, value: string | null | undefined): string | undefined {
-  const rule = RULES[field];
   const text = (value ?? '').trim();
-  const length = text.length;
+  if (text === '') return REQUIRED[field] ? `${LABELS[field]} is required.` : undefined;
 
-  if (length === 0) return rule.required ? `${rule.label} is required.` : undefined;
-  if (rule.checkLength) {
-    if (rule.min !== null && (length < rule.min || length > ORG_TEXT_MAX_LENGTH)) {
-      return `${rule.label} must be ${rule.min}–${ORG_TEXT_MAX_LENGTH} characters.`;
-    }
-    if (length > ORG_TEXT_MAX_LENGTH) return `${rule.label} must be at most ${ORG_TEXT_MAX_LENGTH} characters.`;
-  }
-  if (rule.pattern && !rule.pattern.test(text)) return rule.patternMessage;
-  return undefined;
+  const result = SCHEMAS[field].safeParse(text);
+  return result.success ? undefined : result.error.issues[0]?.message;
 }
 
 /** Every field that fails its rule; an empty object means the values can be sent. */
@@ -94,7 +96,8 @@ export function validateOrganisationFields(
   values: Partial<Record<OrganisationTextField, string | null | undefined>>,
 ): OrganisationFieldErrors {
   const errors: OrganisationFieldErrors = {};
-  for (const field of Object.keys(values) as OrganisationTextField[]) {
+  for (const field of ORGANISATION_FIELDS) {
+    if (!(field in values)) continue;
     const message = validateOrganisationField(field, values[field]);
     if (message) errors[field] = message;
   }

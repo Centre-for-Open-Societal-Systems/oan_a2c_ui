@@ -1,6 +1,5 @@
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
-import { validateOrganisationField } from '@/features/seller/utils/organisation-fields';
-import { useState } from 'react';
+import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
 import { LocationSelects } from '@/components/ui/LocationSelects';
 import { FormCard } from './FormCard';
 import { InputField } from './InputField';
@@ -30,11 +29,17 @@ export function RegisteredAddressSection({
   errors = {},
   submitAttempted = false,
 }: RegisteredAddressSectionProps) {
-  type CheckedField = 'registered_street' | 'registered_postal_code' | 'website';
-  const [touched, setTouched] = useState<Partial<Record<CheckedField, boolean>>>({});
-  const touch = (field: CheckedField) => setTouched((prev) => ({ ...prev, [field]: true }));
-  const lengthError = (field: CheckedField) =>
-    errors[field] ?? (touched[field] || submitAttempted ? validateOrganisationField(field, fields[field]) : undefined);
+  const { errorFor, touch } = useShownFieldErrors(
+    {
+      registered_street: fields.registered_street,
+      registered_postal_code: fields.registered_postal_code,
+      registered_region: fields.registered_region,
+      registered_zone: fields.registered_zone,
+      website: fields.website,
+    },
+    errors,
+    submitAttempted,
+  );
 
   return (
     <FormCard title="Registered Address" bodyClassName="space-y-5">
@@ -46,7 +51,7 @@ export function RegisteredAddressSection({
         value={fields.registered_street}
         onChange={(e) => onChange({ registered_street: e.target.value })}
         onBlur={() => touch('registered_street')}
-        error={lengthError('registered_street')}
+        error={errorFor('registered_street')}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <LocationSelects
@@ -66,7 +71,7 @@ export function RegisteredAddressSection({
           }
           labels={{ woreda: 'Woreda / District', kebele: 'Kebele / Village' }}
           required={{ region: true, zone: true }}
-          errors={{ region: errors.registered_region, zone: errors.registered_zone }}
+          errors={{ region: errorFor('registered_region'), zone: errorFor('registered_zone') }}
         />
         <InputField
           label="Country"
@@ -85,7 +90,7 @@ export function RegisteredAddressSection({
           value={fields.registered_postal_code}
           onChange={(e) => onChange({ registered_postal_code: e.target.value })}
           onBlur={() => touch('registered_postal_code')}
-          error={lengthError('registered_postal_code')}
+          error={errorFor('registered_postal_code')}
         />
         <InputField
           label="Website"
@@ -96,7 +101,7 @@ export function RegisteredAddressSection({
           value={fields.website}
           onChange={(e) => onChange({ website: e.target.value })}
           onBlur={() => touch('website')}
-          error={lengthError('website')}
+          error={errorFor('website')}
         />
       </div>
     </FormCard>

@@ -17,17 +17,16 @@ const renderSection = (props: Partial<React.ComponentProps<typeof ContactDetails
 
 describe('ContactDetailsSection from the account (A2C-596)', () => {
   it('shows the account email and phone, with its country code, and cannot edit them', () => {
-    renderSection({ lockedEmail: true, lockedPhone: true });
+    renderSection({ isEmailLocked: true, isPhoneLocked: true });
 
     expect(screen.getByLabelText(/Work email/)).toHaveValue('admin@bank.com');
     expect(screen.getByLabelText(/Work email/)).toBeDisabled();
-    expect(screen.getByLabelText(/Phone/)).toHaveValue('911223344');
+    expect(screen.getByLabelText(/Phone/)).toHaveValue('+251 911223344');
     expect(screen.getByLabelText(/Phone/)).toBeDisabled();
-    expect(screen.getByText('+251')).toBeInTheDocument();
   });
 
   it('says where the locked email comes from', () => {
-    renderSection({ lockedEmail: true });
+    renderSection({ isEmailLocked: true });
 
     expect(screen.getByText(/The email you created your account with/)).toBeInTheDocument();
   });
@@ -42,7 +41,7 @@ describe('ContactDetailsSection from the account (A2C-596)', () => {
 
   it('keeps an email the account does not have editable', () => {
     const onChange = vi.fn();
-    renderSection({ fields: { registered_email: '', registered_phone: '+251911223344' }, lockedPhone: true, onChange });
+    renderSection({ fields: { registered_email: '', registered_phone: '+251911223344' }, isPhoneLocked: true, onChange });
 
     const email = screen.getByLabelText(/Work email/);
     expect(email).toBeEnabled();
@@ -52,7 +51,7 @@ describe('ContactDetailsSection from the account (A2C-596)', () => {
   });
 
   it('shows a message the API sent for the email, under it', () => {
-    renderSection({ lockedEmail: true, errors: { registered_email: 'Work email must match your account email.' } });
+    renderSection({ isEmailLocked: true, errors: { registered_email: 'Work email must match your account email.' } });
 
     expect(screen.getByText('Work email must match your account email.')).toBeInTheDocument();
     expect(screen.getByLabelText(/Work email/)).toHaveAttribute('aria-invalid', 'true');

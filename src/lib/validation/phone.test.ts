@@ -9,8 +9,7 @@ import {
   stripDialCode,
   stripLeadingZero,
   toDigitsOnly,
-  toLocalPhoneDigits,
-} from './phone';
+  toLocalPhoneDigits, formatPhoneForDisplay } from './phone';
 
 describe('phone validation utilities', () => {
   describe('bounds and regex', () => {
@@ -106,5 +105,24 @@ describe('phone validation utilities', () => {
       expect(splitPhoneNumber('0911223344')).toEqual({ countryCode: '+251', localDigits: '911223344' });
       expect(splitPhoneNumber('0712345678')).toEqual({ countryCode: '+251', localDigits: '712345678' });
     });
+  });
+});
+
+describe('formatPhoneForDisplay (A2C-596)', () => {
+  it('puts a space after a known dial code', () => {
+    expect(formatPhoneForDisplay('+251911223344')).toBe('+251 911223344');
+  });
+
+  it('shows a number with an unknown dial code exactly as stored', () => {
+    expect(formatPhoneForDisplay('+447911123456')).toBe('+447911123456');
+  });
+
+  it('shows a legacy local number as an Ethiopian one', () => {
+    expect(formatPhoneForDisplay('0911223344')).toBe('+251 911223344');
+  });
+
+  it('is empty for nothing', () => {
+    expect(formatPhoneForDisplay('')).toBe('');
+    expect(formatPhoneForDisplay(null)).toBe('');
   });
 });

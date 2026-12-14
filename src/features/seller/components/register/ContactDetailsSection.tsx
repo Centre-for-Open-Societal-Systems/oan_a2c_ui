@@ -1,6 +1,6 @@
 'use client';
 
-import { PHONE_NUMBER_ERROR, isValidLocalPhone, splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
+import { PHONE_NUMBER_ERROR, formatPhoneForDisplay, isValidLocalPhone, splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { useState } from 'react';
@@ -19,9 +19,9 @@ interface ContactDetailsSectionProps {
   errors?: Record<string, string>;
   onPhoneValidityChange?: (isValid: boolean) => void;
   /** The email is the one the account was created with, so it is shown and not editable. */
-  lockedEmail?: boolean;
+  isEmailLocked?: boolean;
   /** Same for the phone number, shown with its country code. */
-  lockedPhone?: boolean;
+  isPhoneLocked?: boolean;
   /** The account's email and phone are still being fetched. */
   isLoading?: boolean;
 }
@@ -33,8 +33,8 @@ export function ContactDetailsSection({
   setIsAgreed,
   errors = {},
   onPhoneValidityChange,
-  lockedEmail = false,
-  lockedPhone = false,
+  isEmailLocked = false,
+  isPhoneLocked = false,
   isLoading = false,
 }: ContactDetailsSectionProps) {
   const phoneCountries = usePhoneCountries();
@@ -55,7 +55,6 @@ export function ContactDetailsSection({
     onPhoneValidityChange?.(isValidLocalPhone(digits, code));
   };
 
-  const lockedPhoneParts = splitPhoneNumber(fields.registered_phone);
   const lockedFieldClass =
     'w-full px-3 py-2.5 bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg text-[14px] text-[#6B7280] cursor-not-allowed';
 
@@ -73,18 +72,18 @@ export function ContactDetailsSection({
             value={fields.registered_email}
             onChange={(e) => onChange({ registered_email: e.target.value })}
             placeholder={isLoading ? 'Loading...' : 'Enter email address'}
-            disabled={lockedEmail || isLoading}
+            disabled={isEmailLocked || isLoading}
             aria-invalid={errors.registered_email ? true : undefined}
             aria-describedby={errors.registered_email ? 'register-work-email-error' : undefined}
             className={
-              lockedEmail || isLoading
+              isEmailLocked || isLoading
                 ? lockedFieldClass
                 : `w-full px-3 py-2.5 bg-white border ${errors.registered_email ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`
             }
           />
           {errors.registered_email ? (
             <span id="register-work-email-error" className="text-[12px] text-red-500">{errors.registered_email}</span>
-          ) : lockedEmail ? (
+          ) : isEmailLocked ? (
             <span className="text-[12px] text-[#6B7280]">The email you created your account with — this is your portal login</span>
           ) : (
             <span className="text-[12px] text-[#6B7280]">Use your work email — this will be your portal login</span>
@@ -95,20 +94,18 @@ export function ContactDetailsSection({
           <label htmlFor="register-phone" className="text-[14px] font-semibold text-[#374151]">
             Phone <span className="text-red-500">*</span>
           </label>
-          {lockedPhone || isLoading ? (
-            <div className="flex space-x-3">
-              <div aria-hidden="true" className="flex items-center w-[100px] px-3 py-2.5 bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg text-[14px] text-[#6B7280]">
-                {lockedPhone ? lockedPhoneParts.countryCode : '+251'}
-              </div>
-              <input
-                id="register-phone"
-                type="tel"
-                value={lockedPhone ? lockedPhoneParts.localDigits : ''}
-                placeholder={isLoading ? 'Loading...' : 'Enter phone number'}
-                disabled
-                className={`flex-1 ${lockedFieldClass}`}
-              />
-            </div>
+          {isPhoneLocked || isLoading ? (
+            // The number as the account holds it, dial code first, so the whole of it is read out.
+            <input
+              id="register-phone"
+              type="tel"
+              value={isPhoneLocked ? formatPhoneForDisplay(fields.registered_phone) : ''}
+              placeholder={isLoading ? 'Loading...' : 'Enter phone number'}
+              disabled
+              aria-invalid={errors.registered_phone ? true : undefined}
+              aria-describedby={errors.registered_phone ? 'register-phone-error' : undefined}
+              className={lockedFieldClass}
+            />
           ) : (
           <div className="flex space-x-3">
             <CountryCodeSelect
@@ -128,6 +125,8 @@ export function ContactDetailsSection({
               inputMode="numeric"
               autoComplete="off"
               placeholder="Enter phone number"
+              aria-invalid={errors.registered_phone || phoneLengthError ? true : undefined}
+              aria-describedby={errors.registered_phone || phoneLengthError ? 'register-phone-error' : undefined}
               value={localPhoneDigits}
               onChange={(e) => {
                 const digits = toLocalPhoneDigits(e.target.value, selectedPhoneCode);
@@ -140,7 +139,7 @@ export function ContactDetailsSection({
           </div>
           )}
           {errors.registered_phone || phoneLengthError ? (
-            <span className="text-[12px] text-red-500 block mt-1">{errors.registered_phone || phoneLengthError}</span>
+            <span id="register-phone-error" className="text-[12px] text-red-500 block mt-1">{errors.registered_phone || phoneLengthError}</span>
           ) : null}
         </div>
       </div>
