@@ -71,6 +71,10 @@ const EDITABLE_USERS: readonly User[] = [
 ];
 
 function renderModal(user: User) {
+  return renderModalWithStore(user).store;
+}
+
+function renderModalWithStore(user: User) {
   const store = configureStore({
     reducer: { auth: authReducer },
     preloadedState: { auth: { user, status: 'succeeded' as const, error: null } },
@@ -81,6 +85,7 @@ function renderModal(user: User) {
       <ProfileModal isOpen onClose={() => {}} />
     </Provider>
   );
+  return { store };
 }
 
 /** The modal loads its profile on open; every assertion needs that to have landed. */
@@ -169,6 +174,44 @@ describe('ProfileModal — every other role still edits its own profile', () => 
       expect(screen.getByRole('button', { name: /upload new photo/i })).toBeInTheDocument();
     }
   );
+});
+
+describe('ProfileModal — a saved name reaches the rest of the app (A2C-599)', () => {
+  const bankAdmin = EDITABLE_USERS[0] as User;
+
+  beforeEach(() => {
+    vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
+    vi.mocked(updateProfile).mockReset();
+    vi.mocked(toast.success).mockReset();
+    vi.mocked(toast.error).mockReset();
+  });
+
+  it('updates the signed-in name once the save succeeds', async () => {
+    const store = renderModal(bankAdmin);
+    await loaded();
+    vi.mocked(updateProfile).mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, full_name: 'Abebe Kebede' },
+    });
+
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Abebe Kebede' } });
+    fireEvent.click(screen.getByRole('button', { name: /save change/i }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile updated successfully'));
+    expect(store.getState().auth.user?.name).toBe('Abebe Kebede');
+  });
+
+  it('keeps the old name when the save fails', async () => {
+    const store = renderModal(bankAdmin);
+    await loaded();
+    vi.mocked(updateProfile).mockRejectedValue(new Error('Full name is not valid'));
+
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Abebe Kebede' } });
+    fireEvent.click(screen.getByRole('button', { name: /save change/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Full name is not valid'));
+    expect(store.getState().auth.user?.name).toBe(NAME);
+  });
 });
 
 describe('ProfileModal — password update', () => {

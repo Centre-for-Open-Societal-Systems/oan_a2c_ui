@@ -1,5 +1,5 @@
 'use client';
-import { selectBankName, selectOfficerName, selectUserKind, setUserImage } from '@/features/auth/store/authSlice';
+import { selectBankName, selectOfficerName, selectUserKind, setUserImage, setUserName } from '@/features/auth/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Camera, Eye, EyeOff, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
@@ -162,6 +162,10 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
         gender: formData.gender,
       });
       setProfile(updated);
+      // The saved copy of the signed-in user: the header, Organisation Settings and
+      // the dashboards read the name from here, not from this modal.
+      const savedName = updated.personal_information.full_name?.trim();
+      if (savedName) dispatch(setUserName(savedName));
       toast.success('Profile updated successfully');
     } catch (error) {
       logger.error('updateProfile failed', { error });

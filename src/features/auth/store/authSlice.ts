@@ -68,6 +68,12 @@ const authSlice = createSlice({
         state.user.userImage = action.payload;
       }
     },
+    /** The name just saved in My Profile, so every screen showing it updates without a reload. */
+    setUserName(state, action: PayloadAction<string>) {
+      if (state.user) {
+        state.user.name = action.payload;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -106,7 +112,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearAuthError, hydrate, setUserImage } = authSlice.actions;
+export const { logout, clearAuthError, hydrate, setUserImage, setUserName } = authSlice.actions;
 
 export const selectUser = (state: RootState) => state.auth.user;
 export const selectOfficerName = (state: RootState) => state.auth.user?.name ?? null;
