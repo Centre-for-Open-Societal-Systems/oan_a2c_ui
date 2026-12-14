@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from '@/lib/toast';
-import { TAX_REGISTRATION_CHARACTERS_ERROR } from '@/lib/validation/taxRegistration';
+import { TAX_REGISTRATION_NUMBER_ERROR } from '@/lib/validation/taxRegistration';
 import RegisterPage from './RegisterPage';
 
 const { registerBank, dispatch } = vi.hoisted(() => ({
@@ -63,17 +63,18 @@ describe('RegisterPage tax registration number', () => {
     dispatch.mockResolvedValue({ type: 'register' });
   });
 
-  it('does not register while the number has special characters', () => {
+  it('does not register when fewer than 9 digits remain', () => {
     submitWithTaxNumber('12-345678*');
 
-    expect(toast.error).toHaveBeenCalledWith(TAX_REGISTRATION_CHARACTERS_ERROR);
+    expect(toast.error).toHaveBeenCalledWith(TAX_REGISTRATION_NUMBER_ERROR);
+    expect(screen.getByText(TAX_REGISTRATION_NUMBER_ERROR)).toBeInTheDocument();
     expect(registerBank).not.toHaveBeenCalled();
   });
 
-  it('sends the number without surrounding spaces', async () => {
-    submitWithTaxNumber(' 123456789');
+  it('sends the digits as a string, keeping leading zeros', async () => {
+    submitWithTaxNumber(' 0012345678');
 
     await waitFor(() => expect(registerBank).toHaveBeenCalledTimes(1));
-    expect(registerBank.mock.calls[0]?.[0]).toMatchObject({ bank_code: '123456789' });
+    expect(registerBank.mock.calls[0]?.[0]).toMatchObject({ bank_code: '0012345678' });
   });
 });

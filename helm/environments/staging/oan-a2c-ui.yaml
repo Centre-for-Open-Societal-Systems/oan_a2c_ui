@@ -27,6 +27,8 @@ ui:
     # Read at runtime (src/lib/env.ts), so one image serves every environment.
     # No `/api`: the APISIX gateway serves the backend at `/v1/...` and rewrites to Frappe's `/api/v1/...`.
     API_BASE_URL: https://a2c-service.qa.oanstaging.com
+    # Origin of the presigned farmer photo links (src/lib/csp.ts img-src).
+    IMG_SRC_ORIGINS: https://garage.qa.oanstaging.com
 
   ingress:
     enabled: true

@@ -66,12 +66,10 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
   // Archiving is the admin's call alone: it takes `delete` on the product. A session
   // still restoring holds no permissions, so no button is offered that would 403.
   const isBankAdmin = useCan('A2C Loan Product', 'delete');
-  // Editing is gated on the status, not the role. Agents author products too —
-  // that is what the Add button in the header is for — so an agent must be able
-  // to fix a Rejected one and resubmit it; the rejection comment is shown in the
-  // modal for exactly that. What the status forbids it forbids for everyone: a
-  // live or in-review product would otherwise have its terms changed underneath
-  // farmers already applying, or underneath the admin's own approval queue.
+  // Editing is gated on the status, not the role: Pending Approval and Rejected
+  // products can be edited by an admin or an agent (an agent fixes a Rejected one
+  // and resubmits it; the rejection comment is shown in the modal for that).
+  // Active and Archived are view only for everyone.
   const canEdit = canEditLoanProduct(product.status);
   // Archiving an archived product is a no-op the backend answers with "Product is
   // already Archived". Now that these are listed, the button would be offering

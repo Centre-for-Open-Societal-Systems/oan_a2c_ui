@@ -1,6 +1,7 @@
 'use client';
 
 import { Portal } from '@/components/Portal';
+import { useFitPopup } from '@/hooks/useFitPopup';
 import { LOAN_AMOUNT_BUCKET_LABELS, loanAmountCeilingLabel } from '@/features/loans/constants/loans.constants';
 import { useRef, useState } from 'react';
 import { FilterCheckboxRow, FilterTrigger } from './FilterControls';
@@ -23,6 +24,7 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
     menuWidth: 340, // 340px for LoanAmountFilter based on w-[340px] in portal
     onOpen: () => setTempSelected(selectedValues),
   });
+  useFitPopup(menuRef, isOpen, dropdownPos);
   const sliderRef = useRef<HTMLDivElement>(null);
 
   const handleSliderInteraction = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -153,7 +155,7 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
             </div>
 
             {/* Range Options */}
-            <div role="group" aria-label="Loan amount" className="flex flex-col py-2 max-h-[250px] overflow-y-auto">
+            <div role="group" aria-label="Loan amount" className="flex min-h-0 flex-col py-2 max-h-[250px] overflow-y-auto">
               <FilterCheckboxRow
                 checked={tempSelected.length === rangeOptions.length}
                 onToggle={() => toggleOption('All')}

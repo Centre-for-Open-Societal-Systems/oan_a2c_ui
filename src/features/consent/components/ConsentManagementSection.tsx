@@ -1,6 +1,7 @@
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectUser } from '@/features/auth/store/authSlice';
 import { logger } from '@/lib/logger';
+import { maskSensitiveId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -76,6 +77,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // Highlight as a verification blocker only if a verify attempt failed and consent is not yet approved.
   const isMissingForVerification = verificationBlocked && !isApproved;
 
+  const resolveMaskedPhone = (apiMaskedPhone?: string | null): string => {
+    const trimmed = apiMaskedPhone?.trim();
+    if (trimmed && /\d/.test(trimmed)) {
+      return trimmed;
+    }
+    return searchedFarmer?.phoneNumber?.trim() || farmerDetails?.phoneNumber?.trim() || '';
+  };
+
   // Opens a consent request; the Consent Manager sends the farmer an OTP. Returns true on success.
   const createConsentRequest = async (): Promise<boolean> => {
     if (!farmerId) return false;
@@ -84,8 +93,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         createConsentRequestThunk({ farmerId, leadId, ...consentOptions })
       );
       if (createConsentRequestThunk.fulfilled.match(resultAction)) {
-        if (resultAction.payload?.masked_phone) {
-          setMaskedPhone(resultAction.payload.masked_phone);
+        const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);
+        if (resolvedPhone) {
+          setMaskedPhone(resolvedPhone);
         }
         return true;
       }
@@ -101,8 +111,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     try {
       const resultAction = await dispatch(resendOtpThunk({ leadId }));
       if (resendOtpThunk.fulfilled.match(resultAction)) {
-        if (resultAction.payload?.masked_phone) {
-          setMaskedPhone(resultAction.payload.masked_phone);
+        const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);
+        if (resolvedPhone) {
+          setMaskedPhone(resolvedPhone);
         }
         return true;
       }
@@ -126,7 +137,12 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     Array.isArray(consentOptions.allowed_data_field_ids) &&
     consentOptions.allowed_data_field_ids.length === 0;
 
-  const displayFaydaId = farmerId || farmerDetails?.faydaId || '***********';
+  const rawFaydaId = farmerId || farmerDetails?.faydaId || '';
+  const displayFaydaId = rawFaydaId
+    ? isFarmer
+      ? rawFaydaId
+      : maskSensitiveId(rawFaydaId)
+    : '***********';
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>

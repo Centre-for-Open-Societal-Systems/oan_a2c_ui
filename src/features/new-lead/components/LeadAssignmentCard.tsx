@@ -56,21 +56,21 @@ export function LeadAssignmentCard() {
         {hasAssignment && (
           <div className="flex flex-col items-start gap-4 w-full">
             {assignment.agentId && (
-              <div className="flex flex-row justify-between items-center w-full">
-                <span className="font-roboto font-normal text-base leading-6 text-[#4B5563]">
+              <div className="flex flex-row justify-between items-start gap-4 w-full">
+                <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
                   Agent ID
                 </span>
-                <span className="font-roboto font-bold text-base leading-6 text-[#16335A]">
+                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
                   {assignment.agentId}
                 </span>
               </div>
             )}
             {assignment.region && (
-              <div className="flex flex-row justify-between items-center w-full">
-                <span className="font-roboto font-normal text-base leading-6 text-[#4B5563]">
+              <div className="flex flex-row justify-between items-start gap-4 w-full">
+                <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
                   Region
                 </span>
-                <span className="font-roboto font-bold text-base leading-6 text-[#16335A]">
+                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
                   {assignment.region}
                 </span>
               </div>

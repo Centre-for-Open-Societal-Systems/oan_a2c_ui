@@ -1,5 +1,10 @@
 import { FormCard } from './FormCard';
-import { TAX_REGISTRATION_CHARACTERS_ERROR, hasValidTaxRegistrationCharacters } from '@/lib/validation/taxRegistration';
+import {
+  TAX_REGISTRATION_NUMBER_ERROR,
+  isValidTaxRegistrationNumber,
+  toTaxRegistrationDigits,
+} from '@/lib/validation/taxRegistration';
+import { useState } from 'react';
 import { InputField } from './InputField';
 
 export interface OrganisationFields {
@@ -13,9 +18,21 @@ interface OrganisationSectionProps {
   fields: OrganisationFields;
   onChange: (fields: Partial<OrganisationFields>) => void;
   errors?: Record<string, string>;
+  /** After a submit attempt, a missing or short tax number is reported too. */
+  submitAttempted?: boolean;
 }
 
-export function OrganisationSection({ fields, onChange, errors = {} }: OrganisationSectionProps) {
+export function OrganisationSection({
+  fields,
+  onChange,
+  errors = {},
+  submitAttempted = false,
+}: OrganisationSectionProps) {
+  // Not reported while the number is still being typed for the first time.
+  const [isTaxNumberTouched, setIsTaxNumberTouched] = useState(false);
+  const showTaxNumberError =
+    (isTaxNumberTouched || submitAttempted) && !isValidTaxRegistrationNumber(fields.bank_code);
+
   return (
     <FormCard title="Organisation" bodyClassName="space-y-5">
       <InputField
@@ -47,11 +64,12 @@ export function OrganisationSection({ fields, onChange, errors = {} }: Organisat
           label="Tax registration number"
           required
           placeholder="Enter Tax registration number"
-          hint="Tax Identification number (9-10 characters)"
-          maxLength={10}
+          hint="Tax Identification number (9–10 digits)"
+          inputMode="numeric"
           value={fields.bank_code}
-          onChange={(e) => onChange({ bank_code: e.target.value })}
-          error={errors.bank_code ?? (hasValidTaxRegistrationCharacters(fields.bank_code) ? undefined : TAX_REGISTRATION_CHARACTERS_ERROR)}
+          onChange={(e) => onChange({ bank_code: toTaxRegistrationDigits(e.target.value) })}
+          onBlur={() => setIsTaxNumberTouched(true)}
+          error={errors.bank_code ?? (showTaxNumberError ? TAX_REGISTRATION_NUMBER_ERROR : undefined)}
         />
       </div>
     </FormCard>

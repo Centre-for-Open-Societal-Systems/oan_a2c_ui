@@ -10,11 +10,7 @@ import { performGlobalLogout } from '@/features/auth/logout';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectUser } from '@/features/auth/store/authSlice';
 import { registerBank, selectOnboardingRegistrationError, selectOnboardingRegistrationStatus } from '@/features/seller/store/onboardingSlice';
-import {
-  TAX_REGISTRATION_CHARACTERS_ERROR,
-  hasValidTaxRegistrationCharacters,
-  isValidTaxRegistrationLength,
-} from '@/lib/validation/taxRegistration';
+import { TAX_REGISTRATION_NUMBER_ERROR, isValidTaxRegistrationNumber } from '@/lib/validation/taxRegistration';
 import { toast } from '@/lib/toast';
 import type { AppDispatch } from '@/store';
 import { ArrowLeft } from 'lucide-react';
@@ -38,6 +34,7 @@ export default function RegisterPage() {
   const alreadyProvisioned = user?.kind === 'bank_admin' && !!user.bankId;
 
   const [isAgreed, setIsAgreed] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
   useEffect(() => {
     if (authResolved && alreadyProvisioned) {
@@ -73,16 +70,13 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitAttempted(true);
     if (!isPhoneValid) {
       toast.error(PHONE_NUMBER_ERROR);
       return;
     }
-    if (!hasValidTaxRegistrationCharacters(orgFields.bank_code)) {
-      toast.error(TAX_REGISTRATION_CHARACTERS_ERROR);
-      return;
-    }
-    if (!isValidTaxRegistrationLength(orgFields.bank_code)) {
-      toast.error('Tax registration number must be 9-10 characters.');
+    if (!isValidTaxRegistrationNumber(orgFields.bank_code)) {
+      toast.error(TAX_REGISTRATION_NUMBER_ERROR);
       return;
     }
     const result = await dispatch(registerBank({
@@ -175,6 +169,7 @@ export default function RegisterPage() {
             fields={orgFields}
             onChange={(partial) => setOrgFields((prev) => ({ ...prev, ...partial }))}
             errors={parsedErrors}
+            submitAttempted={submitAttempted}
           />
           <RegisteredAddressSection
             fields={addressFields}

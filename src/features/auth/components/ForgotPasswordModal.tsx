@@ -26,7 +26,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
       await forgotPassword(email);
       setIsSuccess(true);
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || 'Failed to send reset link');
+      toast.error((error instanceof Error && error.message) || 'Failed to send reset code');
     } finally {
       setIsSubmitting(false);
     }
@@ -69,7 +69,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <p className="text-[14px] text-gray-500 mb-4">
-                  Enter the email address associated with your account and we&apos;ll send you a link to reset your password.
+                  Enter the email address associated with your account and we&apos;ll send you a code to reset your password.
                 </p>
                 <div className="space-y-1.5">
                   <label className="text-[14px] font-bold text-[#1F2937]">Email Address</label>
@@ -93,7 +93,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
                   {isSubmitting ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   ) : (
-                    <span className='font-semibold'>Send Reset Link</span>
+                    <span className='font-semibold'>Send Reset Code</span>
 
                   )}
                 </button>

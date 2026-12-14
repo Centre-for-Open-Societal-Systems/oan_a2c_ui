@@ -450,7 +450,7 @@ export const registerSellerSchema = z.object({
 });
 export type RegisterSellerSchemaPayload = z.infer<typeof registerSellerSchema>;
 
-export const PASSWORDS_DO_NOT_MATCH_ERROR = 'Passwords do not match';
+export const PASSWORDS_DO_NOT_MATCH_ERROR = 'Passwords do not match.';
 
 /**
  * What the create-account form validates: the payload plus the second password

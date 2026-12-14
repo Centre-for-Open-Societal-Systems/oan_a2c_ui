@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { OrganisationSection } from './OrganisationSection';
+
+const MESSAGE = 'Tax registration number must be 9–10 digits, with no spaces or special characters.';
 
 const fields = (bank_code: string) => ({
   bank_name: 'Demo Bank',
@@ -9,29 +11,46 @@ const fields = (bank_code: string) => ({
   bank_code,
 });
 
+const taxInput = () => screen.getByPlaceholderText('Enter Tax registration number');
+
 describe('OrganisationSection tax registration number (A2C-597)', () => {
-  it('shows an inline error when the number contains special characters', () => {
-    render(<OrganisationSection fields={fields('12-345678*')} onChange={vi.fn()} />);
+  it('passes only digits up, keeping leading zeros', () => {
+    const onChange = vi.fn();
+    render(<OrganisationSection fields={fields('')} onChange={onChange} />);
 
-    expect(
-      screen.getByText('Tax registration number can contain only letters and digits.'),
-    ).toBeInTheDocument();
+    fireEvent.change(taxInput(), { target: { value: 'ET-00 1234#5678' } });
+
+    expect(onChange).toHaveBeenCalledWith({ bank_code: '0012345678' });
   });
 
-  it('shows no error for letters and digits, or while the field is still empty', () => {
-    const { rerender } = render(<OrganisationSection fields={fields('AB1234567')} onChange={vi.fn()} />);
-    expect(screen.queryByText(/only letters and digits/)).not.toBeInTheDocument();
+  it('reports a short number once the field is left, not while typing', () => {
+    render(<OrganisationSection fields={fields('1234')} onChange={vi.fn()} />);
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
 
-    rerender(<OrganisationSection fields={fields('')} onChange={vi.fn()} />);
-    expect(screen.queryByText(/only letters and digits/)).not.toBeInTheDocument();
+    fireEvent.blur(taxInput());
+
+    expect(screen.getByText(MESSAGE)).toBeInTheDocument();
   });
 
-  it('keeps a message the server sent for this field ahead of the character rule', () => {
+  it('reports a missing number after a submit attempt', () => {
+    render(<OrganisationSection fields={fields('')} onChange={vi.fn()} submitAttempted />);
+
+    expect(screen.getByText(MESSAGE)).toBeInTheDocument();
+  });
+
+  it('shows no error for a valid number', () => {
+    render(<OrganisationSection fields={fields('123456789')} onChange={vi.fn()} submitAttempted />);
+
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it('keeps a message the server sent for this field ahead of the rule', () => {
     render(
       <OrganisationSection
-        fields={fields('12-345678*')}
+        fields={fields('1234')}
         onChange={vi.fn()}
         errors={{ bank_code: 'This TIN is already registered.' }}
+        submitAttempted
       />,
     );
 

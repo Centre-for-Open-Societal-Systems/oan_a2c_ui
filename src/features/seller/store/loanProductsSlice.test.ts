@@ -14,7 +14,7 @@ const service = {
 vi.mock('../api/loan-products.service', () => ({
   loanProductsService: service,
   DEFAULT_ARCHIVE_REASON: 'Archived by seller',
-  AUTO_APPROVAL_REASON: 'Auto-approved: created or edited by bank admin',
+  AUTO_APPROVAL_REASON: 'Auto-approved: created by bank admin',
 }));
 
 const {
@@ -115,6 +115,28 @@ describe('loanProductsSlice — catalogVersion', () => {
       })
     );
 
+    expect(versionOf(store)).toBe(1);
+  });
+
+  it('never publishes a product when a bank admin edits it', async () => {
+    // The API keeps a Pending Approval product pending and sends a Rejected one
+    // back to it. Approving on top of that would put an edited product live
+    // without the separate Approve step and its reason.
+    const store = createTestStore('bank_admin');
+
+    await (store.dispatch as AppDispatch)(
+      updateProductCompound({
+        payload: {
+          product_id: 'LP-0001',
+          product_name: 'Teff Input Loan',
+          min_interest_rate: 9,
+          max_amount: 50000,
+          tenure_months: 12,
+        },
+      })
+    );
+
+    expect(service.setProductStatus).not.toHaveBeenCalled();
     expect(versionOf(store)).toBe(1);
   });
 

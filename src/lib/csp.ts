@@ -17,6 +17,26 @@
 // runtime (e.g. sonner's toast layer) won't get a pass here — import their
 // static stylesheet instead (see `sonner/dist/styles.css` in app/layout.tsx)
 // rather than loosening this policy.
+/**
+ * Origins whose images the browser may load, from IMG_SRC_ORIGINS (space or comma separated).
+ * For images served straight from object storage by a presigned link, such as the farmer's
+ * registry photo: the link carries its own signature, so it can't go through the /api/files proxy.
+ * Anything that isn't an https origin is ignored.
+ */
+function imageOrigins(): string[] {
+  const origins = new Set<string>();
+  for (const raw of (process.env.IMG_SRC_ORIGINS ?? '').split(/[\s,]+/)) {
+    if (!raw) continue;
+    try {
+      const url = new URL(raw);
+      if (url.protocol === 'https:') origins.add(url.origin);
+    } catch {
+      // Not a URL: skip it rather than loosen the policy.
+    }
+  }
+  return [...origins];
+}
+
 export function buildCsp(nonce: string): string {
   const isProd = process.env.NODE_ENV === 'production';
   const apiBaseUrl = process.env.API_BASE_URL ?? '';
@@ -37,7 +57,7 @@ export function buildCsp(nonce: string): string {
     // The KYC document preview frames a blob: URL (ViewDocumentModal); without
     // this, frame-src falls back to default-src 'self' and the browser refuses it.
     "frame-src 'self' blob:",
-    "img-src 'self' data: blob:",
+    ["img-src 'self' data: blob:", ...imageOrigins()].join(' '),
     `connect-src 'self' ${apiBaseUrl}`.trim(),
     "font-src 'self'",
     "frame-ancestors 'none'",

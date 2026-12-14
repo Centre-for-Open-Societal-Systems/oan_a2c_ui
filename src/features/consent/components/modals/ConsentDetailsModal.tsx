@@ -29,7 +29,7 @@ export function ConsentDetailsModal({
       <div className={`relative flex flex-col bg-white rounded-[10px] w-full max-h-[90vh] overflow-hidden shadow-2xl ${registryView?.registries?.length ? 'max-w-[900px]' : 'max-w-[605px]'}`}>
 
         {/* Header */}
-        <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-[#E5E7EB]">
+        <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-[#E5E7EB] shrink-0">
           <div>
             <h2 className="font-roboto font-bold text-[20px] leading-7 text-[#111827] m-0">
               Consent Details
@@ -41,7 +41,9 @@ export function ConsentDetailsModal({
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close"
             className="flex items-center justify-center w-8 h-8 rounded hover:bg-gray-100 transition-colors"
           >
             <X size={20} className="text-[#0A0A0A]" />
@@ -67,7 +69,7 @@ export function ConsentDetailsModal({
             {(requestedDataFields || []).map((item) => (
               <div
                 key={item.field_name}
-                className="flex items-center p-4 gap-3 bg-[#F0FDFA] border border-[#A7F3D0] rounded-lg"
+                className="flex items-center p-4 gap-3 min-w-0 bg-[#F0FDFA] border border-[#A7F3D0] rounded-lg"
               >
                 <CheckCircle2 size={24} className="text-[#10B981] shrink-0" fill="#10B981" color="white" />
                 <span className="min-w-0 break-words font-inter font-medium text-[15px] text-[#374151]">
@@ -85,6 +87,17 @@ export function ConsentDetailsModal({
               <RegistryDataView view={registryView} bare />
             </div>
           ) : null}
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end border-t border-[#E5E7EB] px-6 py-3 shrink-0 bg-gray-50/50">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          >
+            Close
+          </button>
         </div>
 
       </div>

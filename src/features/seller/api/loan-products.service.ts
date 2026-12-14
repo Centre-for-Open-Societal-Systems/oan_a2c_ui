@@ -15,7 +15,7 @@ const DEFAULT_ARCHIVE_REASON = 'Archived by seller';
 // approval has no human-written comment. The audit log still needs a reason, and
 // this wording says plainly that no review took place — an empty or generic
 // "Approved" would read as though someone had checked it.
-const AUTO_APPROVAL_REASON = 'Auto-approved: created or edited by bank admin';
+const AUTO_APPROVAL_REASON = 'Auto-approved: created by bank admin';
 
 export const loanProductsService = {
   async listProducts(params?: ListProductsParams): Promise<ApiResponse<LoanProductSummary[]>> {

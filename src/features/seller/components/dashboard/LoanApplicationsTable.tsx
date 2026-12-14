@@ -279,7 +279,7 @@ export function LoanApplicationsTable() {
           onStatusChange={(id, status, reason) => {
             const payload: { id: string; status: string; reason?: string } = { id, status };
             if (reason) payload.reason = reason;
-            dispatch(updateLoanStatus(payload));
+            return dispatch(updateLoanStatus(payload)).unwrap();
           }}
         />
       )}

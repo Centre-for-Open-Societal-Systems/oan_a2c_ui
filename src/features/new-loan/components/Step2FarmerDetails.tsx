@@ -15,7 +15,7 @@ import { logger } from '@/lib/logger';
 import { maskSensitiveId } from '@/lib/utils';
 import type { AppDispatch, RootState } from '@/store';
 import type { RegistryView } from '@/types/registry-view';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -40,11 +40,6 @@ export function Step2FarmerDetails() {
 
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [registryView, setRegistryView] = useState<RegistryView | null>(null);
-  // Tracks which sensitive fields (by key) the user has chosen to reveal.
-  const [revealedFields, setRevealedFields] = useState<Record<string, boolean>>({});
-
-  const toggleReveal = (key: string) =>
-    setRevealedFields((prev) => ({ ...prev, [key]: !prev[key] }));
 
   useEffect(() => {
     async function loadProfile() {
@@ -127,26 +122,14 @@ export function Step2FarmerDetails() {
               }
 
               if (field.sensitive) {
-                const isRevealed = !!revealedFields[field.key];
-                const displayValue = isRevealed || !rawValue ? rawValue : maskSensitiveId(rawValue);
+                const displayValue = rawValue ? maskSensitiveId(rawValue) : rawValue;
                 return (
-                  <div key={field.key} className="relative">
-                    <TextField
-                      label={field.label}
-                      value={displayValue}
-                      readOnly
-                    />
-                    {rawValue && (
-                      <button
-                        type="button"
-                        onClick={() => toggleReveal(field.key)}
-                        className="absolute right-3 top-[38px] text-gray-400 hover:text-gray-600 transition-colors"
-                        aria-label={isRevealed ? `Hide ${field.label}` : `Reveal ${field.label}`}
-                      >
-                        {isRevealed ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    )}
-                  </div>
+                  <TextField
+                    key={field.key}
+                    label={field.label}
+                    value={displayValue}
+                    readOnly
+                  />
                 );
               }
               return (
