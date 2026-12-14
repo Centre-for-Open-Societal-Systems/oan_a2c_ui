@@ -9,7 +9,7 @@ import {
   toTaxRegistrationDigits,
 } from '@/lib/validation/taxRegistration';
 import { logger } from '@/lib/logger';
-import { splitPhoneNumber } from '@/lib/validation/phone';
+import { formatPhoneForDisplay } from '@/lib/validation/phone';
 import { toast } from '@/lib/toast';
 import { cn, toProxiedFileUrl } from '@/lib/utils';
 import { ArrowRight, Camera } from 'lucide-react';
@@ -22,12 +22,8 @@ const inputClass = (disabled: boolean) =>
 
 const NOT_PROVIDED = 'Not provided';
 
-/** The phone as entered at registration, with its country code: "+251 911234567". */
-function formatRegisteredPhone(value: string | null | undefined): string {
-  if (!value?.trim()) return NOT_PROVIDED;
-  const { countryCode, localDigits } = splitPhoneNumber(value);
-  return localDigits ? `${countryCode} ${localDigits}` : NOT_PROVIDED;
-}
+/** The phone as entered at registration, with its dial code; a foreign number is shown as stored. */
+const formatRegisteredPhone = (value: string | null | undefined): string => formatPhoneForDisplay(value) || NOT_PROVIDED;
 
 export default function OrganizationManagementTab({ readOnly = false }: { readOnly?: boolean }) {
   const [profile, setProfile] = useState<BankProfile | null>(null);

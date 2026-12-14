@@ -82,6 +82,13 @@ describe('OrganizationManagementTab email and phone (A2C-600)', () => {
     expect(phone).toBeDisabled();
   });
 
+  it('shows a phone number with an unrecognised dial code exactly as stored', async () => {
+    getBankProfile.mockResolvedValue({ data: { ...profile, registered_phone: '+447911123456' } });
+    await renderTab();
+
+    expect(screen.getByLabelText('Phone Number')).toHaveValue('+447911123456');
+  });
+
   it('shows Not provided when a value is missing', async () => {
     getBankProfile.mockResolvedValue({ data: { ...profile, registered_email: '', registered_phone: '' } });
     await renderTab();
