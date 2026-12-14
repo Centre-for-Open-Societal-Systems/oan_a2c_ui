@@ -1,6 +1,7 @@
 'use client';
 
 import { Portal } from '@/components/Portal';
+import { useFitPopup } from '@/hooks/useFitPopup';
 import { useState } from 'react';
 import { FilterCheckboxRow, FilterTrigger } from './FilterControls';
 import { useColumnFilterDropdown } from './useColumnFilterDropdown';
@@ -17,6 +18,7 @@ export default function LoanTypeFilter({ options, selectedValues, onChange }: Lo
     menuWidth: 300,
     onOpen: () => setTempSelected(selectedValues),
   });
+  useFitPopup(menuRef, isOpen, dropdownPos);
 
   const toggleOption = (option: string) => {
     if (option === 'All') {
@@ -71,7 +73,7 @@ export default function LoanTypeFilter({ options, selectedValues, onChange }: Lo
             </div>
 
             {/* Options List */}
-            <div role="group" aria-label="Loan product" className="flex flex-col py-2 max-h-[300px] overflow-y-auto">
+            <div role="group" aria-label="Loan product" className="flex min-h-0 flex-col py-2 max-h-[300px] overflow-y-auto">
               <FilterCheckboxRow checked={isAllSelected} onToggle={() => toggleOption('All')}>
                 All
               </FilterCheckboxRow>

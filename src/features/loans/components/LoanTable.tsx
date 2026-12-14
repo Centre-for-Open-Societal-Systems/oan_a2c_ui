@@ -1,5 +1,6 @@
 'use client';
 
+import { useFitPopup } from '@/hooks/useFitPopup';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Eye, Filter, Phone } from 'lucide-react';
@@ -124,6 +125,11 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
   const loanTypeDialogRef = useModalA11y<HTMLDivElement>(loanTypeFilterOpen, () => setLoanTypeFilterOpen(false));
   const amountDialogRef = useModalA11y<HTMLDivElement>(amountFilterOpen, () => setAmountFilterOpen(false));
   const dateDialogRef = useModalA11y<HTMLDivElement>(dateFilterOpen, () => setDateFilterOpen(false));
+
+  useFitPopup(statusDialogRef, statusFilterOpen);
+  useFitPopup(loanTypeDialogRef, loanTypeFilterOpen);
+  useFitPopup(amountDialogRef, amountFilterOpen);
+  useFitPopup(dateDialogRef, dateFilterOpen);
 
   // Seed each popup's draft from the store on the closed → open edge.
   //
@@ -287,13 +293,13 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                   {statusFilterOpen && (
                     <div
                       ref={statusDialogRef}
-                      className="absolute left-0 top-full mt-2 z-[99] w-64 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 normal-case font-normal text-sm text-gray-800"
+                      className="absolute left-0 top-full mt-2 z-[99] flex w-64 flex-col bg-white rounded-xl shadow-2xl border border-gray-100 py-2 normal-case font-normal text-sm text-gray-800"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="px-4 py-2 font-semibold text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
                         Status Filter
                       </div>
-                      <div className="max-h-62 overflow-y-auto py-1">
+                      <div className="max-h-62 min-h-0 overflow-y-auto py-1">
                         {/* "All" is not a stage — it is the no-filter position, so it
                             selects nothing rather than sending a value. The rest come
                             from the bank's own stages; the display labels that used to
@@ -371,13 +377,13 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                   {loanTypeFilterOpen && (
                     <div
                       ref={loanTypeDialogRef}
-                      className="absolute left-0 top-full mt-2 z-[99] w-72 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 normal-case font-normal text-sm text-gray-800"
+                      className="absolute left-0 top-full mt-2 z-[99] flex w-72 flex-col bg-white rounded-xl shadow-2xl border border-gray-100 py-2 normal-case font-normal text-sm text-gray-800"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="px-4 py-2 font-semibold text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
                         Loan Type
                       </div>
-                      <div className="max-h-62 overflow-y-auto py-1">
+                      <div className="max-h-62 min-h-0 overflow-y-auto py-1">
                         {/* Built from the loan types actually seen, not a fixed list of
                             product names: the filter sends `loan_type`, and the three
                             CBE product names hardcoded here matched no record. */}
@@ -461,7 +467,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                   {amountFilterOpen && (
                     <div
                       ref={amountDialogRef}
-                      className="absolute left-0 top-full mt-2 z-[99] w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 normal-case font-normal text-sm text-gray-800"
+                      className="absolute left-0 top-full mt-2 z-[99] w-80 overflow-y-auto bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 normal-case font-normal text-sm text-gray-800"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
@@ -564,81 +570,83 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                   {dateFilterOpen && (
                     <div
                       ref={dateDialogRef}
-                      className="absolute right-0 top-full mt-2 z-[99] w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 normal-case font-normal text-sm text-gray-800"
+                      className="absolute right-0 top-full mt-2 z-[99] flex w-72 flex-col bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 normal-case font-normal text-sm text-gray-800"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
                         Date Filter
                       </div>
 
-                      <div className="space-y-2 mb-4">
-                        {[
-                          { label: 'Today', days: 0 },
-                          { label: 'Yesterday', days: 1 },
-                          { label: 'Last 7 Days', days: 7 },
-                          { label: 'Last 30 Days', days: 30 },
-                          { label: 'Last 90 Days', days: 90 },
-                        ].map((o) => {
-                          const isChecked = tempQuickDate === o.label;
-                          return (
-                            <button
-                              key={o.label}
-                              type="button"
-                              onClick={() => {
-                                setTempQuickDate(o.label);
-                                const to = new Date();
-                                const from = new Date();
-                                if (o.days === 1) {
-                                  from.setDate(from.getDate() - 1);
-                                  to.setDate(to.getDate() - 1);
-                                } else {
-                                  from.setDate(from.getDate() - o.days);
-                                }
-                                setTempDateFrom(from.toISOString().split('T')[0] ?? '');
-                                setTempDateTo(to.toISOString().split('T')[0] ?? '');
-                              }}
-                              className="flex w-full items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-left focus:outline-none focus-visible:bg-gray-50"
-                            >
-                              <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isChecked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300'}`}>
-                                {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                              </div>
-                              <span className="text-sm font-medium text-gray-700">{o.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <div className="min-h-0 overflow-y-auto">
+                        <div className="space-y-2 mb-4">
+                          {[
+                            { label: 'Today', days: 0 },
+                            { label: 'Yesterday', days: 1 },
+                            { label: 'Last 7 Days', days: 7 },
+                            { label: 'Last 30 Days', days: 30 },
+                            { label: 'Last 90 Days', days: 90 },
+                          ].map((o) => {
+                            const isChecked = tempQuickDate === o.label;
+                            return (
+                              <button
+                                key={o.label}
+                                type="button"
+                                onClick={() => {
+                                  setTempQuickDate(o.label);
+                                  const to = new Date();
+                                  const from = new Date();
+                                  if (o.days === 1) {
+                                    from.setDate(from.getDate() - 1);
+                                    to.setDate(to.getDate() - 1);
+                                  } else {
+                                    from.setDate(from.getDate() - o.days);
+                                  }
+                                  setTempDateFrom(from.toISOString().split('T')[0] ?? '');
+                                  setTempDateTo(to.toISOString().split('T')[0] ?? '');
+                                }}
+                                className="flex w-full items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-left focus:outline-none focus-visible:bg-gray-50"
+                              >
+                                <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isChecked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300'}`}>
+                                  {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                </div>
+                                <span className="text-sm font-medium text-gray-700">{o.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                      <div className="border-t border-gray-100 pt-3 space-y-2">
-                        <span className="block text-sm font-bold text-gray-500">Default Date</span>
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                          <div>
-                            <span className="block text-[12px] text-gray-400 mb-1">From</span>
-                            <input
-                              type="date"
-                              value={tempDateFrom}
-                              onChange={(e) => setTempDateFrom(e.target.value)}
-                              className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
-                            />
-                          </div>
-                          <div>
-                            <span className="block text-[12px] text-gray-400 mb-1">To</span>
-                            <input
-                              type="date"
-                              value={tempDateTo}
-                              onChange={(e) => setTempDateTo(e.target.value)}
-                              className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
-                            />
+                        <div className="border-t border-gray-100 pt-3 space-y-2">
+                          <span className="block text-sm font-bold text-gray-500">Default Date</span>
+                          <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                              <span className="block text-[12px] text-gray-400 mb-1">From</span>
+                              <input
+                                type="date"
+                                value={tempDateFrom}
+                                onChange={(e) => setTempDateFrom(e.target.value)}
+                                className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
+                              />
+                            </div>
+                            <div>
+                              <span className="block text-[12px] text-gray-400 mb-1">To</span>
+                              <input
+                                type="date"
+                                value={tempDateTo}
+                                onChange={(e) => setTempDateTo(e.target.value)}
+                                className="w-full border border-gray-200 rounded-lg p-1.5 text-sm text-gray-700"
+                              />
+                            </div>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={handleApplyDate}
-                          className="w-full mt-3 py-3 bg-[#16A34A] text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
-                        >
-
-                          <span className='font-semibold'> Apply Search</span>
-                        </button>
                       </div>
+                      <button
+                        type="button"
+                        onClick={handleApplyDate}
+                        className="w-full shrink-0 mt-3 py-3 bg-[#16A34A] text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
+                      >
+
+                        <span className='font-semibold'> Apply Search</span>
+                      </button>
                     </div>
                   )}
                 </div>
