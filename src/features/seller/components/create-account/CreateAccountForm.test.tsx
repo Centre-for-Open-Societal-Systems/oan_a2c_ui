@@ -24,7 +24,7 @@ vi.mock('@/features/seller/store/onboardingSlice', () => ({
 vi.mock('@/hooks/usePhoneCountries', () => ({ usePhoneCountries: () => [] }));
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const MISMATCH = 'Passwords do not match';
+const MISMATCH = 'Passwords do not match.';
 const PASSWORD = 'Str0ng!Pass';
 
 const confirmField = () => screen.getByLabelText(/^Confirm Password/);
@@ -91,6 +91,27 @@ describe('CreateAccountForm Confirm Password (A2C-594)', () => {
       password: PASSWORD,
       phone_number: '+251911000000',
     });
+  });
+
+  it('shows and hides each password field on its own', () => {
+    render(<CreateAccountForm />);
+    const passwordField = screen.getByLabelText(/^Password/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show confirm password' }));
+    expect(confirmField()).toHaveAttribute('type', 'text');
+    expect(passwordField).toHaveAttribute('type', 'password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide confirm password' }));
+    expect(passwordField).toHaveAttribute('type', 'text');
+    expect(confirmField()).toHaveAttribute('type', 'password');
+  });
+
+  it('refuses paste into Confirm Password (A2C-602)', () => {
+    render(<CreateAccountForm />);
+
+    // fireEvent returns false when the default action was prevented.
+    expect(fireEvent.paste(confirmField())).toBe(false);
   });
 
   it('disables the button while registering', () => {
