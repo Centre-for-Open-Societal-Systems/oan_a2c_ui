@@ -143,11 +143,10 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
             <div className="flex flex-row gap-4 items-center">
               {(farmerDetails?.profileImageUrl || searchedFarmer?.profileImageUrl) && (
                 <div className="flex-shrink-0">
-                  {/* TODO: profileImageUrl isn't run through toProxiedFileUrl (see @/lib/utils) — if it's
-                      an absolute external host, the CSP's img-src 'self' already blocks it in production,
-                      same underlying issue as the dicebear avatars elsewhere. Not converting to next/image
-                      here since that wouldn't fix the actual problem. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element -- see TODO above */}
+                  {/* profileImageUrl is a presigned object-storage link, so it skips toProxiedFileUrl;
+                      its host is allowed through IMG_SRC_ORIGINS (src/lib/csp.ts). next/image would
+                      not help: the browser loads the link directly. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- see note above */}
                   <img
                     src={farmerDetails?.profileImageUrl || searchedFarmer?.profileImageUrl}
                     alt="Farmer Profile"
