@@ -2,14 +2,15 @@
 
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
 import { POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
+import { extractFieldErrors } from '@/lib/api/fetchApi';
 import {
-  TAX_REGISTRATION_CHARACTERS_ERROR,
-  hasValidTaxRegistrationCharacters,
-  isValidTaxRegistrationLength,
+  TAX_REGISTRATION_NUMBER_ERROR,
+  isValidTaxRegistrationNumber,
+  toTaxRegistrationDigits,
 } from '@/lib/validation/taxRegistration';
 import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
-import { toProxiedFileUrl } from '@/lib/utils';
+import { cn, toProxiedFileUrl } from '@/lib/utils';
 import { ArrowRight, Camera } from 'lucide-react';
 import { LocationSelects, type LocationValue } from '@/components/ui/LocationSelects';
 import { useEffect, useRef, useState } from 'react';
@@ -21,6 +22,7 @@ const inputClass = (disabled: boolean) =>
 export default function OrganizationManagementTab({ readOnly = false }: { readOnly?: boolean }) {
   const [profile, setProfile] = useState<BankProfile | null>(null);
   const [originalBankCode, setOriginalBankCode] = useState('');
+  const [bankCodeError, setBankCodeError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -41,7 +43,10 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!readOnly && profile) {
-      setProfile({ ...profile, [e.target.name]: e.target.value });
+      const { name, value } = e.target;
+      const isBankCode = name === 'bank_code';
+      if (isBankCode) setBankCodeError(null);
+      setProfile({ ...profile, [name]: isBankCode ? toTaxRegistrationDigits(value) : value });
     }
   };
 
@@ -58,17 +63,14 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
 
   const handleSave = async () => {
     if (!profile || readOnly) return;
-    // The registration number is only sent, and its length rule only enforced,
-    // when it was actually edited — an org whose registration number predates
+    // The registration number is only sent, and its rule only enforced, when
+    // it was actually edited — an org whose registration number predates
     // this rule shouldn't be unable to save an unrelated change (name, address,
     // logo) because of it.
     const bankCodeChanged = profile.bank_code !== originalBankCode;
-    if (bankCodeChanged && !hasValidTaxRegistrationCharacters(profile.bank_code)) {
-      toast.error(TAX_REGISTRATION_CHARACTERS_ERROR);
-      return;
-    }
-    if (bankCodeChanged && !isValidTaxRegistrationLength(profile.bank_code)) {
-      toast.error('Registration number must be 9-10 characters.');
+    if (bankCodeChanged && !isValidTaxRegistrationNumber(profile.bank_code)) {
+      setBankCodeError(TAX_REGISTRATION_NUMBER_ERROR);
+      toast.error(TAX_REGISTRATION_NUMBER_ERROR);
       return;
     }
     if (!profile.registered_zone?.trim()) {
@@ -95,6 +97,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       setOriginalBankCode(profile.bank_code);
       toast.success('Organization profile updated successfully');
     } catch (err) {
+      setBankCodeError(extractFieldErrors(err).bank_code ?? null);
       toast.error((err instanceof Error && err.message) || 'Failed to update profile');
     } finally {
       setSaving(false);
@@ -148,17 +151,18 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
           {[
             { label: 'Legal Name', name: 'bank_name', placeholder: 'Ethiopia OpenAgriNet PLC', required: true },
-            { label: 'Registration Number', name: 'bank_code', placeholder: 'ET20231042', required: true, maxLength: 10 },
+            { label: 'Registration Number', name: 'bank_code', placeholder: '0012345678', required: true, inputMode: 'numeric' as const, error: bankCodeError },
             { label: 'Street address', name: 'registered_street', placeholder: 'Enter Street address', required: true },
             { label: 'Postal code', name: 'registered_postal_code', placeholder: 'Enter Postal code', required: true, maxLength: POSTAL_CODE_MAX_LENGTH },
             { label: 'Organization Type', name: 'entity_type', placeholder: 'e.g. Bank, Microfinance Institution', required: true },
             { label: 'Website URL', name: 'website', placeholder: 'https://www.example.com', type: 'text' },
-          ].map(({ label, name, placeholder, required, type, maxLength }) => (
+          ].map(({ label, name, placeholder, required, type, maxLength, inputMode, error }) => (
             <div key={name}>
-              <label className="block text-xs font-bold text-gray-900 mb-1.5">
+              <label htmlFor={`org-${name}`} className="block text-xs font-bold text-gray-900 mb-1.5">
                 {label} {required && <span className="text-red-500">*</span>}
               </label>
               <input
+                id={`org-${name}`}
                 type={type ?? 'text'}
                 name={name}
                 value={(profile as unknown as Record<string, string>)[name] || ''}
@@ -166,8 +170,16 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                 disabled={readOnly}
                 placeholder={placeholder}
                 maxLength={maxLength}
-                className={inputClass(readOnly)}
+                inputMode={inputMode}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${name}-error` : undefined}
+                className={cn(inputClass(readOnly), error && 'border-red-500')}
               />
+              {error && (
+                <p id={`${name}-error`} role="alert" className="mt-1 text-xs text-red-500">
+                  {error}
+                </p>
+              )}
             </div>
           ))}
           <LocationSelects

@@ -27,7 +27,7 @@ const profile = {
 
 const renderTab = async () => {
   render(<OrganizationManagementTab />);
-  return screen.findByPlaceholderText('ET20231042');
+  return screen.findByPlaceholderText('0012345678');
 };
 
 describe('OrganizationManagementTab registration number', () => {
@@ -54,7 +54,7 @@ describe('OrganizationManagementTab registration number', () => {
     expect(updateBankProfile.mock.calls[0]?.[0]).not.toHaveProperty('bank_code');
   });
 
-  it('rejects an edited registration number outside 9-10 characters without saving', async () => {
+  it('rejects an edited registration number shorter than 9 digits without saving', async () => {
     const input = await renderTab();
     fireEvent.change(input, { target: { value: '123' } });
     fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
@@ -64,21 +64,42 @@ describe('OrganizationManagementTab registration number', () => {
   });
 });
 
-describe('OrganizationManagementTab registration number characters (A2C-597)', () => {
+describe('OrganizationManagementTab registration number digits (A2C-597)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getBankProfile.mockResolvedValue({ data: { ...profile } });
     updateBankProfile.mockResolvedValue({ data: { message: 'ok' } });
   });
 
-  it('does not save a registration number that contains special characters', async () => {
+  it('keeps only the digits of what is typed', async () => {
     const input = await renderTab();
-    fireEvent.change(input, { target: { value: '12-345678*' } });
+    fireEvent.change(input, { target: { value: 'AB-12345 6789' } });
+
+    expect(input).toHaveValue('123456789');
+  });
+
+  it('shows the message under the field and does not save a short number', async () => {
+    const input = await renderTab();
+    fireEvent.change(input, { target: { value: '12345678' } });
     fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Tax registration number can contain only letters and digits.'),
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tax registration number must be 9–10 digits, with no spaces or special characters.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(toast.error).toHaveBeenCalledWith('Tax registration number must be 9–10 digits, with no spaces or special characters.');
     expect(updateBankProfile).not.toHaveBeenCalled();
+  });
+
+  it('shows the API field error under the field, and clears it on edit', async () => {
+    updateBankProfile.mockRejectedValue(
+      Object.assign(new Error('failed'), { responseData: { details: { bank_code: 'Tax registration number must be 9–10 digits, with no spaces or special characters.' } } }),
+    );
+    const input = await renderTab();
+    fireEvent.change(input, { target: { value: '9876543210' } });
+    fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tax registration number must be 9–10 digits, with no spaces or special characters.');
+
+    fireEvent.change(input, { target: { value: '987654321' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
