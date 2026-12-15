@@ -7,7 +7,7 @@ interface RecentApplication {
   application_id: string;
   bank: string;
   loan_product_name: string;
-  requested_amount: number;
+  requested_amount: number | null;
   status: string;
   creation: string;
 }

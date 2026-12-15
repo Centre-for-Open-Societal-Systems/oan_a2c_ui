@@ -71,3 +71,20 @@ describe('getProduct', () => {
   });
 });
 
+
+describe('existingDraftIdOf (A2C-562)', () => {
+  it('reads the existing draft from a 409 DUPLICATE_ENTRY', async () => {
+    const { existingDraftIdOf } = await import('./farmerApi');
+    const err = Object.assign(new Error('dup'), {
+      status: 409,
+      responseData: { code: 'DUPLICATE_ENTRY', details: { application_id: 'APP-9' } },
+    });
+    expect(existingDraftIdOf(err)).toBe('APP-9');
+  });
+
+  it('is null for any other error', async () => {
+    const { existingDraftIdOf } = await import('./farmerApi');
+    expect(existingDraftIdOf(Object.assign(new Error('x'), { status: 400, responseData: {} }))).toBeNull();
+    expect(existingDraftIdOf(new Error('plain'))).toBeNull();
+  });
+});

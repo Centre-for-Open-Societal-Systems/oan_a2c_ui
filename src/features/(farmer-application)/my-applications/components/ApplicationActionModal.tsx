@@ -2,6 +2,7 @@
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Building2, Calendar, DollarSign, FileText, Loader2, Send, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { logger } from '@/lib/logger';
@@ -200,7 +201,7 @@ export default function ApplicationActionModal({
                     <div>
                       <span className="text-gray-400 block">Requested Amount</span>
                       <span className="font-semibold text-gray-800">
-                        {details.requested_amount != null ? `ETB ${details.requested_amount.toLocaleString()}` : maxAmount}
+                        {details.requested_amount != null ? `ETB ${details.requested_amount.toLocaleString()}` : isDraftApplication(details) ? 'Not entered' : maxAmount}
                       </span>
                     </div>
                   </div>
@@ -239,6 +240,14 @@ export default function ApplicationActionModal({
                 >
                   Close
                 </button>
+                {current.loan_product && (
+                  <Link
+                    href={`/discover-loans/apply/${encodeURIComponent(current.loan_product)}?draft=${encodeURIComponent(applicationId ?? current.application_id)}`}
+                    className="px-4 py-2 border border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"
+                  >
+                    Continue editing
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleSubmitDraft}

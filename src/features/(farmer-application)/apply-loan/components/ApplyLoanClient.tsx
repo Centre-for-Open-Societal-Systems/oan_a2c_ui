@@ -5,21 +5,36 @@ import { logger } from '@/lib/logger';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { getProduct } from '../../api/farmerApi';
+import { getApplication, getProduct } from '../../api/farmerApi';
 import ApplicationHeader from './ApplicationHeader';
 import ConsentManagement from './ConsentManagement';
 import CreditInformation from './CreditInformation';
-import type { DetailedLoanProduct } from '../../types';
+import type { DetailedLoanProduct, FarmerLoanApplication } from '../../types';
 
 interface ApplyLoanClientProps {
   productId: string;
+  /** A draft to resume (from My Applications), restoring what the farmer saved. */
+  draftId?: string | undefined;
 }
 
-export default function ApplyLoanClient({ productId }: ApplyLoanClientProps) {
+export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientProps) {
   // Loan product state
   const [loanProduct, setLoanProduct] = useState<DetailedLoanProduct | null>(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [draft, setDraft] = useState<FarmerLoanApplication | null>(null);
+  const [isLoadingDraft, setIsLoadingDraft] = useState(!!draftId);
+
+  useEffect(() => {
+    if (!draftId) return;
+    let isMounted = true;
+    getApplication(draftId)
+      .then((res) => { if (isMounted) setDraft(res.data ?? null); })
+      // A draft that cannot be read still leaves a working blank form.
+      .catch((e) => logger.error('Failed to load draft application', e))
+      .finally(() => { if (isMounted) setIsLoadingDraft(false); });
+    return () => { isMounted = false; };
+  }, [draftId]);
 
   useEffect(() => {
     let isMounted = true;
@@ -55,7 +70,7 @@ export default function ApplyLoanClient({ productId }: ApplyLoanClientProps) {
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
 
-        {isLoadingProduct ? (
+        {isLoadingProduct || isLoadingDraft ? (
           <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-[#F1F3F4]">
             <Loader label="Loading loan details…" />
           </div>
@@ -64,8 +79,8 @@ export default function ApplyLoanClient({ productId }: ApplyLoanClientProps) {
             <ApplicationHeader loan={loanProduct} />
 
             <div className="flex flex-col gap-6 mt-6">
-              <ConsentManagement />
-              <CreditInformation product={loanProduct} />
+              {draft?.consent_verified !== true && <ConsentManagement />}
+              <CreditInformation product={loanProduct} draft={draft} />
             </div>
           </>
         ) : (

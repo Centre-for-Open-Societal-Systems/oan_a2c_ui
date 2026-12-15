@@ -8,30 +8,67 @@ import { toast } from '@/lib/toast';
 import { logger } from '@/lib/logger';
 import { useAppSelector } from '@/store/hooks';
 import { selectConsentState } from '@/features/consent';
-import { startApplication, submitApplication } from '../../api/farmerApi';
-import type { DetailedLoanProduct } from '../../types';
+import { existingDraftIdOf, startApplication, submitApplication, updateApplication } from '../../api/farmerApi';
+import type { DetailedLoanProduct, FarmerLoanApplication } from '../../types';
 
 interface CreditInformationProps {
   product: DetailedLoanProduct;
+  /** The draft being resumed, when the farmer came from My Applications. */
+  draft?: FarmerLoanApplication | null;
 }
 
-export default function CreditInformation({ product }: CreditInformationProps) {
+export default function CreditInformation({ product, draft = null }: CreditInformationProps) {
   const router = useRouter();
-  const { consentDate } = useAppSelector(selectConsentState);
+  const { consentDate, consentRequestId } = useAppSelector(selectConsentState);
 
-  const isConsentCompleted = !!consentDate;
+  // A resumed draft whose saved consent still stands needs no second consent.
+  const isConsentCompleted = !!consentDate || draft?.consent_verified === true;
 
-  const [requestedAmount, setRequestedAmount] = useState('');
-  const [loanPurpose, setLoanPurpose] = useState('');
+  const [requestedAmount, setRequestedAmount] = useState(draft?.requested_amount != null ? String(draft.requested_amount) : '');
+  const [loanPurpose, setLoanPurpose] = useState(draft?.loan_reason ?? '');
+  const [draftId, setDraftId] = useState<string | null>(draft?.application_id ?? null);
 
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const getNumericAmount = (): number => {
+  // Empty means the farmer has not entered an amount yet; a draft is saved without it.
+  const getNumericAmount = (): number | undefined => {
     const raw = requestedAmount.replace(/[^0-9.]/g, '');
+    if (!raw) return undefined;
     const val = Number(raw);
-    return isNaN(val) ? 0 : val;
+    return Number.isNaN(val) ? 0 : val;
+  };
+
+  /**
+   * Saves what the farmer has entered so far and returns the draft's id: creates
+   * the draft, or updates the one already open. A farmer has one draft per
+   * product, so a 409 on create means it exists — update that one instead.
+   */
+  const persistDraft = async (amount: number | undefined): Promise<string> => {
+    const body = {
+      ...(amount !== undefined ? { requested_amount: amount } : {}),
+      ...(loanPurpose.trim() ? { loan_reason: loanPurpose.trim() } : {}),
+      ...(consentRequestId ? { consent_request: consentRequestId } : {}),
+    };
+    const update = async (id: string) => {
+      if (Object.keys(body).length > 0) await updateApplication({ application_id: id, ...body });
+      setDraftId(id);
+      return id;
+    };
+    if (draftId) return update(draftId);
+    try {
+      const createRes = await startApplication({ loan_product: product.name, ...body });
+      const rawData = createRes.data ?? createRes;
+      const appId = (rawData as { application_id?: string })?.application_id || (rawData as unknown as string);
+      if (!appId) throw new Error('Application created but application_id was not returned.');
+      setDraftId(appId);
+      return appId;
+    } catch (err) {
+      const existing = existingDraftIdOf(err);
+      if (!existing) throw err;
+      return update(existing);
+    }
   };
 
   const handleSaveDraft = async () => {
@@ -40,21 +77,15 @@ export default function CreditInformation({ product }: CreditInformationProps) {
       return;
     }
     const amount = getNumericAmount();
-    if (amount <= 0) {
-      toast.error('Please enter a valid loan amount.');
+    if (amount !== undefined && amount <= 0) {
+      toast.error('Enter an amount greater than zero, or leave it empty to save without one.');
       return;
     }
 
     setActionError(null);
     setIsSavingDraft(true);
     try {
-      const purposeText = loanPurpose.trim() || 'General agricultural input and operations';
-      await startApplication({
-        loan_product: product.name,
-        requested_amount: amount,
-        loan_reason: purposeText,
-      });
-
+      await persistDraft(amount);
       toast.success('Application saved as draft!');
       router.push('/my-applications');
     } catch (err) {
@@ -80,7 +111,7 @@ export default function CreditInformation({ product }: CreditInformationProps) {
     }
 
     const amount = getNumericAmount();
-    if (amount <= 0) {
+    if (amount === undefined || amount <= 0) {
       toast.error('Please enter a valid loan amount.');
       return;
     }
@@ -88,23 +119,7 @@ export default function CreditInformation({ product }: CreditInformationProps) {
     setActionError(null);
     setIsSubmitting(true);
     try {
-      const purposeText = loanPurpose.trim() || 'General agricultural input and operations';
-      
-      // Step 1: Create application draft
-      const createRes = await startApplication({
-        loan_product: product.name,
-        requested_amount: amount,
-        loan_reason: purposeText,
-      });
-
-      const rawData = createRes.data ?? createRes;
-      const appId = (rawData as { application_id?: string })?.application_id || (rawData as unknown as string);
-
-      if (!appId) {
-        throw new Error('Application created but application_id was not returned.');
-      }
-
-      // Step 2: Submit application to bank
+      const appId = await persistDraft(amount);
       await submitApplication(appId);
 
       toast.success('Loan application submitted successfully!');
