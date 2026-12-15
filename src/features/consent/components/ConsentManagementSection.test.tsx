@@ -45,6 +45,25 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     expect(field).toHaveAttribute('readonly');
   });
 
+  it('still offers the OTP request when the apply page clears the farmer slice after mount', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([]);
+    const store = configureStore({
+      reducer: { auth: authReducer, consent: consentReducer, farmer: farmerReducer, newLead: newLeadReducer },
+      preloadedState: { auth: { user: { ...FARMER, faydaId: '1234567890' } as User, status: 'succeeded' as const, error: null } },
+    });
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="farmer" leadId="LEAD-1" />
+      </Provider>
+    );
+    // ConsentManagement's parent effect runs after this component's and wipes the slice.
+    store.dispatch(setFarmerId(''));
+
+    expect(screen.getByLabelText(/your fayda id/i)).toHaveValue('1234567890');
+    expect(await screen.findByRole('button', { name: /request otp/i })).toBeInTheDocument();
+  });
+
   it('leaves the field editable before the first lookup has recorded an ID', () => {
     renderSection({ ...FARMER, faydaId: null });
 
