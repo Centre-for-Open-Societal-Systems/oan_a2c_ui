@@ -7,10 +7,21 @@ import type { ApiResponse } from '@/types/api';
 import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
 
+/** A place name per admin level (e.g. woreda_name, kebele_name), broadest first. */
+export type AreaNames = Record<string, string | null>;
+
+export interface LocationWarning {
+  message: string;
+  farmerArea: string;
+  agentArea: string;
+}
+
 export interface FarmerDetails {
   firstName: string;
   lastName: string;
   location: string;
+  /** Set when the farmer is outside the signed-in agent's area. A notice only: the agent can continue. */
+  locationWarning?: LocationWarning | undefined;
   phoneNumber: string;
   email: string;
   gender?: string | undefined;
@@ -158,13 +169,19 @@ export interface UpdateLeadStatusResponse {
 
 export interface SearchFarmerBackendData {
   status?: string;
+  location_warning?: {
+    message: string;
+    farmer_location: AreaNames;
+    agent_location: AreaNames;
+  } | null;
   farmer?: {
     id?: number;
     name?: string;
     mobile?: string;
     phone?: string;
     email?: string;
-    location?: string;
+    // A name per admin level; older responses sent a plain string.
+    location?: string | AreaNames;
     profile_image_url?: string;
   };
   name?: string;
@@ -206,6 +223,9 @@ export interface BasicProfileBackendData {
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
 
+const formatArea = (area: string | AreaNames | null | undefined): string =>
+  typeof area === 'string' ? area : Object.values(area ?? {}).filter(Boolean).join(', ');
+
 export const newLeadService = {
   async searchFarmer(faydaId: string): Promise<FarmerDetails> {
     const response = await fetchApi(`v1/consent/farmers?fayda_id=${encodeURIComponent(faydaId)}`, {
@@ -227,7 +247,14 @@ export const newLeadService = {
         lastName: nameParts.slice(1).join(' ') ?? '',
         phoneNumber: farmerObj.phone ?? farmerObj.mobile ?? '',
         email: farmerObj.email ?? '',
-        location: farmerObj.location ?? '',
+        location: formatArea(farmerObj.location),
+        locationWarning: payload.location_warning
+          ? {
+              message: payload.location_warning.message,
+              farmerArea: formatArea(payload.location_warning.farmer_location),
+              agentArea: formatArea(payload.location_warning.agent_location),
+            }
+          : undefined,
         gender: '',
         profileImageUrl: farmerObj.profile_image_url ?? ''
       };

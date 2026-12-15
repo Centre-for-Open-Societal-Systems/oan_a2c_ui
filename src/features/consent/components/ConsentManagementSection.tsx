@@ -266,6 +266,18 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
                 </div>
               )}
+              {!isFarmer && searchedFarmer?.locationWarning && (
+                <div
+                  role="alert"
+                  className="text-[13px] text-amber-800 font-medium bg-amber-50 border border-amber-200 rounded px-3 py-1.5 w-full"
+                >
+                  {searchedFarmer.locationWarning.message}
+                  <div className="font-normal">
+                    Farmer: {searchedFarmer.locationWarning.farmerArea || 'unknown'} · Your area:{' '}
+                    {searchedFarmer.locationWarning.agentArea || 'unknown'}
+                  </div>
+                </div>
+              )}
             </div>
             {canRequestConsent && (
               <>
