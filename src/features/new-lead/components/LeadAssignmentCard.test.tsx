@@ -75,4 +75,10 @@ describe('LeadAssignmentCard permissions', () => {
     renderCard({ kind: 'dev_agent', permissions: ['A2C Lead:read'] });
     expect(screen.queryByRole('button', { name: 'Assign Owner' })).toBeNull();
   });
+
+  it('hides the assignment button when the user has no permissions at all', () => {
+    renderCard({ kind: 'dev_agent', permissions: [] });
+    expect(screen.queryByRole('button', { name: 'Assign Owner' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change Assignee' })).toBeNull();
+  });
 });
