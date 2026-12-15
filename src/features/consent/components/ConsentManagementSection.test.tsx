@@ -277,3 +277,48 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     });
   });
 });
+
+describe('ConsentManagementSection — out-of-area warning on the farmer search', () => {
+  function renderAgentWithSearch(locationWarning?: { message: string; farmerArea: string; agentArea: string }) {
+    const store = configureStore({
+      reducer: { auth: authReducer, consent: consentReducer, farmer: farmerReducer, newLead: newLeadReducer },
+    });
+    store.dispatch(setFarmerId('1234567890'));
+    store.dispatch(
+      searchFarmerThunk.fulfilled(
+        {
+          firstName: 'Farmer',
+          lastName: 'One',
+          phoneNumber: '+251******123',
+          location: 'Banja, Barie',
+          email: '',
+          gender: '',
+          locationWarning,
+        },
+        'req-1',
+        '1234567890'
+      )
+    );
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="agent" leadId="LEAD-1" />
+      </Provider>
+    );
+  }
+
+  it('shows both areas, as a notice that does not disable the search', () => {
+    renderAgentWithSearch({ message: 'Different area.', farmerArea: 'Banja, Barie', agentArea: 'Banja, Adi' });
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Different area.');
+    expect(alert).toHaveTextContent('Farmer: Banja, Barie');
+    expect(alert).toHaveTextContent('Your area: Banja, Adi');
+    expect(screen.getByRole('button', { name: /search/i })).toBeEnabled();
+  });
+
+  it('shows nothing when there is no warning', () => {
+    renderAgentWithSearch(undefined);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

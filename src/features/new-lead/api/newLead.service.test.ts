@@ -65,6 +65,43 @@ describe('newLeadService', () => {
       });
     });
 
+    it('should join an object location into text and map the location warning', async () => {
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: {
+          farmer: {
+            name: 'John Doe',
+            phone: '1234567890',
+            location: { woreda_name: 'Banja', kebele_name: 'Barie' },
+          },
+          location_warning: {
+            message: 'Different area.',
+            farmer_location: { woreda_name: 'Banja', kebele_name: 'Barie' },
+            agent_location: { woreda_name: 'Banja', kebele_name: null },
+          },
+        },
+      });
+
+      const result = await newLeadService.searchFarmer('FID-789');
+      expect(result.location).toBe('Banja, Barie');
+      expect(result.locationWarning).toEqual({
+        message: 'Different area.',
+        farmerArea: 'Banja, Barie',
+        agentArea: 'Banja',
+      });
+    });
+
+    it('should have no location warning when the backend sends none', async () => {
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: { farmer: { name: 'John Doe', location: {} }, location_warning: null },
+      });
+
+      const result = await newLeadService.searchFarmer('FID-790');
+      expect(result.location).toBe('');
+      expect(result.locationWarning).toBeUndefined();
+    });
+
     it('should throw an error when API response data is null', async () => {
       vi.mocked(fetchApi).mockResolvedValue({
         status: 'success',
