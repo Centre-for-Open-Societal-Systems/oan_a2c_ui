@@ -3,6 +3,7 @@
 import {
     clearOnboardingErrors, registerSeller,
     selectOnboardingRegistrationError,
+    selectOnboardingRegistrationFieldErrors,
     selectOnboardingRegistrationStatus
 } from '@/features/seller/store/onboardingSlice';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
@@ -15,6 +16,8 @@ import {
   registerSellerSchema,
 } from '@/lib/api/api.schemas';
 import { blockPasteProps } from '@/lib/blockPaste';
+import { EMAIL_MAX_LENGTH } from '@/lib/validation/email';
+import { PERSON_NAME_MAX_LENGTH } from '@/lib/validation/personName';
 import { toast } from '@/lib/toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ArrowRight, Eye, EyeOff, Info, Lock, Mail, User } from 'lucide-react';
@@ -27,6 +30,7 @@ export function CreateAccountForm() {
   const dispatch = useAppDispatch();
   const registrationStatus = useAppSelector(selectOnboardingRegistrationStatus);
   const registrationError = useAppSelector(selectOnboardingRegistrationError);
+  const registrationFieldErrors = useAppSelector(selectOnboardingRegistrationFieldErrors);
 
   const [fullName, setFullName] = useState('');
   const [countryCode, setCountryCode] = useState('+251');
@@ -37,10 +41,13 @@ export function CreateAccountForm() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  // Which field a local validation failure belongs to, so it shows beside that input.
+  const [localFieldErrors, setLocalFieldErrors] = useState<Record<string, string>>({});
 
   const handleRegisterSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setLocalError(null);
+    setLocalFieldErrors({});
     dispatch(clearOnboardingErrors());
 
     if (!isValidLocalPhone(phoneNumber, countryCode)) {
@@ -60,7 +67,12 @@ export function CreateAccountForm() {
 
     if (!validationResult.success) {
       const firstIssue = validationResult.error.issues[0];
-      setLocalError(firstIssue?.message ?? 'Invalid registration details.');
+      const field = firstIssue?.path[0];
+      if (field === 'full_name' || field === 'email') {
+        setLocalFieldErrors({ [field]: firstIssue?.message ?? 'Invalid value.' });
+      } else {
+        setLocalError(firstIssue?.message ?? 'Invalid registration details.');
+      }
       return;
     }
 
@@ -77,7 +89,10 @@ export function CreateAccountForm() {
   };
 
   const isLoading = registrationStatus === 'loading';
-  const displayError = localError || registrationError;
+  const fullNameError = localFieldErrors.full_name ?? registrationFieldErrors.full_name;
+  const emailError = localFieldErrors.email ?? registrationFieldErrors.email;
+  // A server message that names a field is shown beside it, not repeated up top.
+  const displayError = localError || (fullNameError || emailError ? null : registrationError);
   const isPasswordMismatch = localError === PASSWORDS_DO_NOT_MATCH_ERROR;
 
   return (
@@ -111,11 +126,17 @@ export function CreateAccountForm() {
               autoComplete="off"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              maxLength={PERSON_NAME_MAX_LENGTH}
+              aria-invalid={!!fullNameError}
+              aria-describedby={fullNameError ? 'create-account-full-name-error' : undefined}
               placeholder="First and last name"
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
           </div>
+          {fullNameError && (
+            <p id="create-account-full-name-error" role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{fullNameError}</p>
+          )}
         </div>
 
         {/* Mobile number */}
@@ -158,11 +179,17 @@ export function CreateAccountForm() {
               autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              maxLength={EMAIL_MAX_LENGTH}
+              aria-invalid={!!emailError}
+              aria-describedby={emailError ? 'create-account-email-error' : undefined}
               placeholder="Enter email id"
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
           </div>
+          {emailError && (
+            <p id="create-account-email-error" role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{emailError}</p>
+          )}
         </div>
 
         {/* Password */}

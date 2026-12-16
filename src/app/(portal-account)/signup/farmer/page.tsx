@@ -4,7 +4,7 @@ import { PortalShell } from '@/app/(portal-account)/components/PortalShell';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
-import { fetchApi, ApiError } from '@/lib/api/fetchApi';
+import { fetchApi, ApiError, extractFieldErrors } from '@/lib/api/fetchApi';
 import { Lock, Mail, User } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -12,6 +12,8 @@ import { Spinner } from '@/components/ui/Loader';
 import { PasswordRequirements } from '@/components/ui/PasswordRequirements';
 import { strongPasswordSchema } from '@/lib/api/api.schemas';
 import { blockPasteProps } from '@/lib/blockPaste';
+import { EMAIL_MAX_LENGTH, EMAIL_TOO_LONG_ERROR } from '@/lib/validation/email';
+import { PERSON_NAME_MAX_LENGTH, validatePersonName } from '@/lib/validation/personName';
 import { PHONE_NUMBER_ERROR, isValidLocalPhone, toLocalPhoneDigits } from '@/lib/validation/phone';
 
 export default function FarmerSignupPage() {
@@ -24,11 +26,23 @@ export default function FarmerSignupPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSignUpSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    
+    setFieldErrors({});
+
+    const nameError = validatePersonName(fullName);
+    if (nameError) {
+      setFieldErrors({ full_name: nameError });
+      return;
+    }
+    if (email.trim().length > EMAIL_MAX_LENGTH) {
+      setFieldErrors({ email: EMAIL_TOO_LONG_ERROR });
+      return;
+    }
+
     if (!isValidLocalPhone(phoneNumber, countryCode)) {
       setError(PHONE_NUMBER_ERROR);
       return;
@@ -55,7 +69,7 @@ export default function FarmerSignupPage() {
       const response = await fetchApi('v1/auth/register', {
         method: 'POST',
         body: JSON.stringify({
-          full_name: fullName,
+          full_name: fullName.trim(),
           email: email.trim(),
           phone_number: fullPhone,
           password: password,
@@ -69,7 +83,11 @@ export default function FarmerSignupPage() {
         setIsSuccess(true);
       }
     } catch (e) {
-      if (e instanceof ApiError || e instanceof Error) {
+      const fromServer = extractFieldErrors(e);
+      if (fromServer.full_name || fromServer.email) {
+        // Shown beside the field they name rather than as a banner.
+        setFieldErrors(fromServer);
+      } else if (e instanceof ApiError || e instanceof Error) {
         setError(e.message);
       } else {
         setError('Registration failed');
@@ -122,11 +140,17 @@ export default function FarmerSignupPage() {
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  maxLength={PERSON_NAME_MAX_LENGTH}
+                  aria-invalid={!!fieldErrors.full_name}
+                  aria-describedby={fieldErrors.full_name ? 'farmer-signup-full-name-error' : undefined}
                   placeholder="Full Name"
                   required
                   className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
                 />
               </div>
+              {fieldErrors.full_name && (
+                <p id="farmer-signup-full-name-error" role="alert" className="text-[12px] font-medium text-red-600">{fieldErrors.full_name}</p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
@@ -139,14 +163,21 @@ export default function FarmerSignupPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  maxLength={EMAIL_MAX_LENGTH}
+                  aria-invalid={!!fieldErrors.email}
+                  aria-describedby={fieldErrors.email ? 'farmer-signup-email-error' : undefined}
                   placeholder="you@example.com"
                   required
                   className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
                 />
               </div>
-              <p className="text-[12px] text-gray-500 font-medium">
-                You will sign in with this address.
-              </p>
+              {fieldErrors.email ? (
+                <p id="farmer-signup-email-error" role="alert" className="text-[12px] font-medium text-red-600">{fieldErrors.email}</p>
+              ) : (
+                <p className="text-[12px] text-gray-500 font-medium">
+                  You will sign in with this address.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
