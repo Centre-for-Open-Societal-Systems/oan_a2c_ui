@@ -3,7 +3,7 @@ import type { User } from '@/features/auth/types/auth.types';
 import { farmerReducer, searchFarmerThunk, setFarmerId } from '@/features/new-lead/store/farmerSlice';
 import { newLeadReducer } from '@/features/new-lead/store/newLeadSlice';
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { consentService } from '../api/consent.service';
@@ -58,7 +58,9 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
       </Provider>
     );
     // ConsentManagement's parent effect runs after this component's and wipes the slice.
-    store.dispatch(setFarmerId(''));
+    act(() => {
+      store.dispatch(setFarmerId(''));
+    });
 
     expect(screen.getByLabelText(/your fayda id/i)).toHaveValue('1234567890');
     expect(await screen.findByRole('button', { name: /request otp/i })).toBeInTheDocument();
