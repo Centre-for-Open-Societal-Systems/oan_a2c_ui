@@ -44,10 +44,18 @@ export function CreateAccountForm() {
   // Which field a local validation failure belongs to, so it shows beside that input.
   const [localFieldErrors, setLocalFieldErrors] = useState<Record<string, string>>({});
 
+  // Server messages the user has since edited past; a new submit starts over.
+  const [editedFields, setEditedFields] = useState<Record<string, boolean>>({});
+  const markEdited = (field: 'full_name' | 'email') => {
+    setEditedFields((edited) => ({ ...edited, [field]: true }));
+    setLocalFieldErrors(({ [field]: _cleared, ...rest }) => rest);
+  };
+
   const handleRegisterSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setLocalError(null);
     setLocalFieldErrors({});
+    setEditedFields({});
     dispatch(clearOnboardingErrors());
 
     if (!isValidLocalPhone(phoneNumber, countryCode)) {
@@ -89,10 +97,14 @@ export function CreateAccountForm() {
   };
 
   const isLoading = registrationStatus === 'loading';
-  const fullNameError = localFieldErrors.full_name ?? registrationFieldErrors.full_name;
-  const emailError = localFieldErrors.email ?? registrationFieldErrors.email;
-  // A server message that names a field is shown beside it, not repeated up top.
-  const displayError = localError || (fullNameError || emailError ? null : registrationError);
+  const fullNameError = localFieldErrors.full_name ?? (editedFields.full_name ? undefined : registrationFieldErrors.full_name);
+  const emailError = localFieldErrors.email ?? (editedFields.email ? undefined : registrationFieldErrors.email);
+  // A server message that names one of these fields is shown beside it; what it
+  // says about any other field still goes in the banner.
+  const { full_name: serverNameError, email: serverEmailError, ...otherServerErrors } = registrationFieldErrors;
+  const serverBanner =
+    serverNameError || serverEmailError ? Object.values(otherServerErrors).join(' ') || null : registrationError;
+  const displayError = localError || (localFieldErrors.full_name || localFieldErrors.email ? null : serverBanner);
   const isPasswordMismatch = localError === PASSWORDS_DO_NOT_MATCH_ERROR;
 
   return (
@@ -125,7 +137,10 @@ export function CreateAccountForm() {
               type="text"
               autoComplete="off"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                markEdited('full_name');
+              }}
               maxLength={PERSON_NAME_MAX_LENGTH}
               aria-invalid={!!fullNameError}
               aria-describedby={fullNameError ? 'create-account-full-name-error' : undefined}
@@ -135,7 +150,7 @@ export function CreateAccountForm() {
             />
           </div>
           {fullNameError && (
-            <p id="create-account-full-name-error" role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{fullNameError}</p>
+            <p id="create-account-full-name-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{fullNameError}</p>
           )}
         </div>
 
@@ -178,7 +193,10 @@ export function CreateAccountForm() {
               type="email"
               autoComplete="off"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                markEdited('email');
+              }}
               maxLength={EMAIL_MAX_LENGTH}
               aria-invalid={!!emailError}
               aria-describedby={emailError ? 'create-account-email-error' : undefined}
@@ -188,7 +206,7 @@ export function CreateAccountForm() {
             />
           </div>
           {emailError && (
-            <p id="create-account-email-error" role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{emailError}</p>
+            <p id="create-account-email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{emailError}</p>
           )}
         </div>
 

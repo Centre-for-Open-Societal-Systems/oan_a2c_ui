@@ -197,4 +197,16 @@ describe('CreateAccountForm name and email length (A2C-595)', () => {
     expect(emailInput()).toHaveAccessibleDescription('Email must not exceed 140 characters.');
     expect(screen.queryByText('Validation failed')).not.toBeInTheDocument();
   });
+
+  it('keeps errors about other fields in the banner and clears a field error on edit', () => {
+    onboarding.error = 'Validation failed';
+    onboarding.fieldErrors = { email: 'Email already used.', phone_number: 'Phone already used.' };
+    render(<CreateAccountForm />);
+
+    expect(emailInput()).toHaveAccessibleDescription('Email already used.');
+    expect(screen.getByText('Phone already used.')).toBeInTheDocument();
+
+    fireEvent.change(emailInput(), { target: { value: 'new@bank.com' } });
+    expect(screen.queryByText('Email already used.')).not.toBeInTheDocument();
+  });
 });

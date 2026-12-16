@@ -10,10 +10,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Spinner } from '@/components/ui/Loader';
 import { PasswordRequirements } from '@/components/ui/PasswordRequirements';
-import { strongPasswordSchema } from '@/lib/api/api.schemas';
+import { registerSellerFormSchema } from '@/lib/api/api.schemas';
 import { blockPasteProps } from '@/lib/blockPaste';
-import { EMAIL_MAX_LENGTH, EMAIL_TOO_LONG_ERROR } from '@/lib/validation/email';
-import { PERSON_NAME_MAX_LENGTH, validatePersonName } from '@/lib/validation/personName';
+import { EMAIL_MAX_LENGTH } from '@/lib/validation/email';
+import { PERSON_NAME_MAX_LENGTH } from '@/lib/validation/personName';
 import { PHONE_NUMBER_ERROR, isValidLocalPhone, toLocalPhoneDigits } from '@/lib/validation/phone';
 
 export default function FarmerSignupPage() {
@@ -33,29 +33,28 @@ export default function FarmerSignupPage() {
     event.preventDefault();
     setFieldErrors({});
 
-    const nameError = validatePersonName(fullName);
-    if (nameError) {
-      setFieldErrors({ full_name: nameError });
-      return;
-    }
-    if (email.trim().length > EMAIL_MAX_LENGTH) {
-      setFieldErrors({ email: EMAIL_TOO_LONG_ERROR });
-      return;
-    }
-
     if (!isValidLocalPhone(phoneNumber, countryCode)) {
       setError(PHONE_NUMBER_ERROR);
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    const parsed = strongPasswordSchema.safeParse(password);
+    // The same schema as the bank sign-up, which posts to the same endpoint.
+    const parsed = registerSellerFormSchema.safeParse({
+      full_name: fullName,
+      email: email.trim(),
+      phone_number: `${countryCode}${phoneNumber}`,
+      password,
+      confirm_password: confirmPassword,
+    });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'That password is not strong enough.');
+      const issue = parsed.error.issues[0];
+      const field = issue?.path[0];
+      if (field === 'full_name' || field === 'email') {
+        setError(null);
+        setFieldErrors({ [field]: issue?.message ?? 'Invalid value.' });
+      } else {
+        setError(issue?.message ?? 'Invalid registration details.');
+      }
       return;
     }
 
@@ -85,8 +84,11 @@ export default function FarmerSignupPage() {
     } catch (e) {
       const fromServer = extractFieldErrors(e);
       if (fromServer.full_name || fromServer.email) {
-        // Shown beside the field they name rather than as a banner.
+        // Shown beside the field they name; anything said about another field
+        // still needs the banner.
+        const { full_name: _name, email: _email, ...others } = fromServer;
         setFieldErrors(fromServer);
+        setError(Object.values(others).join(' ') || null);
       } else if (e instanceof ApiError || e instanceof Error) {
         setError(e.message);
       } else {
@@ -139,7 +141,10 @@ export default function FarmerSignupPage() {
                 <input
                   type="text"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    setFieldErrors(({ full_name: _cleared, ...rest }) => rest);
+                  }}
                   maxLength={PERSON_NAME_MAX_LENGTH}
                   aria-invalid={!!fieldErrors.full_name}
                   aria-describedby={fieldErrors.full_name ? 'farmer-signup-full-name-error' : undefined}
@@ -149,7 +154,7 @@ export default function FarmerSignupPage() {
                 />
               </div>
               {fieldErrors.full_name && (
-                <p id="farmer-signup-full-name-error" role="alert" className="text-[12px] font-medium text-red-600">{fieldErrors.full_name}</p>
+                <p id="farmer-signup-full-name-error" role="alert" className="text-xs font-medium text-red-600">{fieldErrors.full_name}</p>
               )}
             </div>
 
@@ -162,7 +167,10 @@ export default function FarmerSignupPage() {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setFieldErrors(({ email: _cleared, ...rest }) => rest);
+                  }}
                   maxLength={EMAIL_MAX_LENGTH}
                   aria-invalid={!!fieldErrors.email}
                   aria-describedby={fieldErrors.email ? 'farmer-signup-email-error' : undefined}
@@ -172,7 +180,7 @@ export default function FarmerSignupPage() {
                 />
               </div>
               {fieldErrors.email ? (
-                <p id="farmer-signup-email-error" role="alert" className="text-[12px] font-medium text-red-600">{fieldErrors.email}</p>
+                <p id="farmer-signup-email-error" role="alert" className="text-xs font-medium text-red-600">{fieldErrors.email}</p>
               ) : (
                 <p className="text-[12px] text-gray-500 font-medium">
                   You will sign in with this address.

@@ -63,4 +63,40 @@ describe('Farmer sign-up name and email length (A2C-595)', () => {
       expect(nameInput()).toHaveAccessibleDescription('Full Name must be at most 100 characters')
     );
   });
+
+  const failWith = (details: Record<string, string>) =>
+    fetchApi.mockImplementation((path: string) =>
+      path === 'v1/auth/register'
+        ? Promise.reject(new ApiError('Validation failed', { details }, 400))
+        : Promise.resolve({ data: {} })
+    );
+
+  it('refuses an email over 140 characters without calling the API', () => {
+    render(<FarmerSignupPage />);
+    fill('Abebe Kebede', `${'a'.repeat(132)}@farm.com`);
+
+    expect(emailInput()).toHaveAccessibleDescription('Email must not exceed 140 characters.');
+    expect(fetchApi).not.toHaveBeenCalledWith('v1/auth/register', expect.anything());
+  });
+
+  it('registers with a 100-character name and a 140-character email', async () => {
+    render(<FarmerSignupPage />);
+    fill('A'.repeat(100), `${'a'.repeat(131)}@farm.com`);
+
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledWith('v1/auth/register', expect.anything()));
+  });
+
+  it('shows the server email error beside it, keeps the other errors, and clears it on edit', async () => {
+    failWith({ email: 'Email must not exceed 140 characters.', phone_number: 'Phone already used.' });
+    render(<FarmerSignupPage />);
+    fill();
+
+    await waitFor(() =>
+      expect(emailInput()).toHaveAccessibleDescription('Email must not exceed 140 characters.')
+    );
+    expect(screen.getByText('Phone already used.')).toBeInTheDocument();
+
+    fireEvent.change(emailInput(), { target: { value: 'new@farm.com' } });
+    expect(screen.queryByText('Email must not exceed 140 characters.')).not.toBeInTheDocument();
+  });
 });
