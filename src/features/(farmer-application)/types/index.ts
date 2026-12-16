@@ -129,7 +129,8 @@ export interface FarmerDashboardApplication {
   application_id: string;
   bank: string;
   loan_product_name: string;
-  requested_amount: number;
+  /** null until the farmer has entered an amount (a draft). */
+  requested_amount: number | null;
   status: string;
   creation: string;
 }
@@ -143,14 +144,17 @@ export interface FarmerDashboardSummary {
 
 export interface CreateApplicationPayload {
   loan_product: string;
-  requested_amount: number;
+  /** Left out until the farmer has entered one; an explicit 0 is a 400. */
+  requested_amount?: number;
   loan_reason?: string;
+  consent_request?: string;
 }
 
 export interface UpdateApplicationPayload {
   application_id: string;
   requested_amount?: number;
   loan_reason?: string;
+  consent_request?: string;
 }
 
 /**

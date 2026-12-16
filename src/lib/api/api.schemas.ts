@@ -194,6 +194,9 @@ export type LoanApplicationSummary = z.infer<typeof loanApplicationSummarySchema
  */
 export const farmerLoanApplicationSchema = loanApplicationSummarySchema.extend({
   requested_amount: z.number().nullable().optional(),
+  // GET /v1/applications/{id} only: whether the consent saved on a draft still
+  // stands. false means run consent again before submitting.
+  consent_verified: z.boolean().optional(),
   loan_product: z.string().nullable().optional(),
   loan_product_name: z.string().nullable().optional(),
   bank: z.string().nullable().optional(),
