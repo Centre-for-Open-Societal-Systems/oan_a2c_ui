@@ -24,14 +24,18 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
   const [loadFailed, setLoadFailed] = useState(false);
   const [draft, setDraft] = useState<FarmerLoanApplication | null>(null);
   const [isLoadingDraft, setIsLoadingDraft] = useState(!!draftId);
+  const [draftLoadFailed, setDraftLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!draftId) return;
     let isMounted = true;
     getApplication(draftId)
       .then((res) => { if (isMounted) setDraft(res.data ?? null); })
-      // A draft that cannot be read still leaves a working blank form.
-      .catch((e) => logger.error('Failed to load draft application', e))
+      // Not a blank form: saving one would silently overwrite the draft that exists.
+      .catch((e) => {
+        logger.error('Failed to load draft application', e);
+        if (isMounted) setDraftLoadFailed(true);
+      })
       .finally(() => { if (isMounted) setIsLoadingDraft(false); });
     return () => { isMounted = false; };
   }, [draftId]);
@@ -63,6 +67,11 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
     return () => { isMounted = false; };
   }, [productId]);
 
+  // A link naming a draft of another product must not show this product's terms
+  // over that draft's data.
+  const draftProblem =
+    !!draftId && !isLoadingDraft && (draftLoadFailed || !draft || (!!draft.loan_product && draft.loan_product !== productId));
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col p-6">
       <div className="w-full max-w-4xl mx-auto">
@@ -73,6 +82,22 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
         {isLoadingProduct || isLoadingDraft ? (
           <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-[#F1F3F4]">
             <Loader label="Loading loan details…" />
+          </div>
+        ) : draftProblem ? (
+          <div role="alert" className="p-8 bg-white rounded-2xl border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
+            <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
+              <AlertCircle className="w-6 h-6 text-red-500" />
+            </div>
+            <h2 className="text-xl font-bold text-gray-900">We could not open this draft</h2>
+            <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
+              It could not be loaded just now, or it belongs to a different loan.
+            </p>
+            <Link
+              href="/my-applications"
+              className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+            >
+              Back to My Applications
+            </Link>
           </div>
         ) : loanProduct ? (
           <>

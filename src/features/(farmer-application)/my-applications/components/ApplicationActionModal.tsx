@@ -9,7 +9,7 @@ import { logger } from '@/lib/logger';
 import { formatDateTime } from '@/lib/format/dateTime';
 import { getApplication, submitApplication } from '../../api/farmerApi';
 import { useBankNames } from '../../hooks/useBankNames';
-import { NO_VALUE } from '../../format';
+import { NOT_ENTERED, NO_VALUE } from '../../format';
 import { isDraftApplication, type FarmerLoanApplication } from '../../types';
 import { themeForApplication } from './ApplicationCard';
 
@@ -201,7 +201,7 @@ export default function ApplicationActionModal({
                     <div>
                       <span className="text-gray-400 block">Requested Amount</span>
                       <span className="font-semibold text-gray-800">
-                        {details.requested_amount != null ? `ETB ${details.requested_amount.toLocaleString()}` : isDraftApplication(details) ? 'Not entered' : maxAmount}
+                        {details.requested_amount != null ? `ETB ${details.requested_amount.toLocaleString()}` : isDraftApplication(details) ? NOT_ENTERED : maxAmount}
                       </span>
                     </div>
                   </div>

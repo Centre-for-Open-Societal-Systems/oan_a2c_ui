@@ -34,10 +34,18 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
 
   // Empty means the farmer has not entered an amount yet; a draft is saved without it.
   const getNumericAmount = (): number | undefined => {
-    const raw = requestedAmount.replace(/[^0-9.]/g, '');
+    const raw = requestedAmount.replace(/[,\s]/g, '');
     if (!raw) return undefined;
-    const val = Number(raw);
-    return Number.isNaN(val) ? 0 : val;
+    // Anything but a plain number ("1.2.3", "12abc") is invalid, not silently reduced.
+    return /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : 0;
+  };
+
+  // The backend leaves a field alone when it is not sent, so clearing one that is
+  // already saved on the draft cannot be stored. Say so rather than appear to save it.
+  const clearedSavedField = (amount: number | undefined): string | null => {
+    if (draft?.requested_amount != null && amount === undefined) return 'amount';
+    if (draft?.loan_reason && !loanPurpose.trim()) return 'purpose';
+    return null;
   };
 
   /**
@@ -59,6 +67,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
     if (draftId) return update(draftId);
     try {
       const createRes = await startApplication({ loan_product: product.name, ...body });
+      // The backend wraps the id in `data`; older responses returned it bare.
       const rawData = createRes.data ?? createRes;
       const appId = (rawData as { application_id?: string })?.application_id || (rawData as unknown as string);
       if (!appId) throw new Error('Application created but application_id was not returned.');
@@ -79,6 +88,14 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
     const amount = getNumericAmount();
     if (amount !== undefined && amount <= 0) {
       toast.error('Enter an amount greater than zero, or leave it empty to save without one.');
+      return;
+    }
+
+    const cleared = clearedSavedField(amount);
+    if (cleared) {
+      const msg = `A saved ${cleared} cannot be cleared. Change it to a new value instead.`;
+      setActionError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -113,6 +130,10 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
     const amount = getNumericAmount();
     if (amount === undefined || amount <= 0) {
       toast.error('Please enter a valid loan amount.');
+      return;
+    }
+    if (!loanPurpose.trim()) {
+      toast.error('Please enter the loan purpose.');
       return;
     }
 

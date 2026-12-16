@@ -98,4 +98,41 @@ describe('CreditInformation — Save as Draft (A2C-562)', () => {
       loan_reason: 'Irrigation',
     });
   });
+
+  it('shows the error and stays on the page when saving fails (500)', async () => {
+    startApplication.mockRejectedValue(new ApiError('Server error', null, 500));
+    renderForm();
+    fireEvent.click(screen.getByRole('button', { name: /save as draft/i }));
+
+    expect(await screen.findByText('Server error')).toBeInTheDocument();
+    expect(updateApplication).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('rejects an amount that is not a plain number instead of reading part of it', async () => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText(/requested amount/i), { target: { value: '1.2.3' } });
+    fireEvent.click(screen.getByRole('button', { name: /save as draft/i }));
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: /save as draft/i })).toBeEnabled());
+    expect(startApplication).not.toHaveBeenCalled();
+  });
+
+  it('does not pretend to save a cleared amount on a resumed draft', async () => {
+    renderForm({ application_id: 'APP-5', requested_amount: 12000, loan_reason: 'Irrigation' } as Parameters<typeof CreditInformation>[0]['draft']);
+    fireEvent.change(screen.getByLabelText(/requested amount/i), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /save as draft/i }));
+
+    expect(await screen.findByText(/saved amount cannot be cleared/i)).toBeInTheDocument();
+    expect(updateApplication).not.toHaveBeenCalled();
+  });
+
+  it('requires a purpose to submit, so a stale saved purpose is never sent on', async () => {
+    renderForm({ application_id: 'APP-5', requested_amount: 12000, loan_reason: 'Irrigation', consent_verified: true } as Parameters<typeof CreditInformation>[0]['draft']);
+    fireEvent.change(screen.getByLabelText(/loan purpose/i), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /submit application/i }));
+
+    await waitFor(() => expect(submitApplication).not.toHaveBeenCalled());
+    expect(updateApplication).not.toHaveBeenCalled();
+  });
 });
