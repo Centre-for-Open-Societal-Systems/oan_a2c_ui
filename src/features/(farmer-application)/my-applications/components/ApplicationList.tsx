@@ -1,8 +1,8 @@
 "use client";
 import { DiscoverLoansCta } from '@/components/DiscoverLoansCta';
 import { useMemo } from 'react';
-import { NO_VALUE, formatAmount, formatRate, formatRateRange, formatTenure } from '../../format';
-import type { CatalogProduct, FarmerLoanApplication } from '../../types';
+import { NOT_ENTERED, NO_VALUE, formatAmount, formatRate, formatRateRange, formatTenure } from '../../format';
+import { isDraftApplication, type CatalogProduct, type FarmerLoanApplication } from '../../types';
 import { ALL_TAB, filterByTab, type StageTab } from '../counts';
 import ApplicationCard from './ApplicationCard';
 
@@ -107,7 +107,12 @@ export default function ApplicationList({
               ? formatTenure(app.tenure_months)
               : formatTenure(product?.tenure_months);
 
-            const maxAmount = formatAmount(app.requested_amount ?? app.loan_amount ?? product?.max_amount);
+            // A draft with no amount yet must not show the product's ceiling as if it
+            // were the farmer's request.
+            const maxAmount =
+              app.requested_amount == null && app.loan_amount == null && isDraftApplication(app)
+                ? NOT_ENTERED
+                : formatAmount(app.requested_amount ?? app.loan_amount ?? product?.max_amount);
             const title = app.loan_product_name || product?.product_name || app.loan_type || 'Unknown Product';
             const subtitle = formatCreationDate(app.creation);
 

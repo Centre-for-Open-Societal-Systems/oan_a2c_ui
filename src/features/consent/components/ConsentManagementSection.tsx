@@ -35,7 +35,7 @@ interface ConsentManagementSectionProps {
 
 export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent' }: ConsentManagementSectionProps = {}) {
   const dispatch = useAppDispatch();
-  const { farmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
+  const { farmerId: storedFarmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
   const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
@@ -46,9 +46,13 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // none, so the field stays editable and the backend records the one it finds.
   const user = useAppSelector(selectUser);
   const ownFaydaId = isFarmer && user?.kind === 'farmer' ? user.faydaId?.trim() || null : null;
+  // The apply page clears the farmer slice in an effect that runs after this one,
+  // which blanked the stored ID and hid the OTP request. Read the farmer's own ID
+  // straight from their account, never only from the slice.
+  const farmerId = ownFaydaId ?? storedFarmerId;
   useEffect(() => {
-    if (ownFaydaId && farmerId !== ownFaydaId) dispatch(setFarmerId(ownFaydaId));
-  }, [ownFaydaId, farmerId, dispatch]);
+    if (ownFaydaId && storedFarmerId !== ownFaydaId) dispatch(setFarmerId(ownFaydaId));
+  }, [ownFaydaId, storedFarmerId, dispatch]);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
@@ -240,7 +244,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 <input
                   id="consent-farmer-id"
                   type="text"
-                  value={ownFaydaId ?? farmerId}
+                  value={farmerId}
                   readOnly={!!ownFaydaId}
                   onChange={(e) => dispatch(setFarmerId(e.target.value))}
                   placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}

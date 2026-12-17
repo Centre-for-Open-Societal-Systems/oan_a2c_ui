@@ -99,9 +99,13 @@ export const registerBank = createAsyncThunk<
   }
 );
 
-export const registerSeller = createAsyncThunk(
+export const registerSeller = createAsyncThunk<
+  Awaited<ReturnType<typeof onboardingService.registerSeller>>['data'],
+  RegisterSellerPayload,
+  { rejectValue: RegisterBankRejection }
+>(
   'sellerOnboarding/registerSeller',
-  async (payload: RegisterSellerPayload, { rejectWithValue }) => {
+  async (payload, { rejectWithValue }) => {
     try {
       const response = await onboardingService.registerSeller(payload);
       return response.data;
@@ -109,7 +113,10 @@ export const registerSeller = createAsyncThunk(
       // Pass the error itself (not `{ error }`) so the console shows its message
       // and stack instead of serializing to an empty `{}`.
       logger.error('registerSeller thunk failed', error);
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to register seller account');
+      return rejectWithValue({
+        message: error instanceof Error ? error.message : 'Failed to register seller account',
+        fieldErrors: extractFieldErrors(error),
+      });
     }
   }
 );
@@ -179,9 +186,13 @@ const onboardingSlice = createSlice({
       .addCase(fetchAccountContact.pending, (s) => { s.accountContactStatus = 'loading'; })
       .addCase(fetchAccountContact.fulfilled, (s, action) => { s.accountContactStatus = 'succeeded'; s.accountContact = action.payload; })
       .addCase(fetchAccountContact.rejected, (s) => { s.accountContactStatus = 'failed'; s.accountContact = null; })
-      .addCase(registerSeller.pending, (s) => { s.registrationStatus = 'loading'; s.registrationError = null; })
+      .addCase(registerSeller.pending, (s) => { s.registrationStatus = 'loading'; s.registrationError = null; s.registrationFieldErrors = {}; })
       .addCase(registerSeller.fulfilled, (s) => { s.registrationStatus = 'succeeded'; })
-      .addCase(registerSeller.rejected, (s, action) => { s.registrationStatus = 'failed'; s.registrationError = action.payload as string; })
+      .addCase(registerSeller.rejected, (s, action) => {
+        s.registrationStatus = 'failed';
+        s.registrationError = action.payload?.message ?? action.error.message ?? 'Failed to register seller account';
+        s.registrationFieldErrors = action.payload?.fieldErrors ?? {};
+      })
       .addCase(saveOrgContacts.pending, (s) => { s.mutationStatus = 'loading'; s.mutationError = null; s.mutationSource = 'contacts'; })
       .addCase(saveOrgContacts.fulfilled, (s, action) => {
         s.mutationStatus = 'succeeded';

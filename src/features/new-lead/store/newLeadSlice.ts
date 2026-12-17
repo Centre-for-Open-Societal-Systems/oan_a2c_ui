@@ -158,7 +158,10 @@ export const addActivityNoteThunk = createAsyncThunk<
   async (payload, { getState, rejectWithValue }) => {
     try {
       const state = getState() as RootState;
-      const officerName = state.auth?.user?.name || 'Current User';
+      const userEmail = state.auth?.user?.email;
+      const loginEmail =
+        userEmail && !userEmail.toLowerCase().endsWith('@id.openagrinet.internal') ? userEmail : null;
+      const officerName = loginEmail || state.auth?.user?.name || 'Current User';
       const cleanLeadId = (payload.leadId || '').replace(/^#/, '');
 
       if (cleanLeadId === 'new') {
@@ -441,11 +444,10 @@ const newLeadSlice = createSlice({
         }
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {
-        const payload = action.payload as { response?: { comment_id?: string; message?: { name?: string } }; content: string } | null;
-        const { response = {}, content } = payload || {};
+        const { response, content, officerName } = action.payload;
         state.activities.unshift({
-          id: response.comment_id || response.message?.name || `new-${Date.now()}`,
-          author: 'Current User',
+          id: response.comment_id || `new-${Date.now()}`,
+          author: response.owner || officerName || 'Current User',
           type: 'Commented',
           title: 'Agent Note',
           content: content || '',

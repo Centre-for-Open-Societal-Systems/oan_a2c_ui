@@ -1,6 +1,8 @@
 import { logger } from '@/lib/logger';
 import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
+import { EMAIL_MAX_LENGTH, EMAIL_TOO_LONG_ERROR } from '@/lib/validation/email';
+import { validatePersonName } from '@/lib/validation/personName';
 import { KNOWN_COUNTRY_CODES, PHONE_NUMBER_ERROR, isValidLocalPhone } from '@/lib/validation/phone';
 
 // Consent requests follow the Consent Manager's own path:
@@ -194,6 +196,9 @@ export type LoanApplicationSummary = z.infer<typeof loanApplicationSummarySchema
  */
 export const farmerLoanApplicationSchema = loanApplicationSummarySchema.extend({
   requested_amount: z.number().nullable().optional(),
+  // GET /v1/applications/{id} only: whether the consent saved on a draft still
+  // stands. false means run consent again before submitting.
+  consent_verified: z.boolean().optional(),
   loan_product: z.string().nullable().optional(),
   loan_product_name: z.string().nullable().optional(),
   bank: z.string().nullable().optional(),
@@ -438,8 +443,12 @@ export const strongPasswordSchema: z.ZodType<string> = PASSWORD_RULES.reduce<z.Z
 );
 
 export const registerSellerSchema = z.object({
-  email: z.string().email('Invalid email address format.'),
-  full_name: z.string().min(2, 'Full name must be at least 2 characters long.'),
+  email: z.string().email('Invalid email address format.').max(EMAIL_MAX_LENGTH, EMAIL_TOO_LONG_ERROR),
+  // The shared person-name rule (2-100, letters only), as on the profile and invite forms.
+  full_name: z.string().superRefine((value, ctx) => {
+    const message = validatePersonName(value);
+    if (message) ctx.addIssue({ code: 'custom', message });
+  }),
   password: strongPasswordSchema,
   // Dial code + exactly 9 local digits. A defense-in-depth check on the combined
   // value, since the form validates the local part alone (isValidLocalPhone).
