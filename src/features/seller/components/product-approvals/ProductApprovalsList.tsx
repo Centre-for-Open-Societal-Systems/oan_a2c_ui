@@ -34,11 +34,11 @@ export function ProductApprovalsList({ listParams }: ProductApprovalsListProps) 
   const header = (
     <div className="rounded-xl border border-[#E5E7EB] bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="p-6 pb-4 flex items-center gap-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
           <Landmark size={24} />
         </div>
-        <div>
-          <h2 className="text-[18px] font-bold text-gray-900">{bankName ?? 'Draft Product Approvals'}</h2>
+        <div className="min-w-0">
+          <h2 className="text-[18px] font-bold text-gray-900 truncate" title={bankName ?? undefined}>{bankName ?? 'Draft Product Approvals'}</h2>
           <p className="text-[14px] text-gray-500">Review product submissions before they are published to farmers.</p>
         </div>
       </div>

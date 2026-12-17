@@ -25,12 +25,12 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
   return (
     <>
       <div className="bg-white border border-[#F1F3F4] rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 min-w-0">
           <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 border border-blue-100 flex-shrink-0">
             <Landmark size={24} />
           </div>
-          <div>
-            <h2 className="text-[18px] font-bold text-[#1F2937] min-h-[1em]">{isSessionLoading ? '' : (bankName ?? 'Seller Portal')}</h2>
+          <div className="min-w-0">
+            <h2 className="text-[18px] font-bold text-[#1F2937] min-h-[1em] truncate" title={bankName ?? undefined}>{isSessionLoading ? '' : (bankName ?? 'Seller Portal')}</h2>
             <p className="text-[14px] text-[#6B7280]">{portalLabel}</p>
           </div>
         </div>
