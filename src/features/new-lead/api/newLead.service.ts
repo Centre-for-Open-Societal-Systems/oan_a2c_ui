@@ -120,7 +120,7 @@ export interface TimelineItemAPI {
   event_title: string;
   event_description: string;
   creation: string;
-  owner: string;
+  owner: string | null;
 }
 
 export interface GetActivitiesResponse {
@@ -130,6 +130,7 @@ export interface GetActivitiesResponse {
 
 export interface AddActivityNoteResponse {
   comment_id: string;
+  owner?: string | null;
 }
 
 export interface VisitScheduleAPI {
