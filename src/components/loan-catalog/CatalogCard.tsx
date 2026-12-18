@@ -58,6 +58,15 @@ export default function CatalogCard({
   const displayBank = product.bank_name || product.bank;
   const category = resolveCategory(product);
 
+  // The bank badge shares the top edge with whatever sits at the right (the
+  // approval status, or the bookmark), so it may use only the width that is left:
+  // any wider and a long name slid under that badge and was cut off by it.
+  const bankBadgeMaxWidth = badge
+    ? 'max-w-[calc(100%-9.5rem)]'
+    : onBookmarkToggle
+      ? 'max-w-[calc(100%-5.5rem)]'
+      : 'max-w-[calc(100%-1.75rem)]';
+
   // No prop-sync effect needed: the grid keys each card by product.name, so a
   // different product arrives as a fresh mount and re-seeds this from is_saved.
   const handleBookmark = async (e: React.MouseEvent) => {
@@ -110,8 +119,8 @@ export default function CatalogCard({
             a product reached through a bank-scoped list carries no bank of its
             own, and a blank pill reads as a loading state that never resolves. */}
         {displayBank ? (
-          <div className="absolute top-3.5 left-3.5 z-20">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/95 backdrop-blur-md border border-white/40 shadow-sm rounded-full text-xs font-bold text-gray-800">
+          <div className={`absolute top-3.5 left-3.5 z-20 ${bankBadgeMaxWidth}`}>
+            <span className="inline-flex max-w-full items-center gap-1.5 px-3 py-1 bg-white/95 backdrop-blur-md border border-white/40 shadow-sm rounded-full text-xs font-bold text-gray-800">
               {proxiedBankLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
