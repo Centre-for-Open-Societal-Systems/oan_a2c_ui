@@ -97,7 +97,7 @@ export default function CatalogCard({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-emerald-600/30 select-none pointer-events-none z-0">
           <Landmark className="w-14 h-14 mb-1 stroke-1" />
           {displayBank ? (
-            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-emerald-700/40" title={displayBank}>
+            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-emerald-700/40">
               {displayBank}
             </span>
           ) : null}
@@ -125,7 +125,7 @@ export default function CatalogCard({
               ) : (
                 <Landmark className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               )}
-              <span className="truncate max-w-[180px]">{displayBank}</span>
+              <span className="truncate max-w-[180px]" title={displayBank}>{displayBank}</span>
             </span>
           </div>
         ) : null}
