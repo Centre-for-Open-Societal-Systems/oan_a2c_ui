@@ -62,12 +62,12 @@ export function KycComplianceContent() {
   return (
     <div className="mx-auto w-full space-y-6">
       <div className="flex items-center justify-between gap-4 rounded-xl border border-[#F1F3F4] bg-white p-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
             <Landmark size={24} />
           </div>
-          <div>
-            <h2 className="text-[18px] font-bold text-gray-900 min-h-[1em]">{isSessionLoading ? '' : (resolvedBankName ?? 'Seller Portal')}</h2>
+          <div className="min-w-0">
+            <h2 className="text-[18px] font-bold text-gray-900 min-h-[1em] truncate" title={resolvedBankName ?? undefined}>{isSessionLoading ? '' : (resolvedBankName ?? 'Seller Portal')}</h2>
             <p className="text-[14px] text-gray-500">KYC & compliance settings for your bank tenant</p>
           </div>
         </div>

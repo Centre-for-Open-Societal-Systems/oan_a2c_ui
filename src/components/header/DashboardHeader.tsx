@@ -125,7 +125,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
           <h1 className="text-xl font-bold text-gray-900 tracking-tight hidden sm:block">{title}</h1>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <div className="relative">
             <button
               type="button"
@@ -177,9 +177,9 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   </span>
                 )}
               </div>
-              <div className="text-left hidden sm:block">
-                <p className="text-sm font-bold text-gray-900 leading-tight">{userName}</p>
-                <p className="text-xs font-medium text-gray-500 leading-tight mt-0.5">{institutionName}</p>
+              <div className="text-left hidden sm:block min-w-0 max-w-[14rem]">
+                <p className="text-sm font-bold text-gray-900 leading-tight truncate" title={userName}>{userName}</p>
+                <p className="text-xs font-medium text-gray-500 leading-tight mt-0.5 truncate" title={institutionName}>{institutionName}</p>
               </div>
               <ChevronDown className={`w-4 h-4 text-gray-700 shrink-0 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
             </button>
