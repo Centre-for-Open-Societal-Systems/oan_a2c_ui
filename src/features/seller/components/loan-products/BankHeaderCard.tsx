@@ -38,7 +38,7 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
           onClick={() => setIsModalOpen(true)}
           disabled={isAddDisabled}
           title={isAddDisabled ? 'Your bank is still under review. You can add loan products once it is approved.' : undefined}
-          className={`px-5 py-2.5 w-full sm:w-auto justify-center sm:justify-start rounded-lg font-bold text-[14px] transition-colors flex items-center space-x-2 whitespace-nowrap shadow-sm ${isAddDisabled
+          className={`px-5 py-2.5 w-full sm:w-auto justify-center sm:justify-start rounded-lg font-bold text-[14px] transition-colors flex items-center space-x-2 whitespace-nowrap shrink-0 shadow-sm ${isAddDisabled
             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
             : 'bg-[#16A34A] hover:bg-[#15803d] text-white'
             }`}
