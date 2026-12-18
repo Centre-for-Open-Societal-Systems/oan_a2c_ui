@@ -156,7 +156,7 @@ describe('AddLoanProductModal — mandatory fields (A2C-570)', () => {
     expect(screen.queryByText(REQUIRED_MESSAGES.tenure)).not.toBeInTheDocument();
   });
 
-  it('creates the product and assigns the chosen Loan Type once everything is filled', async () => {
+  it('creates the product with the chosen Loan Type in the payload once everything is filled', async () => {
     await openModal();
     await fillForm();
 
@@ -164,8 +164,14 @@ describe('AddLoanProductModal — mandatory fields (A2C-570)', () => {
 
     await waitFor(() => expect(createProduct).toHaveBeenCalledTimes(1));
     expect(createProduct).toHaveBeenCalledWith(
-      expect.objectContaining({ product_name: 'Test Loan', min_interest_rate: 5, max_amount: 50000, tenure_months: 12 }),
+      expect.objectContaining({
+        product_name: 'Test Loan',
+        min_interest_rate: 5,
+        max_amount: 50000,
+        tenure_months: 12,
+        categories: ['seed'],
+      }),
     );
-    await waitFor(() => expect(setProductCategories).toHaveBeenCalledWith('LP-0001', ['seed']));
+    expect(setProductCategories).not.toHaveBeenCalled();
   });
 });
