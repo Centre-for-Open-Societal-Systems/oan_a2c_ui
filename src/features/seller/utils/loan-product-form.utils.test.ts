@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   initialProductFormState,
   LOAN_TYPE_REQUIRED_MESSAGE,
+  optionalNumberText,
   validateProductForm,
   type ProductFormState,
 } from './loan-product-form.utils';
@@ -53,5 +54,22 @@ describe('validateProductForm', () => {
       max_interest_rate: 'Must be ≥ minimum interest rate.',
       min_amount: 'Must be ≤ maximum amount.',
     });
+  });
+});
+
+describe('optionalNumberText', () => {
+  it('shows an optional number that was set', () => {
+    expect(optionalNumberText(12.5)).toBe('12.5');
+  });
+
+  it('shows nothing for a field the API stores as 0 or null', () => {
+    expect(optionalNumberText(0)).toBe('');
+    expect(optionalNumberText(null)).toBe('');
+    expect(optionalNumberText(undefined)).toBe('');
+  });
+
+  it('lets a product saved without an optional max rate pass validation on edit', () => {
+    const form = { ...filled, minInterestRate: '9', maxInterestRate: optionalNumberText(0), minAmount: optionalNumberText(0) };
+    expect(validateProductForm(form, ['crop-loan'])).toEqual({});
   });
 });

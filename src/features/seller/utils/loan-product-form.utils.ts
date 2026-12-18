@@ -26,6 +26,16 @@ export const initialProductFormState: ProductFormState = {
 
 export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
 
+/**
+ * The form text for an optional number the API sends back. A field left empty when
+ * the product was created is stored as 0, so 0 means "not set": showing it would
+ * fill Max interest rate with 0, which fails the "at least the minimum rate" check
+ * and blocks saving a product that was never edited.
+ */
+export function optionalNumberText(value: number | null | undefined): string {
+  return value ? value.toString() : '';
+}
+
 export function toNumber(value: string): number | null {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
