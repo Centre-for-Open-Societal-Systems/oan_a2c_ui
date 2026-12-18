@@ -79,7 +79,7 @@ describe('loanProductsSlice — catalogVersion', () => {
 
     await (store.dispatch as AppDispatch)(
       createProductCompound({
-        payload: { product_name: 'Teff Input Loan', min_interest_rate: 9, max_amount: 50000, tenure_months: 12 },
+        payload: { product_name: 'Teff Input Loan', min_interest_rate: 9, max_amount: 50000, tenure_months: 12, categories: ['seed'] },
       })
     );
 
@@ -92,7 +92,7 @@ describe('loanProductsSlice — catalogVersion', () => {
 
     await (store.dispatch as AppDispatch)(
       createProductCompound({
-        payload: { product_name: 'Teff Input Loan', min_interest_rate: 9, max_amount: 50000, tenure_months: 12 },
+        payload: { product_name: 'Teff Input Loan', min_interest_rate: 9, max_amount: 50000, tenure_months: 12, categories: ['seed'] },
       })
     );
 
