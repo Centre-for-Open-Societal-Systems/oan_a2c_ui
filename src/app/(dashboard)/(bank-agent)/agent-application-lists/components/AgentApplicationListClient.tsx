@@ -3,7 +3,7 @@
 import { AccessDenied } from '@/components/AccessDenied';
 import { NotificationRecordTarget } from '@/components/header/NotificationRecordTarget';
 import { ConnectionError } from '@/components/ConnectionError';
-import { selectUserKind } from '@/features/auth/store/authSlice';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { loanService } from '@/features/loans/api/loan.service';
 import {
   BankApplicationRow,
@@ -54,8 +54,7 @@ function ApplicationList() {
   const error = useAppSelector(selectBankApplicationsError);
   const isLoading = useAppSelector(selectBankApplicationsLoading);
   const totalCount = useAppSelector(selectBankTotalCount);
-  const userKind = useAppSelector(selectUserKind);
-  const isBankUser = userKind === 'bank_admin' || userKind === 'bank_agent';
+  const isBankUser = useCan('A2C Participating Bank', 'read');
   const pipelineStages = useAppSelector(selectOrderedBankPipelineStages);
 
   const [selectedRow, setSelectedRow] = useState<BankApplicationRow | null>(null);

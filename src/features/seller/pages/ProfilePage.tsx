@@ -1,8 +1,6 @@
 'use client';
 
-// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectUserKind } from '@/features/auth/store/authSlice';
-import { useAppSelector } from '@/store/hooks';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { ArrowLeft, Building2, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -13,8 +11,7 @@ import TeamManagementTab from '../components/profile/TeamManagementTab';
 function ProfilePageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const userKind = useAppSelector(selectUserKind);
-  const canManageTeam = userKind === 'bank_admin';
+  const canManageTeam = useCan('A2C Participating Bank', 'write');
   const activeTab = canManageTeam && searchParams.get('tab') === 'team' ? 'team' : 'organization';
 
   const handleTabChange = (tab: 'organization' | 'team') => {
