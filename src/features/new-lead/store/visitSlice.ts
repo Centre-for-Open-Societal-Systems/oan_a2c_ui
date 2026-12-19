@@ -115,8 +115,8 @@ export function toDisplayTime(time?: string): string {
 
 export const scheduleVisitThunk = createAsyncThunk<{
   response: ScheduleVisitResponse;
-  payload: { leadId: string; date: string; time: string; location: string; agenda: string; region: string; zone: string; woreda: string; kebele: string; address?: string; };
-}, { leadId: string; date: string; time: string; location: string; agenda: string; region: string; zone: string; woreda: string; kebele: string; address?: string; }>(
+  payload: { leadId: string; date: string; time: string; location: string; agenda: string; region: string; zone: string; woreda: string; kebele: string; administrativeArea?: string; address?: string; };
+}, { leadId: string; date: string; time: string; location: string; agenda: string; region: string; zone: string; woreda: string; kebele: string; administrativeArea?: string; address?: string; }>(
   'visit/scheduleVisit',
   async (payload, { rejectWithValue }) => {
     try {
@@ -130,6 +130,7 @@ export const scheduleVisitThunk = createAsyncThunk<{
         zone: payload.zone,
         woreda: payload.woreda,
         kebele: payload.kebele,
+        administrative_area: payload.administrativeArea ?? payload.kebele,
         meeting_location: payload.location,
         notes: payload.agenda,
       };

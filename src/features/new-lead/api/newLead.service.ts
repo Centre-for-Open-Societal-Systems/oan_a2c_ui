@@ -407,6 +407,7 @@ export const newLeadService = {
     zone: string;
     woreda: string;
     kebele: string;
+    administrative_area?: string;
     meeting_location: string;
     notes: string;
   }): Promise<ScheduleVisitResponse> {
