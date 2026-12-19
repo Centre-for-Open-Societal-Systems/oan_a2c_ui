@@ -7,12 +7,21 @@
 // in a broken shell. A forged/unsigned token can bypass this, but every API call
 // it makes is still rejected by the backend.
 
-export type UserKind = 'bank_admin' | 'bank_agent' | 'dev_agent' | 'marketplace' | 'farmer';
+export type UserKind =
+  | 'bank_admin'
+  | 'bank_agent'
+  | 'bank_helpdesk'
+  | 'ati_helpdesk'
+  | 'dev_agent'
+  | 'marketplace'
+  | 'farmer';
 
 // Where each role goes after login / when bounced from a disallowed route.
 const HOME_ROUTE: Record<UserKind, string> = {
   bank_admin: '/dashboard',
   bank_agent: '/agent-dashboard',
+  bank_helpdesk: '/leads',
+  ati_helpdesk: '/leads',
   dev_agent: '/leads',
   marketplace: '/dashboard',
   farmer: '/farmer-dashboard',
@@ -66,8 +75,8 @@ const ROUTE_ACCESS: ReadonlyArray<readonly [string, ReadonlyArray<UserKind>]> = 
   ['/product-approvals', ['bank_admin', 'marketplace']],
   ['/kyc-compliance', ['bank_admin', 'marketplace']],
 
-  // --- Dev agent (field/back-office loan pipeline) ---
-  ['/leads', ['dev_agent']],
+  // --- Dev agent & Helpdesk (leads pipeline) ---
+  ['/leads', ['dev_agent', 'bank_helpdesk', 'ati_helpdesk', 'bank_agent']],
   ['/loan-application-dashboard', ['dev_agent']],
   ['/dev-application-lists', ['dev_agent']],
   ['/update-loan-application-status', ['dev_agent']],
@@ -138,6 +147,8 @@ export function toUserKind(userType: string | undefined): UserKind | null {
   if (
     userType === 'bank_admin' ||
     userType === 'bank_agent' ||
+    userType === 'bank_helpdesk' ||
+    userType === 'ati_helpdesk' ||
     userType === 'dev_agent' ||
     userType === 'marketplace' ||
     userType === 'farmer'
@@ -202,7 +213,13 @@ export function readRoutingSession(token: string | undefined): RoutingSession {
  * The kinds that may sign in through an IAM login option. Bank admins and bank
  * agents sign in with this app's own username and password only.
  */
-export const IAM_LOGIN_KINDS: ReadonlyArray<UserKind> = ['dev_agent', 'farmer'];
+export const IAM_LOGIN_KINDS: ReadonlyArray<UserKind> = [
+  'dev_agent',
+  'ati_helpdesk',
+  'bank_helpdesk',
+  'bank_agent',
+  'farmer',
+];
 
 /**
  * `readRoutingSession` for an SSO session: `kind` is what the landing route

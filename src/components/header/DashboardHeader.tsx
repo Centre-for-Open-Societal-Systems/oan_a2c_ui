@@ -30,6 +30,8 @@ interface RoleConfig {
 const ROLE_CONFIG: Record<UserKind, RoleConfig> = {
   bank_admin: { fallbackName: 'Bank Admin' },
   bank_agent: { fallbackName: 'Bank Agent' },
+  bank_helpdesk: { fallbackName: 'Bank Helpdesk' },
+  ati_helpdesk: { fallbackName: 'ATI Helpdesk' },
   dev_agent: { fallbackName: 'Development Agent' },
   marketplace: { fallbackName: 'Marketplace' },
   farmer: { fallbackName: 'Farmer' },

@@ -14,6 +14,8 @@ function throwContractViolation(detail: string): never {
 type UserBase =
   | { kind: 'bank_admin'; email: string; name: string; bankId: string | null; bankCode: string | null; bankName: string | null; bankStatus: 'In Review' | 'Active' | 'Suspended' | null; userImage?: string | null }
   | { kind: 'bank_agent'; email: string; name: string; bankId: string; bankCode: string; bankName: string; bankStatus: 'In Review' | 'Active' | 'Suspended'; userImage?: string | null }
+  | { kind: 'bank_helpdesk'; email: string; name: string; bankId: string; bankCode: string; bankName: string; bankStatus: 'In Review' | 'Active' | 'Suspended'; userImage?: string | null }
+  | { kind: 'ati_helpdesk'; email: string; name: string; userImage?: string | null }
   | { kind: 'dev_agent'; email: string; name: string; userImage?: string | null }
   | { kind: 'marketplace'; email: string; name: string; userImage?: string | null }
   | { kind: 'farmer'; email: string; name: string; faydaId?: string | null; userImage?: string | null };
@@ -64,7 +66,8 @@ function classifyKind(raw: RawUserResponse): UserBase {
   switch (user_type) {
     case 'bank_admin':
       return { kind: 'bank_admin', email, name, bankId: bankId ?? null, bankCode: bankCode ?? null, bankName: resolvedBankName ?? null, bankStatus: bankStatus ?? null };
-    case 'bank_agent': {
+    case 'bank_agent':
+    case 'bank_helpdesk': {
       const missing = [
         !bankId && 'bank_id',
         !bankCode && 'bank_code',
@@ -72,10 +75,13 @@ function classifyKind(raw: RawUserResponse): UserBase {
         !bankStatus && 'bank_status',
       ].filter(Boolean);
       if (missing.length > 0) {
-        throwContractViolation(`Bank Agent "${email}" is missing required field(s): ${missing.join(', ')}`);
+        const label = user_type === 'bank_helpdesk' ? 'Bank Helpdesk' : 'Bank Agent';
+        throwContractViolation(`${label} "${email}" is missing required field(s): ${missing.join(', ')}`);
       }
-      return { kind: 'bank_agent', email, name, bankId: bankId!, bankCode: bankCode!, bankName: resolvedBankName!, bankStatus: bankStatus! };
+      return { kind: user_type, email, name, bankId: bankId!, bankCode: bankCode!, bankName: resolvedBankName!, bankStatus: bankStatus! };
     }
+    case 'ati_helpdesk':
+      return { kind: 'ati_helpdesk', email, name };
     case 'dev_agent':
       return { kind: 'dev_agent', email, name };
     case 'marketplace':

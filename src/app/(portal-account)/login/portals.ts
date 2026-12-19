@@ -61,25 +61,27 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
 
   'bank-admin': {
     badge: 'Bank Portal',
-    roleTabs: true,
+    iamLogin: true,
+    iamKeys: ['partner'],
     form: {
       subtitle: 'Manage KYC verification, loan products & approve agent submissions',
-      allowedKinds: ['bank_admin', 'marketplace'],
+      allowedKinds: ['bank_admin', 'bank_agent', 'bank_helpdesk', 'marketplace'],
       // Not homeRouteFor: an admin whose bank has not been provisioned yet has
       // no dashboard to land on, and the onboarding gate would bounce them
       // straight back here.
-      redirectTo: (user) => (user.kind === 'bank_admin' && !user.bankId ? '/onboarding' : '/dashboard'),
+      redirectTo: (user) => (user.kind === 'bank_admin' && !user.bankId ? '/onboarding' : homeRouteFor(user.kind)),
       showRegisterLink: true,
     },
   },
 
   'bank-agent': {
     badge: 'Bank Portal',
-    roleTabs: true,
+    iamLogin: true,
+    iamKeys: ['partner'],
     form: {
       subtitle: 'Access your agent dashboard and manage loan submissions',
-      allowedKinds: ['bank_agent'],
-      redirectTo: () => '/agent-dashboard',
+      allowedKinds: ['bank_agent', 'bank_helpdesk', 'bank_admin'],
+      redirectTo: (user) => (user.kind === 'bank_admin' && !user.bankId ? '/onboarding' : homeRouteFor(user.kind)),
     },
   },
 
@@ -94,7 +96,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
     iamKeys: ['agent'],
     form: {
       subtitle: 'Coordinate field-level agricultural credit access across regions',
-      allowedKinds: ['dev_agent'],
+      allowedKinds: ['dev_agent', 'ati_helpdesk'],
       redirectTo: (user) => homeRouteFor(user.kind),
     },
   },

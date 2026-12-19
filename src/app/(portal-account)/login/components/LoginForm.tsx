@@ -52,6 +52,7 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     iconColor: 'text-blue-600',
     title: 'Bank',
     description: 'Manage system setting and user access',
+    iamKeys: PORTALS['bank-admin'].iamKeys,
   },
   {
     id: 'dev-agent',

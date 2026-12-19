@@ -2,7 +2,7 @@
 
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
 import { NavSection } from '@/components/Sidebar';
-import { FileText, LayoutDashboard, Package } from 'lucide-react';
+import { FileText, LayoutDashboard, Package, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 
@@ -27,6 +27,12 @@ const navigationSections: NavSection[] = [
         activePaths: ['/agent-application-lists'],
         label: 'Application List',
         icon: FileText,
+      },
+      {
+        path: '/leads',
+        activePaths: ['/leads'],
+        label: 'Leads',
+        icon: Users,
       },
       // No Discover Loans here. The catalog endpoints behind that page
       // (`list_catalog`, `get_catalog_facets`) are @require_role([FARMER_ROLE,

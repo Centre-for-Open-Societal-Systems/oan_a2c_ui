@@ -8,7 +8,12 @@ export function notificationRoute(item: NotificationItem, kind: UserKind | null)
 
   switch (item.document_type) {
     case 'A2C Lead':
-      return kind === 'dev_agent' ? `/leads/${encodeURIComponent(id)}` : null;
+      return kind === 'dev_agent' ||
+        kind === 'bank_helpdesk' ||
+        kind === 'ati_helpdesk' ||
+        kind === 'bank_agent'
+        ? `/leads/${encodeURIComponent(id)}`
+        : null;
     case 'A2C Loan Product': {
       const path = kind === 'bank_agent' ? '/agent-loan-products'
         : kind === 'bank_admin' || kind === 'marketplace' ? '/loan-products' : null;

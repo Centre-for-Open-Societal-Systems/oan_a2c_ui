@@ -53,8 +53,9 @@ export function LeadAssignmentCard() {
     setIsModalOpen(false);
   };
   const hasAssignment = !!assignment?.assigneeName;
-  const isPlatformAdmin = userKind === 'marketplace';
-  const canAssignOrReassign = canWrite && (!hasAssignment || isPlatformAdmin);
+  const canManageAllLeads =
+    userKind === 'marketplace' || userKind === 'bank_helpdesk' || userKind === 'ati_helpdesk';
+  const canAssignOrReassign = canWrite && (!hasAssignment || canManageAllLeads);
 
   return (
     <section className="flex flex-col items-start pb-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
