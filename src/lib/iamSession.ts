@@ -53,6 +53,10 @@ export interface LoginOption {
    * authorizes every API call.
    */
   kind?: UserKind;
+  /** Landing route derived from `DocPerm` at `/me`. */
+  home?: string;
+  /** Allowed route prefixes derived from `DocPerm` at `/me`. */
+  routes?: string[];
 }
 
 // `HttpOnly`, so only this server reads it. `Lax`, not `Strict`: the landing
@@ -69,19 +73,41 @@ export function readLoginOption(request: CookieReader): LoginOption | null {
   const raw = request.cookies.get(LOGIN_OPTION_COOKIE)?.value;
   if (!raw) return null;
   try {
-    const value = JSON.parse(raw) as { key?: unknown; cookie_prefix?: unknown; kind?: unknown };
+    const value = JSON.parse(raw) as {
+      key?: unknown;
+      cookie_prefix?: unknown;
+      kind?: unknown;
+      home?: unknown;
+      routes?: unknown;
+    };
     // The prefix becomes part of a cookie name, so only cookie-name characters.
     if (typeof value.key !== 'string' || !/^[a-z0-9-]+$/.test(value.key)) return null;
     if (typeof value.cookie_prefix !== 'string' || !/^[A-Za-z0-9_-]*$/.test(value.cookie_prefix)) return null;
     const kind = toUserKind(typeof value.kind === 'string' ? value.kind : undefined) ?? undefined;
-    return { key: value.key, cookiePrefix: value.cookie_prefix, ...(kind ? { kind } : {}) };
+    const home = typeof value.home === 'string' && value.home.startsWith('/') ? value.home : undefined;
+    const routes = Array.isArray(value.routes)
+      ? value.routes.filter((r): r is string => typeof r === 'string' && r.startsWith('/'))
+      : undefined;
+    return {
+      key: value.key,
+      cookiePrefix: value.cookie_prefix,
+      ...(kind ? { kind } : {}),
+      ...(home ? { home } : {}),
+      ...(routes ? { routes } : {}),
+    };
   } catch {
     return null;
   }
 }
 
 export function setLoginOptionCookie(response: NextResponse, option: LoginOption): void {
-  const value = JSON.stringify({ key: option.key, cookie_prefix: option.cookiePrefix, kind: option.kind });
+  const value = JSON.stringify({
+    key: option.key,
+    cookie_prefix: option.cookiePrefix,
+    kind: option.kind,
+    ...(option.home ? { home: option.home } : {}),
+    ...(option.routes ? { routes: option.routes } : {}),
+  });
   response.cookies.set(LOGIN_OPTION_COOKIE, value, {
     ...loginOptionCookieOptions,
     // Outlives any IAM session it can point at; the IAM cookies decide whether

@@ -1,15 +1,18 @@
 'use client';
 
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
-import { NavSection } from '@/components/Sidebar';
+import { NavItem, NavSection } from '@/components/Sidebar';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { FileText, LayoutDashboard, Package, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import React from 'react';
+import React, { useMemo } from 'react';
 
-const navigationSections: NavSection[] = [
-  {
-    title: 'DASHBOARDS',
-    items: [
+export default function BankAgentLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const canReadLeads = useCan('A2C Lead', 'read');
+
+  const navigationSections = useMemo<NavSection[]>(() => {
+    const items: NavItem[] = [
       {
         path: '/agent-dashboard',
         activePaths: ['/agent-dashboard'],
@@ -28,12 +31,6 @@ const navigationSections: NavSection[] = [
         label: 'Application List',
         icon: FileText,
       },
-      {
-        path: '/leads',
-        activePaths: ['/leads'],
-        label: 'Leads',
-        icon: Users,
-      },
       // No Discover Loans here. The catalog endpoints behind that page
       // (`list_catalog`, `get_catalog_facets`) are @require_role([FARMER_ROLE,
       // DEVELOPMENT_AGENT_ROLE]), so every request a bank agent made from it
@@ -41,12 +38,17 @@ const navigationSections: NavSection[] = [
       // route group, so clicking it swapped the whole shell to the dev-agent
       // portal. Bank agents browse their own bank's catalog at
       // /agent-loan-products.
-    ],
-  },
-];
-
-export default function BankAgentLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+    ];
+    if (canReadLeads) {
+      items.push({
+        path: '/leads',
+        activePaths: ['/leads'],
+        label: 'Leads',
+        icon: Users,
+      });
+    }
+    return [{ title: 'DASHBOARDS', items }];
+  }, [canReadLeads]);
 
   return (
     <DashboardShell

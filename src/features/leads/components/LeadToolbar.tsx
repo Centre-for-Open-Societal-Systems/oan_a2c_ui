@@ -35,7 +35,9 @@ function LeadToolbar({
   }, [search]);
   const tabs = [
     { key: 'all', label: 'All Leads', count: allLeadsCount },
-    { key: 'my', label: 'My Leads', count: myLeadsCount },
+    ...(myLeadsCount > 0 || activeTab === 'my'
+      ? [{ key: 'my', label: 'My Leads', count: myLeadsCount }]
+      : []),
     { key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount },
   ];
 

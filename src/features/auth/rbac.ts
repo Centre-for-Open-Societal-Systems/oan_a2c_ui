@@ -32,11 +32,35 @@ export function homeRouteFor(kind: UserKind): string {
 }
 
 /**
- * Derives the landing route from backend `DocPerm` grants (`"<DocType>:<action>"`),
- * so any role's home view follows what its permissions allow rather than role names.
+ * Derives the landing route from coarse realm (`loginKey`: `beneficiary` / `agent` / `partner`)
+ * plus fine-grained `DocPerm` grants (`"<DocType>:<action>"`) inside that realm.
  */
-export function homeRouteFromPermissions(permissions: ReadonlyArray<string>): string | null {
+export function homeRouteFromPermissions(
+  permissions: ReadonlyArray<string>,
+  loginKey?: string
+): string | null {
   const has = (grant: string) => permissions.includes(grant);
+
+  if (loginKey === 'beneficiary') {
+    return has('A2C Farmer Profile:read') ? '/farmer-dashboard' : null;
+  }
+
+  if (loginKey === 'agent') {
+    if (has('A2C Participating Bank:delete')) return '/dashboard';
+    if (has('A2C Lead:read')) return '/leads';
+    return null;
+  }
+
+  if (loginKey === 'partner') {
+    if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
+      return '/dashboard';
+    }
+    if (has('A2C Loan Application:read')) return '/agent-dashboard';
+    if (has('A2C Lead:read')) return '/leads';
+    return null;
+  }
+
+  // Fallback when loginKey is unknown (e.g. local password sessions).
   if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
     return '/dashboard';
   }
@@ -50,6 +74,83 @@ export function homeRouteFromPermissions(permissions: ReadonlyArray<string>): st
     return '/farmer-dashboard';
   }
   return null;
+}
+
+/**
+ * Derives allowed route prefixes from coarse realm (`loginKey`) + backend `DocPerm` grants.
+ */
+export function allowedRoutesFromPermissions(
+  permissions: ReadonlyArray<string>,
+  loginKey?: string
+): string[] {
+  const has = (grant: string) => permissions.includes(grant);
+  const routes: string[] = [];
+
+  if (loginKey === 'beneficiary') {
+    if (has('A2C Farmer Profile:read')) {
+      routes.push('/farmer-dashboard', '/discover-loans', '/my-applications');
+    }
+    return routes;
+  }
+
+  if (loginKey === 'agent') {
+    if (has('A2C Participating Bank:delete')) {
+      routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance', '/loan-products');
+    }
+    if (has('A2C Lead:read')) routes.push('/leads');
+    if (has('A2C Loan Product:read')) routes.push('/loan-discovery');
+    if (has('A2C Loan Application:read')) {
+      routes.push('/loan-application-dashboard', '/dev-application-lists', '/update-loan-application-status', '/loans');
+    }
+    return routes;
+  }
+
+  if (loginKey === 'partner') {
+    if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
+      routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance', '/loan-products');
+    } else if (has('A2C Loan Application:read')) {
+      routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists', '/loan-products');
+    }
+    if (has('A2C Lead:read')) routes.push('/leads');
+    return routes;
+  }
+
+  // Fallback when loginKey is unknown.
+  const canReadBank = has('A2C Participating Bank:read');
+  const isAdmin = has('A2C Participating Bank:write') || has('A2C Participating Bank:delete');
+  const canReadLeads = has('A2C Lead:read');
+  const canReadApps = has('A2C Loan Application:read');
+  const canReadProducts = has('A2C Loan Product:read');
+  const canReadFarmer = has('A2C Farmer Profile:read');
+
+  if (canReadApps && canReadBank && !isAdmin) {
+    routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists');
+  }
+  if (isAdmin) {
+    routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance');
+  }
+  if (canReadProducts && canReadBank) {
+    routes.push('/loan-products');
+  }
+  if (canReadLeads) {
+    routes.push('/leads');
+  }
+  if (canReadApps && canReadLeads && !canReadBank) {
+    routes.push('/loan-application-dashboard', '/dev-application-lists', '/update-loan-application-status', '/loans');
+  }
+  if (canReadProducts && canReadLeads && !canReadBank) {
+    routes.push('/loan-discovery');
+  }
+  if (canReadFarmer && !canReadLeads) {
+    routes.push('/farmer-dashboard', '/discover-loans', '/my-applications');
+  }
+  return routes;
+}
+
+export function canAccessFromRoutes(allowedPrefixes: ReadonlyArray<string>, pathname: string): boolean {
+  const match = ROUTE_ACCESS.find(([prefix]) => pathname.startsWith(prefix));
+  if (!match) return true;
+  return allowedPrefixes.includes(match[0]);
 }
 
 /**
@@ -108,7 +209,7 @@ const ROUTE_ACCESS: ReadonlyArray<readonly [string, ReadonlyArray<UserKind>]> = 
   // bank_agent used to be listed here and the agent nav linked to it, so the page
   // opened and then 403'd on every request. Farmers browse the same catalog at
   // /discover-loans; bank agents see their own bank's at /agent-loan-products.
-  ['/loan-discovery', ['dev_agent']],
+  ['/loan-discovery', ['dev_agent', 'ati_helpdesk']],
 
   // --- Farmer (marketplace applicant) ---
   ['/farmer-dashboard', ['farmer']],

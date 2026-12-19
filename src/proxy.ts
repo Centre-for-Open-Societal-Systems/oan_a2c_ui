@@ -1,4 +1,11 @@
-import { canAccess, homeRouteFor, isProtectedRoute, readIamRoutingSession, readRoutingSession } from '@/features/auth/rbac';
+import {
+  canAccess,
+  canAccessFromRoutes,
+  homeRouteFor,
+  isProtectedRoute,
+  readIamRoutingSession,
+  readRoutingSession,
+} from '@/features/auth/rbac';
 import { readAppIamSession } from '@/lib/activeSession';
 import { buildCsp } from '@/lib/csp';
 import { canRefreshIamSession } from '@/lib/iamSession';
@@ -96,16 +103,22 @@ export function proxy(request: NextRequest) {
   // 2. Role-based routing (routing/UX only — the backend authorizes every API
   //    call). Bounce role mismatches to where they belong.
   const kind = isAuthenticated ? session.kind : null;
+  const home = iam?.option.home ?? (kind ? homeRouteFor(kind) : '/login');
+  const canVisit = iam?.option.routes
+    ? canAccessFromRoutes(iam.option.routes, pathname)
+    : kind
+      ? canAccess(kind, pathname)
+      : true;
 
   // Prevent signed-in visitors from sitting on any login page — send them to the
   // home route for their actual role, not a hardcoded one.
   if ((pathname === '/login' || pathname.startsWith('/login/')) && kind) {
-    return withCsp(NextResponse.redirect(new URL(homeRouteFor(kind), request.url)));
+    return withCsp(NextResponse.redirect(new URL(home, request.url)));
   }
 
   // Block navigation to routes the role may not access.
-  if (kind && !canAccess(kind, pathname)) {
-    return withCsp(NextResponse.redirect(new URL(homeRouteFor(kind), request.url)));
+  if (kind && !canVisit) {
+    return withCsp(NextResponse.redirect(new URL(home, request.url)));
   }
 
   const response = withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
