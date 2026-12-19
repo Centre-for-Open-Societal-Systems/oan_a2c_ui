@@ -1,5 +1,5 @@
 import type { PortalLoginFormProps } from '@/features/auth/components/PortalLoginForm';
-import { homeRouteFor } from '@/features/auth/rbac';
+import { homeRouteFor, homeRouteFromPermissions } from '@/features/auth/rbac';
 
 /**
  * What distinguishes one sign-in portal from another.
@@ -51,7 +51,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
       allowedKinds: ['farmer'],
       // rbac's HOME_ROUTE is the single source of truth for where a role lands,
       // so no portal can drift from what the route guard considers home.
-      redirectTo: (user) => homeRouteFor(user.kind),
+      redirectTo: (user) => homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind),
       showRegisterLink: true,
       // Farmers self-register on their own form, not the bank-side seller
       // onboarding at /create-account.
@@ -69,7 +69,10 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
       // Not homeRouteFor: an admin whose bank has not been provisioned yet has
       // no dashboard to land on, and the onboarding gate would bounce them
       // straight back here.
-      redirectTo: (user) => (user.kind === 'bank_admin' && !user.bankId ? '/onboarding' : homeRouteFor(user.kind)),
+      redirectTo: (user) =>
+        user.kind === 'bank_admin' && !user.bankId
+          ? '/onboarding'
+          : (homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind)),
       showRegisterLink: true,
     },
   },
@@ -81,7 +84,10 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
     form: {
       subtitle: 'Access your agent dashboard and manage loan submissions',
       allowedKinds: ['bank_agent', 'bank_helpdesk', 'bank_admin'],
-      redirectTo: (user) => (user.kind === 'bank_admin' && !user.bankId ? '/onboarding' : homeRouteFor(user.kind)),
+      redirectTo: (user) =>
+        user.kind === 'bank_admin' && !user.bankId
+          ? '/onboarding'
+          : (homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind)),
     },
   },
 
@@ -97,7 +103,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
     form: {
       subtitle: 'Coordinate field-level agricultural credit access across regions',
       allowedKinds: ['dev_agent', 'ati_helpdesk'],
-      redirectTo: (user) => homeRouteFor(user.kind),
+      redirectTo: (user) => homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind),
     },
   },
 };

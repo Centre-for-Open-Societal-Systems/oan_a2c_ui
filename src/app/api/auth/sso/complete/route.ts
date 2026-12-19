@@ -1,4 +1,4 @@
-import { homeRouteFor, IAM_LOGIN_KINDS, toUserKind } from '@/features/auth/rbac';
+import { homeRouteFor, homeRouteFromPermissions, IAM_LOGIN_KINDS, toUserKind } from '@/features/auth/rbac';
 import { getClientIp } from '@/lib/clientIp';
 import { fetchIamUser, isAccessTokenDropped, readIamSession, setLoginOptionCookie } from '@/lib/iamSession';
 import { logger } from '@/lib/logger';
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   if (isAccessTokenDropped(session)) return backToSsoLogin('sso_token_too_large', from);
   if (!session.accessToken) return backToSsoLogin('sso_failed', from);
 
-  let user: { userType: string | undefined } | null;
+  let user: { userType: string | undefined; permissions: string[] } | null;
   try {
     user = await fetchIamUser(session.accessToken, getClientIp(request));
   } catch (error) {
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   const kind = user ? toUserKind(user.userType) : null;
   if (!kind || !IAM_LOGIN_KINDS.includes(kind)) return backToSsoLogin('sso_no_access', from);
 
-  const href = homeRouteFor(kind);
+  const href = (user?.permissions.length ? homeRouteFromPermissions(user.permissions) : null) ?? homeRouteFor(kind);
 
   const response = new NextResponse(
     `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${href}"><title>Signing in</title></head><body><a href="${href}">Continue</a></body></html>`,

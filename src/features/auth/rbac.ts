@@ -32,6 +32,27 @@ export function homeRouteFor(kind: UserKind): string {
 }
 
 /**
+ * Derives the landing route from backend `DocPerm` grants (`"<DocType>:<action>"`),
+ * so any role's home view follows what its permissions allow rather than role names.
+ */
+export function homeRouteFromPermissions(permissions: ReadonlyArray<string>): string | null {
+  const has = (grant: string) => permissions.includes(grant);
+  if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
+    return '/dashboard';
+  }
+  if (has('A2C Loan Application:read') && has('A2C Participating Bank:read')) {
+    return '/agent-dashboard';
+  }
+  if (has('A2C Lead:read')) {
+    return '/leads';
+  }
+  if (has('A2C Farmer Profile:read')) {
+    return '/farmer-dashboard';
+  }
+  return null;
+}
+
+/**
  * The one place a signed-out person lands, whatever role they held.
  *
  * There are per-role sign-in pages (`/login/farmer`, `/login/bank-admin`, …) and

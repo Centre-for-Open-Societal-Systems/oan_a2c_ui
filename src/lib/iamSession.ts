@@ -1,4 +1,4 @@
-import type { UserKind } from '@/features/auth/rbac';
+import { toUserKind, type UserKind } from '@/features/auth/rbac';
 import { env } from '@/lib/env';
 import { decodeTokenExp } from '@/lib/iamClaims';
 import { logger } from '@/lib/logger';
@@ -55,8 +55,6 @@ export interface LoginOption {
   kind?: UserKind;
 }
 
-const KINDS: ReadonlyArray<UserKind> = ['bank_admin', 'bank_agent', 'dev_agent', 'marketplace', 'farmer'];
-
 // `HttpOnly`, so only this server reads it. `Lax`, not `Strict`: the landing
 // route is reached at the end of a redirect chain that started at the identity
 // provider, and a browser withholds `Strict` cookies on every hop of it.
@@ -75,7 +73,7 @@ export function readLoginOption(request: CookieReader): LoginOption | null {
     // The prefix becomes part of a cookie name, so only cookie-name characters.
     if (typeof value.key !== 'string' || !/^[a-z0-9-]+$/.test(value.key)) return null;
     if (typeof value.cookie_prefix !== 'string' || !/^[A-Za-z0-9_-]*$/.test(value.cookie_prefix)) return null;
-    const kind = KINDS.find((k) => k === value.kind);
+    const kind = toUserKind(typeof value.kind === 'string' ? value.kind : undefined) ?? undefined;
     return { key: value.key, cookiePrefix: value.cookie_prefix, ...(kind ? { kind } : {}) };
   } catch {
     return null;
@@ -357,18 +355,30 @@ function isAllowedRedirect(value: string): boolean {
  * creates the user on a first login, and returns their roles in this app.
  * Null on 401; throws when the backend could not answer.
  */
-export async function fetchIamUser(accessToken: string, clientIp: string): Promise<{ userType: string | undefined } | null> {
+export async function fetchIamUser(
+  accessToken: string,
+  clientIp: string
+): Promise<{ userType: string | undefined; permissions: string[] } | null> {
   const response = await callAuth(
     '/me',
     { method: 'GET', headers: { Authorization: `Bearer ${accessToken}` } },
     clientIp
   );
   if (response.status === 401 || response.status === 403) return null;
-  const body = (await response.json().catch(() => null)) as { data?: { profiles?: { a2c?: { user_type?: unknown } } } } | null;
+  const body = (await response.json().catch(() => null)) as {
+    data?: { profiles?: { a2c?: { user_type?: unknown; permissions?: unknown } } };
+  } | null;
   if (!response.ok) throw new Error(`/v1/auth/me answered ${response.status}`);
   // The backend classifies the user from what its roles grant; the UI holds no role names.
-  const userType = body?.data?.profiles?.a2c?.user_type;
-  return { userType: typeof userType === 'string' ? userType : undefined };
+  const a2c = body?.data?.profiles?.a2c;
+  const userType = a2c?.user_type;
+  const permissions = Array.isArray(a2c?.permissions)
+    ? a2c.permissions.filter((p): p is string => typeof p === 'string')
+    : [];
+  return {
+    userType: typeof userType === 'string' ? userType : undefined,
+    permissions,
+  };
 }
 
 export type IamRefreshResult =
