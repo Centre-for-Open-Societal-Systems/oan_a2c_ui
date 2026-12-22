@@ -122,6 +122,11 @@ export const scheduleVisitThunk = createAsyncThunk<{
     try {
       const formattedTime = formatTimeString(payload.time);
 
+      const administrativeAreaId = payload.administrativeArea?.trim() || '';
+      if (!administrativeAreaId) {
+        return rejectWithValue('Administrative area is required.');
+      }
+
       const apiPayload = {
         lead_id: normalizeLeadId(payload.leadId),
         visit_date: payload.date,
@@ -130,7 +135,7 @@ export const scheduleVisitThunk = createAsyncThunk<{
         zone: payload.zone,
         woreda: payload.woreda,
         kebele: payload.kebele,
-        administrative_area: payload.administrativeArea ?? payload.kebele,
+        administrative_area: administrativeAreaId,
         meeting_location: payload.location,
         notes: payload.agenda,
       };

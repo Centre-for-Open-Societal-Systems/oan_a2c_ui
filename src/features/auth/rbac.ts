@@ -31,6 +31,14 @@ export function homeRouteFor(kind: UserKind): string {
   return HOME_ROUTE[kind];
 }
 
+function isBankAdminPermissions(permissions: ReadonlyArray<string>): boolean {
+  return (
+    permissions.includes('A2C Participating Bank:write') ||
+    permissions.includes('A2C Participating Bank:create') ||
+    permissions.includes('A2C Participating Bank:delete')
+  );
+}
+
 /**
  * Derives the landing route from coarse realm (`loginKey`: `beneficiary` / `agent` / `partner`)
  * plus fine-grained `DocPerm` grants (`"<DocType>:<action>"`) inside that realm.
@@ -40,6 +48,7 @@ export function homeRouteFromPermissions(
   loginKey?: string
 ): string | null {
   const has = (grant: string) => permissions.includes(grant);
+  const isBankAdmin = isBankAdminPermissions(permissions);
 
   if (loginKey === 'beneficiary') {
     return has('A2C Farmer Profile:read') ? '/farmer-dashboard' : null;
@@ -52,27 +61,19 @@ export function homeRouteFromPermissions(
   }
 
   if (loginKey === 'partner') {
-    if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
-      return '/dashboard';
-    }
+    if (isBankAdmin) return '/dashboard';
     if (has('A2C Loan Application:read')) return '/agent-dashboard';
     if (has('A2C Lead:read')) return '/leads';
     return null;
   }
 
   // Fallback when loginKey is unknown (e.g. local password sessions).
-  if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
-    return '/dashboard';
-  }
+  if (isBankAdmin) return '/dashboard';
   if (has('A2C Loan Application:read') && has('A2C Participating Bank:read')) {
     return '/agent-dashboard';
   }
-  if (has('A2C Lead:read')) {
-    return '/leads';
-  }
-  if (has('A2C Farmer Profile:read')) {
-    return '/farmer-dashboard';
-  }
+  if (has('A2C Lead:read')) return '/leads';
+  if (has('A2C Farmer Profile:read')) return '/farmer-dashboard';
   return null;
 }
 
@@ -84,6 +85,7 @@ export function allowedRoutesFromPermissions(
   loginKey?: string
 ): string[] {
   const has = (grant: string) => permissions.includes(grant);
+  const isBankAdmin = isBankAdminPermissions(permissions);
   const routes: string[] = [];
 
   if (loginKey === 'beneficiary') {
@@ -106,7 +108,7 @@ export function allowedRoutesFromPermissions(
   }
 
   if (loginKey === 'partner') {
-    if (has('A2C Participating Bank:write') || has('A2C Participating Bank:create')) {
+    if (isBankAdmin) {
       routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance', '/loan-products');
     } else if (has('A2C Loan Application:read')) {
       routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists', '/loan-products');
@@ -117,16 +119,15 @@ export function allowedRoutesFromPermissions(
 
   // Fallback when loginKey is unknown.
   const canReadBank = has('A2C Participating Bank:read');
-  const isAdmin = has('A2C Participating Bank:write') || has('A2C Participating Bank:delete');
   const canReadLeads = has('A2C Lead:read');
   const canReadApps = has('A2C Loan Application:read');
   const canReadProducts = has('A2C Loan Product:read');
   const canReadFarmer = has('A2C Farmer Profile:read');
 
-  if (canReadApps && canReadBank && !isAdmin) {
+  if (canReadApps && canReadBank && !isBankAdmin) {
     routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists');
   }
-  if (isAdmin) {
+  if (isBankAdmin) {
     routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance');
   }
   if (canReadProducts && canReadBank) {
