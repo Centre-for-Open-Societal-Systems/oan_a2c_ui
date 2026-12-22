@@ -53,7 +53,13 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
   // A locked field looks locked the way this modal already locks one -- the
   // Account Information fields below have always rendered like this.
-  const lockedFieldClass = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600';
+  const lockedFieldBaseClass = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600';
+  const lockedFieldClass = `${lockedFieldBaseClass} truncate`;
+  // A long value (an org name, a full name) wraps instead of hiding behind an
+  // ellipsis — the avatar subtitle just above already shows the same
+  // organization name in full this way, so the field below it should match
+  // rather than clip what the subtitle already proves fits on the screen.
+  const lockedWrapFieldClass = `${lockedFieldBaseClass} break-words whitespace-normal`;
 
   /** A stored value, or an honest admission that there isn't one. */
   const displayValue = (value: string) => value || 'Not provided';
@@ -171,8 +177,15 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-8 p-6 pt-6">
-                  {/* Avatar Column */}
-                  <div className="flex flex-col items-center justify-center min-w-[200px]">
+                  {/* Avatar Column. A fixed width (not just a min-width) plus
+                      shrink-0 keeps this column from ballooning to fit an
+                      unbroken run of text below (an org name with no spaces,
+                      e.g. test data) -- that used to inflate this column's
+                      intrinsic width and squeeze the form column beside it
+                      down to almost nothing. 200px (not a spacing-scale
+                      token) matches the 96px avatar circle's own padding
+                      and the subtitle's wrap width below it. */}
+                  <div className="flex flex-col items-center justify-center w-full md:w-[200px] md:shrink-0">
                     {profile?.personal_information.user_image ? (
                       <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-sm">
                         <Image
@@ -188,8 +201,8 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         {initials}
                       </div>
                     )}
-                    <h4 className="mt-4 font-bold text-gray-900 text-center">{officerName}</h4>
-                    <p className="text-xs text-gray-500 mt-1 text-center">
+                    <h4 className="mt-4 font-bold text-gray-900 text-center break-words max-w-full">{officerName}</h4>
+                    <p className="text-xs text-gray-500 mt-1 text-center break-words max-w-full">
                       {profile?.account_information.user_role || role} &middot; {organization}
                     </p>
                   </div>
@@ -198,18 +211,24 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                       greyed-out dropdown still reads as a control that is temporarily
                       unavailable, and an unset one would show "Select Gender" - a prompt
                       to fill in a form that is not being offered. */}
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <label htmlFor="profile-full-name" className="block text-sm font-medium text-gray-900 mb-1.5">
+                  <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    <div className="min-w-0">
+                      {/* htmlFor only associates a label with a labellable element
+                          (input, textarea, select, ...) -- a read-only div needs
+                          aria-labelledby instead, which Testing Library's
+                          getByLabelText and screen readers both honor. No
+                          role="textbox": that role implies an editable,
+                          focusable widget, which this non-interactive div
+                          (no tabIndex) is not -- it's just labelled text. */}
+                      <label id="profile-full-name-label" className="block text-sm font-medium text-gray-900 mb-1.5">
                         Full Name
                       </label>
-                      <input
-                        id="profile-full-name"
-                        type="text"
-                        value={displayValue(formData.full_name)}
-                        disabled
-                        className={lockedFieldClass}
-                      />
+                      <div
+                        aria-labelledby="profile-full-name-label"
+                        className={lockedWrapFieldClass}
+                      >
+                        {displayValue(formData.full_name)}
+                      </div>
                     </div>
                     {!isBankAdmin && (
                       <div>
@@ -269,44 +288,38 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
               <section className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
                 <h3 className="text-lg font-bold text-gray-800 mb-6">Account Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-1.5">User Role</label>
-                    <input
-                      type="text"
-                      value={profile?.account_information.user_role || role}
-                      disabled
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
-                    />
+                  <div className="min-w-0">
+                    <label id="profile-user-role-label" className="block text-sm font-medium text-gray-900 mb-1.5">User Role</label>
+                    {/* A wrapping div, not a truncated input with a title tooltip:
+                        a title is only reachable by hovering with a mouse, so a
+                        keyboard or touch user could never see a clipped value. */}
+                    <div aria-labelledby="profile-user-role-label" className={lockedWrapFieldClass}>
+                      {profile?.account_information.user_role || role}
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-1.5">Organization</label>
-                    <input
-                      type="text"
-                      value={profile?.account_information.organization || organization}
-                      disabled
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
-                    />
+                  <div className="min-w-0">
+                    <label id="profile-organization-label" className="block text-sm font-medium text-gray-900 mb-1.5">Organization</label>
+                    <div
+                      aria-labelledby="profile-organization-label"
+                      className={lockedWrapFieldClass}
+                    >
+                      {profile?.account_information.organization || organization}
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="profile-email" className="block text-sm font-medium text-gray-900 mb-1.5">Email ID</label>
+                  <div className="min-w-0">
+                    <label id="profile-email-label" className="block text-sm font-medium text-gray-900 mb-1.5">Email ID</label>
                     {/* The address the account was registered with; an account that signed
-                        up with a phone number only has none. */}
-                    <input
-                      id="profile-email"
-                      type="text"
-                      value={profile?.personal_information.email_address || '—'}
-                      disabled
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
-                    />
+                        up with a phone number only has none. Wraps rather than
+                        truncates+titles for the same reason as User Role above. */}
+                    <div aria-labelledby="profile-email-label" className={lockedWrapFieldClass}>
+                      {profile?.personal_information.email_address || '—'}
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-1.5">Member Since</label>
-                    <input
-                      type="text"
-                      value={profile?.account_information.member_since || 'N/A'}
-                      disabled
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600"
-                    />
+                  <div className="min-w-0">
+                    <label id="profile-member-since-label" className="block text-sm font-medium text-gray-900 mb-1.5">Member Since</label>
+                    <div aria-labelledby="profile-member-since-label" className={lockedWrapFieldClass}>
+                      {profile?.account_information.member_since || 'N/A'}
+                    </div>
                   </div>
                 </div>
               </section>
