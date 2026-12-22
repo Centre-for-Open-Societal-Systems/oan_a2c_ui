@@ -34,7 +34,8 @@ export function LeadAssignmentCard() {
       assigneeName: user.name,
       assigneeId: user.id,
       email: user.email,
-      region: user.region
+      region: user.region,
+      agentKind: user.kind
     }));
     if (assignLeadThunk.rejected.match(result)) {
       setIsModalOpen(false);
@@ -114,6 +115,7 @@ export function LeadAssignmentCard() {
         <AssignOwnerModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
+          leadId={params?.id as string}
           currentOwnerName={assignment?.assigneeName || ''}
           onAssign={handleAssign}
         />
