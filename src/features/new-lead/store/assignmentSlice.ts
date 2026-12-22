@@ -1,6 +1,6 @@
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { AssignableUserAPI, AssignLeadResponse, newLeadService } from '../api/newLead.service';
+import { AgentSource, AssignableUserAPI, AssignLeadResponse, newLeadService } from '../api/newLead.service';
 import { clearForm, initializeLead } from './actions';
 
 interface Assignment {
@@ -31,7 +31,7 @@ export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], st
 
 export const assignLeadThunk = createAsyncThunk<
   AssignLeadResponse,
-  { leadId: string; assigneeName: string; assigneeId?: string; gender?: string; region?: string; date?: string; email?: string }
+  { leadId: string; assigneeName: string; assigneeId?: string; gender?: string; region?: string; date?: string; email?: string; agentKind?: AgentSource }
 >(
   'assignment/assignLead',
   async (payload, { rejectWithValue }) => {
@@ -55,6 +55,8 @@ const assignmentSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(assignLeadThunk.fulfilled, (state, action) => {
+        // Held for an agent who has not signed in yet: nothing is assigned, so nothing shows.
+        if (action.payload.response.pending) return;
         const p = action.payload.payload;
         state.assignment = {
           agentId: p.assigneeId || '',

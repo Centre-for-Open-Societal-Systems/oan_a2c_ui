@@ -15,7 +15,7 @@ function loginOption(value: object): string {
   return encodeURIComponent(JSON.stringify(value));
 }
 
-const AGENT = loginOption({ key: 'agent', cookie_prefix: 'agent-', kind: 'dev_agent' });
+const AGENT = loginOption({ key: 'agent', cookie_prefix: 'agent-', home: '/leads', routes: ['/leads'] });
 
 function cookieHeader(cookies: Record<string, string>) {
   return Object.entries(cookies)

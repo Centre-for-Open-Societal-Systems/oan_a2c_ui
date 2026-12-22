@@ -46,7 +46,15 @@ function showList(kind: 'bank_admin' | 'bank_agent' | 'dev_agent') {
   const store = configureStore({
     reducer: { auth: authReducer, bankApplications: bankApplicationsReducer, loanDashboard: loanDashboardReducer },
   });
-  store.dispatch({ type: getMeThunk.fulfilled.type, payload: { kind, email: 'user@bank.test', name: 'User' } });
+  store.dispatch({
+    type: getMeThunk.fulfilled.type,
+    payload: {
+      kind,
+      email: 'user@bank.test',
+      name: 'User',
+      permissions: kind === 'dev_agent' ? [] : ['A2C Participating Bank:read'],
+    },
+  });
   return render(
     <Provider store={store}>
       <AgentApplicationListClient />

@@ -1,6 +1,6 @@
 import { DateRangeFilter } from '@/components/ui/DateRangeFilter';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectLeadSourcesOptions } from '@/features/new-lead/store/newLeadSlice';
+import { selectLeadSourcesOptions, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectCategories } from '@/features/seller/store/loanProductsSlice';
 import { ALL_AMOUNTS_INDEX, LOAN_AMOUNT_RANGES, loanAmountRange, loanAmountRangeIndex } from '@/lib/loanAmountRanges';
@@ -30,7 +30,15 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
   const dispatch = useAppDispatch();
   const activeFilters = useAppSelector(selectAdvFilters);
   const leadSourcesOptions = useAppSelector(selectLeadSourcesOptions);
+  const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const loanTypesOptions = useAppSelector(selectCategories).map((c) => c.term_name);
+  const statusOptions = useMemo(
+    () =>
+      leadStatusesOptions.length > 0
+        ? leadStatusesOptions
+        : KPI_CARDS_LAYOUT.filter((item) => item.id !== 'total').map((item) => item.label),
+    [leadStatusesOptions]
+  );
 
   const [selStatuses, setSelStatuses] = useState<string[]>(() =>
     activeFilters.statuses.map(s => {
@@ -146,22 +154,20 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
           <section>
             <p className="mb-3 text-base font-semibold text-text-primary">Status</p>
             <div className="grid grid-cols-2 gap-2">
-              {KPI_CARDS_LAYOUT.filter(item => item.id !== 'total').map(item => {
-                const s = item.id;
-                const label = item.label;
+              {statusOptions.map(label => {
                 const sel = selStatuses.includes(label);
                 const dot = STATUS_STYLE_MAP[label]?.dotClass ?? 'bg-slate-400';
                 return (
                   <div
-                    key={s}
+                    key={label}
                     role="button"
                     tabIndex={0}
                     aria-pressed={sel}
-                    onClick={() => toggleStatus(s)}
+                    onClick={() => toggleStatus(label)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        toggleStatus(s);
+                        toggleStatus(label);
                       }
                     }}
                     className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2 ${sel ? 'border-[#16A34A] bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'

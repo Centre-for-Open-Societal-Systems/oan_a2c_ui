@@ -76,10 +76,24 @@ export interface AssignableUserAPI {
   region: string;
 }
 
+export type AgentSource = 'da' | 'bank_agent';
+
+export interface AssignableAgentAPI extends AssignableUserAPI {
+  kind: AgentSource;
+}
+
+export interface AssignableAgents {
+  agents: AssignableAgentAPI[];
+  sources: AgentSource[];
+  source: AgentSource;
+}
+
 export interface AssignLeadBackendData {
   lead_id: string;
-  assigned_to: string;
-  assigned_date: string;
+  assigned_to: string | null;
+  assigned_date?: string;
+  // The agent has not signed in to A2C yet; the lead becomes theirs at their first sign-in.
+  pending?: boolean;
 }
 
 export interface AssignLeadResponse {
@@ -123,9 +137,25 @@ export interface TimelineItemAPI {
   owner: string | null;
 }
 
+export interface LoanApplicationAuditEventAPI {
+  name: string;
+  loan_application: string;
+  bank?: string | null;
+  bank_code?: string | null;
+  bank_name?: string | null;
+  application_status?: string | null;
+  status_label?: string | null;
+  event_type: string;
+  event_title: string;
+  event_description?: string | null;
+  creation: string;
+  owner?: string | null;
+}
+
 export interface GetActivitiesResponse {
   lead_id: string;
   timeline: TimelineItemAPI[];
+  loan_application_audit?: LoanApplicationAuditEventAPI[];
 }
 
 export interface AddActivityNoteResponse {
@@ -407,6 +437,7 @@ export const newLeadService = {
     zone: string;
     woreda: string;
     kebele: string;
+    administrative_area?: string;
     meeting_location: string;
     notes: string;
   }): Promise<ScheduleVisitResponse> {
@@ -439,13 +470,27 @@ export const newLeadService = {
     return response.data || [];
   },
 
+  // Registry agents a lead can go to: DA registry agents, plus a bank's own agents for a bank login
+  async getAssignableAgents(leadId: string, source: AgentSource | undefined, searchQuery: string): Promise<AssignableAgents> {
+    const params = new URLSearchParams({ lead_id: cleanId(leadId), search_query: searchQuery });
+    if (source) params.set('source', source);
+    const response = await fetchApi(`v1/leads/assignable-agents?${params.toString()}`) as ApiResponse<AssignableAgentAPI[]>;
+    const meta = (response.meta ?? {}) as { sources?: AgentSource[]; source?: AgentSource };
+    return {
+      agents: response.data || [],
+      sources: meta.sources ?? ['da'],
+      source: meta.source ?? 'da',
+    };
+  },
+
   // Hit the actual assign_lead API endpoint
-  async assignLead(data: { leadId: string; assigneeName: string; assigneeId?: string; email?: string; region?: string }): Promise<AssignLeadResponse> {
+  async assignLead(data: { leadId: string; assigneeName: string; assigneeId?: string; email?: string; region?: string; agentKind?: AgentSource }): Promise<AssignLeadResponse> {
     const cleanLeadId = cleanId(data.leadId);
     const response = await fetchApi(`v1/leads/${cleanLeadId}/assignment`, {
       method: 'PATCH',
       body: JSON.stringify({
-        assigned_to: data.email || data.assigneeId
+        assigned_to: data.email || data.assigneeId,
+        ...(data.agentKind ? { agent_kind: data.agentKind, agent_id: data.assigneeId } : {}),
       })
     }) as ApiResponse<AssignLeadBackendData>;
     return {

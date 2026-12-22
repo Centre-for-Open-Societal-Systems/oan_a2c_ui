@@ -29,15 +29,20 @@ import {
     selectSearch, selectTotalCount, setActiveTab, setColCallTimeFilter, setColStatusFilter, setSearch, setSort
 } from '@/features/leads/store/leadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { fetchLeadMetadataThunk } from '@/features/new-lead/store/newLeadSlice';
+import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 export function LeadsDashboardClient() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const canReadProducts = useCan('A2C Loan Product', 'read');
+  const canReadBank = useCan('A2C Participating Bank', 'read');
+  const canDiscoverLoans = canReadProducts && !canReadBank;
+  const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
   const allLeads = useAppSelector(selectLeads) || [];
   const isLoading = useAppSelector(selectIsLeadsLoading);
@@ -150,10 +155,27 @@ export function LeadsDashboardClient() {
     const byStatus = leadSummary?.by_status || {};
     const totalCount = leadSummary?.total ?? 0;
 
-    return KPI_CARDS_LAYOUT.map((card) => {
-      const count = card.id === 'total'
-        ? totalCount
-        : (LEAD_STATUS_MAP[card.id] || []).reduce((sum, status) => sum + (byStatus[status] || 0), 0);
+    const cards =
+      leadStatusesOptions.length > 0
+        ? [
+            { id: 'total', label: 'Overall Leads', statuses: [] as string[] },
+            ...leadStatusesOptions.map((status) => ({
+              id: status.toLowerCase(),
+              label: status,
+              statuses: [status],
+            })),
+          ]
+        : KPI_CARDS_LAYOUT.map((card) => ({
+            id: card.id,
+            label: card.label,
+            statuses: LEAD_STATUS_MAP[card.id] || [],
+          }));
+
+    return cards.map((card) => {
+      const count =
+        card.id === 'total'
+          ? totalCount
+          : card.statuses.reduce((sum, status) => sum + (byStatus[status] || 0), 0);
 
       return {
         id: card.id,
@@ -161,7 +183,7 @@ export function LeadsDashboardClient() {
         display: leadSummary ? count.toLocaleString() : '—',
       };
     });
-  }, [leadSummary]);
+  }, [leadSummary, leadStatusesOptions]);
 
   // `totalCount` reflects the active tab now that filtering is server-side.
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -306,11 +328,13 @@ export function LeadsDashboardClient() {
           way in belongs on the screen where they work leads. `/loan-discovery`,
           not `/discover-loans`: the dev-agent portal mounts the same catalogue
           under its own route. */}
-      <DiscoverLoansCta
-        href="/loan-discovery"
-        title="Browse loans for a farmer"
-        description="Compare products from every participating bank before starting an application on a lead's behalf."
-      />
+      {canDiscoverLoans && (
+        <DiscoverLoansCta
+          href="/loan-discovery"
+          title="Browse loans for a farmer"
+          description="Compare products from every participating bank before starting an application on a lead's behalf."
+        />
+      )}
 
       <div className="overflow-hidden rounded-2xl border border-[#e9e9e9] bg-white shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
         <LeadToolbar

@@ -30,7 +30,12 @@ export default function BankAdminLayout({ children }: { children: React.ReactNod
   // A bank_admin whose bank isn't set up yet comes back with all bank fields
   // null. The dashboard needs a provisioned bank (its stats fetch 404s
   // otherwise), so gate these users to onboarding.
-  const needsOnboarding = user?.kind === 'bank_admin' && !user.bankId;
+  const needsOnboarding =
+    Boolean(
+      user?.permissions.some(
+        (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
+      ) && !user?.permissions.includes('A2C Participating Bank:delete')
+    ) && !user?.bankId;
 
   useEffect(() => {
     if (authResolved && needsOnboarding) {

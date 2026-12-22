@@ -22,7 +22,7 @@ import { useEffect } from 'react';
 export default function ConsentManagement() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectUser);
-  const ownFaydaId = user?.kind === 'farmer' ? user.faydaId?.trim() || null : null;
+  const ownFaydaId = user?.faydaId?.trim() || null;
 
   useEffect(() => {
     // Consent state is global (one `consent` slice shared with the agent flow), so

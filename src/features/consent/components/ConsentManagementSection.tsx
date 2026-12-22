@@ -45,7 +45,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // ID it is pre-filled and cannot be changed. Before their first lookup there is
   // none, so the field stays editable and the backend records the one it finds.
   const user = useAppSelector(selectUser);
-  const ownFaydaId = isFarmer && user?.kind === 'farmer' ? user.faydaId?.trim() || null : null;
+  const ownFaydaId = isFarmer ? user?.faydaId?.trim() || null : null;
   // The apply page clears the farmer slice in an effect that runs after this one,
   // which blanked the stored ID and hid the OTP request. Read the farmer's own ID
   // straight from their account, never only from the slice.

@@ -18,6 +18,14 @@ export const STATUS_STYLE_MAP: Record<string, StatusStyle> = {
     badgeClass: "bg-teal-50 text-teal-600 border border-teal-200",
     dotClass: "bg-teal-500"
   },
+  "Assigned - to Bank Agent": {
+    badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    dotClass: "bg-indigo-600"
+  },
+  "Assigned - to Development Agent": {
+    badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    dotClass: "bg-indigo-600"
+  },
   Processed: {
     badgeClass: "bg-cyan-50 text-cyan-600 border border-cyan-200",
     dotClass: "bg-cyan-500"

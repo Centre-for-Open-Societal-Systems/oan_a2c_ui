@@ -6,6 +6,8 @@ import { GET } from './route';
 const TOKEN = 'header.payload.sig';
 const AGENT = encodeURIComponent(JSON.stringify({ key: 'agent', cookie_prefix: 'agent-' }));
 
+const BENEFICIARY = encodeURIComponent(JSON.stringify({ key: 'beneficiary', cookie_prefix: 'bene-' }));
+
 function complete(cookies: Record<string, string>, from = '/login/development-agent') {
   const cookie = Object.entries(cookies)
     .map(([k, v]) => `${k}=${v}`)
@@ -15,10 +17,10 @@ function complete(cookies: Record<string, string>, from = '/login/development-ag
   );
 }
 
-const me = (status: number, userType?: string) =>
+const me = (status: number, permissions?: string[]) =>
   new Response(
     JSON.stringify({
-      data: { user: 'u1', ...(userType ? { profiles: { a2c: { user_type: userType } } } : {}) },
+      data: { user: 'u1', ...(permissions ? { profiles: { a2c: { permissions } } } : {}) },
     }),
     {
       status,
@@ -41,7 +43,7 @@ describe('/api/auth/sso/complete', () => {
   });
 
   it('decides access with /me, drops any local session, and answers a meta refresh', async () => {
-    fetchMock.mockResolvedValue(me(200, 'dev_agent'));
+    fetchMock.mockResolvedValue(me(200, ['A2C Lead:read']));
 
     const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN, auth_token: 'old' });
 
@@ -51,19 +53,19 @@ describe('/api/auth/sso/complete', () => {
     expect(await res.text()).toContain('url=/leads');
     const cookies = res.headers.getSetCookie().join('\n');
     expect(cookies).toMatch(/auth_token=;.*Max-Age=0/);
-    expect(decodeURIComponent(cookies)).toContain('"kind":"dev_agent"');
+    expect(decodeURIComponent(cookies)).toContain('"home":"/leads"');
   });
 
   it('sends a farmer to the farmer dashboard', async () => {
-    fetchMock.mockResolvedValue(me(200, 'farmer'));
+    fetchMock.mockResolvedValue(me(200, ['A2C Farmer Profile:read']));
 
-    const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN }, '/login/farmer');
+    const res = await complete({ login_option: BENEFICIARY, 'bene-X-Access-Token': TOKEN }, '/login/farmer');
 
     expect(await res.text()).toContain('url=/farmer-dashboard');
   });
 
   it('refuses a user with no role served through IAM, without logging them out of IAM', async () => {
-    fetchMock.mockResolvedValue(me(200, 'bank_admin'));
+    fetchMock.mockResolvedValue(me(200, []));
 
     const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN }, '/login/farmer');
 

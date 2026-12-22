@@ -41,7 +41,11 @@ export default function RegisterPage() {
   // already provisioned (bankId set) has no reason to be here, so bounce them
   // to the dashboard once auth has resolved.
   const authResolved = authStatus === 'succeeded' || authStatus === 'failed';
-  const alreadyProvisioned = user?.kind === 'bank_admin' && !!user.bankId;
+  const alreadyProvisioned = Boolean(
+    user?.permissions.some(
+      (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
+    ) && user?.bankId
+  );
 
   const [isAgreed, setIsAgreed] = useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
