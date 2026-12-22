@@ -99,8 +99,8 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     await loaded();
 
     // Full Name wraps long values instead of clipping them, so it's a
-    // read-only div (aria-readonly) rather than a disabled <input>.
-    expect(screen.getByLabelText(/full name/i)).toHaveAttribute('aria-readonly', 'true');
+    // read-only div (labelled text, not a widget) rather than a disabled <input>.
+    expect(screen.getByLabelText(/full name/i).tagName).toBe('DIV');
     expect(screen.getByLabelText(/phone number/i)).toBeDisabled();
     expect(screen.getByLabelText(/language/i)).toBeDisabled();
   });
@@ -127,6 +127,27 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     expect(screen.getByLabelText(/full name/i)).toHaveTextContent(NAME);
     expect(screen.getByLabelText(/gender/i)).toHaveValue('Male');
     expect(screen.getByLabelText(/language/i)).toHaveValue('Amharic');
+  });
+
+  it('shows a long, unbroken name and organization in full instead of clipping them', async () => {
+    const longName = 'Abebe' + 'a'.repeat(120);
+    const longOrg = 'Addis' + 'b'.repeat(120);
+    vi.mocked(getUserProfile).mockReset().mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, full_name: longName },
+      account_information: { ...PROFILE.account_information, organization: longOrg },
+    });
+    renderModal(BANK_AGENT);
+    await loaded();
+
+    const fullNameField = screen.getByLabelText(/full name/i);
+    const organizationField = screen.getByLabelText(/organization/i);
+    expect(fullNameField).toHaveTextContent(longName);
+    expect(organizationField).toHaveTextContent(longOrg);
+    // Wraps rather than relying on an ellipsis + hover-only title, so the
+    // unbroken string above can't balloon the layout the way it used to.
+    expect(fullNameField.className).toMatch(/break-words/);
+    expect(organizationField.className).toMatch(/break-words/);
   });
 
   it('says where a farmer\'s details come from', async () => {
@@ -187,7 +208,7 @@ describe('ProfileModal — Email ID (A2C-598)', () => {
     renderModal(BANK_ADMIN);
     await loaded();
 
-    expect(screen.getByLabelText('Email ID')).toHaveValue(EMAIL);
+    expect(screen.getByLabelText('Email ID')).toHaveTextContent(EMAIL);
     expect(screen.queryByText('Employee Email Address')).not.toBeInTheDocument();
   });
 
@@ -199,7 +220,7 @@ describe('ProfileModal — Email ID (A2C-598)', () => {
     renderModal(BANK_ADMIN);
     await loaded();
 
-    expect(screen.getByLabelText('Email ID')).toHaveValue('—');
+    expect(screen.getByLabelText('Email ID')).toHaveTextContent('—');
   });
 });
 
