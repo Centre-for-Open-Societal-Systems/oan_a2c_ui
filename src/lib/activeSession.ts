@@ -21,5 +21,5 @@ interface CookieReader {
 /** The request's IAM session when it belongs to this app, else null. */
 export function readAppIamSession(request: CookieReader): IamSession | null {
   const iam = readIamSession(request);
-  return iam?.option.kind ? iam : null;
+  return iam?.option.home && iam.option.routes?.length ? iam : null;
 }

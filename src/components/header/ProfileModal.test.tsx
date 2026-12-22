@@ -42,20 +42,18 @@ const PROFILE: UserProfileResponse = {
   },
 };
 
-const FARMER: User = { kind: 'farmer', email: EMAIL, name: NAME, permissions: [] };
+const FARMER: User = { email: EMAIL, name: NAME, permissions: ['A2C Farmer Profile:read'] };
 
 const BANK_ADMIN: User = {
-  kind: 'bank_admin',
   email: EMAIL,
   name: NAME,
   bankId: 'BANK-1',
   bankCode: 'B1',
   bankName: 'Bank One',
   bankStatus: 'Active',
-  permissions: [],
+  permissions: ['A2C Participating Bank:write'],
 };
 const BANK_AGENT: User = {
-  kind: 'bank_agent',
   email: EMAIL,
   name: NAME,
   bankId: 'BANK-1',
@@ -64,12 +62,16 @@ const BANK_AGENT: User = {
   bankStatus: 'Active',
   permissions: [],
 };
-const DEV_AGENT: User = { kind: 'dev_agent', email: EMAIL, name: NAME, permissions: [] };
-const MARKETPLACE: User = { kind: 'marketplace', email: EMAIL, name: NAME, permissions: [] };
+const DEV_AGENT: User = { email: EMAIL, name: NAME, permissions: [] };
+const MARKETPLACE: User = { email: EMAIL, name: NAME, permissions: [] };
 
-/** Every role other than the farmer. */
-const STAFF_USERS: readonly User[] = [BANK_ADMIN, BANK_AGENT, DEV_AGENT, MARKETPLACE];
-const ALL_USERS: readonly User[] = [FARMER, ...STAFF_USERS];
+const USER_CASES: ReadonlyArray<readonly [string, User]> = [
+  ['farmer', FARMER],
+  ['bank_admin', BANK_ADMIN],
+  ['bank_agent', BANK_AGENT],
+  ['dev_agent', DEV_AGENT],
+  ['marketplace', MARKETPLACE],
+];
 
 function renderModal(user: User) {
   const store = configureStore({
@@ -92,7 +94,7 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
   });
 
-  it.each(ALL_USERS.map((user) => [user.kind, user] as const))('locks every personal field for %s', async (_kind, user) => {
+  it.each(USER_CASES)('locks every personal field for %s', async (_kind, user) => {
     // The API refuses a profile edit from every role (403 PROFILE_NOT_EDITABLE), so
     // nothing here may look like something that can be changed.
     renderModal(user);
@@ -103,7 +105,7 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     expect(screen.getByLabelText(/language/i)).toBeDisabled();
   });
 
-  it.each(ALL_USERS.map((user) => [user.kind, user] as const))('offers no Save button and no photo upload for %s', async (_kind, user) => {
+  it.each(USER_CASES)('offers no Save button and no photo upload for %s', async (_kind, user) => {
     renderModal(user);
     await loaded();
 
@@ -111,7 +113,7 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     expect(screen.queryByRole('button', { name: /upload new photo/i })).not.toBeInTheDocument();
   });
 
-  it.each(ALL_USERS.map((user) => [user.kind, user] as const))('renders no required markers for %s', async (_kind, user) => {
+  it.each(USER_CASES)('renders no required markers for %s', async (_kind, user) => {
     renderModal(user);
     await loaded();
 

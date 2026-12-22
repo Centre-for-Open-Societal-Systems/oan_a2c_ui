@@ -332,26 +332,17 @@ export function readRoutingSession(token: string | undefined): RoutingSession {
 }
 
 /**
- * The kinds that may sign in through an IAM login option. Bank admins and bank
- * agents sign in with this app's own username and password only.
+ * `readRoutingSession` for an SSO session: `home` and `routes` are what the
+ * landing route stored from `/me` (`DocPerm` + `loginKey`), `exp` the access
+ * token's expiry. An expired token is the normal state between renewals.
  */
-export const IAM_LOGIN_KINDS: ReadonlyArray<UserKind> = [
-  'dev_agent',
-  'ati_helpdesk',
-  'bank_helpdesk',
-  'bank_agent',
-  'farmer',
-];
-
-/**
- * `readRoutingSession` for an SSO session: `kind` is what the landing route
- * stored from `/me`, `exp` the access token's expiry. An expired token is the
- * normal state between renewals, exactly like a local session with a refresh
- * token; the caller decides whether it can still be renewed.
- */
-export function readIamRoutingSession(kind: UserKind | undefined, exp: number | null): RoutingSession {
-  if (!kind || !IAM_LOGIN_KINDS.includes(kind)) return NO_SESSION;
-  return { state: exp === null || exp * 1000 <= Date.now() ? 'expired' : 'active', kind };
+export function readIamRoutingSession(
+  home: string | undefined,
+  routes: ReadonlyArray<string> | undefined,
+  exp: number | null
+): SessionState {
+  if (!home || !routes?.length) return 'none';
+  return exp === null || exp * 1000 <= Date.now() ? 'expired' : 'active';
 }
 
 // Reads the user_type claim for routing, REGARDLESS of token expiry.

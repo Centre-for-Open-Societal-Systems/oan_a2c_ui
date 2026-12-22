@@ -2,7 +2,7 @@
 
 import { useIdleSession } from '@/features/auth/hooks/useIdleSession';
 import { performGlobalLogout } from '@/features/auth/logout';
-import { selectIsAuthenticated, selectUserKind } from '@/features/auth/store/authSlice';
+import { selectIsAuthenticated } from '@/features/auth/store/authSlice';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Clock } from 'lucide-react';
@@ -20,9 +20,10 @@ import { useCallback, useRef } from 'react';
 export function IdleSessionWatcher() {
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  // Development Agents sign in through SSO, whose idle timeout is Keycloak's.
-  // Signing them out here would end their SSO session in every OpenG2P app.
-  const isIdleManaged = useAppSelector(selectUserKind) !== 'dev_agent';
+  // SSO sessions are idle-managed by Keycloak/eSignet, and local sessions are
+  // enforced server-side by proxy.ts; avoid client-side sign-out that would
+  // end an active SSO session across OpenG2P apps.
+  const isIdleManaged = false;
 
   // The shared sign-out path — same revoke, same reset, same `/login`
   // destination as the menu item and the 401 middleware. It carries its own

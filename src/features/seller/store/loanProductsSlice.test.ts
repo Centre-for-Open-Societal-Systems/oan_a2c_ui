@@ -36,7 +36,16 @@ function createTestStore(userKind: string | null) {
   return configureStore({
     reducer: {
       sellerProducts: sellerProductsReducer,
-      auth: () => ({ user: userKind ? { kind: userKind } : null }),
+      auth: () => ({
+        user: userKind
+          ? {
+              permissions:
+                userKind === 'bank_admin'
+                  ? ['A2C Participating Bank:write']
+                  : ['A2C Participating Bank:read'],
+            }
+          : null,
+      }),
     },
   });
 }

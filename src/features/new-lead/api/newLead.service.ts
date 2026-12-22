@@ -123,9 +123,25 @@ export interface TimelineItemAPI {
   owner: string | null;
 }
 
+export interface LoanApplicationAuditEventAPI {
+  name: string;
+  loan_application: string;
+  bank?: string | null;
+  bank_code?: string | null;
+  bank_name?: string | null;
+  application_status?: string | null;
+  status_label?: string | null;
+  event_type: string;
+  event_title: string;
+  event_description?: string | null;
+  creation: string;
+  owner?: string | null;
+}
+
 export interface GetActivitiesResponse {
   lead_id: string;
   timeline: TimelineItemAPI[];
+  loan_application_audit?: LoanApplicationAuditEventAPI[];
 }
 
 export interface AddActivityNoteResponse {

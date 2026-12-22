@@ -8,7 +8,6 @@ import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { ForgotPasswordModal } from '@/features/auth/components/ForgotPasswordModal';
 import { SetInitialPasswordForm } from '@/features/auth/components/SetInitialPasswordForm';
 import { clearSession } from '@/features/auth/logout';
-import type { UserKind } from '@/features/auth/rbac';
 import { clearAuthError, loginThunk } from '@/features/auth/store/authSlice';
 import type { User as AuthUser } from '@/features/auth/types/auth.types';
 import { useAutofillGuard } from '@/hooks/useAutofillGuard';
@@ -33,8 +32,8 @@ export interface PortalLoginFormProps {
   usernameType?: 'text' | 'email';
   /** Placeholder for the username/phone field */
   usernamePlaceholder?: string;
-  /** Roles allowed to log in via this portal */
-  allowedKinds: UserKind[];
+  /** Predicate checking whether the authenticated user may sign in via this portal */
+  canEnter: (user: AuthUser) => boolean;
   /** Where to redirect after successful login */
   redirectTo: (user: AuthUser) => string;
   /** Show the "Register account" link below the submit button */
@@ -54,7 +53,7 @@ export function PortalLoginForm({
   usernameLabel = 'Phone Number or Email',
   usernameType = 'text',
   usernamePlaceholder = '+251-912345678',
-  allowedKinds,
+  canEnter,
   redirectTo,
   showRegisterLink = false,
   registerHref = '/create-account',
@@ -128,7 +127,7 @@ export function PortalLoginForm({
           return;
         }
         const user = result.payload.user;
-        if (allowedKinds.includes(user.kind)) {
+        if (canEnter(user)) {
           router.push(redirectTo(user));
         } else {
           // Valid credentials, wrong portal. The half-session must not survive,

@@ -1,4 +1,3 @@
-import { toUserKind, type UserKind } from '@/features/auth/rbac';
 import { env } from '@/lib/env';
 import { decodeTokenExp } from '@/lib/iamClaims';
 import { logger } from '@/lib/logger';
@@ -47,12 +46,6 @@ export interface LoginOption {
   /** The `OAN IAM Service` row the session came through. */
   key: string;
   cookiePrefix: string;
-  /**
-   * This app's role for the user, from `/me` at the landing route. Absent until
-   * then, and for a user with no role here. Routing only: the backend
-   * authorizes every API call.
-   */
-  kind?: UserKind;
   /** Landing route derived from `DocPerm` at `/me`. */
   home?: string;
   /** Allowed route prefixes derived from `DocPerm` at `/me`. */
@@ -83,7 +76,6 @@ export function readLoginOption(request: CookieReader): LoginOption | null {
     // The prefix becomes part of a cookie name, so only cookie-name characters.
     if (typeof value.key !== 'string' || !/^[a-z0-9-]+$/.test(value.key)) return null;
     if (typeof value.cookie_prefix !== 'string' || !/^[A-Za-z0-9_-]*$/.test(value.cookie_prefix)) return null;
-    const kind = toUserKind(typeof value.kind === 'string' ? value.kind : undefined) ?? undefined;
     const home = typeof value.home === 'string' && value.home.startsWith('/') ? value.home : undefined;
     const routes = Array.isArray(value.routes)
       ? value.routes.filter((r): r is string => typeof r === 'string' && r.startsWith('/'))
@@ -91,7 +83,6 @@ export function readLoginOption(request: CookieReader): LoginOption | null {
     return {
       key: value.key,
       cookiePrefix: value.cookie_prefix,
-      ...(kind ? { kind } : {}),
       ...(home ? { home } : {}),
       ...(routes ? { routes } : {}),
     };
@@ -104,7 +95,6 @@ export function setLoginOptionCookie(response: NextResponse, option: LoginOption
   const value = JSON.stringify({
     key: option.key,
     cookie_prefix: option.cookiePrefix,
-    kind: option.kind,
     ...(option.home ? { home: option.home } : {}),
     ...(option.routes ? { routes: option.routes } : {}),
   });

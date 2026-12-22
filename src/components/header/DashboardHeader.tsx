@@ -2,8 +2,7 @@
 import { LanguageSelector } from '@/app/(portal-account)/components/LanguageSelector';
 import { getUserProfile } from '@/features/auth/api/authApi';
 import { performGlobalLogout } from '@/features/auth/logout';
-import { selectBankName, selectOfficerName, selectUserImage, selectUserKind, setUserImage } from '@/features/auth/store/authSlice';
-import type { UserKind } from '@/features/auth/rbac';
+import { selectBankName, selectOfficerName, selectUserImage, setUserImage } from '@/features/auth/store/authSlice';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Bell, Building2, ChevronDown, LogOut, Menu, UserRound, UsersRound } from 'lucide-react';
@@ -15,29 +14,6 @@ import { fetchNotifications } from '@/features/notifications/store/notificationS
 import { NotificationDropdown } from './NotificationDropdown';
 import { ProfileModal } from './ProfileModal';
 import { toProxiedFileUrl } from '@/lib/utils';
-
-interface RoleConfig {
-  /** Fallback display name when the store has none. */
-  fallbackName: string;
-}
-
-// Keyed by the authoritative UserKind (backend user_type) — the single source
-// of truth for roles. No presentational role vocabulary is kept in parallel.
-//
-// This used to carry a per-role `loginPath` that sign-out redirected to. It no
-// longer does: sign-out goes through `performGlobalLogout`, which always lands on
-// the `/login` role chooser. See the note on `LOGIN_ROUTE` in `auth/rbac.ts`.
-const ROLE_CONFIG: Record<UserKind, RoleConfig> = {
-  bank_admin: { fallbackName: 'Bank Admin' },
-  bank_agent: { fallbackName: 'Bank Agent' },
-  bank_helpdesk: { fallbackName: 'Bank Helpdesk' },
-  ati_helpdesk: { fallbackName: 'ATI Helpdesk' },
-  dev_agent: { fallbackName: 'Development Agent' },
-  marketplace: { fallbackName: 'Marketplace' },
-  farmer: { fallbackName: 'Farmer' },
-};
-
-const FALLBACK_CONFIG: RoleConfig = { fallbackName: 'User' };
 
 interface DashboardHeaderProps {
   onMenuClick?: () => void;
@@ -59,13 +35,32 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   const officerName = useAppSelector(selectOfficerName);
   const bankName = useAppSelector(selectBankName);
   const userImage = useAppSelector(selectUserImage);
-  const userKind = useAppSelector(selectUserKind);
   const unreadCount = useAppSelector((state) => state.notifications.unreadCount);
 
   // Organization Settings & Team Management are admin-only surfaces.
   const canManageOrganization = useCan('A2C Participating Bank', 'write');
+  const canDeleteBank = useCan('A2C Participating Bank', 'delete');
+  const canReadBank = useCan('A2C Participating Bank', 'read');
+  const canReadApps = useCan('A2C Loan Application', 'read');
+  const canReadLead = useCan('A2C Lead', 'read');
+  const canReadFarmer = useCan('A2C Farmer Profile', 'read');
 
-  const config = (userKind && ROLE_CONFIG[userKind]) || FALLBACK_CONFIG;
+  const fallbackName = canDeleteBank
+    ? 'Marketplace'
+    : canManageOrganization
+      ? 'Bank Admin'
+      : canReadBank && canReadApps
+        ? 'Bank Agent'
+        : canReadBank
+          ? 'Bank Helpdesk'
+          : canReadLead && canReadApps
+            ? 'Development Agent'
+            : canReadLead
+              ? 'ATI Helpdesk'
+              : canReadFarmer
+                ? 'Farmer'
+                : 'User';
+  const config = { fallbackName };
 
   // Initial fetch of unread count on header mount. userImage is intentionally
   // checked only at mount, not re-run whenever it changes — this fetches the

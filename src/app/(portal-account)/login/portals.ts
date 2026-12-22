@@ -1,5 +1,5 @@
 import type { PortalLoginFormProps } from '@/features/auth/components/PortalLoginForm';
-import { homeRouteFor, homeRouteFromPermissions } from '@/features/auth/rbac';
+import { homeRouteFromPermissions } from '@/features/auth/rbac';
 
 /**
  * What distinguishes one sign-in portal from another.
@@ -48,10 +48,8 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
       usernameLabel: 'Email',
       usernameType: 'email',
       usernamePlaceholder: 'you@example.com',
-      allowedKinds: ['farmer'],
-      // rbac's HOME_ROUTE is the single source of truth for where a role lands,
-      // so no portal can drift from what the route guard considers home.
-      redirectTo: (user) => homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind),
+      canEnter: (user) => user.permissions.includes('A2C Farmer Profile:read'),
+      redirectTo: (user) => homeRouteFromPermissions(user.permissions) ?? '/farmer-dashboard',
       showRegisterLink: true,
       // Farmers self-register on their own form, not the bank-side seller
       // onboarding at /create-account.
@@ -65,14 +63,24 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
     iamKeys: ['partner'],
     form: {
       subtitle: 'Manage KYC verification, loan products & approve agent submissions',
-      allowedKinds: ['bank_admin', 'bank_agent', 'bank_helpdesk', 'marketplace'],
-      // Not homeRouteFor: an admin whose bank has not been provisioned yet has
-      // no dashboard to land on, and the onboarding gate would bounce them
-      // straight back here.
+      canEnter: (user) =>
+        user.permissions.some(
+          (p) =>
+            p === 'A2C Participating Bank:read' ||
+            p === 'A2C Participating Bank:write' ||
+            p === 'A2C Participating Bank:create' ||
+            p === 'A2C Participating Bank:delete'
+        ),
+      // An admin whose bank has not been provisioned yet has no dashboard to
+      // land on, and the onboarding gate would bounce them straight back here.
       redirectTo: (user) =>
-        user.kind === 'bank_admin' && !user.bankId
+        user.permissions.some(
+          (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
+        ) &&
+        !user.permissions.includes('A2C Participating Bank:delete') &&
+        !user.bankId
           ? '/onboarding'
-          : (homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind)),
+          : (homeRouteFromPermissions(user.permissions) ?? '/dashboard'),
       showRegisterLink: true,
     },
   },
@@ -83,11 +91,19 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
     iamKeys: ['partner'],
     form: {
       subtitle: 'Access your agent dashboard and manage loan submissions',
-      allowedKinds: ['bank_agent', 'bank_helpdesk', 'bank_admin'],
+      canEnter: (user) =>
+        user.permissions.some(
+          (p) =>
+            p === 'A2C Participating Bank:read' ||
+            p === 'A2C Participating Bank:write' ||
+            p === 'A2C Participating Bank:create'
+        ),
       redirectTo: (user) =>
-        user.kind === 'bank_admin' && !user.bankId
+        user.permissions.some(
+          (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
+        ) && !user.bankId
           ? '/onboarding'
-          : (homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind)),
+          : (homeRouteFromPermissions(user.permissions) ?? '/agent-dashboard'),
     },
   },
 
@@ -102,8 +118,8 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
     iamKeys: ['agent'],
     form: {
       subtitle: 'Coordinate field-level agricultural credit access across regions',
-      allowedKinds: ['dev_agent', 'ati_helpdesk'],
-      redirectTo: (user) => homeRouteFromPermissions(user.permissions) ?? homeRouteFor(user.kind),
+      canEnter: (user) => user.permissions.includes('A2C Lead:read'),
+      redirectTo: (user) => homeRouteFromPermissions(user.permissions) ?? '/leads',
     },
   },
 };

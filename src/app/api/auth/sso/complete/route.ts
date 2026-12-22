@@ -1,9 +1,6 @@
 import {
   allowedRoutesFromPermissions,
-  homeRouteFor,
   homeRouteFromPermissions,
-  IAM_LOGIN_KINDS,
-  toUserKind,
 } from '@/features/auth/rbac';
 import { getClientIp } from '@/lib/clientIp';
 import { fetchIamUser, isAccessTokenDropped, readIamSession, setLoginOptionCookie } from '@/lib/iamSession';
@@ -50,16 +47,11 @@ export async function GET(request: NextRequest) {
     return backToSsoLogin('sso_down', from);
   }
 
-  const kind = user ? toUserKind(user.userType) : null;
-  if (!kind || !IAM_LOGIN_KINDS.includes(kind)) return backToSsoLogin('sso_no_access', from);
-
   const loginKey = session.option.key;
-  const href =
-    (user?.permissions.length ? homeRouteFromPermissions(user.permissions, loginKey) : null) ??
-    homeRouteFor(kind);
-  const docPermRouting = user?.permissions.length
-    ? { home: href, routes: allowedRoutesFromPermissions(user.permissions, loginKey) }
-    : {};
+  const href = user ? homeRouteFromPermissions(user.permissions, loginKey) : null;
+  if (!href) return backToSsoLogin('sso_no_access', from);
+
+  const routes = allowedRoutesFromPermissions(user!.permissions, loginKey);
 
   const response = new NextResponse(
     `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${href}"><title>Signing in</title></head><body><a href="${href}">Continue</a></body></html>`,
@@ -75,8 +67,8 @@ export async function GET(request: NextRequest) {
   clearSessionCookies(response);
   setLoginOptionCookie(response, {
     ...session.option,
-    kind,
-    ...docPermRouting,
+    home: href,
+    routes,
   });
   return response;
 }

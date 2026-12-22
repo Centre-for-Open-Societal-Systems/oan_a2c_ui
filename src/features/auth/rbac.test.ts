@@ -127,14 +127,15 @@ describe('SSO (IAM) sessions', () => {
   it('reads an expired SSO token as expired, not as signed out', () => {
     const past = Math.floor(Date.now() / 1000) - 60;
 
-    expect(readIamRoutingSession('dev_agent', past)).toEqual({ state: 'expired', kind: 'dev_agent' });
-    expect(readIamRoutingSession(undefined, past)).toEqual({ state: 'none', kind: null });
+    expect(readIamRoutingSession('/leads', ['/leads'], past)).toBe('expired');
+    expect(readIamRoutingSession(undefined, ['/leads'], past)).toBe('none');
   });
 
-  it('accepts only the kinds that sign in through IAM', () => {
+  it('requires home and routes from DocPerm to consider an IAM session active', () => {
     const future = Math.floor(Date.now() / 1000) + 60;
 
-    expect(readIamRoutingSession('farmer', future)).toEqual({ state: 'active', kind: 'farmer' });
-    expect(readIamRoutingSession('bank_admin', future)).toEqual({ state: 'none', kind: null });
+    expect(readIamRoutingSession('/farmer-dashboard', ['/farmer-dashboard'], future)).toBe('active');
+    expect(readIamRoutingSession('/leads', [], future)).toBe('none');
+    expect(readIamRoutingSession(undefined, undefined, future)).toBe('none');
   });
 });

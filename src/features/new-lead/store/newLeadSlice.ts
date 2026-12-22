@@ -47,6 +47,19 @@ export interface Activity {
   timestamp: string;
 }
 
+export interface LoanApplicationAuditEvent {
+  id: string;
+  loanApplication: string;
+  bankCode: string;
+  bankName: string;
+  statusLabel: string;
+  eventType: string;
+  eventTitle: string;
+  description: string;
+  creation: string;
+  owner: string | null;
+}
+
 export interface NewLeadDraft {
   firstName: string;
   lastName: string;
@@ -65,6 +78,7 @@ interface NewLeadState {
   creditInfo: CreditInfo[];
   callDetails: CallDetail[];
   activities: Activity[];
+  loanApplicationAudit: LoanApplicationAuditEvent[];
   isSubmitting: boolean;
   draft: NewLeadDraft;
   leadPhoneNumber: string;
@@ -91,6 +105,7 @@ const getInitialState = (): NewLeadState => ({
   creditInfo: [],
   callDetails: [],
   activities: [],
+  loanApplicationAudit: [],
   isSubmitting: false,
   draft: getInitialDraft(),
   leadPhoneNumber: '',
@@ -376,6 +391,7 @@ const newLeadSlice = createSlice({
           state.creditInfo = [];
           state.callDetails = [];
           state.activities = [];
+          state.loanApplicationAudit = [];
           state.leadPhoneNumber = '';
           state.leadFirstName = '';
           state.leadLastName = '';
@@ -410,6 +426,19 @@ const newLeadSlice = createSlice({
           title: item.event_title || 'unknown',
           content: item.event_description || 'unknown',
           timestamp: formatTiming(item.creation || '', ' - ', false)
+        }));
+        const auditEvents = action.payload.loan_application_audit || [];
+        state.loanApplicationAudit = auditEvents.map((item, index: number) => ({
+          id: item.name || `loan-audit-${index}`,
+          loanApplication: item.loan_application || '',
+          bankCode: item.bank_code || item.bank || '—',
+          bankName: item.bank_name || item.bank_code || item.bank || '—',
+          statusLabel: item.status_label || item.event_title || item.event_type || '—',
+          eventType: item.event_type || '',
+          eventTitle: item.event_title || '',
+          description: item.event_description || '',
+          creation: item.creation || '',
+          owner: item.owner ?? null,
         }));
       })
       .addCase(fetchCreditInfoThunk.fulfilled, (state, action) => {
@@ -497,6 +526,7 @@ export const selectCreditInfo = (state: RootState) => state.newLead.creditInfo;
 export const selectVerificationBlocked = (state: RootState) => state.newLead.verificationBlocked;
 export const selectCallDetails = (state: RootState) => state.newLead.callDetails;
 export const selectActivities = (state: RootState) => state.newLead.activities;
+export const selectLoanApplicationAudit = (state: RootState) => state.newLead.loanApplicationAudit;
 export const selectIsSubmitting = (state: RootState) => state.newLead.isSubmitting;
 export const selectNewLeadDraft = (state: RootState) => state.newLead.draft;
 export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPhoneNumber;

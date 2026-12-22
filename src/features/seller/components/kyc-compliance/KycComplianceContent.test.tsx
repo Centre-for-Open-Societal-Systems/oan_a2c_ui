@@ -52,16 +52,15 @@ vi.mock('@/features/seller/api/onboarding.service', async (importOriginal) => ({
   onboardingService: serviceMock,
 }));
 
-function renderWithStore(initialUser: Partial<Extract<User, { kind: 'bank_admin' }>> = {}) {
+function renderWithStore(initialUser: Partial<User> = {}) {
   const user: User = {
-    kind: 'bank_admin',
     email: 'admin@awashbank.com',
     name: 'Bank Admin',
     bankId: 'A2C-BANK-0001',
     bankCode: 'BNK001',
     bankName: 'Awash Bank',
     bankStatus: 'In Review',
-    permissions: [],
+    permissions: ['A2C Participating Bank:write'],
     ...initialUser,
   };
 

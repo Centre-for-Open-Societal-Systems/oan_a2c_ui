@@ -1,5 +1,7 @@
 "use client";
 
+import { LeadStatusBadge } from '@/features/leads/components/LeadStatusBadge';
+
 interface LeadContextBannerProps {
   leadId: string;
   farmerName?: string | undefined;
@@ -14,6 +16,7 @@ interface LeadContextBannerProps {
 export default function LeadContextBanner({
   leadId,
   farmerName = 'Unknown Farmer',
+  status,
   actionType = 'view',
   actions,
 }: LeadContextBannerProps) {
@@ -50,10 +53,11 @@ export default function LeadContextBanner({
         {/* Text Container */}
         <div className="flex flex-col items-start flex-1 min-w-0">
           {/* Header Row */}
-          <div className="flex flex-row items-center gap-2">
+          <div className="flex flex-row items-center gap-3 flex-wrap">
             <h2 className="font-inter font-bold text-lg md:text-xl leading-7 text-[#111827] truncate">
               {isVisitScheduled ? farmerName : leadId}
             </h2>
+            {!isVisitScheduled && status && <LeadStatusBadge status={status} />}
           </div>
         </div>
       </div>
