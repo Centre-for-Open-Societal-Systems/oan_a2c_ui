@@ -98,7 +98,9 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     renderModal(user);
     await loaded();
 
-    expect(screen.getByLabelText(/full name/i)).toBeDisabled();
+    // Full Name wraps long values instead of clipping them, so it's a
+    // read-only div (aria-readonly) rather than a disabled <input>.
+    expect(screen.getByLabelText(/full name/i)).toHaveAttribute('aria-readonly', 'true');
     expect(screen.getByLabelText(/phone number/i)).toBeDisabled();
     expect(screen.getByLabelText(/language/i)).toBeDisabled();
   });
@@ -122,7 +124,7 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     renderModal(BANK_AGENT);
     await loaded();
 
-    expect(screen.getByLabelText(/full name/i)).toHaveValue(NAME);
+    expect(screen.getByLabelText(/full name/i)).toHaveTextContent(NAME);
     expect(screen.getByLabelText(/gender/i)).toHaveValue('Male');
     expect(screen.getByLabelText(/language/i)).toHaveValue('Amharic');
   });

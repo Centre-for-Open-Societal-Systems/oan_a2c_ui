@@ -215,11 +215,15 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                       to fill in a form that is not being offered. */}
                   <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                     <div>
-                      <label htmlFor="profile-full-name" className="block text-sm font-medium text-gray-900 mb-1.5">
+                      {/* htmlFor only associates a label with a labellable element
+                          (input, textarea, select, ...) -- a read-only div needs
+                          aria-labelledby instead, which Testing Library's
+                          getByLabelText and screen readers both honor. */}
+                      <label id="profile-full-name-label" className="block text-sm font-medium text-gray-900 mb-1.5">
                         Full Name
                       </label>
                       <div
-                        id="profile-full-name"
+                        aria-labelledby="profile-full-name-label"
                         role="textbox"
                         aria-readonly="true"
                         className={lockedWrapFieldClass}
@@ -296,9 +300,9 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     />
                   </div>
                   <div>
-                    <label htmlFor="profile-organization" className="block text-sm font-medium text-gray-900 mb-1.5">Organization</label>
+                    <label id="profile-organization-label" className="block text-sm font-medium text-gray-900 mb-1.5">Organization</label>
                     <div
-                      id="profile-organization"
+                      aria-labelledby="profile-organization-label"
                       role="textbox"
                       aria-readonly="true"
                       className={lockedWrapFieldClass}
