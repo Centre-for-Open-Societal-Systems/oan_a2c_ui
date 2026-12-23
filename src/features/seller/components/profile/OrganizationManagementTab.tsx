@@ -35,8 +35,10 @@ const NOT_PROVIDED = 'Not provided';
 /** The phone as entered at registration, with its dial code; a foreign number is shown as stored. */
 const formatRegisteredPhone = (value: string | null | undefined): string => formatPhoneForDisplay(value) || NOT_PROVIDED;
 
-export default function OrganizationManagementTab({ readOnly = false }: { readOnly?: boolean }) {
+export default function OrganizationManagementTab({ readOnly: readOnlyProp = false }: { readOnly?: boolean }) {
   const [profile, setProfile] = useState<BankProfile | null>(null);
+  // A bank the registry knows is edited there, so its details are never editable here.
+  const readOnly = readOnlyProp || Boolean(profile?.registry_managed);
   const [originalBankCode, setOriginalBankCode] = useState('');
   const [bankCodeError, setBankCodeError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<OrganisationFieldErrors>({});

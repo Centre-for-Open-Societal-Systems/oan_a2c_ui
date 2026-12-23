@@ -36,6 +36,8 @@ export interface BankProfile {
   kyc_document_uploaded: boolean;
   org_grievance_updated: boolean;
   logo?: string;
+  // The Participant Registry owns this bank's details; they are shown, not edited, here.
+  registry_managed?: boolean;
 }
 
 export interface UpdateBankProfilePayload {
