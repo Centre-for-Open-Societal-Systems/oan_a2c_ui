@@ -202,7 +202,7 @@ export const fetchLeadProfileThunk = createAsyncThunk<SpecificLeadAPI[], string>
       if (leads.length > 0) {
         const lead = leads[0];
         if (lead && lead.assigned_to) {
-          dispatch(fetchAssignmentInfoThunk(lead.assigned_to));
+          dispatch(fetchAssignmentInfoThunk({ id: lead.assigned_to, name: lead.assignee_name }));
         } else if (lead?.assignee_name) {
           dispatch(setHeldAssignment(lead.assignee_name));
         }

@@ -17,11 +17,11 @@ const initialState: AssignmentState = {
   assignment: null,
 };
 
-export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], string>(
+export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], { id: string; name?: string | undefined }>(
   'assignment/fetchAssignmentInfo',
-  async (assigneeEmail: string, { rejectWithValue }) => {
+  async ({ id }, { rejectWithValue }) => {
     try {
-      const response = await newLeadService.getAssignableUsers(assigneeEmail);
+      const response = await newLeadService.getAssignableUsers(id);
       return response;
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to fetch assignment info');
@@ -80,7 +80,7 @@ const assignmentSlice = createSlice({
         } else {
           state.assignment = {
             agentId: '',
-            assigneeName: action.meta.arg,
+            assigneeName: action.meta.arg.name || action.meta.arg.id,
             region: ''
           };
         }
