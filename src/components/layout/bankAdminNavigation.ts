@@ -7,36 +7,67 @@ import { ClipboardCheck, FileText, LayoutDashboard, Package, ShieldCheck, Users 
  * NEXT_PUBLIC_* at build time, so changing it needs a rebuild.
  */
 const HIDE_BANK_CATALOG = process.env.NEXT_PUBLIC_HIDE_BANK_CATALOG === 'true';
-const CATALOG_PATHS = new Set(['/dashboard', '/loan-products', '/product-approvals']);
+const CATALOG_PATHS = new Set([
+  '/dashboard',
+  '/loan-products',
+  '/product-approvals',
+  '/agent-dashboard',
+  '/agent-loan-products',
+]);
 
-/** The bank admin's sidebar, shared by the bank-admin and leads layouts so they cannot drift. */
-export function bankAdminSections({
-  bankStatus,
-  pendingApprovals,
-  canReadLeads,
-}: {
+export interface BankNavInput {
+  /** Only picks the URLs: a bank admin's pages are /dashboard, an agent's are /agent-dashboard. */
+  isBankAdmin: boolean;
   bankStatus: string | null | undefined;
   /** Straight from get_stats: `total - active` would also count Rejected and Archived products. */
   pendingApprovals: number | undefined;
   canReadLeads: boolean;
-}): NavSection[] {
+  canReadApplications: boolean;
+  canReadProducts: boolean;
+  /** Product approval is the delete grant on a product; only a bank admin holds it. */
+  canApproveProducts: boolean;
+}
+
+/**
+ * The sidebar of a bank user (admin, agent or helpdesk), shared by every bank layout so they
+ * cannot drift. Every entry follows the permission behind it, for every role alike; the role
+ * only decides which URLs the entries point at.
+ */
+export function bankSections(input: BankNavInput): NavSection[] {
+  const { isBankAdmin, bankStatus, pendingApprovals } = input;
+  const home = isBankAdmin ? '/dashboard' : '/agent-dashboard';
+  const products = isBankAdmin ? '/loan-products' : '/agent-loan-products';
+  const applications = isBankAdmin ? '/application-lists' : '/agent-application-lists';
+
   const items: NavItem[] = [
-    { path: '/dashboard', activePaths: ['/dashboard'], label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/loan-products', activePaths: ['/loan-products'], label: 'Loan Products', icon: Package },
-    { path: '/application-lists', activePaths: ['/application-lists'], label: 'Application List', icon: FileText },
-    ...(canReadLeads
+    ...(input.canReadApplications
+      ? [{ path: home, activePaths: [home], label: 'Dashboard', icon: LayoutDashboard }]
+      : []),
+    // Reading products alone is not enough: the product pages are part of the application surface
+    // and the route guard keeps a helpdesk out of them.
+    ...(input.canReadProducts && input.canReadApplications
+      ? [{ path: products, activePaths: [products], label: 'Loan Products', icon: Package }]
+      : []),
+    ...(input.canReadApplications
+      ? [{ path: applications, activePaths: [applications], label: 'Application List', icon: FileText }]
+      : []),
+    ...(input.canReadLeads
       ? [{ path: '/leads', activePaths: ['/leads', '/leads/new'], label: 'Leads', icon: Users }]
       : []),
-    {
-      path: '/product-approvals',
-      activePaths: ['/product-approvals'],
-      label: 'Product Approvals',
-      icon: ClipboardCheck,
-      badge: pendingApprovals,
-    },
+    ...(input.canApproveProducts
+      ? [
+          {
+            path: '/product-approvals',
+            activePaths: ['/product-approvals'],
+            label: 'Product Approvals',
+            icon: ClipboardCheck,
+            badge: pendingApprovals,
+          },
+        ]
+      : []),
     // KYC is only actionable while the bank is still being reviewed;
     // once approved the section has nothing left to collect.
-    ...(bankStatus === 'In Review'
+    ...(isBankAdmin && bankStatus === 'In Review'
       ? [
           {
             path: '/kyc-compliance',
@@ -48,7 +79,5 @@ export function bankAdminSections({
         ]
       : []),
   ];
-  return [
-    { title: 'DASHBOARDS', items: HIDE_BANK_CATALOG ? items.filter((i) => !CATALOG_PATHS.has(i.path)) : items },
-  ];
+  return [{ title: 'DASHBOARDS', items: HIDE_BANK_CATALOG ? items.filter((i) => !CATALOG_PATHS.has(i.path)) : items }];
 }
