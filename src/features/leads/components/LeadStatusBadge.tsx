@@ -17,20 +17,20 @@ interface LeadStatusBadgeProps {
   readonly label?: string | null | undefined;
 }
 
-const normalizeStatus = (status: string): string => {
-  if (!status) return 'Unknown';
-  const lower = status.toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
+// Matched ignoring case, so a multi-word status like "Assigned to Bank Agent" keeps its colour.
+const styleFor = (status: string): StatusStyle => {
+  const wanted = (status || '').toLowerCase();
+  const key = Object.keys(STATUS_STYLE_MAP).find((k) => k.toLowerCase() === wanted);
+  return (key && STATUS_STYLE_MAP[key]) || UNKNOWN_STYLE;
 };
 
 export function LeadStatusBadge({ status, label }: LeadStatusBadgeProps): React.JSX.Element {
-  const normalized = normalizeStatus(status);
-  const style = STATUS_STYLE_MAP[normalized] ?? UNKNOWN_STYLE;
+  const style = styleFor(status);
 
   return (
     <span className={cn(BADGE_BASE, style.badgeClass)}>
       <span className={cn(DOT_BASE, style.dotClass)} />
-      {label || normalized.replace(/ - to /i, ' to ')}
+      {label || status || 'Unknown'}
     </span>
   );
 }
