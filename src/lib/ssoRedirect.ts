@@ -18,7 +18,12 @@ export type SsoFailureReason =
   | 'sso_token_too_large';
 
 /** The portals that offer IAM login options; failures go back to the one the person started from. */
-const SSO_LOGIN_PATHS = ['/login/farmer', '/login/development-agent'] as const;
+const SSO_LOGIN_PATHS = [
+  '/login/farmer',
+  '/login/bank-admin',
+  '/login/bank-agent',
+  '/login/development-agent',
+] as const;
 const DEFAULT_SSO_LOGIN_PATH = '/login/development-agent';
 
 /** The SSO portal named by `value`, or the default one. The value comes from the query string. */
