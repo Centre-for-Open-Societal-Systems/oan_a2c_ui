@@ -3,7 +3,7 @@
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
 import { bankAdminSections } from '@/components/layout/bankAdminNavigation';
 import { NavItem, NavSection } from '@/components/Sidebar';
-import { useBankAdminGate } from '@/features/seller/hooks/useBankAdminGate';
+import { useBankAdminGate } from '@/components/layout/useBankAdminGate';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { isBankAdminPermissions } from '@/features/auth/rbac';
 import { selectBankStatus, selectUser } from '@/features/auth/store/authSlice';

@@ -2,7 +2,7 @@
 
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
 import { bankAdminSections } from '@/components/layout/bankAdminNavigation';
-import { useBankAdminGate } from '@/features/seller/hooks/useBankAdminGate';
+import { useBankAdminGate } from '@/components/layout/useBankAdminGate';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { selectBankStatus } from '@/features/auth/store/authSlice';
 import { selectSellerStats } from '@/features/seller/store/loanProductsSlice';
