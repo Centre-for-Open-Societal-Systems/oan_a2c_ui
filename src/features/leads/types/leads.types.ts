@@ -30,7 +30,7 @@ export interface GetLeadsResponse {
   totalCount: number;
 }
 
-export type LeadStatus = 'Active' | 'Verified' | 'Processed' | 'Granted' | 'Rejected' | 'Dormant';
+export type LeadStatus = 'Active' | 'Verified' | 'Rejected';
 
 // the lead object in the output of Get Leads API 
 export interface Lead {
@@ -79,10 +79,7 @@ export interface LeadSummaryResponse {
   by_status: {
     Active?: number;
     Verified?: number;
-    Processed?: number;
-    Granted?: number;
     Rejected?: number;
-    Dormant?: number;
     [key: string]: number | undefined;
   };
   tab_counts?: {

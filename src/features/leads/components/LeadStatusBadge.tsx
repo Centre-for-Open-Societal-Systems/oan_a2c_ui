@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import React from 'react';
 
-import { STATUS_STYLE_MAP, type StatusStyle } from '@/features/leads/constants/leads.constants';
+import { statusStyleFor, type StatusStyle } from '@/features/leads/constants/leads.constants';
 
 const BADGE_BASE = "inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold select-none";
 const DOT_BASE = "h-2 w-2 shrink-0 rounded-full";
@@ -17,15 +17,8 @@ interface LeadStatusBadgeProps {
   readonly label?: string | null | undefined;
 }
 
-// Matched ignoring case, so a multi-word status like "Assigned to Bank Agent" keeps its colour.
-const styleFor = (status: string): StatusStyle => {
-  const wanted = (status || '').toLowerCase();
-  const key = Object.keys(STATUS_STYLE_MAP).find((k) => k.toLowerCase() === wanted);
-  return (key && STATUS_STYLE_MAP[key]) || UNKNOWN_STYLE;
-};
-
 export function LeadStatusBadge({ status, label }: LeadStatusBadgeProps): React.JSX.Element {
-  const style = styleFor(status);
+  const style = statusStyleFor(status) ?? UNKNOWN_STYLE;
 
   return (
     <span className={cn(BADGE_BASE, style.badgeClass)}>

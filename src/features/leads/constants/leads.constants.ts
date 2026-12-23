@@ -36,6 +36,13 @@ export const STATUS_STYLE_MAP: Record<string, StatusStyle> = {
   }
 };
 
+/** The colours for a status, matched ignoring case; undefined when the status has none. */
+export const statusStyleFor = (status: string | null | undefined): StatusStyle | undefined => {
+  const wanted = (status || '').toLowerCase();
+  const key = Object.keys(STATUS_STYLE_MAP).find((k) => k.toLowerCase() === wanted);
+  return key ? STATUS_STYLE_MAP[key] : undefined;
+};
+
 export const STATUS_OPTS = ['All', 'Active', 'Verified', 'Assigned to Bank Agent', 'Assigned to Development Agent', 'Rejected'] as const;
 
 export const DATE_OPTS = ['All Time', 'Last 7 Days', 'Last 30 Days', 'This Month'] as const;

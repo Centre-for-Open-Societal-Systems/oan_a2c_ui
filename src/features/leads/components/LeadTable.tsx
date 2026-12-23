@@ -51,25 +51,32 @@ interface LeadTableProps {
   onSortChange?: ((sortBy?: 'loan_amount' | 'creation' | undefined, sortOrder?: 'asc' | 'desc' | undefined) => void) | undefined;
 }
 
-// Utility to format date to: May 28, 2026, 10:42 AM
-const formatStatusDate = (dateStr?: string): string => {
-  if (!dateStr) return '';
+// A status date as separate date and time ("May 28, 2026" / "10:42 AM"), so the column can stack them.
+const formatStatusDateParts = (dateStr?: string): { date: string; time: string } => {
+  if (!dateStr) return { date: '', time: '' };
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return dateStr;
+  if (isNaN(d.getTime())) return { date: dateStr, time: '' };
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const month = MONTHS[d.getMonth()];
-  const day = d.getDate();
-  const year = d.getFullYear();
-
-  let hours = d.getHours();
   const minutes = d.getMinutes().toString().padStart(2, '0');
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12;
-  hours = hours ? hours : 12;
+  const ampm = d.getHours() >= 12 ? 'PM' : 'AM';
+  const hours = d.getHours() % 12 || 12;
 
-  return `${month} ${day}, ${year}, ${hours}:${minutes} ${ampm}`;
+  return {
+    date: `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+    time: `${hours}:${minutes} ${ampm}`,
+  };
 };
+
+function StatusDate({ value }: { readonly value?: string }) {
+  const { date, time } = formatStatusDateParts(value);
+  return (
+    <div className="flex flex-col items-center justify-center h-full">
+      <span className="whitespace-nowrap text-sm text-gray-600">{date}</span>
+      {time && <span className="whitespace-nowrap text-xs text-gray-400">{time}</span>}
+    </div>
+  );
+}
 
 // Utility to format currency to: ETB 1,50,000 (Indian grouping style)
 const formatCurrency = (amt?: number | string): string => {
@@ -209,23 +216,7 @@ function LeadTable({
           </span>
         );
       case 'STATUS CHANGE DATE':
-        return (
-          <div className="flex flex-col items-center justify-center h-full">
-            {(() => {
-              // "Dec 19, 2026, 11:12 PM" as a date over a time, to keep the column narrow.
-              const full = formatStatusDate(l.statusChangedAt || l.creation);
-              const split = full.lastIndexOf(', ');
-              return split > 0 ? (
-                <>
-                  <span className="whitespace-nowrap text-sm text-gray-600">{full.slice(0, split)}</span>
-                  <span className="whitespace-nowrap text-xs text-gray-400">{full.slice(split + 2)}</span>
-                </>
-              ) : (
-                <span className="whitespace-nowrap text-sm text-gray-600">{full}</span>
-              );
-            })()}
-          </div>
-        );
+        return <StatusDate value={l.statusChangedAt || l.creation} />;
       case 'ACTIONS':
         return (
           <div className="flex justify-center w-full">
