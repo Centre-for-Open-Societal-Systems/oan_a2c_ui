@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KPI_CARDS_LAYOUT, LEAD_STATUS_MAP, STATUS_OPTS, STATUS_STYLE_MAP, statusStyleFor } from './leads.constants';
+import { KPI_CARDS_LAYOUT, LEAD_STATUS_MAP, STATUS_OPTS, STATUS_STYLE_MAP, statusDisplayName, statusStyleFor } from './leads.constants';
 
 describe('statusStyleFor', () => {
   it('matches a multi-word status ignoring case', () => {
@@ -24,5 +24,16 @@ describe('lead status constants', () => {
     for (const card of KPI_CARDS_LAYOUT.filter((c) => c.id !== 'total')) {
       expect(LEAD_STATUS_MAP[card.id], card.id).toEqual([card.label]);
     }
+  });
+});
+
+describe('statusDisplayName', () => {
+  it('spells a known status as the map has it, whatever the case', () => {
+    expect(statusDisplayName('ACTIVE')).toBe('Active');
+    expect(statusDisplayName(' assigned to bank agent ')).toBe('Assigned to Bank Agent');
+  });
+  it('leaves any other status as sent', () => {
+    expect(statusDisplayName('Loan Submitted')).toBe('Loan Submitted');
+    expect(statusDisplayName(undefined)).toBe('');
   });
 });

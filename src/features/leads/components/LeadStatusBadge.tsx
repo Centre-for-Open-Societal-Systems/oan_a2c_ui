@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import React from 'react';
 
-import { statusStyleFor, type StatusStyle } from '@/features/leads/constants/leads.constants';
+import { statusDisplayName, statusStyleFor, type StatusStyle } from '@/features/leads/constants/leads.constants';
 
 const BADGE_BASE = "inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold select-none";
 const DOT_BASE = "h-2 w-2 shrink-0 rounded-full";
@@ -23,7 +23,7 @@ export function LeadStatusBadge({ status, label }: LeadStatusBadgeProps): React.
   return (
     <span className={cn(BADGE_BASE, style.badgeClass)}>
       <span className={cn(DOT_BASE, style.dotClass)} />
-      {label || status || 'Unknown'}
+      {label || statusDisplayName(status) || 'Unknown'}
     </span>
   );
 }

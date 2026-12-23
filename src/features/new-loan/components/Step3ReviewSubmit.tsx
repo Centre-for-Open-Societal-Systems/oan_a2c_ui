@@ -1,6 +1,5 @@
 'use client';
 
-import { updateLeadStatusThunk } from '@/features/new-lead';
 import { prevStep, selectLoanFormState, setStepAPI, submitApplicationAPI } from '@/features/new-loan/store/newLoanFormSlice';
 import { logger } from '@/lib/logger';
 import type { AppDispatch } from '@/store';
@@ -10,7 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 export function Step3ReviewSubmit() {
   const dispatch = useDispatch<AppDispatch>();
-  const { leadId, applicationId, loadingStates, errors } = useSelector(selectLoanFormState);
+  const { applicationId, loadingStates, errors } = useSelector(selectLoanFormState);
 
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -30,21 +29,7 @@ export function Step3ReviewSubmit() {
         await dispatch(submitApplicationAPI(applicationId)).unwrap();
       }
 
-      // Application submitted successfully — advance the lead to "Processed".
-      if (leadId) {
-        try {
-          await dispatch(updateLeadStatusThunk({
-            leadId,
-            status: 'Processed',
-            reason: 'Loan application submitted successfully.'
-          })).unwrap();
-        } catch (statusError) {
-          logger.error('Failed to update lead status on backend:', statusError);
-        }
-      } else {
-        logger.warn('No leadId in loan form state, skipping lead status update');
-      }
-
+      // The lead's status follows the loan application on the backend; nothing to set here.
       await dispatch(setStepAPI(4)).unwrap();
     } catch (error) {
       logger.error("Failed to submit application", error);

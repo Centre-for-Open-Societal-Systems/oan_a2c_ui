@@ -30,7 +30,13 @@ export interface GetLeadsResponse {
   totalCount: number;
 }
 
-export type LeadStatus = 'Active' | 'Verified' | 'Rejected';
+export type LeadStatus =
+  | 'Active'
+  | 'Verified'
+  | 'Assigned to Bank Agent'
+  | 'Assigned to Development Agent'
+  | 'Rejected'
+  | (string & {}); // "Loan <state>" follows the loan workflow
 
 // the lead object in the output of Get Leads API 
 export interface Lead {

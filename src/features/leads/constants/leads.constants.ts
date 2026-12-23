@@ -43,6 +43,12 @@ export const statusStyleFor = (status: string | null | undefined): StatusStyle |
   return key ? STATUS_STYLE_MAP[key] : undefined;
 };
 
+/** A status spelled as the style map has it (ACTIVE -> Active); any other status as sent. */
+export const statusDisplayName = (status: string | null | undefined): string => {
+  const wanted = (status || '').trim().toLowerCase();
+  return Object.keys(STATUS_STYLE_MAP).find((k) => k.toLowerCase() === wanted) ?? (status || '').trim();
+};
+
 export const STATUS_OPTS = ['All', 'Active', 'Verified', 'Assigned to Bank Agent', 'Assigned to Development Agent', 'Rejected'] as const;
 
 export const DATE_OPTS = ['All Time', 'Last 7 Days', 'Last 30 Days', 'This Month'] as const;
