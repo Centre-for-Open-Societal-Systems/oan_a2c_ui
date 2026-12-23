@@ -50,13 +50,15 @@ const assignmentSlice = createSlice({
   reducers: {
     clearAssignmentState() {
       return initialState;
+    },
+    // A lead held for an agent who has not signed in yet carries only their name.
+    setHeldAssignment(state, action: { payload: string }) {
+      state.assignment = { agentId: '', assigneeName: action.payload, region: '' };
     }
   },
   extraReducers: (builder) => {
     builder
       .addCase(assignLeadThunk.fulfilled, (state, action) => {
-        // Held for an agent who has not signed in yet: nothing is assigned, so nothing shows.
-        if (action.payload.response.pending) return;
         const p = action.payload.payload;
         state.assignment = {
           agentId: p.assigneeId || '',
@@ -92,7 +94,7 @@ const assignmentSlice = createSlice({
   }
 });
 
-export const { clearAssignmentState } = assignmentSlice.actions;
+export const { clearAssignmentState, setHeldAssignment } = assignmentSlice.actions;
 export const assignmentReducer = assignmentSlice.reducer;
 
 export const selectAssignmentState = (state: RootState) => state.assignment;
