@@ -8,6 +8,7 @@ import { useCan } from '@/features/auth/hooks/useCan';
 import { isBankAdminPermissions } from '@/features/auth/rbac';
 import { selectBankStatus, selectUser } from '@/features/auth/store/authSlice';
 import { selectSellerStats } from '@/features/seller/store/loanProductsSlice';
+import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 import { useAppSelector } from '@/store/hooks';
 import { FileText, LayoutDashboard, Package, Search, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -59,7 +60,12 @@ export default function LeadsLayout({ children }: { children: React.ReactNode })
           icon: Users,
         });
       }
-      return [{ title: 'DASHBOARDS', items }];
+      return [
+        {
+          title: 'DASHBOARDS',
+          items: isBankCatalogHidden() ? items.filter((i) => !isLoanRoutePath(i.path)) : items,
+        },
+      ];
     }
 
     const items: NavItem[] = [];

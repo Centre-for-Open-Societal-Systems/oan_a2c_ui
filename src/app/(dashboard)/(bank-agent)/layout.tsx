@@ -3,6 +3,7 @@
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
 import { NavItem, NavSection } from '@/components/Sidebar';
 import { useCan } from '@/features/auth/hooks/useCan';
+import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 import { FileText, LayoutDashboard, Package, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import React, { useMemo } from 'react';
@@ -47,7 +48,12 @@ export default function BankAgentLayout({ children }: { children: React.ReactNod
         icon: Users,
       });
     }
-    return [{ title: 'DASHBOARDS', items }];
+    return [
+      {
+        title: 'DASHBOARDS',
+        items: isBankCatalogHidden() ? items.filter((i) => !isLoanRoutePath(i.path)) : items,
+      },
+    ];
   }, [canReadLeads]);
 
   return (

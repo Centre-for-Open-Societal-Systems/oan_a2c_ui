@@ -1,4 +1,5 @@
 import type { NavItem, NavSection } from '@/components/Sidebar';
+import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 import { ClipboardCheck, FileText, LayoutDashboard, Package, ShieldCheck, Users } from 'lucide-react';
 
 /** The bank admin's sidebar, shared by the bank-admin and leads layouts so they cannot drift. */
@@ -40,5 +41,10 @@ export function bankAdminSections({
         ]
       : []),
   ];
-  return [{ title: 'DASHBOARDS', items }];
+  return [
+    {
+      title: 'DASHBOARDS',
+      items: isBankCatalogHidden() ? items.filter((i) => !isLoanRoutePath(i.path)) : items,
+    },
+  ];
 }
