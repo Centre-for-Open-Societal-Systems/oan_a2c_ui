@@ -3,6 +3,7 @@ import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { consentService, type ConsentRequestOptionsPayload } from '../api/consent.service';
 import { isConsentApproved } from '../utils/isConsentApproved';
+import { logger } from '@/lib/logger';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { clearForm, initializeLead } from '@/features/new-lead/store/actions';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -22,6 +23,8 @@ interface ConsentState {
   isSubmittingConsent: boolean;
   consentRequestId: string | null;
   consentDate: string | null;
+  /** The consent request the signed PDF has already gone to the Consent Manager for. */
+  evidenceUploadedFor: string | null;
 }
 
 const initialState: ConsentState = {
@@ -32,11 +35,16 @@ const initialState: ConsentState = {
   isSubmittingConsent: false,
   consentRequestId: null,
   consentDate: null,
+  evidenceUploadedFor: null,
 };
 
 export const createConsentRequestThunk = createAsyncThunk<
-  ConsentOtpSentResponse,
-  { farmerId: string; leadId?: string | undefined } & ConsentRequestOptionsPayload
+  ConsentOtpSentResponse & { isEvidenceUploaded: boolean },
+  {
+    farmerId: string;
+    leadId?: string | undefined;
+    evidence?: { filename: string; content_base64: string } | undefined;
+  } & ConsentRequestOptionsPayload
 >(
   'consent/createConsentRequest',
   async (payload, { dispatch, rejectWithValue }) => {
@@ -58,7 +66,19 @@ export const createConsentRequestThunk = createAsyncThunk<
           requested_data_fields: undefined,
         }
       });
-      return await consentService.createConsentRequest(payload);
+      const { evidence, ...request } = payload;
+      const response = await consentService.createConsentRequest(request);
+      let isEvidenceUploaded = false;
+      if (evidence) {
+        // The OTP is already on its way, so a failed upload does not fail the request: verifying retries it.
+        try {
+          await consentService.uploadEvidence({ consent_request: response.consent_request, ...evidence });
+          isEvidenceUploaded = true;
+        } catch (error) {
+          logger.error('Failed to upload consent evidence after requesting the OTP', error);
+        }
+      }
+      return { ...response, isEvidenceUploaded };
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to request consent');
     }
@@ -79,7 +99,7 @@ export const verifyOtpThunk = createAsyncThunk<
         throw new Error('No active consent request found. Please request OTP again.');
       }
       // The Consent Manager takes evidence only while the request is still pending, so before the code is verified.
-      if (payload.evidence) {
+      if (payload.evidence && state.consent.evidenceUploadedFor !== consentRequestId) {
         await consentService.uploadEvidence({ consent_request: consentRequestId, ...payload.evidence });
       }
       return await consentService.verifyOtp({
@@ -188,6 +208,7 @@ const consentSlice = createSlice({
       .addCase(createConsentRequestThunk.fulfilled, (state, action) => {
         state.isLoadingConsent = false;
         state.consentRequestId = action.payload.consent_request;
+        state.evidenceUploadedFor = action.payload.isEvidenceUploaded ? action.payload.consent_request : null;
       })
       .addCase(createConsentRequestThunk.rejected, (state, action) => {
         state.isLoadingConsent = false;
