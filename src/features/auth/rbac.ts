@@ -31,7 +31,7 @@ export function homeRouteFor(kind: UserKind): string {
   return HOME_ROUTE[kind];
 }
 
-function isBankAdminPermissions(permissions: ReadonlyArray<string>): boolean {
+export function isBankAdminPermissions(permissions: ReadonlyArray<string>): boolean {
   return (
     permissions.includes('A2C Participating Bank:write') ||
     permissions.includes('A2C Participating Bank:create') ||

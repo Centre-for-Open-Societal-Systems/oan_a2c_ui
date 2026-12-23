@@ -94,6 +94,18 @@ describe('/api/auth/sso/complete', () => {
     expect(res.headers.get('location')).toContain('reason=sso_token_too_large');
   });
 
+  it.each(['/login/bank-admin', '/login/bank-agent'])(
+    'redirects failures back to %s instead of development-agent',
+    async (from) => {
+      fetchMock.mockResolvedValue(me(200, []));
+
+      const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN }, from);
+
+      expect(res.status).toBe(303);
+      expect(res.headers.get('location')).toBe(`${from}?reason=sso_no_access`);
+    }
+  );
+
   it('never goes back to a login page outside the SSO portals', async () => {
     const res = await complete({}, 'https://evil.example');
 
