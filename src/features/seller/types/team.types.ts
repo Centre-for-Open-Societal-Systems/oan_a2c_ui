@@ -17,14 +17,6 @@ export interface InviteTeamMemberPayload {
   language: string;
 }
 
-// Issues a fresh temporary password for a member who has forgotten theirs. The
-// backend re-flags the account as must-change, so the member cannot sign in with
-// this password — only use it once to set their own.
-export interface ResetMemberPasswordPayload {
-  email: string;
-  password: string;
-}
-
 export interface UpdateUserProfilePayload {
   email: string;
   full_name?: string;

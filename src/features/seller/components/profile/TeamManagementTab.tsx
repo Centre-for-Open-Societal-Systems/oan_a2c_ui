@@ -5,9 +5,8 @@ import { selectBankStatus } from '@/features/auth/store/authSlice';
 import type { TeamUser } from '@/lib/api/api.schemas';
 import { toast } from '@/lib/toast';
 import { InviteMemberModal } from '@/features/seller/components/profile/InviteMemberModal';
-import { ResetMemberPasswordModal } from '@/features/seller/components/profile/ResetMemberPasswordModal';
 import { useAppSelector } from '@/store/hooks';
-import { CheckCircle2, KeyRound, Search, Trash2, UserPlus, XCircle } from 'lucide-react';
+import { CheckCircle2, Search, Trash2, UserPlus, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 // Backend returns a space-separated timestamp (e.g. "2026-07-31 16:07:09.337795").
@@ -35,7 +34,6 @@ export default function TeamManagementTab() {
   const [users, setUsers] = useState<TeamUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [resetTarget, setResetTarget] = useState<TeamUser | null>(null);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -147,31 +145,12 @@ export default function TeamManagementTab() {
                         </>
                       )}
                     </div>
-                    {/* Still on the temporary password the admin issued — i.e. a
-                        credential someone other than the member knows. */}
-                    {user.must_change_password && (
-                      <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full border border-amber-100">
-                        <KeyRound className="w-3 h-3" aria-hidden="true" />
-                        Pending password setup
-                      </span>
-                    )}
                   </td>
                   <td className="px-6 py-4 text-gray-500">
                     {formatLastActive(user.last_active)}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="inline-flex items-center gap-1">
-                      {/* A registry member sets their own password from the registry's mail. */}
-                      {!user.registry_managed && (
-                      <button
-                        onClick={() => setResetTarget(user)}
-                        className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-                        title="Issue a new temporary password"
-                      >
-                        <KeyRound className="w-4 h-4" aria-hidden="true" />
-                        <span className="sr-only">Reset password for {user.first_name || user.email}</span>
-                      </button>
-                      )}
                       <button
                         onClick={() => toggleUserStatus(user.email, !!user.enabled)}
                         className={`p-1.5 rounded-lg transition-colors ${user.enabled ? 'text-red-500 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}
@@ -200,14 +179,6 @@ export default function TeamManagementTab() {
 
       {isInviteModalOpen && (
         <InviteMemberModal onClose={closeInviteModal} onInvited={fetchUsers} />
-      )}
-
-      {resetTarget && (
-        <ResetMemberPasswordModal
-          member={resetTarget}
-          onClose={() => setResetTarget(null)}
-          onReset={fetchUsers}
-        />
       )}
     </>
   );
