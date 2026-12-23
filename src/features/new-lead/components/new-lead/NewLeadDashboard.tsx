@@ -11,6 +11,7 @@ import {
     selectLeadLastName, selectLeadPhoneNumber, selectLeadStatus, selectVisitState
 } from '@/features/new-lead';
 import { ActivitySection } from '@/features/new-lead/components/ActivitySection';
+import { BankStatusUpdatesSection } from '@/features/new-lead/components/BankStatusUpdatesSection';
 import { CallDetailsSection } from '@/features/new-lead/components/CallDetailsSection';
 import { ConsentFinalizationSection, ConsentManagementSection, selectConsentState } from '@/features/consent';
 import { CreditInformationSection } from '@/features/new-lead/components/CreditInformationSection';
@@ -102,6 +103,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
     return (
         <LeadLayoutGrid titleBanner={titleBanner} sidebar={sidebar} isViewMode={Boolean(id)}>
             <LeadInfoSection />
+            {id && <BankStatusUpdatesSection />}
             <ConsentManagementSection />
             {isOtpVerified && !consentDate && !farmerDetails?.farmer_profile_created && <ConsentFinalizationSection />}
             <FarmerDetailsSection />

@@ -3,7 +3,7 @@ import type { User } from '@/features/auth/types/auth.types';
 import { farmerReducer, searchFarmerThunk, setFarmerId } from '@/features/new-lead/store/farmerSlice';
 import { newLeadReducer } from '@/features/new-lead/store/newLeadSlice';
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { consentService } from '../api/consent.service';
@@ -43,6 +43,27 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     const field = screen.getByLabelText(/your fayda id/i);
     expect(field).toHaveValue('1234567890');
     expect(field).toHaveAttribute('readonly');
+  });
+
+  it('still offers the OTP request when the apply page clears the farmer slice after mount', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([]);
+    const store = configureStore({
+      reducer: { auth: authReducer, consent: consentReducer, farmer: farmerReducer, newLead: newLeadReducer },
+      preloadedState: { auth: { user: { ...FARMER, faydaId: '1234567890' } as User, status: 'succeeded' as const, error: null } },
+    });
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="farmer" leadId="LEAD-1" />
+      </Provider>
+    );
+    // ConsentManagement's parent effect runs after this component's and wipes the slice.
+    act(() => {
+      store.dispatch(setFarmerId(''));
+    });
+
+    expect(screen.getByLabelText(/your fayda id/i)).toHaveValue('1234567890');
+    expect(await screen.findByRole('button', { name: /request otp/i })).toBeInTheDocument();
   });
 
   it('leaves the field editable before the first lookup has recorded an ID', () => {
@@ -231,5 +252,94 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
         allowed_data_field_ids: [1],
       });
     });
+  });
+
+  it('falls back to searchedFarmer phoneNumber when masked_phone is a channel name like PHONE', async () => {
+    vi.spyOn(consentService, 'get_consent_reasons').mockResolvedValue([
+      { id: 1, name: 'LOAN_ASSESSMENT', description: 'Loan assessment' },
+    ]);
+    vi.spyOn(consentService, 'get_consent_allowed_fields').mockResolvedValue([
+      { id: 1, name: 'First Name', code: 'first_name' },
+    ]);
+    vi.spyOn(consentService, 'createConsentRequest').mockResolvedValue({
+      consent_request: 'REQ-300',
+      transaction_id: 'TXN-300',
+      masked_phone: 'PHONE',
+    });
+
+    const store = configureStore({
+      reducer: {
+        auth: authReducer,
+        consent: consentReducer,
+        farmer: farmerReducer,
+        newLead: newLeadReducer,
+      },
+    });
+    store.dispatch(setFarmerId('1234567890'));
+    store.dispatch(
+      searchFarmerThunk.fulfilled(
+        { firstName: 'Farmer', lastName: 'One', phoneNumber: '+251******123', location: '', email: '', gender: '' },
+        'req-1',
+        '1234567890'
+      )
+    );
+
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="agent" leadId="LEAD-1" />
+      </Provider>
+    );
+
+    expect(await screen.findByText('First Name')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/A 6-digit code has been sent to the farmer's registered phone \+251\*\*\*\*\*\*123\./)).toBeInTheDocument();
+    });
+  });
+});
+
+describe('ConsentManagementSection — out-of-area warning on the farmer search', () => {
+  function renderAgentWithSearch(locationWarning?: { message: string; farmerArea: string; agentArea: string }) {
+    const store = configureStore({
+      reducer: { auth: authReducer, consent: consentReducer, farmer: farmerReducer, newLead: newLeadReducer },
+    });
+    store.dispatch(setFarmerId('1234567890'));
+    store.dispatch(
+      searchFarmerThunk.fulfilled(
+        {
+          firstName: 'Farmer',
+          lastName: 'One',
+          phoneNumber: '+251******123',
+          location: 'Banja, Barie',
+          email: '',
+          gender: '',
+          locationWarning,
+        },
+        'req-1',
+        '1234567890'
+      )
+    );
+    render(
+      <Provider store={store}>
+        <ConsentManagementSection audience="agent" leadId="LEAD-1" />
+      </Provider>
+    );
+  }
+
+  it('shows both areas, as a notice that does not disable the search', () => {
+    renderAgentWithSearch({ message: 'Different area.', farmerArea: 'Banja, Barie', agentArea: 'Banja, Adi' });
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Different area.');
+    expect(alert).toHaveTextContent('Farmer: Banja, Barie');
+    expect(alert).toHaveTextContent('Your area: Banja, Adi');
+    expect(screen.getByRole('button', { name: /search/i })).toBeEnabled();
+  });
+
+  it('shows nothing when there is no warning', () => {
+    renderAgentWithSearch(undefined);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

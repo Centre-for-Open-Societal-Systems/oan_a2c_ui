@@ -83,10 +83,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
     }
   }, [dispatch, leadId, creditInfoId, existingEntry]);
 
-  const loanAmount =
-    typedAmount ??
-    existingEntry?.amount ??
-    (loanProduct?.min_amount !== undefined ? String(loanProduct.min_amount) : '');
+  const loanAmount = typedAmount ?? existingEntry?.amount ?? '';
   const purposeMessage = typedPurpose ?? existingEntry?.purpose ?? '';
 
   const backHref = useMemo(() => {

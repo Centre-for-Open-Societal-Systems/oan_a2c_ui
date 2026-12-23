@@ -135,22 +135,18 @@ export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProp
       min_interest_rate: minInterestRate,
       max_amount: maxAmount,
       tenure_months: tenureMonths,
+      categories: selectedCategoryTermIds,
     };
 
     if (maxInterestRate !== null) createPayload.max_interest_rate = maxInterestRate;
     if (minAmount !== null) createPayload.min_amount = minAmount;
     if (form.description.trim()) createPayload.description = form.description.trim();
     if (imageUrl) createPayload.image = imageUrl;
+    if (selectedTagTermIds.length > 0) createPayload.tags = selectedTagTermIds;
 
     const compoundInput: CreateLoanProductCompoundInput = {
       payload: createPayload,
     };
-    if (selectedCategoryTermIds.length > 0) {
-      compoundInput.categoryTermIds = selectedCategoryTermIds;
-    }
-    if (selectedTagTermIds.length > 0) {
-      compoundInput.tagTermIds = selectedTagTermIds;
-    }
     if (Object.keys(attributesPayload).length > 0) {
       compoundInput.attributes = attributesPayload;
     }

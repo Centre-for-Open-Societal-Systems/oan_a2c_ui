@@ -85,14 +85,14 @@ export function InteractionTimelineCard() {
                     {activity.timestamp}
                   </span>
                 </div>
-                <div className="flex flex-col gap-1.5 mt-2.5">
+                <div className="flex flex-col gap-1.5 mt-2.5 w-full">
                   {(activity.content || '').split('\n').map((line, i) => {
                     const trimmedLine = line.trim();
                     if (!trimmedLine) return null;
                     return (
                       <div key={i} className="flex flex-row items-start gap-2.5 w-full">
                         <span className="w-1.5 h-1.5 bg-[#9CA3AF] rounded-full mt-[9px] shrink-0" />
-                        <span className="font-roboto font-normal text-[14px] leading-6 text-[#4B5563] break-all">
+                        <span className="font-roboto font-normal text-[14px] leading-6 text-[#4B5563] min-w-0 break-words">
                           {trimmedLine}
                         </span>
                       </div>

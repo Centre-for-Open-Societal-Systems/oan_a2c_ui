@@ -82,3 +82,62 @@ describe('ApplicationActionModal — Application Info', () => {
     expect(screen.queryByText(/373371/)).not.toBeInTheDocument();
   });
 });
+
+describe('ApplicationActionModal — a draft (A2C-562)', () => {
+  const draft = {
+    application_id: 'APP-DRAFT',
+    status: 'Active',
+    stage_id: null,
+    bank: 'PB-0035',
+    loan_product: 'LP-1',
+    requested_amount: null,
+    creation: '2026-10-15T21:27:40.373371',
+  } as unknown as FarmerLoanApplication;
+
+  beforeEach(() => {
+    getApplication.mockReset().mockResolvedValue({ data: draft });
+    getBankDetails.mockReset().mockResolvedValue({ data: { bank_name: 'Dashen Bank Demo' } });
+  });
+
+  it('reads "Not entered" for a draft with no amount, not the product ceiling', async () => {
+    render(
+      <ApplicationActionModal
+        isOpen
+        onClose={() => {}}
+        applicationId="APP-DRAFT"
+        application={draft}
+        title="loan"
+        subtitle="s"
+        maxAmount="ETB 999,999"
+        interest="3%"
+        tenure="3 mo"
+        repayment="—"
+        modalTitle="Resume Draft"
+      />
+    );
+
+    expect(await screen.findByText('Not entered')).toBeInTheDocument();
+    expect(screen.queryByText('ETB 999,999', { selector: 'span' })).not.toBeInTheDocument();
+  });
+
+  it('offers Continue editing, which reopens the apply page with the draft', async () => {
+    render(
+      <ApplicationActionModal
+        isOpen
+        onClose={() => {}}
+        applicationId="APP-DRAFT"
+        application={draft}
+        title="loan"
+        subtitle="s"
+        maxAmount="—"
+        interest="3%"
+        tenure="3 mo"
+        repayment="—"
+        modalTitle="Resume Draft"
+      />
+    );
+
+    const link = await screen.findByRole('link', { name: /continue editing/i });
+    expect(link).toHaveAttribute('href', '/discover-loans/apply/LP-1?draft=APP-DRAFT');
+  });
+});

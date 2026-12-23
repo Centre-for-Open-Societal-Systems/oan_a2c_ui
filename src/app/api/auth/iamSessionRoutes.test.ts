@@ -7,7 +7,9 @@ import { POST as refresh } from './refresh/route';
 // The refresh and logout routes for an SSO (IAM) session: both go through
 // oan_auth_service with the access token and only the option's IAM cookies.
 
-const AGENT = encodeURIComponent(JSON.stringify({ key: 'agent', cookie_prefix: 'agent-', kind: 'dev_agent' }));
+const AGENT = encodeURIComponent(
+  JSON.stringify({ key: 'agent', cookie_prefix: 'agent-', home: '/leads', routes: ['/leads'] })
+);
 const SESSION = {
   login_option: AGENT,
   'agent-X-Access-Token': 'access.token.sig',

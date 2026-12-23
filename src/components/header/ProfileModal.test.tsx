@@ -1,4 +1,4 @@
-import { changePassword, getUserProfile, updateProfile, type UserProfileResponse } from '@/features/auth/api/authApi';
+import { changePassword, getUserProfile, type UserProfileResponse } from '@/features/auth/api/authApi';
 import { authReducer } from '@/features/auth/store/authSlice';
 import type { User } from '@/features/auth/types/auth.types';
 import { toast } from '@/lib/toast';
@@ -42,32 +42,35 @@ const PROFILE: UserProfileResponse = {
   },
 };
 
-const FARMER: User = { kind: 'farmer', email: EMAIL, name: NAME, permissions: [] };
+const FARMER: User = { email: EMAIL, name: NAME, permissions: ['A2C Farmer Profile:read'] };
 
-/** Every role whose profile is still its own to edit. */
-const EDITABLE_USERS: readonly User[] = [
-  {
-    kind: 'bank_admin',
-    email: EMAIL,
-    name: NAME,
-    bankId: 'BANK-1',
-    bankCode: 'B1',
-    bankName: 'Bank One',
-    bankStatus: 'Active',
-    permissions: [],
-  },
-  {
-    kind: 'bank_agent',
-    email: EMAIL,
-    name: NAME,
-    bankId: 'BANK-1',
-    bankCode: 'B1',
-    bankName: 'Bank One',
-    bankStatus: 'Active',
-    permissions: [],
-  },
-  { kind: 'dev_agent', email: EMAIL, name: NAME, permissions: [] },
-  { kind: 'marketplace', email: EMAIL, name: NAME, permissions: [] },
+const BANK_ADMIN: User = {
+  email: EMAIL,
+  name: NAME,
+  bankId: 'BANK-1',
+  bankCode: 'B1',
+  bankName: 'Bank One',
+  bankStatus: 'Active',
+  permissions: ['A2C Participating Bank:write'],
+};
+const BANK_AGENT: User = {
+  email: EMAIL,
+  name: NAME,
+  bankId: 'BANK-1',
+  bankCode: 'B1',
+  bankName: 'Bank One',
+  bankStatus: 'Active',
+  permissions: [],
+};
+const DEV_AGENT: User = { email: EMAIL, name: NAME, permissions: [] };
+const MARKETPLACE: User = { email: EMAIL, name: NAME, permissions: [] };
+
+const USER_CASES: ReadonlyArray<readonly [string, User]> = [
+  ['farmer', FARMER],
+  ['bank_admin', BANK_ADMIN],
+  ['bank_agent', BANK_AGENT],
+  ['dev_agent', DEV_AGENT],
+  ['marketplace', MARKETPLACE],
 ];
 
 function renderModal(user: User) {
@@ -86,89 +89,141 @@ function renderModal(user: User) {
 /** The modal loads its profile on open; every assertion needs that to have landed. */
 const loaded = () => waitFor(() => expect(screen.getByLabelText(/full name/i)).toBeInTheDocument());
 
-describe("ProfileModal — a farmer's details belong to the registry", () => {
+describe('ProfileModal — My Profile is read-only for every role (A2C-598)', () => {
   beforeEach(() => {
     vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
-    vi.mocked(updateProfile).mockReset();
   });
 
-  it('locks every personal field', async () => {
-    // Farmer details are sourced from the farmer registry. An edit here would
-    // either be overwritten by the next sync or survive it, leaving A2C and the
-    // registry disagreeing about who someone is.
-    renderModal(FARMER);
+  it.each(USER_CASES)('locks every personal field for %s', async (_kind, user) => {
+    // The API refuses a profile edit from every role (403 PROFILE_NOT_EDITABLE), so
+    // nothing here may look like something that can be changed.
+    renderModal(user);
     await loaded();
 
-    expect(screen.getByLabelText(/full name/i)).toBeDisabled();
-    expect(screen.getByLabelText(/gender/i)).toBeDisabled();
+    // Full Name wraps long values instead of clipping them, so it's a
+    // read-only div (labelled text, not a widget) rather than a disabled <input>.
+    expect(screen.getByLabelText(/full name/i).tagName).toBe('DIV');
     expect(screen.getByLabelText(/phone number/i)).toBeDisabled();
     expect(screen.getByLabelText(/language/i)).toBeDisabled();
   });
 
-  it('still shows what the registry holds', async () => {
-    renderModal(FARMER);
+  it.each(USER_CASES)('offers no Save button and no photo upload for %s', async (_kind, user) => {
+    renderModal(user);
     await loaded();
 
-    expect(screen.getByLabelText(/full name/i)).toHaveValue(NAME);
+    expect(screen.queryByRole('button', { name: /save change/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /upload new photo/i })).not.toBeInTheDocument();
+  });
+
+  it.each(USER_CASES)('renders no required markers for %s', async (_kind, user) => {
+    renderModal(user);
+    await loaded();
+
+    expect(screen.queryByText('*')).not.toBeInTheDocument();
+  });
+
+  it('still shows what the account holds', async () => {
+    renderModal(BANK_AGENT);
+    await loaded();
+
+    expect(screen.getByLabelText(/full name/i)).toHaveTextContent(NAME);
     expect(screen.getByLabelText(/gender/i)).toHaveValue('Male');
     expect(screen.getByLabelText(/language/i)).toHaveValue('Amharic');
   });
 
-  it('offers no Save button at all', async () => {
-    // A disabled one would still assert "there is a change to save here", which
-    // is the claim being withdrawn.
-    renderModal(FARMER);
+  it('shows a long, unbroken name and organization in full instead of clipping them', async () => {
+    const longName = 'Abebe' + 'a'.repeat(120);
+    const longOrg = 'Addis' + 'b'.repeat(120);
+    vi.mocked(getUserProfile).mockReset().mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, full_name: longName },
+      account_information: { ...PROFILE.account_information, organization: longOrg },
+    });
+    renderModal(BANK_AGENT);
     await loaded();
 
-    expect(screen.queryByRole('button', { name: /save change/i })).not.toBeInTheDocument();
+    const fullNameField = screen.getByLabelText(/full name/i);
+    const organizationField = screen.getByLabelText(/organization/i);
+    expect(fullNameField).toHaveTextContent(longName);
+    expect(organizationField).toHaveTextContent(longOrg);
+    // Wraps rather than relying on an ellipsis + hover-only title, so the
+    // unbroken string above can't balloon the layout the way it used to.
+    expect(fullNameField.className).toMatch(/break-words/);
+    expect(organizationField.className).toMatch(/break-words/);
   });
 
-  it('offers no photo upload', async () => {
-    renderModal(FARMER);
-    await loaded();
-
-    expect(screen.queryByRole('button', { name: /upload new photo/i })).not.toBeInTheDocument();
-  });
-
-  it('says where the details come from', async () => {
+  it('says where a farmer\'s details come from', async () => {
     renderModal(FARMER);
     await loaded();
 
     expect(screen.getByText(/come from the farmer registry/i)).toBeInTheDocument();
   });
 
-  it("keeps the password editable, which is A2C's own credential", async () => {
-    renderModal(FARMER);
+  it('says staff details come from the account', async () => {
+    renderModal(BANK_AGENT);
     await loaded();
 
-    expect(screen.getByRole('button', { name: /update password/i })).toBeInTheDocument();
-  });
-
-  it('renders no required markers on fields nobody can supply', async () => {
-    renderModal(FARMER);
-    await loaded();
-
-    expect(screen.queryByText('*')).not.toBeInTheDocument();
+    expect(screen.getByText(/come from your account and cannot be changed here/i)).toBeInTheDocument();
   });
 });
 
-describe('ProfileModal — every other role still edits its own profile', () => {
+describe('ProfileModal — Bank Admin (A2C-598)', () => {
   beforeEach(() => {
     vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
-    vi.mocked(updateProfile).mockReset();
   });
 
-  it.each(EDITABLE_USERS.map((user) => [user.kind, user] as const))(
-    'leaves the personal fields editable for %s',
-    async (_kind, user) => {
-      renderModal(user);
-      await loaded();
+  it('shows no Gender field', async () => {
+    renderModal(BANK_ADMIN);
+    await loaded();
 
-      expect(screen.getByLabelText(/full name/i)).toBeEnabled();
-      expect(screen.getByRole('button', { name: /save change/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /upload new photo/i })).toBeInTheDocument();
-    }
-  );
+    expect(screen.queryByLabelText(/gender/i)).not.toBeInTheDocument();
+  });
+
+  it('shows no Security section and no Update Password', async () => {
+    renderModal(BANK_ADMIN);
+    await loaded();
+
+    expect(screen.queryByRole('button', { name: /update password/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Security')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Bank Agent', BANK_AGENT],
+    ['Farmer', FARMER],
+    ['Development Agent', DEV_AGENT],
+  ])('still shows Gender and Update Password to a %s', async (_name, user) => {
+    renderModal(user);
+    await loaded();
+
+    expect(screen.getByLabelText(/gender/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /update password/i })).toBeInTheDocument();
+  });
+});
+
+describe('ProfileModal — Email ID (A2C-598)', () => {
+  beforeEach(() => {
+    vi.mocked(getUserProfile).mockReset();
+  });
+
+  it('shows the registered email address, labelled Email ID', async () => {
+    vi.mocked(getUserProfile).mockResolvedValue(PROFILE);
+    renderModal(BANK_ADMIN);
+    await loaded();
+
+    expect(screen.getByLabelText('Email ID')).toHaveTextContent(EMAIL);
+    expect(screen.queryByText('Employee Email Address')).not.toBeInTheDocument();
+  });
+
+  it('shows a dash when the account has no email address', async () => {
+    vi.mocked(getUserProfile).mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, email_address: null },
+    });
+    renderModal(BANK_ADMIN);
+    await loaded();
+
+    expect(screen.getByLabelText('Email ID')).toHaveTextContent('—');
+  });
 });
 
 describe('ProfileModal — password update', () => {
@@ -196,92 +251,5 @@ describe('ProfileModal — password update', () => {
 
     expect(toast.error).toHaveBeenCalledWith('New password must be different from the current password');
     expect(changePassword).not.toHaveBeenCalled();
-  });
-});
-
-describe('ProfileModal — fields marked * are required', () => {
-  const BANK_AGENT = EDITABLE_USERS[1] as User;
-  const save = () => fireEvent.click(screen.getByRole('button', { name: /save change/i }));
-
-  beforeEach(() => {
-    vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
-    vi.mocked(updateProfile).mockReset().mockResolvedValue(PROFILE);
-  });
-
-  it('blocks the save and names each empty field, sending no request', async () => {
-    vi.mocked(getUserProfile).mockResolvedValue({
-      ...PROFILE,
-      personal_information: { ...PROFILE.personal_information, full_name: '', gender: '', phone_number: '', language: '' },
-    });
-    renderModal(BANK_AGENT);
-    await loaded();
-    // Language falls back to English on load, so it cannot be empty from the UI.
-    save();
-
-    expect(await screen.findByText('Full Name is required')).toBeInTheDocument();
-    expect(screen.getByText('Gender is required')).toBeInTheDocument();
-    expect(screen.getByText('Phone Number is required')).toBeInTheDocument();
-    expect(updateProfile).not.toHaveBeenCalled();
-  });
-
-  it('ties each error to its field and clears it once the field is filled', async () => {
-    vi.mocked(getUserProfile).mockResolvedValue({
-      ...PROFILE,
-      personal_information: { ...PROFILE.personal_information, full_name: '' },
-    });
-    renderModal(BANK_AGENT);
-    await loaded();
-    save();
-
-    const name = screen.getByLabelText(/full name/i);
-    expect(name).toHaveAttribute('aria-describedby', 'profile-full-name-error');
-    expect(screen.getByText('Full Name is required')).toHaveAttribute('id', 'profile-full-name-error');
-
-    fireEvent.change(name, { target: { value: 'Abebe' } });
-    expect(screen.queryByText('Full Name is required')).not.toBeInTheDocument();
-  });
-
-  it('keeps an untouched stored legacy phone number valid', async () => {
-    vi.mocked(getUserProfile).mockResolvedValue({
-      ...PROFILE,
-      personal_information: { ...PROFILE.personal_information, phone_number: '+9991234' },
-    });
-    renderModal(BANK_AGENT);
-    await loaded();
-    save();
-
-    await waitFor(() => expect(updateProfile).toHaveBeenCalled());
-    expect(screen.queryByText('Phone Number is required')).not.toBeInTheDocument();
-  });
-});
-
-describe('ProfileModal — Full Name accepts only a real name', () => {
-  const BANK_AGENT = EDITABLE_USERS[1] as User;
-  const save = () => fireEvent.click(screen.getByRole('button', { name: /save change/i }));
-
-  beforeEach(() => {
-    vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
-    vi.mocked(updateProfile).mockReset().mockResolvedValue(PROFILE);
-  });
-
-  it('rejects special characters as they are typed and blocks the save', async () => {
-    renderModal(BANK_AGENT);
-    await loaded();
-
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Abebe @#$%' } });
-    expect(screen.getByText(/can contain only letters, spaces, hyphens, apostrophes and full stops/i)).toBeInTheDocument();
-
-    save();
-    expect(updateProfile).not.toHaveBeenCalled();
-  });
-
-  it.each(['Abebe Kebede', 'Meron Tesfaye-Bekele', "O'Brien", 'አበበ ከበደ'])('saves %s', async (name) => {
-    renderModal(BANK_AGENT);
-    await loaded();
-
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: name } });
-    save();
-
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ full_name: name })));
   });
 });

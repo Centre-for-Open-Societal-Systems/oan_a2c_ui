@@ -21,12 +21,16 @@ interface LoanApplicationModalProps {
    * to fall back on, and an empty list means the picker is not offered at all.
    */
   stages?: readonly LoanStage[];
-  /** `status` is a stage ID the backend resolves against the bank's pipeline. */
-  onStatusChange?: (id: string, status: string, reason?: string) => void;
+  /**
+   * `status` is a stage ID the backend resolves against the bank's pipeline.
+   * Must reject when the update fails, so the failure can be shown.
+   */
+  onStatusChange?: (id: string, status: string, reason?: string) => Promise<unknown>;
 }
 
 /** Stages an application can no longer be moved out of; the API 400s on these. */
-const TERMINAL_ARCHETYPES = new Set(['Completed', 'Rejected', 'Cancelled']);
+const REJECTED_ARCHETYPE = 'Rejected';
+const TERMINAL_ARCHETYPES = new Set(['Completed', REJECTED_ARCHETYPE, 'Cancelled']);
 
 /** Matches the endpoint's own cap on the audit remark. */
 const REASON_MAX_LENGTH = 2000;
@@ -62,12 +66,19 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
   const [isChangingStatus, setIsChangingStatus] = useState(false);
   const [selectedStageId, setSelectedStageId] = useState('');
   const [reason, setReason] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // A ref as well as state: two clicks can land before the disabled button renders.
+  const submittingRef = useRef(false);
 
   const endRef = useRef<HTMLDivElement>(null);
   const stageSelectRef = useRef<HTMLSelectElement>(null);
   const stageFieldId = useId();
   const reasonFieldId = useId();
-  const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
+  // Closing mid-request would hide whether the change went through.
+  const handleClose = () => {
+    if (!submittingRef.current) onClose();
+  };
+  const dialogRef = useModalA11y<HTMLDivElement>(isOpen, handleClose);
 
   useEffect(() => {
     // This modal stays mounted while closed (isOpen just gates the render via
@@ -92,9 +103,17 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       stage.stage_id.toLowerCase() === (data.status || '').toLowerCase()
   );
   const isTerminal = currentStage ? TERMINAL_ARCHETYPES.has(currentStage.archetype_state) : false;
-  // Moving a stage to itself is not a transition; offering it invites a call
-  // that changes nothing but still writes an audit entry.
-  const availableStages = stages.filter((stage) => stage.stage_id !== currentStage?.stage_id);
+  // An application only moves forward: a later stage (higher `sequence`, skipping
+  // allowed) or Rejected, which is open from any stage that is not final. The API
+  // refuses anything else, so offering it would only lead to an error. Moving a
+  // stage to itself is not a transition either, and would still write an audit entry.
+  // With no match for the current stage there is nothing to compare against, so
+  // every other stage is offered and the API decides.
+  const availableStages = stages.filter((stage) => {
+    if (!currentStage) return true;
+    if (stage.stage_id === currentStage.stage_id) return false;
+    return stage.sequence > currentStage.sequence || stage.archetype_state === REJECTED_ARCHETYPE;
+  });
   const canChangeStatus = Boolean(onStatusChange) && !isTerminal && availableStages.length > 0;
 
   // Keyed on the archetype, not on the label: 'Approved' and 'Rejected' were the
@@ -110,19 +129,31 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
   const selectedStage = stages.find((stage) => stage.stage_id === selectedStageId);
   const tone = toneForArchetype(selectedStage?.archetype_state ?? 'In Transition');
 
-  const handleConfirmStatusChange = () => {
+  const handleConfirmStatusChange = async () => {
     if (!selectedStage) {
       toast.error('Select a status to move this application to');
       return;
     }
-    if (onStatusChange) {
+    if (!onStatusChange || submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    try {
       // The stage ID, not the label: the endpoint accepts either, and an ID
       // survives a bank renaming its own stage between load and submit.
-      onStatusChange(data.id, selectedStage.stage_id, reason.trim() || undefined);
+      await onStatusChange(data.id, selectedStage.stage_id, reason.trim() || undefined);
+      toast.success(`Application #${data.id} moved to ${selectedStage.label}`);
+      setIsChangingStatus(false);
+      onClose();
+    } catch (error: unknown) {
+      // A thunk's `unwrap` rejects with the message string, a service call with an Error.
+      let message = '';
+      if (error instanceof Error) message = error.message;
+      else if (typeof error === 'string') message = error;
+      toast.error(message || 'Failed to update loan status');
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
-    toast.success(`Application #${data.id} moved to ${selectedStage.label}`);
-    setIsChangingStatus(false);
-    onClose();
   };
 
   const handleOpenStatusChange = () => {
@@ -173,7 +204,10 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
             </div>
           </div>
           <button
-            onClick={onClose}
+            type="button"
+            aria-label="Close"
+            onClick={handleClose}
+            disabled={isSubmitting}
             className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -340,6 +374,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                   <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={() => {
                         setIsChangingStatus(false);
                         setSelectedStageId('');
@@ -352,10 +387,11 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                     <button
                       type="button"
                       onClick={handleConfirmStatusChange}
-                      disabled={!selectedStage}
+                      disabled={!selectedStage || isSubmitting}
+                      aria-busy={isSubmitting}
                       className={`w-full sm:w-auto px-5 py-2 text-white font-bold rounded-xl text-sm transition-colors shadow-sm disabled:cursor-not-allowed disabled:opacity-50 flex justify-center ${tone.button}`}
                     >
-                      Update Status
+                      {isSubmitting ? 'Updating...' : 'Update Status'}
                     </button>
                   </div>
                 </div>
@@ -381,7 +417,8 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
           <div className="flex flex-col-reverse sm:flex-row items-center gap-3 w-full sm:w-auto">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
+              disabled={isSubmitting}
               className="w-full sm:w-auto px-6 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-lg text-sm transition-colors flex justify-center"
             >
               <span className='font-semibold'>Close</span>

@@ -17,6 +17,8 @@ export interface CreateLoanProductPayload {
   min_interest_rate: number;
   max_amount: number;
   tenure_months: number;
+  categories: string[];
+  tags?: string[];
   max_interest_rate?: number;
   min_amount?: number;
   description?: string;

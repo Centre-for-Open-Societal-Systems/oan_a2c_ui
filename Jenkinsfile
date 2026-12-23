@@ -10,6 +10,8 @@
 //                   tree <version>-staging.<build>, repackages its chart, and ci/deploy-helm-dev.sh (DEPLOY_ENV=staging,
 //                   helm/environments/staging) installs it on the QA cluster (qa.oanstaging.com) with oan-qa-kubeconfig.
 //                   The chart is published to repository/staging of oan-helm.
+//    main        -> builds and deploys nothing: ci/release-uat.sh finds the staging chart of this same source tree and
+//                   opens the oan-helm pull request that moves the UAT release file (environments/ati/oan-a2c-ui.chart).
 //
 //  develop: the VPN deploy agent (oan-ci-deploy) runs ci/deploy-helm-dev.sh with the
 //  `oan-dev-kubeconfig` Secret file credential (same kubeconfig used by the oan_a2c backend).
@@ -198,6 +200,18 @@ pipeline {
           withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
             sh 'python3 ci/package_chart.py publish'
           }
+        }
+      }
+    }
+
+    // ---------------------- UAT release ----------------------
+    // main equals staging, so its image and chart exist already. Merging the pull request approves the release;
+    // ci/deploy-helm-uat.sh then installs it with helm/environments/uat.
+    stage('main → UAT release PR (oan-helm)') {
+      when { branch 'main' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+          sh 'bash ci/release-uat.sh'
         }
       }
     }

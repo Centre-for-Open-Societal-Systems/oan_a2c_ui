@@ -20,4 +20,4 @@ RUN corepack enable
 COPY --from=builder /app ./
 RUN corepack install
 EXPOSE 3000
-CMD ["pnpm", "start"]
+CMD ["./node_modules/.bin/next", "start", "-p", "3000", "-H", "0.0.0.0"]

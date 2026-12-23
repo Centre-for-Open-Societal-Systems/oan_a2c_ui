@@ -9,12 +9,17 @@ import { RegisterHeaderCard } from '@/features/seller/components/register/Regist
 import { performGlobalLogout } from '@/features/auth/logout';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectUser } from '@/features/auth/store/authSlice';
-import { registerBank, selectOnboardingRegistrationError, selectOnboardingRegistrationStatus } from '@/features/seller/store/onboardingSlice';
 import {
-  TAX_REGISTRATION_CHARACTERS_ERROR,
-  hasValidTaxRegistrationCharacters,
-  isValidTaxRegistrationLength,
-} from '@/lib/validation/taxRegistration';
+  fetchAccountContact,
+  registerBank,
+  selectAccountContact,
+  selectAccountContactStatus,
+  selectOnboardingRegistrationError,
+  selectOnboardingRegistrationFieldErrors,
+  selectOnboardingRegistrationStatus,
+} from '@/features/seller/store/onboardingSlice';
+import { TAX_REGISTRATION_NUMBER_ERROR, isValidTaxRegistrationNumber } from '@/lib/validation/taxRegistration';
+import { validateOrganisationFields } from '@/features/seller/utils/organisation-fields';
 import { toast } from '@/lib/toast';
 import type { AppDispatch } from '@/store';
 import { ArrowLeft } from 'lucide-react';
@@ -28,6 +33,7 @@ export default function RegisterPage() {
 
   const registrationStatus = useSelector(selectOnboardingRegistrationStatus);
   const registrationError = useSelector(selectOnboardingRegistrationError);
+  const registrationFieldErrors = useSelector(selectOnboardingRegistrationFieldErrors);
   const user = useSelector(selectUser);
   const authStatus = useSelector(selectAuthStatus);
 
@@ -35,9 +41,14 @@ export default function RegisterPage() {
   // already provisioned (bankId set) has no reason to be here, so bounce them
   // to the dashboard once auth has resolved.
   const authResolved = authStatus === 'succeeded' || authStatus === 'failed';
-  const alreadyProvisioned = user?.kind === 'bank_admin' && !!user.bankId;
+  const alreadyProvisioned = Boolean(
+    user?.permissions.some(
+      (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
+    ) && user?.bankId
+  );
 
   const [isAgreed, setIsAgreed] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
   useEffect(() => {
     if (authResolved && alreadyProvisioned) {
@@ -69,35 +80,74 @@ export default function RegisterPage() {
   });
   const [isPhoneValid, setIsPhoneValid] = useState(false);
 
+  // Work email and phone are the ones the account was created with. They are filled in
+  // from the profile and not editable; one the account does not have (a signup without
+  // an email, or without a phone) is left for the person to enter.
+  const accountContact = useSelector(selectAccountContact);
+  const accountContactStatus = useSelector(selectAccountContactStatus);
+  const isAccountLoading = accountContactStatus === 'idle' || accountContactStatus === 'loading';
+
+  useEffect(() => {
+    if (authResolved && !alreadyProvisioned) void dispatch(fetchAccountContact());
+  }, [dispatch, authResolved, alreadyProvisioned]);
+
+  const isEmailLocked = Boolean(accountContact?.email);
+  const isPhoneLocked = Boolean(accountContact?.phone);
+  // What the account holds wins over anything typed. The phone goes in exactly as the
+  // account holds it: it is not split and put back together, which would change a
+  // number whose dial code this app does not know.
+  const contactValues: ContactFields = {
+    registered_email: accountContact?.email || contactFields.registered_email,
+    registered_phone: accountContact?.phone || contactFields.registered_phone,
+  };
+
   const isLoading = registrationStatus === 'loading';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPhoneValid) {
+    setSubmitAttempted(true);
+    // A phone number that comes from the account is not re-checked here.
+    if (!isPhoneLocked && !isPhoneValid) {
       toast.error(PHONE_NUMBER_ERROR);
       return;
     }
-    if (!hasValidTaxRegistrationCharacters(orgFields.bank_code)) {
-      toast.error(TAX_REGISTRATION_CHARACTERS_ERROR);
+    if (!isValidTaxRegistrationNumber(orgFields.bank_code)) {
+      toast.error(TAX_REGISTRATION_NUMBER_ERROR);
       return;
     }
-    if (!isValidTaxRegistrationLength(orgFields.bank_code)) {
-      toast.error('Tax registration number must be 9-10 characters.');
+    // The same rules the API enforces. The messages are already under the fields.
+    const lengthErrors = validateOrganisationFields({
+      bank_name: orgFields.bank_name,
+      brand_name: orgFields.brand_name,
+      entity_type: orgFields.entity_type,
+      registered_street: addressFields.registered_street,
+      registered_postal_code: addressFields.registered_postal_code,
+      registered_region: addressFields.registered_region,
+      registered_zone: addressFields.registered_zone,
+      website: addressFields.website,
+    });
+    if (Object.keys(lengthErrors).length > 0) {
+      toast.error('Please correct the highlighted fields.');
       return;
     }
     const result = await dispatch(registerBank({
       ...orgFields,
       ...addressFields,
-      ...contactFields,
+      ...contactValues,
+      bank_name: orgFields.bank_name.trim(),
+      brand_name: orgFields.brand_name.trim(),
+      entity_type: orgFields.entity_type.trim(),
       bank_code: orgFields.bank_code.trim(),
-      website: addressFields.website || null,
+      registered_street: addressFields.registered_street.trim(),
+      registered_postal_code: addressFields.registered_postal_code.trim(),
+      website: addressFields.website.trim() || null,
     }));
     if (registerBank.fulfilled.match(result)) {
       const message = (result.payload as { message?: string } | undefined)?.message;
       toast.success(message || 'Bank registered successfully.');
       router.push('/dashboard');
     } else if (registerBank.rejected.match(result)) {
-      const msg = (result.payload as string) ?? '';
+      const msg = result.payload?.message ?? '';
       if (msg.toLowerCase().includes('already associated')) {
         router.push('/dashboard');
       }
@@ -110,8 +160,9 @@ export default function RegisterPage() {
     return null;
   }
 
-  const parsedErrors: Record<string, string> = {};
-  if (registrationError) {
+  // The API's message for each field it refused goes under that field, in its own plain words.
+  const parsedErrors: Record<string, string> = { ...registrationFieldErrors };
+  if (registrationError && Object.keys(registrationFieldErrors).length === 0) {
     const KNOWN_FIELDS = [
       'Bank Name', 'Bank Code', 'Brand Name', 'Entity Type',
       'Registered Street', 'Registered Kebele Village', 'Registered Woreda District',
@@ -175,15 +226,20 @@ export default function RegisterPage() {
             fields={orgFields}
             onChange={(partial) => setOrgFields((prev) => ({ ...prev, ...partial }))}
             errors={parsedErrors}
+            submitAttempted={submitAttempted}
           />
           <RegisteredAddressSection
             fields={addressFields}
             onChange={(partial) => setAddressFields((prev) => ({ ...prev, ...partial }))}
             errors={parsedErrors}
+            submitAttempted={submitAttempted}
           />
           <ContactDetailsSection
-            fields={contactFields}
+            fields={contactValues}
             onChange={(partial) => setContactFields((prev) => ({ ...prev, ...partial }))}
+            isEmailLocked={isEmailLocked}
+            isPhoneLocked={isPhoneLocked}
+            isLoading={isAccountLoading}
             isAgreed={isAgreed}
             setIsAgreed={setIsAgreed}
             errors={parsedErrors}

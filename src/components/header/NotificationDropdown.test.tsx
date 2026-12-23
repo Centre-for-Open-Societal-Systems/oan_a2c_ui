@@ -7,7 +7,9 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationDropdown } from './NotificationDropdown';
 
-vi.mock('@/features/auth/store/authSlice', () => ({ selectUserKind: () => 'dev_agent' }));
+vi.mock('@/features/auth/store/authSlice', () => ({
+  selectPermissions: () => ['A2C Lead:read', 'A2C Loan Application:read'],
+}));
 vi.mock('@/features/notifications/api/notification.service', () => ({
   notificationService: { getNotifications: vi.fn(), markRead: vi.fn(), clearNotifications: vi.fn() },
 }));

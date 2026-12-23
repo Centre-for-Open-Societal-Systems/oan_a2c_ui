@@ -1,6 +1,6 @@
 'use client';
 
-import { selectUserKind } from '@/features/auth/store/authSlice';
+import { selectPermissions } from '@/features/auth/store/authSlice';
 import {
   clearNotifications,
   fetchNotifications,
@@ -21,7 +21,7 @@ interface NotificationDropdownProps {
 
 export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOpen, onClose }) => {
   const dispatch = useAppDispatch();
-  const userKind = useAppSelector(selectUserKind);
+  const permissions = useAppSelector(selectPermissions);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { items, unreadCount, loading, error } = useAppSelector((state) => state.notifications);
 
@@ -157,7 +157,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
           items.map((item, index) => {
             const isUnread = isItemUnread(item);
             const notifId = getNotificationId(item, index);
-            const href = notificationRoute(item, userKind);
+            const href = notificationRoute(item, permissions);
             const markRead = () => {
               if (isUnread && notifId) handleMarkSingleRead(notifId);
             };

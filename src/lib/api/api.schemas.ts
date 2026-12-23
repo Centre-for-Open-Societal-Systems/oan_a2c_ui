@@ -1,6 +1,8 @@
 import { logger } from '@/lib/logger';
 import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
+import { EMAIL_MAX_LENGTH, EMAIL_TOO_LONG_ERROR } from '@/lib/validation/email';
+import { validatePersonName } from '@/lib/validation/personName';
 import { KNOWN_COUNTRY_CODES, PHONE_NUMBER_ERROR, isValidLocalPhone } from '@/lib/validation/phone';
 
 // Consent requests follow the Consent Manager's own path:
@@ -196,6 +198,9 @@ export type LoanApplicationSummary = z.infer<typeof loanApplicationSummarySchema
  */
 export const farmerLoanApplicationSchema = loanApplicationSummarySchema.extend({
   requested_amount: z.number().nullable().optional(),
+  // GET /v1/applications/{id} only: whether the consent saved on a draft still
+  // stands. false means run consent again before submitting.
+  consent_verified: z.boolean().optional(),
   loan_product: z.string().nullable().optional(),
   loan_product_name: z.string().nullable().optional(),
   bank: z.string().nullable().optional(),
@@ -258,7 +263,18 @@ export const rawUserResponseSchema = z.object({
   email: z.string(),
   full_name: z.string(),
   roles: z.array(z.string()),
-  user_type: z.enum(['bank_admin', 'bank_agent', 'dev_agent', 'marketplace', 'farmer', 'unknown']),
+  user_type: z
+    .enum([
+      'bank_admin',
+      'bank_agent',
+      'bank_helpdesk',
+      'ati_helpdesk',
+      'dev_agent',
+      'marketplace',
+      'farmer',
+      'unknown',
+    ])
+    .nullish(),
   permissions: z.array(z.string()).nullish(),
   bank: z.string().nullish(),
   bank_id: z.string().nullish(),
@@ -440,8 +456,12 @@ export const strongPasswordSchema: z.ZodType<string> = PASSWORD_RULES.reduce<z.Z
 );
 
 export const registerSellerSchema = z.object({
-  email: z.string().email('Invalid email address format.'),
-  full_name: z.string().min(2, 'Full name must be at least 2 characters long.'),
+  email: z.string().email('Invalid email address format.').max(EMAIL_MAX_LENGTH, EMAIL_TOO_LONG_ERROR),
+  // The shared person-name rule (2-100, letters only), as on the profile and invite forms.
+  full_name: z.string().superRefine((value, ctx) => {
+    const message = validatePersonName(value);
+    if (message) ctx.addIssue({ code: 'custom', message });
+  }),
   password: strongPasswordSchema,
   // Dial code + exactly 9 local digits. A defense-in-depth check on the combined
   // value, since the form validates the local part alone (isValidLocalPhone).
@@ -452,7 +472,7 @@ export const registerSellerSchema = z.object({
 });
 export type RegisterSellerSchemaPayload = z.infer<typeof registerSellerSchema>;
 
-export const PASSWORDS_DO_NOT_MATCH_ERROR = 'Passwords do not match';
+export const PASSWORDS_DO_NOT_MATCH_ERROR = 'Passwords do not match.';
 
 /**
  * What the create-account form validates: the payload plus the second password

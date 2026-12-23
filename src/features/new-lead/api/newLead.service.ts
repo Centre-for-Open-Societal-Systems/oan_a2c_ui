@@ -7,10 +7,21 @@ import type { ApiResponse } from '@/types/api';
 import type { RegistryView } from '@/types/registry-view';
 import { z } from 'zod';
 
+/** A place name per admin level (e.g. woreda_name, kebele_name), broadest first. */
+export type AreaNames = Record<string, string | null>;
+
+export interface LocationWarning {
+  message: string;
+  farmerArea: string;
+  agentArea: string;
+}
+
 export interface FarmerDetails {
   firstName: string;
   lastName: string;
   location: string;
+  /** Set when the farmer is outside the signed-in agent's area. A notice only: the agent can continue. */
+  locationWarning?: LocationWarning | undefined;
   phoneNumber: string;
   email: string;
   gender?: string | undefined;
@@ -65,10 +76,24 @@ export interface AssignableUserAPI {
   region: string;
 }
 
+export type AgentSource = 'da' | 'bank_agent';
+
+export interface AssignableAgentAPI extends AssignableUserAPI {
+  kind: AgentSource;
+}
+
+export interface AssignableAgents {
+  agents: AssignableAgentAPI[];
+  sources: AgentSource[];
+  source: AgentSource;
+}
+
 export interface AssignLeadBackendData {
   lead_id: string;
-  assigned_to: string;
-  assigned_date: string;
+  assigned_to: string | null;
+  assigned_date?: string;
+  // The agent has not signed in to A2C yet; the lead becomes theirs at their first sign-in.
+  pending?: boolean;
 }
 
 export interface AssignLeadResponse {
@@ -109,16 +134,33 @@ export interface TimelineItemAPI {
   event_title: string;
   event_description: string;
   creation: string;
-  owner: string;
+  owner: string | null;
+}
+
+export interface LoanApplicationAuditEventAPI {
+  name: string;
+  loan_application: string;
+  bank?: string | null;
+  bank_code?: string | null;
+  bank_name?: string | null;
+  application_status?: string | null;
+  status_label?: string | null;
+  event_type: string;
+  event_title: string;
+  event_description?: string | null;
+  creation: string;
+  owner?: string | null;
 }
 
 export interface GetActivitiesResponse {
   lead_id: string;
   timeline: TimelineItemAPI[];
+  loan_application_audit?: LoanApplicationAuditEventAPI[];
 }
 
 export interface AddActivityNoteResponse {
   comment_id: string;
+  owner?: string | null;
 }
 
 export interface VisitScheduleAPI {
@@ -158,13 +200,19 @@ export interface UpdateLeadStatusResponse {
 
 export interface SearchFarmerBackendData {
   status?: string;
+  location_warning?: {
+    message: string;
+    farmer_location: AreaNames;
+    agent_location: AreaNames;
+  } | null;
   farmer?: {
     id?: number;
     name?: string;
     mobile?: string;
     phone?: string;
     email?: string;
-    location?: string;
+    // A name per admin level; older responses sent a plain string.
+    location?: string | AreaNames;
     profile_image_url?: string;
   };
   name?: string;
@@ -206,6 +254,9 @@ export interface BasicProfileBackendData {
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
 
+const formatArea = (area: string | AreaNames | null | undefined): string =>
+  typeof area === 'string' ? area : Object.values(area ?? {}).filter(Boolean).join(', ');
+
 export const newLeadService = {
   async searchFarmer(faydaId: string): Promise<FarmerDetails> {
     const response = await fetchApi(`v1/consent/farmers?fayda_id=${encodeURIComponent(faydaId)}`, {
@@ -227,7 +278,14 @@ export const newLeadService = {
         lastName: nameParts.slice(1).join(' ') ?? '',
         phoneNumber: farmerObj.phone ?? farmerObj.mobile ?? '',
         email: farmerObj.email ?? '',
-        location: farmerObj.location ?? '',
+        location: formatArea(farmerObj.location),
+        locationWarning: payload.location_warning
+          ? {
+              message: payload.location_warning.message,
+              farmerArea: formatArea(payload.location_warning.farmer_location),
+              agentArea: formatArea(payload.location_warning.agent_location),
+            }
+          : undefined,
         gender: '',
         profileImageUrl: farmerObj.profile_image_url ?? ''
       };
@@ -379,6 +437,7 @@ export const newLeadService = {
     zone: string;
     woreda: string;
     kebele: string;
+    administrative_area?: string;
     meeting_location: string;
     notes: string;
   }): Promise<ScheduleVisitResponse> {
@@ -411,13 +470,27 @@ export const newLeadService = {
     return response.data || [];
   },
 
+  // Registry agents a lead can go to: DA registry agents, plus a bank's own agents for a bank login
+  async getAssignableAgents(leadId: string, source: AgentSource | undefined, searchQuery: string): Promise<AssignableAgents> {
+    const params = new URLSearchParams({ lead_id: cleanId(leadId), search_query: searchQuery });
+    if (source) params.set('source', source);
+    const response = await fetchApi(`v1/leads/assignable-agents?${params.toString()}`) as ApiResponse<AssignableAgentAPI[]>;
+    const meta = (response.meta ?? {}) as { sources?: AgentSource[]; source?: AgentSource };
+    return {
+      agents: response.data || [],
+      sources: meta.sources ?? ['da'],
+      source: meta.source ?? 'da',
+    };
+  },
+
   // Hit the actual assign_lead API endpoint
-  async assignLead(data: { leadId: string; assigneeName: string; assigneeId?: string; email?: string; region?: string }): Promise<AssignLeadResponse> {
+  async assignLead(data: { leadId: string; assigneeName: string; assigneeId?: string; email?: string; region?: string; agentKind?: AgentSource }): Promise<AssignLeadResponse> {
     const cleanLeadId = cleanId(data.leadId);
     const response = await fetchApi(`v1/leads/${cleanLeadId}/assignment`, {
       method: 'PATCH',
       body: JSON.stringify({
-        assigned_to: data.email || data.assigneeId
+        assigned_to: data.email || data.assigneeId,
+        ...(data.agentKind ? { agent_kind: data.agentKind, agent_id: data.assigneeId } : {}),
       })
     }) as ApiResponse<AssignLeadBackendData>;
     return {

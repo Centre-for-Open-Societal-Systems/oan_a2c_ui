@@ -24,7 +24,7 @@ vi.mock('@/features/auth/components/PortalLoginForm', () => ({
   ),
 }));
 
-const FORM = { subtitle: 'x', allowedKinds: [], redirectTo: () => '/' };
+const FORM = { subtitle: 'x', canEnter: () => true, redirectTo: () => '/' };
 
 const provider = (key: string, label: string, iconUrl = ''): LoginProvider => ({ key, label, iconUrl });
 

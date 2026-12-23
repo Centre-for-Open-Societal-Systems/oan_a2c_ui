@@ -3,6 +3,7 @@
 import {
     clearOnboardingErrors, registerSeller,
     selectOnboardingRegistrationError,
+    selectOnboardingRegistrationFieldErrors,
     selectOnboardingRegistrationStatus
 } from '@/features/seller/store/onboardingSlice';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
@@ -14,6 +15,9 @@ import {
   registerSellerFormSchema,
   registerSellerSchema,
 } from '@/lib/api/api.schemas';
+import { blockPasteProps } from '@/lib/blockPaste';
+import { EMAIL_MAX_LENGTH } from '@/lib/validation/email';
+import { PERSON_NAME_MAX_LENGTH } from '@/lib/validation/personName';
 import { toast } from '@/lib/toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ArrowRight, Eye, EyeOff, Info, Lock, Mail, User } from 'lucide-react';
@@ -26,6 +30,7 @@ export function CreateAccountForm() {
   const dispatch = useAppDispatch();
   const registrationStatus = useAppSelector(selectOnboardingRegistrationStatus);
   const registrationError = useAppSelector(selectOnboardingRegistrationError);
+  const registrationFieldErrors = useAppSelector(selectOnboardingRegistrationFieldErrors);
 
   const [fullName, setFullName] = useState('');
   const [countryCode, setCountryCode] = useState('+251');
@@ -34,11 +39,23 @@ export function CreateAccountForm() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmVisible, setIsConfirmVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  // Which field a local validation failure belongs to, so it shows beside that input.
+  const [localFieldErrors, setLocalFieldErrors] = useState<Record<string, string>>({});
+
+  // Server messages the user has since edited past; a new submit starts over.
+  const [editedFields, setEditedFields] = useState<Record<string, boolean>>({});
+  const markEdited = (field: 'full_name' | 'email') => {
+    setEditedFields((edited) => ({ ...edited, [field]: true }));
+    setLocalFieldErrors(({ [field]: _cleared, ...rest }) => rest);
+  };
 
   const handleRegisterSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setLocalError(null);
+    setLocalFieldErrors({});
+    setEditedFields({});
     dispatch(clearOnboardingErrors());
 
     if (!isValidLocalPhone(phoneNumber, countryCode)) {
@@ -58,7 +75,12 @@ export function CreateAccountForm() {
 
     if (!validationResult.success) {
       const firstIssue = validationResult.error.issues[0];
-      setLocalError(firstIssue?.message ?? 'Invalid registration details.');
+      const field = firstIssue?.path[0];
+      if (field === 'full_name' || field === 'email') {
+        setLocalFieldErrors({ [field]: firstIssue?.message ?? 'Invalid value.' });
+      } else {
+        setLocalError(firstIssue?.message ?? 'Invalid registration details.');
+      }
       return;
     }
 
@@ -75,7 +97,14 @@ export function CreateAccountForm() {
   };
 
   const isLoading = registrationStatus === 'loading';
-  const displayError = localError || registrationError;
+  const fullNameError = localFieldErrors.full_name ?? (editedFields.full_name ? undefined : registrationFieldErrors.full_name);
+  const emailError = localFieldErrors.email ?? (editedFields.email ? undefined : registrationFieldErrors.email);
+  // A server message that names one of these fields is shown beside it; what it
+  // says about any other field still goes in the banner.
+  const { full_name: serverNameError, email: serverEmailError, ...otherServerErrors } = registrationFieldErrors;
+  const serverBanner =
+    serverNameError || serverEmailError ? Object.values(otherServerErrors).join(' ') || null : registrationError;
+  const displayError = localError || (localFieldErrors.full_name || localFieldErrors.email ? null : serverBanner);
   const isPasswordMismatch = localError === PASSWORDS_DO_NOT_MATCH_ERROR;
 
   return (
@@ -108,12 +137,21 @@ export function CreateAccountForm() {
               type="text"
               autoComplete="off"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                markEdited('full_name');
+              }}
+              maxLength={PERSON_NAME_MAX_LENGTH}
+              aria-invalid={!!fullNameError}
+              aria-describedby={fullNameError ? 'create-account-full-name-error' : undefined}
               placeholder="First and last name"
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
           </div>
+          {fullNameError && (
+            <p id="create-account-full-name-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{fullNameError}</p>
+          )}
         </div>
 
         {/* Mobile number */}
@@ -155,12 +193,21 @@ export function CreateAccountForm() {
               type="email"
               autoComplete="off"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                markEdited('email');
+              }}
+              maxLength={EMAIL_MAX_LENGTH}
+              aria-invalid={!!emailError}
+              aria-describedby={emailError ? 'create-account-email-error' : undefined}
               placeholder="Enter email id"
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
           </div>
+          {emailError && (
+            <p id="create-account-email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{emailError}</p>
+          )}
         </div>
 
         {/* Password */}
@@ -185,6 +232,7 @@ export function CreateAccountForm() {
             <button
               type="button"
               onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+              aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
               className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
             >
               {isPasswordVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -207,9 +255,10 @@ export function CreateAccountForm() {
             </div>
             <input
               id="create-account-confirm-password"
-              type={isPasswordVisible ? 'text' : 'password'}
+              type={isConfirmVisible ? 'text' : 'password'}
               autoComplete="new-password"
               value={confirmPassword}
+              {...blockPasteProps}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
                 if (isPasswordMismatch) setLocalError(null);
@@ -217,13 +266,21 @@ export function CreateAccountForm() {
               aria-invalid={isPasswordMismatch ? true : undefined}
               aria-describedby={isPasswordMismatch ? 'create-account-error' : undefined}
               placeholder="••••••••"
-              className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-1 text-sm text-gray-900 transition-colors ${
+              className={`w-full pl-9 pr-10 py-2.5 border rounded-xl focus:outline-none focus:ring-1 text-sm text-gray-900 transition-colors ${
                 isPasswordMismatch
                   ? 'border-red-500 dark:border-red-400 focus:ring-red-500 focus:border-red-500'
                   : 'border-gray-200 focus:ring-[#16A34A] focus:border-[#16A34A]'
               }`}
               required
             />
+            <button
+              type="button"
+              onClick={() => setIsConfirmVisible(!isConfirmVisible)}
+              aria-label={isConfirmVisible ? 'Hide confirm password' : 'Show confirm password'}
+              className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+            >
+              {isConfirmVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 

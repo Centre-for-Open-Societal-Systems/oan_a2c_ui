@@ -58,6 +58,15 @@ export default function CatalogCard({
   const displayBank = product.bank_name || product.bank;
   const category = resolveCategory(product);
 
+  // The bank badge shares the top edge with whatever sits at the right (the
+  // approval status, or the bookmark), so it may use only the width that is left:
+  // any wider and a long name slid under that badge and was cut off by it.
+  const bankBadgeMaxWidth = badge
+    ? 'max-w-[calc(100%-9.5rem)]'
+    : onBookmarkToggle
+      ? 'max-w-[calc(100%-5.5rem)]'
+      : 'max-w-[calc(100%-1.75rem)]';
+
   // No prop-sync effect needed: the grid keys each card by product.name, so a
   // different product arrives as a fresh mount and re-seeds this from is_saved.
   const handleBookmark = async (e: React.MouseEvent) => {
@@ -97,7 +106,7 @@ export default function CatalogCard({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-emerald-600/30 select-none pointer-events-none z-0">
           <Landmark className="w-14 h-14 mb-1 stroke-1" />
           {displayBank ? (
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700/40">
+            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-emerald-700/40">
               {displayBank}
             </span>
           ) : null}
@@ -110,8 +119,8 @@ export default function CatalogCard({
             a product reached through a bank-scoped list carries no bank of its
             own, and a blank pill reads as a loading state that never resolves. */}
         {displayBank ? (
-          <div className="absolute top-3.5 left-3.5 z-20">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/95 backdrop-blur-md border border-white/40 shadow-sm rounded-full text-xs font-bold text-gray-800">
+          <div className={`absolute top-3.5 left-3.5 z-20 ${bankBadgeMaxWidth}`}>
+            <span className="inline-flex max-w-full items-center gap-1.5 px-3 py-1 bg-white/95 backdrop-blur-md border border-white/40 shadow-sm rounded-full text-xs font-bold text-gray-800">
               {proxiedBankLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -125,7 +134,7 @@ export default function CatalogCard({
               ) : (
                 <Landmark className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               )}
-              <span className="truncate max-w-[180px]">{displayBank}</span>
+              <span className="truncate max-w-[180px]" title={displayBank}>{displayBank}</span>
             </span>
           </div>
         ) : null}
@@ -175,7 +184,7 @@ export default function CatalogCard({
               {product.product_name}
             </h3>
             {displayBank ? (
-              <p className="text-xs text-gray-500 font-medium mt-0.5">{displayBank}</p>
+              <p className="text-xs text-gray-500 font-medium mt-0.5 truncate" title={displayBank}>{displayBank}</p>
             ) : null}
             {meta && <div className="text-xs text-gray-600 font-semibold mt-1.5">{meta}</div>}
           </div>

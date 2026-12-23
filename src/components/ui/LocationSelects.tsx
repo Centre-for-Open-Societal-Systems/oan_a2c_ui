@@ -22,6 +22,7 @@ interface LocationSelectsProps {
   required?: Partial<Record<Level, boolean>>;
   labels?: Partial<Record<Level, string>>;
   errors?: Partial<Record<Level, string | undefined>>;
+  onAreaIdChange?: (areaId: string) => void;
 }
 
 const LEVELS: Level[] = ['region', 'zone', 'woreda', 'kebele'];
@@ -56,7 +57,14 @@ function useAreas(parentId: string | null | undefined): AdministrativeArea[] {
  * reloads into the right options without an id being persisted. Renders four fields as a
  * fragment so each form keeps its own grid.
  */
-export function LocationSelects({ value, onChange, required = {}, labels = {}, errors = {} }: LocationSelectsProps) {
+export function LocationSelects({
+  value,
+  onChange,
+  required = {},
+  labels = {},
+  errors = {},
+  onAreaIdChange,
+}: LocationSelectsProps) {
   const regions = useAreas(undefined);
   const regionId = regions.find((a) => a.area_name === value.region)?.area_id ?? null;
   const zones = useAreas(regionId);
@@ -64,6 +72,12 @@ export function LocationSelects({ value, onChange, required = {}, labels = {}, e
   const woredas = useAreas(zoneId);
   const woredaId = woredas.find((a) => a.area_name === value.woreda)?.area_id ?? null;
   const kebeles = useAreas(woredaId);
+  const kebeleId = kebeles.find((a) => a.area_name === value.kebele)?.area_id ?? null;
+  const deepestAreaId = kebeleId ?? woredaId ?? zoneId ?? regionId ?? '';
+
+  useEffect(() => {
+    onAreaIdChange?.(deepestAreaId);
+  }, [deepestAreaId, onAreaIdChange]);
 
   const areasByLevel: Record<Level, AdministrativeArea[]> = {
     region: regions,

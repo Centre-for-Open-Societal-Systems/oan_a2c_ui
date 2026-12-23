@@ -7,12 +7,21 @@
 // in a broken shell. A forged/unsigned token can bypass this, but every API call
 // it makes is still rejected by the backend.
 
-export type UserKind = 'bank_admin' | 'bank_agent' | 'dev_agent' | 'marketplace' | 'farmer';
+export type UserKind =
+  | 'bank_admin'
+  | 'bank_agent'
+  | 'bank_helpdesk'
+  | 'ati_helpdesk'
+  | 'dev_agent'
+  | 'marketplace'
+  | 'farmer';
 
 // Where each role goes after login / when bounced from a disallowed route.
 const HOME_ROUTE: Record<UserKind, string> = {
   bank_admin: '/dashboard',
   bank_agent: '/agent-dashboard',
+  bank_helpdesk: '/leads',
+  ati_helpdesk: '/leads',
   dev_agent: '/leads',
   marketplace: '/dashboard',
   farmer: '/farmer-dashboard',
@@ -20,6 +29,129 @@ const HOME_ROUTE: Record<UserKind, string> = {
 
 export function homeRouteFor(kind: UserKind): string {
   return HOME_ROUTE[kind];
+}
+
+export function isBankAdminPermissions(permissions: ReadonlyArray<string>): boolean {
+  return (
+    permissions.includes('A2C Participating Bank:write') ||
+    permissions.includes('A2C Participating Bank:create') ||
+    permissions.includes('A2C Participating Bank:delete')
+  );
+}
+
+/**
+ * Derives the landing route from coarse realm (`loginKey`: `beneficiary` / `agent` / `partner`)
+ * plus fine-grained `DocPerm` grants (`"<DocType>:<action>"`) inside that realm.
+ */
+export function homeRouteFromPermissions(
+  permissions: ReadonlyArray<string>,
+  loginKey?: string
+): string | null {
+  const has = (grant: string) => permissions.includes(grant);
+  const isBankAdmin = isBankAdminPermissions(permissions);
+
+  if (loginKey === 'beneficiary') {
+    return has('A2C Farmer Profile:read') ? '/farmer-dashboard' : null;
+  }
+
+  if (loginKey === 'agent') {
+    if (has('A2C Participating Bank:delete')) return '/dashboard';
+    if (has('A2C Lead:read')) return '/leads';
+    return null;
+  }
+
+  if (loginKey === 'partner') {
+    if (isBankAdmin) return '/dashboard';
+    if (has('A2C Loan Application:read')) return '/agent-dashboard';
+    if (has('A2C Lead:read')) return '/leads';
+    return null;
+  }
+
+  // Fallback when loginKey is unknown (e.g. local password sessions).
+  if (isBankAdmin) return '/dashboard';
+  if (has('A2C Loan Application:read') && has('A2C Participating Bank:read')) {
+    return '/agent-dashboard';
+  }
+  if (has('A2C Lead:read')) return '/leads';
+  if (has('A2C Farmer Profile:read')) return '/farmer-dashboard';
+  return null;
+}
+
+/**
+ * Derives allowed route prefixes from coarse realm (`loginKey`) + backend `DocPerm` grants.
+ */
+export function allowedRoutesFromPermissions(
+  permissions: ReadonlyArray<string>,
+  loginKey?: string
+): string[] {
+  const has = (grant: string) => permissions.includes(grant);
+  const isBankAdmin = isBankAdminPermissions(permissions);
+  const routes: string[] = [];
+
+  if (loginKey === 'beneficiary') {
+    if (has('A2C Farmer Profile:read')) {
+      routes.push('/farmer-dashboard', '/discover-loans', '/my-applications');
+    }
+    return routes;
+  }
+
+  if (loginKey === 'agent') {
+    if (has('A2C Participating Bank:delete')) {
+      routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance', '/loan-products');
+    }
+    if (has('A2C Lead:read')) routes.push('/leads');
+    if (has('A2C Loan Product:read')) routes.push('/loan-discovery');
+    if (has('A2C Loan Application:read')) {
+      routes.push('/loan-application-dashboard', '/dev-application-lists', '/update-loan-application-status', '/loans');
+    }
+    return routes;
+  }
+
+  if (loginKey === 'partner') {
+    if (isBankAdmin) {
+      routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance', '/loan-products');
+    } else if (has('A2C Loan Application:read')) {
+      routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists', '/loan-products');
+    }
+    if (has('A2C Lead:read')) routes.push('/leads');
+    return routes;
+  }
+
+  // Fallback when loginKey is unknown.
+  const canReadBank = has('A2C Participating Bank:read');
+  const canReadLeads = has('A2C Lead:read');
+  const canReadApps = has('A2C Loan Application:read');
+  const canReadProducts = has('A2C Loan Product:read');
+  const canReadFarmer = has('A2C Farmer Profile:read');
+
+  if (canReadApps && canReadBank && !isBankAdmin) {
+    routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists');
+  }
+  if (isBankAdmin) {
+    routes.push('/dashboard', '/application-lists', '/product-approvals', '/kyc-compliance');
+  }
+  if (canReadProducts && canReadBank) {
+    routes.push('/loan-products');
+  }
+  if (canReadLeads) {
+    routes.push('/leads');
+  }
+  if (canReadApps && canReadLeads && !canReadBank) {
+    routes.push('/loan-application-dashboard', '/dev-application-lists', '/update-loan-application-status', '/loans');
+  }
+  if (canReadProducts && canReadLeads && !canReadBank) {
+    routes.push('/loan-discovery');
+  }
+  if (canReadFarmer && !canReadLeads) {
+    routes.push('/farmer-dashboard', '/discover-loans', '/my-applications');
+  }
+  return routes;
+}
+
+export function canAccessFromRoutes(allowedPrefixes: ReadonlyArray<string>, pathname: string): boolean {
+  const match = ROUTE_ACCESS.find(([prefix]) => pathname.startsWith(prefix));
+  if (!match) return true;
+  return allowedPrefixes.includes(match[0]);
 }
 
 /**
@@ -66,8 +198,8 @@ const ROUTE_ACCESS: ReadonlyArray<readonly [string, ReadonlyArray<UserKind>]> = 
   ['/product-approvals', ['bank_admin', 'marketplace']],
   ['/kyc-compliance', ['bank_admin', 'marketplace']],
 
-  // --- Dev agent (field/back-office loan pipeline) ---
-  ['/leads', ['dev_agent']],
+  // --- Dev agent & Helpdesk (leads pipeline) ---
+  ['/leads', ['dev_agent', 'bank_helpdesk', 'ati_helpdesk', 'bank_agent']],
   ['/loan-application-dashboard', ['dev_agent']],
   ['/dev-application-lists', ['dev_agent']],
   ['/update-loan-application-status', ['dev_agent']],
@@ -78,7 +210,7 @@ const ROUTE_ACCESS: ReadonlyArray<readonly [string, ReadonlyArray<UserKind>]> = 
   // bank_agent used to be listed here and the agent nav linked to it, so the page
   // opened and then 403'd on every request. Farmers browse the same catalog at
   // /discover-loans; bank agents see their own bank's at /agent-loan-products.
-  ['/loan-discovery', ['dev_agent']],
+  ['/loan-discovery', ['dev_agent', 'ati_helpdesk']],
 
   // --- Farmer (marketplace applicant) ---
   ['/farmer-dashboard', ['farmer']],
@@ -138,6 +270,8 @@ export function toUserKind(userType: string | undefined): UserKind | null {
   if (
     userType === 'bank_admin' ||
     userType === 'bank_agent' ||
+    userType === 'bank_helpdesk' ||
+    userType === 'ati_helpdesk' ||
     userType === 'dev_agent' ||
     userType === 'marketplace' ||
     userType === 'farmer'
@@ -199,20 +333,17 @@ export function readRoutingSession(token: string | undefined): RoutingSession {
 }
 
 /**
- * The kinds that may sign in through an IAM login option. Bank admins and bank
- * agents sign in with this app's own username and password only.
+ * `readRoutingSession` for an SSO session: `home` and `routes` are what the
+ * landing route stored from `/me` (`DocPerm` + `loginKey`), `exp` the access
+ * token's expiry. An expired token is the normal state between renewals.
  */
-export const IAM_LOGIN_KINDS: ReadonlyArray<UserKind> = ['dev_agent', 'farmer'];
-
-/**
- * `readRoutingSession` for an SSO session: `kind` is what the landing route
- * stored from `/me`, `exp` the access token's expiry. An expired token is the
- * normal state between renewals, exactly like a local session with a refresh
- * token; the caller decides whether it can still be renewed.
- */
-export function readIamRoutingSession(kind: UserKind | undefined, exp: number | null): RoutingSession {
-  if (!kind || !IAM_LOGIN_KINDS.includes(kind)) return NO_SESSION;
-  return { state: exp === null || exp * 1000 <= Date.now() ? 'expired' : 'active', kind };
+export function readIamRoutingSession(
+  home: string | undefined,
+  routes: ReadonlyArray<string> | undefined,
+  exp: number | null
+): SessionState {
+  if (!home || !routes?.length) return 'none';
+  return exp === null || exp * 1000 <= Date.now() ? 'expired' : 'active';
 }
 
 // Reads the user_type claim for routing, REGARDLESS of token expiry.

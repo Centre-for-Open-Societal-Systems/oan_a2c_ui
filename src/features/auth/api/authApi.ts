@@ -1,5 +1,6 @@
 
 import { rawUserResponseSchema, validateResponse, type RawUserResponse } from '@/lib/api/api.schemas';
+import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
 import { fetchApi } from '@/lib/api/fetchApi';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { logger } from '@/lib/logger';
@@ -207,7 +208,8 @@ export interface UserProfileResponse {
   personal_information: {
     user_image: string | null;
     full_name: string;
-    email_address: string;
+    /** The address the account was registered with; null for an account that signed up with a phone number only. */
+    email_address: string | null;
     gender: string;
     phone_number: string;
     language: string;
@@ -237,26 +239,6 @@ export async function getUserProfile(): Promise<UserProfileResponse> {
 }
 
 
-export interface UpdateProfilePayload {
-  full_name?: string;
-  phone_number?: string;
-  language?: string;
-  gender?: string;
-  user_image?: string;
-}
-
-export async function updateProfile(payload: UpdateProfilePayload): Promise<UserProfileResponse> {
-  const res = await fetchApi('v1/me/profile', {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-  });
-  const data = res.data as UserProfileResponse;
-  if (data?.personal_information?.user_image) {
-    data.personal_information.user_image = normalizeFileUrl(data.personal_information.user_image);
-  }
-  return data;
-}
-
 export async function forgotPassword(email: string): Promise<void> {
   await fetchApi('v1/auth/password/forgot', {
     method: 'POST',
@@ -264,17 +246,30 @@ export async function forgotPassword(email: string): Promise<void> {
   });
 }
 
-export async function resetPassword(email: string, key: string, new_password: string): Promise<void> {
-  // If an email reset key was passed, authenticate via `key`.
-  // Otherwise, fallback to phone-based SMS verification { usr, otp, new_password }.
-  const body = key
-    ? { key, new_password }
-    : { usr: email, otp: key, new_password };
+export async function resetPassword(
+  email: string,
+  codeOrKey: string,
+  new_password: string,
+  isLinkKey = false,
+): Promise<void> {
+  const trimmedCodeOrKey = codeOrKey.trim();
+  // A key from a reset link authenticates on its own; the typed code is sent with the
+  // identifier it was issued to ({ usr, otp, new_password }).
+  const body = isLinkKey
+    ? { key: trimmedCodeOrKey, new_password }
+    : { usr: email, otp: trimmedCodeOrKey, new_password };
 
-  await fetchApi('v1/auth/password/reset', {
-    method: 'POST',
-    body: JSON.stringify(body),
-  });
+  try {
+    await fetchApi('v1/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    if (classifyError(error) === ApiErrorCode.Auth) {
+      throw new Error('Invalid or expired reset code. Request a new one and try again.');
+    }
+    throw error;
+  }
 }
 
 export async function changePassword(current_password: string, new_password: string): Promise<void> {

@@ -13,3 +13,6 @@ export {
   formatRateRange,
   formatTenure,
 } from '@/lib/format/loanTerms';
+
+/** What an amount reads as before the farmer has entered one (a draft). */
+export const NOT_ENTERED = 'Not entered';

@@ -1,6 +1,7 @@
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectUser } from '@/features/auth/store/authSlice';
 import { logger } from '@/lib/logger';
+import { maskSensitiveId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -34,7 +35,7 @@ interface ConsentManagementSectionProps {
 
 export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent' }: ConsentManagementSectionProps = {}) {
   const dispatch = useAppDispatch();
-  const { farmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
+  const { farmerId: storedFarmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
   const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
@@ -44,10 +45,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // ID it is pre-filled and cannot be changed. Before their first lookup there is
   // none, so the field stays editable and the backend records the one it finds.
   const user = useAppSelector(selectUser);
-  const ownFaydaId = isFarmer && user?.kind === 'farmer' ? user.faydaId?.trim() || null : null;
+  const ownFaydaId = isFarmer ? user?.faydaId?.trim() || null : null;
+  // The apply page clears the farmer slice in an effect that runs after this one,
+  // which blanked the stored ID and hid the OTP request. Read the farmer's own ID
+  // straight from their account, never only from the slice.
+  const farmerId = ownFaydaId ?? storedFarmerId;
   useEffect(() => {
-    if (ownFaydaId && farmerId !== ownFaydaId) dispatch(setFarmerId(ownFaydaId));
-  }, [ownFaydaId, farmerId, dispatch]);
+    if (ownFaydaId && storedFarmerId !== ownFaydaId) dispatch(setFarmerId(ownFaydaId));
+  }, [ownFaydaId, storedFarmerId, dispatch]);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
@@ -76,6 +81,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // Highlight as a verification blocker only if a verify attempt failed and consent is not yet approved.
   const isMissingForVerification = verificationBlocked && !isApproved;
 
+  const resolveMaskedPhone = (apiMaskedPhone?: string | null): string => {
+    const trimmed = apiMaskedPhone?.trim();
+    if (trimmed && /\d/.test(trimmed)) {
+      return trimmed;
+    }
+    return searchedFarmer?.phoneNumber?.trim() || farmerDetails?.phoneNumber?.trim() || '';
+  };
+
   // Opens a consent request; the Consent Manager sends the farmer an OTP. Returns true on success.
   const createConsentRequest = async (): Promise<boolean> => {
     if (!farmerId) return false;
@@ -84,8 +97,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         createConsentRequestThunk({ farmerId, leadId, ...consentOptions })
       );
       if (createConsentRequestThunk.fulfilled.match(resultAction)) {
-        if (resultAction.payload?.masked_phone) {
-          setMaskedPhone(resultAction.payload.masked_phone);
+        const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);
+        if (resolvedPhone) {
+          setMaskedPhone(resolvedPhone);
         }
         return true;
       }
@@ -101,8 +115,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     try {
       const resultAction = await dispatch(resendOtpThunk({ leadId }));
       if (resendOtpThunk.fulfilled.match(resultAction)) {
-        if (resultAction.payload?.masked_phone) {
-          setMaskedPhone(resultAction.payload.masked_phone);
+        const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);
+        if (resolvedPhone) {
+          setMaskedPhone(resolvedPhone);
         }
         return true;
       }
@@ -126,7 +141,12 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     Array.isArray(consentOptions.allowed_data_field_ids) &&
     consentOptions.allowed_data_field_ids.length === 0;
 
-  const displayFaydaId = farmerId || farmerDetails?.faydaId || '***********';
+  const rawFaydaId = farmerId || farmerDetails?.faydaId || '';
+  const displayFaydaId = rawFaydaId
+    ? isFarmer
+      ? rawFaydaId
+      : maskSensitiveId(rawFaydaId)
+    : '***********';
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>
@@ -224,7 +244,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 <input
                   id="consent-farmer-id"
                   type="text"
-                  value={ownFaydaId ?? farmerId}
+                  value={farmerId}
                   readOnly={!!ownFaydaId}
                   onChange={(e) => dispatch(setFarmerId(e.target.value))}
                   placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
@@ -248,6 +268,18 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               {!isFarmer && searchedFarmer?.firstName && (
                 <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
                   {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
+                </div>
+              )}
+              {!isFarmer && searchedFarmer?.locationWarning && (
+                <div
+                  role="alert"
+                  className="text-[13px] text-amber-800 font-medium bg-amber-50 border border-amber-200 rounded px-3 py-1.5 w-full"
+                >
+                  {searchedFarmer.locationWarning.message}
+                  <div className="font-normal">
+                    Farmer: {searchedFarmer.locationWarning.farmerArea || 'unknown'} · Your area:{' '}
+                    {searchedFarmer.locationWarning.agentArea || 'unknown'}
+                  </div>
                 </div>
               )}
             </div>

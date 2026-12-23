@@ -3,17 +3,24 @@ import { logger } from '@/lib/logger';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Loader2, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { newLeadService } from '../../api/newLead.service';
+import { AgentSource, newLeadService } from '../../api/newLead.service';
 
 export interface AssignableUser {
   id: string;
   name: string;
   email: string;
   region: string;
+  kind: AgentSource;
 }
+
+const SOURCE_LABELS: Record<AgentSource, string> = {
+  bank_agent: 'Bank agents',
+  da: 'DA agents',
+};
 
 interface AssignOwnerModalProps {
   isOpen: boolean;
+  leadId: string;
   onClose: () => void;
   currentOwnerName: string;
   onAssign: (user: AssignableUser) => void;
@@ -21,6 +28,7 @@ interface AssignOwnerModalProps {
 
 export default function AssignOwnerModal({
   isOpen,
+  leadId,
   onClose,
   currentOwnerName,
   onAssign,
@@ -29,6 +37,9 @@ export default function AssignOwnerModal({
   const [selectedUser, setSelectedUser] = useState<AssignableUser | null>(null);
   const [users, setUsers] = useState<AssignableUser[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  // A bank login picks between its own agents and DA agents; any other login sees DA agents only.
+  const [sources, setSources] = useState<AgentSource[]>([]);
+  const [source, setSource] = useState<AgentSource | undefined>(undefined);
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
 
   // Body scroll lock is handled by useModalA11y (ref-counted so a stacked
@@ -44,13 +55,15 @@ export default function AssignOwnerModal({
     const fetchUsers = async () => {
       setIsLoading(true);
       try {
-        const results = await newLeadService.getAssignableUsers(searchQuery);
+        const result = await newLeadService.getAssignableAgents(leadId, source, searchQuery);
         if (active) {
-          setUsers(results.map((u) => ({
+          setSources(result.sources);
+          setUsers(result.agents.map((u) => ({
             id: u.agent_id,
             name: u.full_name,
             email: u.email,
-            region: u.region
+            region: u.region,
+            kind: u.kind
           })));
         }
       } catch (err) {
@@ -69,7 +82,7 @@ export default function AssignOwnerModal({
       active = false;
       clearTimeout(delay);
     };
-  }, [searchQuery, isOpen]);
+  }, [searchQuery, isOpen, leadId, source]);
 
   if (!isOpen) return null;
 
@@ -124,6 +137,32 @@ export default function AssignOwnerModal({
                 </span>
               </div>
             </div>
+
+            {/* Source toggle: only a bank login has two kinds of agent to pick from */}
+            {sources.length > 1 && (
+              <div role="tablist" className="flex flex-row gap-[8px] w-full">
+                {sources.map((s) => {
+                  const active = (source ?? sources[0]) === s;
+                  return (
+                    <button
+                      key={s}
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setSource(s);
+                        setSelectedUser(null);
+                      }}
+                      className={`flex-1 h-[36px] rounded-[8px] font-inter font-medium text-[14px] border transition-colors ${active
+                        ? 'bg-[#16A34A]/5 border-[#16A34A] text-[#16A34A]'
+                        : 'bg-white border-[#E5E7EB] text-[#364153] hover:bg-gray-50'
+                        }`}
+                    >
+                      {SOURCE_LABELS[s]}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Search Input Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-auto">

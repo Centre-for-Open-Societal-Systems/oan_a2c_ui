@@ -24,6 +24,7 @@ export interface VisitScheduleDetails {
   zone: string;
   woreda: string;
   kebele: string;
+  administrativeArea?: string;
 }
 
 interface ScheduleNewVisitFormProps {
@@ -113,6 +114,7 @@ export const ScheduleNewVisitForm = ({
   const [zone, setZone] = useState(seed?.zone || '');
   const [woreda, setWoreda] = useState(seed?.woreda || '');
   const [kebele, setKebele] = useState(seed?.kebele || '');
+  const [administrativeArea, setAdministrativeArea] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [errorFeedback, setErrorFeedback] = useState<string | null>(null);
   // Set by the agent's first edit. Anything typed after that outranks a schedule
@@ -181,7 +183,7 @@ export const ScheduleNewVisitForm = ({
       return;
     }
 
-    const payload = { date, time, location, agenda, region, zone, woreda, kebele };
+    const payload = { date, time, location, agenda, region, zone, woreda, kebele, administrativeArea };
 
     setIsSaving(true);
     try {
@@ -268,6 +270,7 @@ export const ScheduleNewVisitForm = ({
             <LocationSelects
               value={{ region, zone, woreda, kebele }}
               onChange={applyLocation}
+              onAreaIdChange={setAdministrativeArea}
               required={{ region: true, zone: true, woreda: true, kebele: true }}
             />
           </div>

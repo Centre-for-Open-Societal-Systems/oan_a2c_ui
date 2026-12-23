@@ -5,8 +5,10 @@ import {
   ConsentManagementSection,
   clearConsentState,
 } from '@/features/consent';
-import { clearFarmerState } from '@/features/new-lead';
-import { useAppDispatch } from '@/store/hooks';
+import { clearFarmerState, setFarmerId } from '@/features/new-lead';
+// eslint-disable-next-line boundaries/dependencies -- same read the consent section makes of the signed-in farmer
+import { selectUser } from '@/features/auth/store/authSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useEffect } from 'react';
 
 /**
@@ -19,6 +21,8 @@ import { useEffect } from 'react';
  */
 export default function ConsentManagement() {
   const dispatch = useAppDispatch();
+  const user = useAppSelector(selectUser);
+  const ownFaydaId = user?.faydaId?.trim() || null;
 
   useEffect(() => {
     // Consent state is global (one `consent` slice shared with the agent flow), so
@@ -26,7 +30,11 @@ export default function ConsentManagement() {
     // ensuring each loan application requires a fresh consent transaction.
     dispatch(clearConsentState());
     dispatch(clearFarmerState());
-  }, [dispatch]);
+    // The farmer's own Fayda ID is not left over from a previous visit — it is
+    // theirs — so put it back, or every reader of the farmer slice (the consent
+    // section and the finalisation summary) would see it blank.
+    if (ownFaydaId) dispatch(setFarmerId(ownFaydaId));
+  }, [dispatch, ownFaydaId]);
 
   return (
     <>

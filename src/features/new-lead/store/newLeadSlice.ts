@@ -47,6 +47,19 @@ export interface Activity {
   timestamp: string;
 }
 
+export interface LoanApplicationAuditEvent {
+  id: string;
+  loanApplication: string;
+  bankCode: string;
+  bankName: string;
+  statusLabel: string;
+  eventType: string;
+  eventTitle: string;
+  description: string;
+  creation: string;
+  owner: string | null;
+}
+
 export interface NewLeadDraft {
   firstName: string;
   lastName: string;
@@ -65,6 +78,7 @@ interface NewLeadState {
   creditInfo: CreditInfo[];
   callDetails: CallDetail[];
   activities: Activity[];
+  loanApplicationAudit: LoanApplicationAuditEvent[];
   isSubmitting: boolean;
   draft: NewLeadDraft;
   leadPhoneNumber: string;
@@ -91,6 +105,7 @@ const getInitialState = (): NewLeadState => ({
   creditInfo: [],
   callDetails: [],
   activities: [],
+  loanApplicationAudit: [],
   isSubmitting: false,
   draft: getInitialDraft(),
   leadPhoneNumber: '',
@@ -158,7 +173,10 @@ export const addActivityNoteThunk = createAsyncThunk<
   async (payload, { getState, rejectWithValue }) => {
     try {
       const state = getState() as RootState;
-      const officerName = state.auth?.user?.name || 'Current User';
+      const userEmail = state.auth?.user?.email;
+      const loginEmail =
+        userEmail && !userEmail.toLowerCase().endsWith('@id.openagrinet.internal') ? userEmail : null;
+      const officerName = loginEmail || state.auth?.user?.name || 'Current User';
       const cleanLeadId = (payload.leadId || '').replace(/^#/, '');
 
       if (cleanLeadId === 'new') {
@@ -373,6 +391,7 @@ const newLeadSlice = createSlice({
           state.creditInfo = [];
           state.callDetails = [];
           state.activities = [];
+          state.loanApplicationAudit = [];
           state.leadPhoneNumber = '';
           state.leadFirstName = '';
           state.leadLastName = '';
@@ -408,6 +427,19 @@ const newLeadSlice = createSlice({
           content: item.event_description || 'unknown',
           timestamp: formatTiming(item.creation || '', ' - ', false)
         }));
+        const auditEvents = action.payload.loan_application_audit || [];
+        state.loanApplicationAudit = auditEvents.map((item, index: number) => ({
+          id: item.name || `loan-audit-${index}`,
+          loanApplication: item.loan_application || '',
+          bankCode: item.bank_code || item.bank || '—',
+          bankName: item.bank_name || item.bank_code || item.bank || '—',
+          statusLabel: item.status_label || item.event_title || item.event_type || '—',
+          eventType: item.event_type || '',
+          eventTitle: item.event_title || '',
+          description: item.event_description || '',
+          creation: item.creation || '',
+          owner: item.owner ?? null,
+        }));
       })
       .addCase(fetchCreditInfoThunk.fulfilled, (state, action) => {
         const info = action.payload || [];
@@ -441,11 +473,10 @@ const newLeadSlice = createSlice({
         }
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {
-        const payload = action.payload as { response?: { comment_id?: string; message?: { name?: string } }; content: string } | null;
-        const { response = {}, content } = payload || {};
+        const { response, content, officerName } = action.payload;
         state.activities.unshift({
-          id: response.comment_id || response.message?.name || `new-${Date.now()}`,
-          author: 'Current User',
+          id: response.comment_id || `new-${Date.now()}`,
+          author: response.owner || officerName || 'Current User',
           type: 'Commented',
           title: 'Agent Note',
           content: content || '',
@@ -495,6 +526,7 @@ export const selectCreditInfo = (state: RootState) => state.newLead.creditInfo;
 export const selectVerificationBlocked = (state: RootState) => state.newLead.verificationBlocked;
 export const selectCallDetails = (state: RootState) => state.newLead.callDetails;
 export const selectActivities = (state: RootState) => state.newLead.activities;
+export const selectLoanApplicationAudit = (state: RootState) => state.newLead.loanApplicationAudit;
 export const selectIsSubmitting = (state: RootState) => state.newLead.isSubmitting;
 export const selectNewLeadDraft = (state: RootState) => state.newLead.draft;
 export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPhoneNumber;

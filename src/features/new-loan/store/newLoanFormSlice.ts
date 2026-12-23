@@ -4,6 +4,7 @@ import { loanService, type LoanApplicationSummary } from '@/features/loans/api/l
 import { consentService } from '@/features/consent/api/consent.service';
 import type { VerifyOtpResponse } from '@/lib/api/api.schemas';
 import { getCatalogBank } from '@/lib/api/catalogApi';
+import { extractFieldErrors } from '@/lib/api/fetchApi';
 import { formatTenure } from '@/lib/format/loanTerms';
 import { logger } from '@/lib/logger';
 import { normalizeLeadId } from '@/lib/utils';
@@ -109,6 +110,10 @@ export const createLoanApplicationAPI = createAsyncThunk(
       // surfaces here as the backend's own "Loan application already exists for
       // this lead" message — it does not identify the existing application, so
       // there is nothing extra to hand the caller.
+      // A farmer profile missing its first or last name comes back as one message
+      // per field; show them all rather than only the first.
+      const fieldMessages = Object.values(extractFieldErrors(err));
+      if (fieldMessages.length > 0) return rejectWithValue(fieldMessages.join(' '));
       const error = err as Error;
       return rejectWithValue(error.message || 'Failed to create application');
     }

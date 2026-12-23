@@ -194,3 +194,17 @@ export async function getBankDetails(bank: string): Promise<ApiResponse<BankDeta
 }
 
 
+
+/**
+ * The id of the draft that already exists for this product, out of the 409
+ * `DUPLICATE_ENTRY` a second `POST /v1/applications` answers with
+ * (`details.application_id`) — or null for any other error. A farmer has one
+ * Active draft per product, so on this error the caller resumes that draft.
+ */
+export function existingDraftIdOf(error: unknown): string | null {
+  const status = (error as { status?: number } | null | undefined)?.status;
+  const body = (error as { responseData?: unknown } | null | undefined)?.responseData;
+  if (status !== 409 || !body || typeof body !== 'object') return null;
+  const id = (body as { details?: { application_id?: unknown } }).details?.application_id;
+  return typeof id === 'string' && id ? id : null;
+}

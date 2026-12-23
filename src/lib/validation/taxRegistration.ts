@@ -1,19 +1,23 @@
 export const TAX_REGISTRATION_NUMBER_MIN_LENGTH = 9;
 export const TAX_REGISTRATION_NUMBER_MAX_LENGTH = 10;
 
-export function isValidTaxRegistrationLength(value: string): boolean {
-  const length = value.trim().length;
-  return length >= TAX_REGISTRATION_NUMBER_MIN_LENGTH && length <= TAX_REGISTRATION_NUMBER_MAX_LENGTH;
+/** The same text the API returns for an invalid number. */
+export const TAX_REGISTRATION_NUMBER_ERROR =
+  'Tax registration number must be 9–10 digits, with no spaces or special characters.';
+
+const VALID_NUMBER = new RegExp(
+  `^[0-9]{${TAX_REGISTRATION_NUMBER_MIN_LENGTH},${TAX_REGISTRATION_NUMBER_MAX_LENGTH}}$`,
+);
+
+/** Surrounding spaces are ignored: they are trimmed before sending. */
+export function isValidTaxRegistrationNumber(value: string): boolean {
+  return VALID_NUMBER.test(value.trim());
 }
 
-export const TAX_REGISTRATION_CHARACTERS_ERROR =
-  'Tax registration number can contain only letters and digits.';
-
 /**
- * Letters and digits only. The backend strips everything else before it stores
- * the number, so a value with punctuation would be saved changed; it is refused
- * here instead. An empty value passes — whether it is required is a separate rule.
+ * What the input keeps of whatever was typed or pasted: digits, up to the
+ * maximum. It stays a string so leading zeros survive.
  */
-export function hasValidTaxRegistrationCharacters(value: string): boolean {
-  return /^[A-Za-z0-9]*$/.test(value.trim());
+export function toTaxRegistrationDigits(value: string): string {
+  return value.replace(/[^0-9]/g, '').slice(0, TAX_REGISTRATION_NUMBER_MAX_LENGTH);
 }

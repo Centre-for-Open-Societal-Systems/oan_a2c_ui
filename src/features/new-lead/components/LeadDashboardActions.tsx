@@ -5,9 +5,10 @@ import { FeedbackModal } from '@/components/ui/FeedbackModal';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { loanService } from '@/features/loans/api/loan.service';
 import LeadStatusModal, { LeadStatusOutcome } from '@/features/new-lead/components/modals/LeadStatusModal';
-import { setVerificationBlocked, updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
+import { updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { createAndVerifyLoanApplicationThunk, setApplicationId } from '@/features/new-loan/store/newLoanFormSlice';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { ApiError } from '@/lib/api/fetchApi';
 import { logger } from '@/lib/logger';
 import { normalizeLeadId } from '@/lib/utils';
@@ -22,12 +23,14 @@ interface LeadDashboardActionsProps {
 }
 
 export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsProps) {
-    const [modalAction, setModalAction] = useState<'verify' | 'reject' | null>(null);
+    const [modalAction, setModalAction] = useState<'reject' | null>(null);
     const [isCreatingApp, setIsCreatingApp] = useState(false);
     const [createAppError, setCreateAppError] = useState<string | null>(null);
     const [statusError, setStatusError] = useState<string | null>(null);
     const [existingAppId, setExistingAppId] = useState<string | null>(null);
     const [checkingExisting, setCheckingExisting] = useState(false);
+    const canCreateApp = useCan('A2C Loan Application', 'create');
+    const canReadApp = useCan('A2C Loan Application', 'read');
     const dispatch = useAppDispatch();
     const router = useRouter();
 
@@ -94,16 +97,21 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
             if (!isExpectedValidationError) {
                 logger.warn('Failed to update lead status:', e);
             }
-            if (outcome === 'Verified') {
-                dispatch(setVerificationBlocked(true));
-            }
             setModalAction(null);
             setStatusError(errorMessage);
         }
     };
 
-    const isFinalized = ['rejected', 'processed', 'granted'].includes(status?.toLowerCase() || '');
-    const canHaveApplication = ['verified', 'processed', 'granted'].includes(status?.toLowerCase() || '');
+    const normalizedStatus = status?.toLowerCase() || '';
+    const isFinalized =
+        normalizedStatus === 'rejected' ||
+        normalizedStatus.startsWith('loan ') ||
+        ['processed', 'granted'].includes(normalizedStatus);
+    const canHaveApplication =
+        isFinalized ||
+        ['verified', 'assigned - to bank agent', 'assigned - to development agent'].includes(normalizedStatus);
+    const canShowApplicationButton =
+        canHaveApplication && (existingAppId || isFinalized ? canReadApp : canCreateApp);
 
     const actions = [
         {
@@ -113,16 +121,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
             size: 'default' as const,
             disabled: isFinalized,
             onClick: () => setModalAction('reject'),
-            visible: true,
-        },
-        {
-            key: 'verify',
-            label: '✓ Verify Lead',
-            variant: 'primary' as const,
-            size: 'default' as const,
-            disabled: isFinalized || status?.toLowerCase() === 'verified',
-            onClick: () => setModalAction('verify'),
-            visible: !(isFinalized || status?.toLowerCase() === 'verified'),
+            visible: !isFinalized,
         },
         {
             key: 'application',
@@ -146,7 +145,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
                     handleNewLoanApplication();
                 }
             },
-            visible: canHaveApplication,
+            visible: canShowApplicationButton,
         }
     ];
 

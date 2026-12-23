@@ -26,6 +26,7 @@ import {
     initialProductFormState as initialFormState,
     mapTermOptions,
     MAX_PRODUCT_IMAGE_BYTES,
+    optionalNumberText,
     readImageFileAsDataUrl,
     resolveProductImageUrl,
     toggleSelectedId,
@@ -118,8 +119,8 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
       setForm({
         productName: detail.product_name ?? '',
         minInterestRate: detail.min_interest_rate?.toString() ?? '',
-        maxInterestRate: detail.max_interest_rate?.toString() ?? '',
-        minAmount: detail.min_amount?.toString() ?? '',
+        maxInterestRate: optionalNumberText(detail.max_interest_rate),
+        minAmount: optionalNumberText(detail.min_amount),
         maxAmount: detail.max_amount?.toString() ?? '',
         tenureMonths: detail.tenure_months?.toString() ?? '',
         description: detail.description ?? '',
@@ -173,7 +174,7 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
     }
 
     if (!canEdit) {
-      setLocalError('Active or pending loan products cannot be edited.');
+      setLocalError('Only pending approval or rejected loan products can be edited.');
       return;
     }
 
