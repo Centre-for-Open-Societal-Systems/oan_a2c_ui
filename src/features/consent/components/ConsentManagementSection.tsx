@@ -14,7 +14,7 @@ import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { searchFarmerThunk, selectFarmerState, setFarmerId } from '@/features/new-lead/store/farmerSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectVerificationBlocked } from '@/features/new-lead/store/newLeadSlice';
+import { selectIsLeadFinalized, selectVerificationBlocked } from '@/features/new-lead/store/newLeadSlice';
 
 const OTPVerificationModal = dynamic(() => import('./modals/OTPVerificationModal').then(mod => mod.OTPVerificationModal), {
   ssr: false,
@@ -37,10 +37,12 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const dispatch = useAppDispatch();
   const { farmerId: storedFarmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
   const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
+  const isFinalized = useAppSelector(selectIsLeadFinalized);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
   const leadId = leadIdProp || (audience === 'agent' ? (params?.id as string) : undefined);
   const isFarmer = audience === 'farmer';
+  const isLeadFrozen = !isFarmer && isFinalized;
   // A farmer acts only for themselves (A2C-563): once the backend holds their Fayda
   // ID it is pre-filled and cannot be changed. Before their first lookup there is
   // none, so the field stays editable and the backend records the one it finds.
@@ -217,7 +219,8 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               <button
                 type="button"
                 onClick={() => setIsRedoingConsent(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-xs rounded-lg shadow-sm transition-colors"
+                disabled={isLeadFrozen}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-xs rounded-lg shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <RotateCcw size={13} />
                 <span className='font-medium'>{isApproved ? 'Redo Consent' : 'Restart Verification'}</span>
@@ -245,7 +248,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   id="consent-farmer-id"
                   type="text"
                   value={farmerId}
-                  readOnly={!!ownFaydaId}
+                  readOnly={!!ownFaydaId || isLeadFrozen}
                   onChange={(e) => dispatch(setFarmerId(e.target.value))}
                   placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
                   className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
@@ -258,7 +261,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                       dispatch(searchFarmerThunk(farmerId.trim()));
                     }
                   }}
-                  disabled={!farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
+                  disabled={isLeadFrozen || !farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
                   className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
                 >
                   {isSearchingFarmer ? 'Searching...' : 'Search'}
@@ -283,7 +286,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 </div>
               )}
             </div>
-            {canRequestConsent && (
+            {canRequestConsent && !isLeadFrozen && (
               <>
                 <ConsentRequestOptions
                   isFarmer={isFarmer}

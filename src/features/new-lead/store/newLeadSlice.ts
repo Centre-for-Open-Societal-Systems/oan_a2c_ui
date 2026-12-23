@@ -50,6 +50,10 @@ export interface Activity {
 export interface LoanApplicationAuditEvent {
   id: string;
   loanApplication: string;
+  externalId: string | null;
+  applicationIdMismatch: boolean;
+  leadApplicationIds: string[];
+  leadExternalIds: string[];
   bankCode: string;
   bankName: string;
   statusLabel: string;
@@ -431,6 +435,10 @@ const newLeadSlice = createSlice({
         state.loanApplicationAudit = auditEvents.map((item, index: number) => ({
           id: item.name || `loan-audit-${index}`,
           loanApplication: item.loan_application || '',
+          externalId: item.external_id ?? null,
+          applicationIdMismatch: Boolean(item.application_id_mismatch),
+          leadApplicationIds: Array.isArray(item.lead_application_ids) ? item.lead_application_ids : [],
+          leadExternalIds: Array.isArray(item.lead_external_ids) ? item.lead_external_ids : [],
           bankCode: item.bank_code || item.bank || '—',
           bankName: item.bank_name || item.bank_code || item.bank || '—',
           statusLabel: item.status_label || item.event_title || item.event_type || '—',
@@ -533,15 +541,17 @@ export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPho
 export const selectLeadFirstName = (state: RootState) => state.newLead.leadFirstName;
 export const selectLeadLastName = (state: RootState) => state.newLead.leadLastName;
 
+// Lead is frozen only once rejected or its loan application reaches a terminal state
+// (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
 export const selectIsLeadFinalized = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'processed', 'granted'].includes(status);
+  return ['rejected', 'loan disbursed', 'loan rejected', 'processed', 'granted'].includes(status);
 };
 
-// From Verified onward the backend refuses a new credit entry (A2C-561).
+// Kept for backwards compatibility; use selectIsLeadFinalized for freezing checks.
 export const selectIsLeadVerifiedOrLater = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['verified', 'rejected', 'processed', 'granted'].includes(status);
+  return ['verified', 'rejected', 'loan disbursed', 'loan rejected', 'processed', 'granted'].includes(status);
 };
 
 export const newLeadReducer =newLeadSlice.reducer;

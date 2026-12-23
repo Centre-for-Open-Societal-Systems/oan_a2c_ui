@@ -5,7 +5,7 @@ import { AlertCircle, CreditCard, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectIsLeadVerifiedOrLater, selectVerificationBlocked } from '../store/newLeadSlice';
+import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectVerificationBlocked } from '../store/newLeadSlice';
 
 export function CreditInformationSection() {
   const dispatch = useAppDispatch();
@@ -14,13 +14,12 @@ export function CreditInformationSection() {
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
   const leadId = params?.id as string;
-  const isVerifiedOrLater = useAppSelector(selectIsLeadVerifiedOrLater);
   // Product id → "Name — Bank". The credit entry carries only the product id.
   const [productLabels, setProductLabels] = useState<Record<string, string>>({});
 
-  // A lead has one credit entry (A2C-561): add only while there is none and the lead
-  // is not yet verified; edit until the lead is finalized.
-  const canAdd = creditInfo.length === 0 && !isVerifiedOrLater;
+  // A lead has one credit entry: add and edit remain allowed until the lead is rejected
+  // or its loan application is Disbursed/Rejected.
+  const canAdd = creditInfo.length === 0 && !isFinalized;
   const canEdit = !isFinalized;
 
   // Highlight as a verification blocker only if a verify attempt failed and no credit info exists yet.
