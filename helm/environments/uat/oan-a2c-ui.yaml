@@ -1,0 +1,29 @@
+# Values for the oan-a2c-ui chart (helm/oan-a2c-ui) on UAT: ATI's oan-cluster.
+# Release `a2c-ui`, namespace `a2c` (shared with the backend service).
+#
+# Not set here: ui.image. UAT installs the chart staging tested, which pins its image by digest. Which version that is:
+# environments/ati/oan-a2c-ui.chart in oan-helm, the UAT release file.
+#
+# Namespace a2c needs Secret ecr-creds (private ECR); ATI's ecr-creds-refresh CronJob writes it.
+
+ui:
+  imagePullSecrets:
+  - name: ecr-creds
+
+  env:
+    # Read at runtime (src/lib/env.ts), so one image serves every environment.
+    # No `/api`: the APISIX gateway serves the backend at `/v1/...`, as on staging.
+    API_BASE_URL: https://a2c-service-oan.ati.gov.et
+    # Origin of the presigned farmer photo links (src/lib/csp.ts img-src): Garage's public S3 name on UAT.
+    IMG_SRC_ORIGINS: https://garage-oan.ati.gov.et
+
+  ingress:
+    enabled: true
+    className: apisix
+    hosts:
+    # <name>-oan.ati.gov.et: the form ATI's *.ati.gov.et certificate covers.
+    - host: a2c-oan.ati.gov.et
+      # Helm replaces the chart's default host list, so the paths are repeated here.
+      paths:
+      - path: /
+        pathType: Prefix
