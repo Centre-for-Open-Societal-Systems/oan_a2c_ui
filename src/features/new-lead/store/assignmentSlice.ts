@@ -73,7 +73,7 @@ const assignmentSlice = createSlice({
           if (user) {
             state.assignment = {
               agentId: user.agent_id || '',
-              assigneeName: user.full_name || '',
+              assigneeName: user.full_name || action.meta.arg.name || action.meta.arg.id,
               region: user.region || ''
             };
           }

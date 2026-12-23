@@ -96,7 +96,6 @@ export interface AssignLeadBackendData {
   assigned_date?: string;
   // The agent has not signed in to A2C yet; the lead becomes theirs at their first sign-in.
   pending?: boolean;
-  assignee_name?: string;
 }
 
 export interface AssignLeadResponse {
