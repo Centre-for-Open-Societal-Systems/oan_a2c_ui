@@ -5,6 +5,7 @@ import { Building2, Calendar, DollarSign, FileText, Loader2, Send, X } from 'luc
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { formatDateTime } from '@/lib/format/dateTime';
 import { getApplication, submitApplication } from '../../api/farmerApi';
@@ -240,7 +241,7 @@ export default function ApplicationActionModal({
                 >
                   Close
                 </button>
-                {current.loan_product && (
+                {current.loan_product && !isBankCatalogHidden() && (
                   <Link
                     href={`/discover-loans/apply/${encodeURIComponent(current.loan_product)}?draft=${encodeURIComponent(applicationId ?? current.application_id)}`}
                     className="px-4 py-2 border border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"

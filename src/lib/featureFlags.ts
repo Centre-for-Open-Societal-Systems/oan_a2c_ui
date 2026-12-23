@@ -1,6 +1,7 @@
 /**
  * Set NEXT_PUBLIC_HIDE_BANK_CATALOG=true to hide all loan application (read,
- * create, write) and loan product UI across farmer, agent, and bank views.
+ * create, write) and loan product UI across agent and bank views. The farmer view
+ * hides only loan discovery and applying; their own applications stay visible.
  * Frontend-only: backend APIs remain authoritative. Next inlines NEXT_PUBLIC_*
  * at build time, so changing it needs a rebuild.
  */
@@ -25,9 +26,8 @@ export function isLoanPermissionHidden(permission: string): boolean {
  * farmer, dev-agent, and bank views.
  */
 export const LOAN_ROUTE_PREFIXES: ReadonlyArray<string> = [
-  // Farmer view
+  // Farmer view: `/my-applications` is deliberately absent, a farmer keeps their applications.
   '/discover-loans',
-  '/my-applications',
   // Dev-agent view
   '/loan-discovery',
   '/loan-application-dashboard',
@@ -47,7 +47,7 @@ export const LOAN_ROUTE_PREFIXES: ReadonlyArray<string> = [
 
 const LEAD_NEW_LOAN_APPLICATION_RE = /^\/leads\/[^/]+\/new-loan-application(?:\/|$)/;
 
-/** True when `pathname` belongs to any loan product or loan application surface. */
+/** True when `pathname` belongs to a hidden loan product or loan application surface. */
 export function isLoanRoutePath(pathname: string): boolean {
   if (LEAD_NEW_LOAN_APPLICATION_RE.test(pathname)) return true;
   return LOAN_ROUTE_PREFIXES.some(

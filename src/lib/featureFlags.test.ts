@@ -16,7 +16,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const ALL_LOAN_PATHS = [
   '/discover-loans',
   '/discover-loans/apply/LP-1',
-  '/my-applications',
   '/loan-discovery',
   '/loan-discovery/apply/LP-1',
   '/loan-application-dashboard',
@@ -108,6 +107,7 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
       }
 
       expect(canAccess('farmer', '/farmer-dashboard')).toBe(true);
+      expect(canAccess('farmer', '/my-applications')).toBe(true);
       expect(canAccess('dev_agent', '/leads')).toBe(true);
       expect(canAccess('bank_agent', '/leads')).toBe(true);
       expect(canAccess('bank_admin', '/kyc-compliance')).toBe(true);
@@ -122,7 +122,7 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
 
       expect(
         allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'beneficiary')
-      ).toEqual(['/farmer-dashboard']);
+      ).toEqual(['/farmer-dashboard', '/my-applications']);
       expect(
         allowedRoutesFromPermissions(
           ['A2C Lead:read', 'A2C Loan Product:read', 'A2C Loan Application:read'],

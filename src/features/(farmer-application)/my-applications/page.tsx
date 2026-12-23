@@ -1,6 +1,7 @@
 "use client";
 import { PanelLoader } from '@/components/ui/Loader';
 import type { LoanStatusMeta } from '@/lib/api/api.schemas';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getAllMyApplications, getCatalog, getLoanStatusMetadata } from '../api/farmerApi';
@@ -91,11 +92,13 @@ export default function MyApplicationsPage() {
                 <h1 className="text-xl font-bold text-gray-900">My Applications</h1>
             </div>
 
-            <DiscoverLoansCta
-                href="/discover-loans"
-                title="Discover Loans"
-                description="Explore available loan products from participating banks to find the right fit for your farming needs."
-            />
+            {!isBankCatalogHidden() && (
+                <DiscoverLoansCta
+                    href="/discover-loans"
+                    title="Discover Loans"
+                    description="Explore available loan products from participating banks to find the right fit for your farming needs."
+                />
+            )}
 
             {isLoading ? (
                 <PanelLoader label="Loading your applications…" />

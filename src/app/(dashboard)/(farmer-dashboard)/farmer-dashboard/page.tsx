@@ -108,13 +108,11 @@ export default function FarmerDashboard() {
         {!hideLoanCatalog && <AvailableLoanTypes types={data?.available_loan_types || []} />}
 
         {/* Bottom Row */}
-        {!hideLoanCatalog && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-3">
-              <RecentApplicationsList applications={data?.recent_applications || []} />
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-3">
+            <RecentApplicationsList applications={data?.recent_applications || []} />
           </div>
-        )}
+        </div>
 
         {/* Everything the registries returned about the farmer, under their consent. */}
         {data?.farmer_profile?.registry_view?.registries?.length ? (
