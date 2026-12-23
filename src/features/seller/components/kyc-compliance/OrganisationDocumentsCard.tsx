@@ -145,7 +145,6 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
   };
 
   const isUploading = mutationStatus === 'loading' && mutationSource === 'document';
-  const registryManaged = Boolean(currentProfile?.registry_managed);
 
   return (
     <>
@@ -177,7 +176,6 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
             <button
               type="button"
               onClick={handleBoxClick}
-              disabled={registryManaged}
               className="flex h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition-colors duration-300 hover:border-green-300 hover:bg-green-50/50"
             >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:scale-110 hover:border-green-200 hover:shadow-md">
@@ -248,18 +246,16 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
               ) : (
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-green-200/60 pt-3">
                   <p className="text-[13px] text-gray-600">
-                    {registryManaged ? 'KYC document comes from the registry.' : 'KYC document is verified on the backend.'}
+                    KYC document is verified on the backend.
                   </p>
-                  {registryManaged ? null : (
-                    <button
-                      type="button"
-                      onClick={handleBoxClick}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#16A34A] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#16A34A] transition-colors hover:bg-green-50"
-                    >
-                      <Upload size={14} />
-                      <span>Replace PDF</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleBoxClick}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#16A34A] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#16A34A] transition-colors hover:bg-green-50"
+                  >
+                    <Upload size={14} />
+                    <span>Replace PDF</span>
+                  </button>
                 </div>
               )}
             </div>

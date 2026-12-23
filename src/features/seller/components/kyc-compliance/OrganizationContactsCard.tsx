@@ -120,7 +120,6 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
   };
 
   const isSaving = mutationStatus === 'loading' && isOwnMutation;
-  const registryManaged = Boolean(currentProfile?.registry_managed);
 
   return (
     <div className="flex h-full w-full flex-col rounded-xl border border-[#F1F3F4] bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -135,12 +134,7 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        {registryManaged ? (
-          <p className="mb-4 text-[13px] text-gray-500">
-            These contacts come from the registry. Ask an ATI operator to change them there.
-          </p>
-        ) : null}
-        <fieldset disabled={registryManaged} className="m-0 min-w-0 flex-1 space-y-6 border-0 p-0">
+        <div className="flex-1 space-y-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <label className="text-[14px] font-bold text-gray-900">Grievance Redressal Officer (GRO)</label>
@@ -206,9 +200,8 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
               </div>
             </div>
           </div>
-        </fieldset>
+        </div>
 
-        {registryManaged ? null : (
         <div className="mt-6 border-t border-gray-200 pt-6">
           <div className="flex items-center gap-4">
             <button
@@ -233,7 +226,6 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
             ) : null}
           </div>
         </div>
-        )}
       </div>
     </div>
   );
