@@ -1,11 +1,15 @@
-// Bank Admins can only add Bank Agents to their team — the backend rejects any
+// Bank Admins can add Bank Agents and Bank Helpdesk — the backend rejects any
 // other role with a 400. Promoting someone to Bank Admin is a platform-admin
 // action (onboarding.update_user), not something this form can do.
 export interface InviteTeamMemberPayload {
   email: string;
   full_name: string;
-  role: 'A2C Bank Agent';
-  password: string;
+  role: 'A2C Bank Agent' | 'A2C Bank Helpdesk';
+  // The registry takes the father's and grandfather's names too, and a Bank Agent's
+  // woreda (an area id). The member sets their own password from the registry's mail.
+  middle_name: string;
+  last_name: string;
+  woreda?: string;
   // Mandatory for a Bank Agent (A2C-565). phone_number is the full number with its
   // dial code, as the profile screen sends it.
   phone_number: string;

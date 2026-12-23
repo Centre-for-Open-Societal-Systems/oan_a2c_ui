@@ -161,6 +161,8 @@ export default function TeamManagementTab() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="inline-flex items-center gap-1">
+                      {/* A registry member sets their own password from the registry's mail. */}
+                      {!user.registry_managed && (
                       <button
                         onClick={() => setResetTarget(user)}
                         className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
@@ -169,6 +171,7 @@ export default function TeamManagementTab() {
                         <KeyRound className="w-4 h-4" aria-hidden="true" />
                         <span className="sr-only">Reset password for {user.first_name || user.email}</span>
                       </button>
+                      )}
                       <button
                         onClick={() => toggleUserStatus(user.email, !!user.enabled)}
                         className={`p-1.5 rounded-lg transition-colors ${user.enabled ? 'text-red-500 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}

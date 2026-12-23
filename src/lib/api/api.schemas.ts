@@ -400,6 +400,8 @@ export const teamUserSchema = z.object({
   // True while the member is still on the temporary password their admin issued.
   // Older backends omit the field entirely, so treat "absent" as "already set".
   must_change_password: z.boolean().optional().default(false),
+  // True when the person lives in the Participant Registry: no password to issue here.
+  registry_managed: z.boolean().optional().default(false),
 });
 export type TeamUser = z.infer<typeof teamUserSchema>;
 

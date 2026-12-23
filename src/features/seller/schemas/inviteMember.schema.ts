@@ -17,7 +17,7 @@ export const inviteMemberFormSchema = z
       .trim()
       .superRefine((value, ctx) => {
         const message = validatePersonName(value);
-        if (message) ctx.addIssue({ code: 'custom', message });
+        if (message) ctx.addIssue({ code: 'custom', message: message.replace('Full Name', 'First name') });
       }),
     email: z
       .string()
@@ -35,8 +35,22 @@ export const inviteMemberFormSchema = z
       }),
     gender: z.string().min(1, 'Gender is required'),
     language: z.string().min(1, 'Language is required'),
-    role: z.literal('A2C Bank Agent'),
-    password: z.string(),
+    // The registry wants all three names, and a Bank Agent's woreda (an area id).
+    middle_name: z.string().trim().superRefine((value, ctx) => {
+      const message = validatePersonName(value);
+      if (message) ctx.addIssue({ code: 'custom', message: message.replace('Full Name', "Father's name") });
+    }),
+    last_name: z.string().trim().superRefine((value, ctx) => {
+      const message = validatePersonName(value);
+      if (message) ctx.addIssue({ code: 'custom', message: message.replace('Full Name', "Grandfather's name") });
+    }),
+    role: z.enum(['A2C Bank Agent', 'A2C Bank Helpdesk']),
+    woreda: z.string(),
+  })
+  .superRefine((form, ctx) => {
+    if (form.role === 'A2C Bank Agent' && !form.woreda) {
+      ctx.addIssue({ code: 'custom', path: ['woreda'], message: 'Woreda is required for a Bank Agent' });
+    }
   })
   .transform(({ phone, ...form }) => ({
     ...form,

@@ -68,15 +68,16 @@ function ProfilePageInner() {
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {activeTab === 'organization'
-              ? 'Org data is collected during registration (Organisation Section) but cannot be viewed or updated afterward.'
+              ? 'Your organisation\'s details come from the Participant Registry. Ask an ATI operator to change them there.'
               : 'Manage your organization team members, roles, and account statuses.'}
           </p>
         </div>
       </div>
 
       {/* Tab Component Content */}
+      {/* The organisation's details come from the Participant Registry and are changed there. */}
       {activeTab === 'organization' || !canManageTeam ? (
-        <OrganizationManagementTab readOnly={!canManageTeam} />
+        <OrganizationManagementTab readOnly />
       ) : (
         <TeamManagementTab />
       )}
