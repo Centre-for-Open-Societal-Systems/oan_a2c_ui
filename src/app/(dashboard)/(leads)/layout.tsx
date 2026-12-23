@@ -1,13 +1,15 @@
 'use client';
 
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
+import { bankAdminSections } from '@/components/layout/bankAdminNavigation';
 import { NavItem, NavSection } from '@/components/Sidebar';
+import { useBankAdminGate } from '@/features/seller/hooks/useBankAdminGate';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { isBankAdminPermissions } from '@/features/auth/rbac';
 import { selectBankStatus, selectUser } from '@/features/auth/store/authSlice';
 import { selectSellerStats } from '@/features/seller/store/loanProductsSlice';
 import { useAppSelector } from '@/store/hooks';
-import { ClipboardCheck, FileText, LayoutDashboard, Package, Search, ShieldCheck, Users } from 'lucide-react';
+import { FileText, LayoutDashboard, Package, Search, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import React, { useMemo } from 'react';
 
@@ -21,36 +23,11 @@ export default function LeadsLayout({ children }: { children: React.ReactNode })
   const canReadApplications = useCan('A2C Loan Application', 'read');
   const canReadBank = useCan('A2C Participating Bank', 'read');
   const isBankAdmin = isBankAdminPermissions(user?.permissions ?? []);
+  const { authResolved, needsOnboarding } = useBankAdminGate(isBankAdmin);
 
   const navigationSections = useMemo<NavSection[]>(() => {
     if (canReadBank && isBankAdmin) {
-      const items: NavItem[] = [
-        { path: '/dashboard', activePaths: ['/dashboard'], label: 'Dashboard', icon: LayoutDashboard },
-        { path: '/loan-products', activePaths: ['/loan-products'], label: 'Loan Products', icon: Package },
-        { path: '/application-lists', activePaths: ['/application-lists'], label: 'Application List', icon: FileText },
-        ...(canReadLeads
-          ? [{ path: '/leads', activePaths: ['/leads', '/leads/new'], label: 'Leads', icon: Users }]
-          : []),
-        {
-          path: '/product-approvals',
-          activePaths: ['/product-approvals'],
-          label: 'Product Approvals',
-          icon: ClipboardCheck,
-          badge: sellerStats?.pending_products,
-        },
-        ...(bankStatus === 'In Review'
-          ? [
-              {
-                path: '/kyc-compliance',
-                activePaths: ['/kyc-compliance'],
-                label: 'KYC & Compliance',
-                icon: ShieldCheck,
-                badge: 1,
-              },
-            ]
-          : []),
-      ];
-      return [{ title: 'DASHBOARDS', items }];
+      return bankAdminSections({ bankStatus, pendingApprovals: sellerStats?.pending_products, canReadLeads });
     }
 
     if (canReadBank) {
@@ -112,6 +89,12 @@ export default function LeadsLayout({ children }: { children: React.ReactNode })
     }
     return [{ title: 'DASHBOARDS', items }];
   }, [canReadLeads, canReadProducts, canReadApplications, canReadBank, isBankAdmin, bankStatus, sellerStats]);
+
+  // Until the session loads, `user` is null and every role would briefly see the wrong sidebar;
+  // a bank admin whose bank is not set up goes to onboarding instead of this page.
+  if (!authResolved || needsOnboarding) {
+    return null;
+  }
 
   return (
     <DashboardShell
