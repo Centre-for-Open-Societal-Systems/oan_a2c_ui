@@ -48,8 +48,6 @@ export interface Lead {
   owner?: string | undefined;
   creation: string;
   statusChangedAt?: string | null | undefined;
-  // How an assigned lead's status reads, e.g. "(Assigned) to Awash Bank, Aseko"; the status itself is unchanged.
-  statusLabel?: string | null | undefined;
   farmerPhone?: string | undefined;
   visitDate?: string | null | undefined;
   scheduleStatus?: string | null | undefined;
@@ -108,7 +106,6 @@ export interface RawLead {
   assigned_to?: string;
   creation?: string;
   status_changed_at?: string | null;
-  status_label?: string | null;
   external_id?: string | null;
   visit_date?: string | null;
   schedule_status?: string | null;

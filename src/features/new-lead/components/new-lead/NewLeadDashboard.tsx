@@ -73,6 +73,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             location={farmerDetails?.location || undefined}
             phoneNumber={leadPhoneNumber || undefined}
             status={leadStatus}
+            statusLabel={farmerDetails?.statusLabel}
             actions={<LeadDashboardActions leadId={`#${id}`} status={leadStatus} />}
         />
     ) : (

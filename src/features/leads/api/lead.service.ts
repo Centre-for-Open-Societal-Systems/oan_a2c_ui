@@ -66,7 +66,6 @@ export const leadService = {
         owner: item.assigned_to === 'me' ? 'me' : item.assigned_to ? 'other' : 'unassigned',
         creation: item.creation || '',
         statusChangedAt: item.status_changed_at || null,
-        statusLabel: item.status_label || null,
         external_id: item.external_id,
         visitDate: item.visit_date || null,
         scheduleStatus: item.schedule_status || null,

@@ -30,7 +30,7 @@ export function LeadStatusBadge({ status, label }: LeadStatusBadgeProps): React.
   return (
     <span className={cn(BADGE_BASE, style.badgeClass)}>
       <span className={cn(DOT_BASE, style.dotClass)} />
-      {label || normalized}
+      {label || normalized.replace(/ - to /i, ' to ')}
     </span>
   );
 }
