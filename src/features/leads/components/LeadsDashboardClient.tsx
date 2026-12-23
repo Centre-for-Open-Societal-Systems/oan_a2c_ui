@@ -308,7 +308,7 @@ export function LeadsDashboardClient() {
           onScroll={handleSliderScroll}
         >
           {liveKpiStats.map((s: KpiStat, i: number) => (
-            <div key={s.id} className="flex-1 min-w-[175px] shrink-0 snap-start">
+            <div key={s.id} className="flex-1 min-w-[220px] shrink-0 snap-start">
               <LeadKpiCard stat={s} index={i} />
             </div>
           ))}

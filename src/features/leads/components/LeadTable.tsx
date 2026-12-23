@@ -18,16 +18,17 @@ interface ColumnDef {
 }
 
 const TABLE_COLS: ColumnDef[] = [
-  { id: 'LEAD ID', label: 'LEAD ID', align: 'left' },
-  { id: 'PHONE NUMBER', label: 'PHONE NUMBER', align: 'center' },
-  { id: 'STATUS', label: 'STATUS', align: 'center', isFilterable: true },
-  { id: 'LOAN TYPE', label: 'LOAN TYPE', align: 'center', isFilterable: true },
-  { id: 'LOAN AMOUNT', label: 'LOAN AMOUNT', align: 'center', isSortable: true },
-  { id: 'STATUS CHANGE DATE', label: 'STATUS CHANGE DATE', align: 'center', isSortable: true, minWidth: '200px' },
-  { id: 'ACTIONS', label: 'ACTIONS', align: 'center' }
+  { id: 'LEAD ID', label: 'LEAD ID', align: 'left', minWidth: '130px' },
+  { id: 'PHONE NUMBER', label: 'PHONE NUMBER', align: 'center', minWidth: '190px' },
+  { id: 'STATUS', label: 'STATUS', align: 'center', isFilterable: true, minWidth: '320px' },
+  { id: 'LOAN TYPE', label: 'LOAN TYPE', align: 'center', isFilterable: true, minWidth: '200px' },
+  { id: 'LOAN AMOUNT', label: 'LOAN AMOUNT', align: 'center', isSortable: true, minWidth: '170px' },
+  { id: 'STATUS CHANGE DATE', label: 'STATUS CHANGE DATE', align: 'center', isSortable: true, minWidth: '240px' },
+  { id: 'ACTIONS', label: 'ACTIONS', align: 'center', minWidth: '130px' }
 ];
 
-const CELL_CLASS = "w-table-cell min-w-table-cell max-w-table-cell px-5 py-3 align-middle";
+// Column widths come from TABLE_COLS; a fixed cell width made statuses and dates wrap.
+const CELL_CLASS = "px-4 py-3 align-middle";
 
 interface LeadTableProps {
   visible: Lead[];
@@ -196,7 +197,7 @@ function LeadTable({
       case 'STATUS':
         return (
           <div className="flex justify-center w-full">
-            <LeadStatusBadge status={l.status} />
+            <LeadStatusBadge status={l.status} label={l.statusLabel} />
           </div>
         );
       case 'LOAN TYPE':
@@ -210,7 +211,7 @@ function LeadTable({
       case 'STATUS CHANGE DATE':
         return (
           <div className="flex flex-col items-center justify-center h-full">
-            <span className="flex flex-col text-md text-gray-500">
+            <span className="whitespace-nowrap text-sm text-gray-500">
               {formatStatusDate(l.statusChangedAt || l.creation)}
             </span>
           </div>
@@ -233,7 +234,7 @@ function LeadTable({
         onScroll={handleTableScroll}
         className="overflow-x-auto w-full flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-2"
       >
-        <table className="w-full min-w-[1118px] table-fixed border-collapse">
+        <table className="w-full min-w-[1118px] table-auto border-collapse">
           <thead>
             <tr className="border-b border-[#EDEFF1] bg-[rgba(248,250,252,0.5)] h-[57px] select-none">
               <th className="w-[56px] min-w-[56px] max-w-[56px] p-0 text-center align-middle">
