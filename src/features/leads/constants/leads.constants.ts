@@ -26,21 +26,9 @@ export const STATUS_STYLE_MAP: Record<string, StatusStyle> = {
     badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
     dotClass: "bg-indigo-600"
   },
-  Processed: {
-    badgeClass: "bg-cyan-50 text-cyan-600 border border-cyan-200",
-    dotClass: "bg-cyan-500"
-  },
-  Granted: {
-    badgeClass: "bg-emerald-50 text-emerald-600 border border-emerald-200",
-    dotClass: "bg-emerald-500"
-  },
   Rejected: {
     badgeClass: "bg-red-50 text-red-500 border border-red-200",
     dotClass: "bg-red-500"
-  },
-  Dormant: {
-    badgeClass: "bg-orange-50 text-orange-500 border border-orange-200",
-    dotClass: "bg-orange-500"
   },
   Unknown: {
     badgeClass: "bg-gray-100 text-gray-600 border border-gray-200",
@@ -48,34 +36,30 @@ export const STATUS_STYLE_MAP: Record<string, StatusStyle> = {
   }
 };
 
-export const STATUS_OPTS = ['All', 'Active', 'Verified', 'Processed', 'Rejected', 'Dormant'] as const;
+export const STATUS_OPTS = ['All', 'Active', 'Verified', 'Assigned to Bank Agent', 'Assigned to Development Agent', 'Rejected'] as const;
 
 export const DATE_OPTS = ['All Time', 'Last 7 Days', 'Last 30 Days', 'This Month'] as const;
 
 export const PAGE_SIZE = 10;
 
 
-// One card per A2C Lead status, in lifecycle order, plus the overall total.
-// Every status the backend counts toward `total` needs a card of its own —
-// `Granted` was missing, so the six tiles silently failed to add up to Overall
-// Leads for any bank that had actually granted one.
+// Fallback when the backend's status list is not loaded: one card per funnel status, in
+// lifecycle order, plus the overall total. The live list (leadStatusesOptions) replaces it.
 export const KPI_CARDS_LAYOUT = [
   { id: 'total', label: 'Overall Leads' },
   { id: 'active', label: 'Active' },
   { id: 'verified', label: 'Verified' },
-  { id: 'processed', label: 'Processed' },
-  { id: 'granted', label: 'Granted' },
+  { id: 'assigned-bank', label: 'Assigned to Bank Agent' },
+  { id: 'assigned-da', label: 'Assigned to Development Agent' },
   { id: 'rejected', label: 'Rejected' },
-  { id: 'dormant', label: 'Dormant' },
 ] as const;
 
 export const LEAD_STATUS_MAP: Record<string, string[]> = {
   active: ['Active'],
   verified: ['Verified'],
-  processed: ['Processed'],
-  granted: ['Granted'],
+  'assigned-bank': ['Assigned to Bank Agent'],
+  'assigned-da': ['Assigned to Development Agent'],
   rejected: ['Rejected'],
-  dormant: ['Dormant'],
 };
 
 const formatLocalDate = (date: Date): string => {

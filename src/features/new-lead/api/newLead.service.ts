@@ -324,7 +324,7 @@ export const newLeadService = {
       lastName: lead.last_name ?? '',
       phoneNumber: lead.phone_number ?? '',
       location: [lead.kebele, lead.woreda, lead.region].filter(Boolean).join(', ') || lead.location || '',
-      statusLabel: lead.status_label ?? null,
+      statusLabel: lead.status_label ?? undefined,
       email: lead.email ?? '',
       gender: lead.gender ?? '',
       websub_delivered_at: lead.websub_delivered_at ?? '',
