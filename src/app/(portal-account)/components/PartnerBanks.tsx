@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 const PARTNER_BANKS = ['CBE', 'Dashen', 'Awash', 'CBO', 'Abyssinia', 'OIB'];
 
 /**
@@ -6,10 +8,12 @@ const PARTNER_BANKS = ['CBE', 'Dashen', 'Awash', 'CBO', 'Abyssinia', 'OIB'];
  * difference nobody sees on one page and everybody sees moving between them.
  */
 export function PartnerBanks() {
+  const t = useTranslations('shell');
+
   return (
     <div className="mt-8 w-full flex flex-col items-center">
       <span className="text-[12px] font-bold text-[#9CA3AF] uppercase tracking-widest mb-3">
-        Partner Banks
+        {t('partnerBanks')}
       </span>
       <div className="flex flex-wrap justify-center gap-1.5">
         {PARTNER_BANKS.map((bank) => (

@@ -1,0 +1,126 @@
+{
+  "language": {
+    "ariaLabel": "Language, {language}",
+    "failed": "Could not change the language. Please try again.",
+    "menuLabel": "Language"
+  },
+  "shell": {
+    "back": "Back",
+    "logoAlt": "OARI Logo",
+    "product": "Access to Credit",
+    "headline": "Empowering<br></br>Ethiopian<br></br>Agriculture",
+    "tagline": "Facilitating seamless credit access for millions of farmers through data-driven financial infrastructure. Secure, transparent, and resilient.",
+    "agentAlt": "Agent {number}",
+    "activeAgents": "Active agents in the field today",
+    "login": "Login",
+    "createAccount": "Create Account",
+    "partnerBanks": "Partner Banks"
+  },
+  "chooser": {
+    "title": "Welcome to the Portal",
+    "subtitle": "Select your role to access the agricultural credit system network.",
+    "farmerTitle": "Farmer Applicant",
+    "farmerDescription": "Ethiopia OAN Farmer Portal",
+    "bankTitle": "Bank",
+    "bankDescription": "Manage system setting and user access",
+    "devAgentTitle": "Development Agent",
+    "devAgentDescription": "Support farmer outreach and data collection",
+    "next": "Next Step",
+    "redirecting": "Redirecting…"
+  },
+  "tabs": {
+    "adminTitle": "Bank Admin",
+    "adminDescription": "Manage products, <br></br>approvals & KYC",
+    "agentTitle": "Bank Agent",
+    "agentDescription": "Create loan products <br></br>for approval"
+  },
+  "login": {
+    "password": "Password",
+    "remember": "Remember me",
+    "forgot": "Forgot Password?",
+    "signingIn": "Signing in…",
+    "submit": "Continue to Sign In",
+    "newToOan": "New to OAN?",
+    "register": "Register account",
+    "passwordUpdated": "Password updated"
+  },
+  "sso": {
+    "switchExplain": "You are signed in with an SSO account that has no access here. Signing out also signs you out of the registry and other OpenG2P apps.",
+    "signingOut": "Signing out…",
+    "switchAccount": "Sign out and use a different account",
+    "or": "or"
+  },
+  "forgot": {
+    "title": "Forgot Password",
+    "checkEmail": "Check your email",
+    "sent": "We've sent password reset instructions to <email>{email}</email>",
+    "enterOtp": "Enter OTP to Reset Password",
+    "intro": "Enter the email address associated with your account and we'll send you a code to reset your password.",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "Enter your email",
+    "send": "Send Reset Code"
+  },
+  "setPassword": {
+    "bannerTitle": "One more step before you can sign in",
+    "bannerBody": "You signed in with a temporary password created by your bank admin. It can't be used to access the portal, so choose a password of your own now.",
+    "title": "Set your password",
+    "finishFor": "Finish setting up <b>{usr}</b>.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "saving": "Saving…",
+    "submit": "Set password and continue",
+    "back": "Back to sign in",
+    "footnote": "Your bank admin knows the temporary password. Once you set your own, only you will know it."
+  },
+  "reset": {
+    "title": "Reset Password",
+    "intro": "Enter your email, the OTP sent to you, and your new password to restore access to your account.",
+    "otpLabel": "Reset OTP",
+    "otpPlaceholder": "Enter 6-digit OTP",
+    "resendIn": "Resend code in {seconds}s",
+    "resend": "Resend code",
+    "newPasswordPlaceholder": "Enter new password",
+    "codeSent": "If that account exists, a new code has been sent.",
+    "mismatch": "Passwords do not match",
+    "success": "Password reset successfully"
+  },
+  "farmerSignup": {
+    "intro": "Register as a farmer to apply for loans.",
+    "createdTitle": "Account Created!",
+    "createdBody": "Your farmer account has been created successfully. You can now log in using your email and password.",
+    "proceed": "Proceed to Login",
+    "fullName": "Full Name",
+    "email": "Email",
+    "emailHint": "You will sign in with this address.",
+    "phone": "Phone Number",
+    "phonePlaceholder": "Enter phone number",
+    "confirmPassword": "Confirm Password",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in"
+  },
+  "bankSignup": {
+    "intro": "Register as a seller bank administrator on the agricultural credit system network.",
+    "fullName": "Full name",
+    "namePlaceholder": "First and last name",
+    "mobile": "Mobile number",
+    "emailId": "Email ID",
+    "emailPlaceholder": "Enter email id",
+    "passwordHint": "Min 8 chars, with at least 1 letter, 1 number, and 1 special char.",
+    "showConfirm": "Show confirm password",
+    "hideConfirm": "Hide confirm password",
+    "registering": "Registering...",
+    "submit": "Register Account"
+  },
+  "sessionEnded": {
+    "idleTitle": "Signed out for inactivity",
+    "idleBody": "Your session ended because it was left idle. Please sign in again to continue.",
+    "sessionTitle": "Your session has ended",
+    "sessionBody": "For your security we signed you out. Please sign in again to pick up where you left off."
+  },
+  "country": {
+    "label": "Country code",
+    "selected": "Country code, {country} {code}"
+  }
+}

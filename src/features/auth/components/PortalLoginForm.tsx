@@ -14,6 +14,8 @@ import { useAutofillGuard } from '@/hooks/useAutofillGuard';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { useAppDispatch } from '@/store/hooks';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, User } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -62,6 +64,8 @@ export function PortalLoginForm({
 }: PortalLoginFormProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const t = useTranslations('login');
+  const known = useKnownText();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -167,9 +171,9 @@ export function PortalLoginForm({
     <div className="flex-1 flex flex-col items-center justify-center h-full px-0 sm:px-0 max-w-lg mx-auto w-full">
       <div className="w-full flex flex-col items-center text-center mb-8">
         <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">
-          {heading}
+          {known(heading)}
         </h2>
-        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal md:max-w-[280px] mx-auto">{subtitle}</p>
+        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal md:max-w-[280px] mx-auto">{known(subtitle)}</p>
       </div>
 
       {notice && (
@@ -179,8 +183,8 @@ export function PortalLoginForm({
         >
           <CheckCircle2 className="mt-0.5 shrink-0 text-brand-green" size={18} strokeWidth={2.5} />
           <div>
-            <p className="text-sm font-bold text-brand-green-strong">Password updated</p>
-            <p className="mt-0.5 text-sm font-medium text-brand-green-strong/90">{notice}</p>
+            <p className="text-sm font-bold text-brand-green-strong">{t('passwordUpdated')}</p>
+            <p className="mt-0.5 text-sm font-medium text-brand-green-strong/90">{known(notice)}</p>
           </div>
         </div>
       )}
@@ -190,14 +194,14 @@ export function PortalLoginForm({
           something more immediate to say. */}
       <SessionEndedNotice suppressed={!!errorMessage || !!notice} />
 
-      {errorMessage && <ErrorAlert className="mb-6">{errorMessage}</ErrorAlert>}
+      {errorMessage && <ErrorAlert className="mb-6">{known(errorMessage)}</ErrorAlert>}
 
       {beforeForm}
 
       <form onSubmit={handleSubmit} className="w-full flex flex-col gap-6" autoComplete="off">
         <div className="flex flex-col gap-5">
           <label className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-semibold text-[#374151]">{usernameLabel}</span>
+            <span className="text-[14px] font-semibold text-[#374151]">{known(usernameLabel)}</span>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9CA3AF]">
                 <User size={18} strokeWidth={2} />
@@ -217,7 +221,7 @@ export function PortalLoginForm({
           </label>
 
           <label className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-semibold text-[#374151]">Password</span>
+            <span className="text-[14px] font-semibold text-[#374151]">{t('password')}</span>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9CA3AF]">
                 <Lock size={18} strokeWidth={2} />
@@ -265,7 +269,7 @@ export function PortalLoginForm({
               </svg>
             </div>
             <span className="text-[14px] font-medium text-[#4B5563] group-hover:text-[#1F2937] transition-colors">
-              Remember me
+              {t('remember')}
             </span>
           </label>
           <button
@@ -273,7 +277,7 @@ export function PortalLoginForm({
             onClick={() => setIsForgotOpen(true)}
             className="text-[14px] font-bold text-[#1F2937] hover:text-[#16A34A] transition-colors bg-transparent border-none p-0 cursor-pointer"
           >
-            <span className='text-[#16A34A] font-bold text-[14px]'>Forgot Password?</span>
+            <span className='text-[#16A34A] font-bold text-[14px]'>{t('forgot')}</span>
           </button>
         </div>
 
@@ -286,14 +290,14 @@ export function PortalLoginForm({
           isLoading={isLoading}
           className="w-full py-4 text-[14px] space-x-2 active:scale-[0.98]"
         >
-          <span className="font-semibold">{isLoading ? 'Signing in…' : 'Continue to Sign In'}</span>
+          <span className="font-semibold">{isLoading ? t('signingIn') : t('submit')}</span>
           {!isLoading && <ArrowRight size={18} strokeWidth={2.5} />}
         </Button>
 
         <div className={`text-center text-[14px] font-medium text-[#6B7280] ${showRegisterLink ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'}`}>
-          New to OAN?{' '}
+          {t('newToOan')}{' '}
           <Link href={registerHref} className="text-[#16A34A] font-bold hover:underline" tabIndex={showRegisterLink ? 0 : -1}>
-            <span className='text-[#16A34A]'>Register account</span>
+            <span className='text-[#16A34A]'>{t('register')}</span>
           </Link>
         </div>
       </form>

@@ -6,6 +6,8 @@ import { strongPasswordSchema } from '@/lib/api/api.schemas';
 import { Loader, Spinner } from '@/components/ui/Loader';
 import { PasswordRequirements } from '@/components/ui/PasswordRequirements';
 import { Eye, EyeOff, KeyRound, Mail, Lock } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, useEffect } from 'react';
 
@@ -14,6 +16,10 @@ const RESEND_COOLDOWN_SECONDS = 60;
 function ResetPasswordFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations('reset');
+  const tForgot = useTranslations('forgot');
+  const tSet = useTranslations('setPassword');
+  const known = useKnownText();
   
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -53,10 +59,10 @@ function ResetPasswordFormContent() {
     setIsResending(true);
     try {
       await forgotPassword(email);
-      toast.success('If that account exists, a new code has been sent.');
+      toast.success(t('codeSent'));
       setResendIn(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || 'Failed to resend code');
+      toast.error(known((error instanceof Error && error.message) || 'Failed to resend code'));
     } finally {
       setIsResending(false);
     }
@@ -67,23 +73,23 @@ function ResetPasswordFormContent() {
     if (!email || !otp || !newPassword || !confirmPassword) return;
 
     if (newPassword !== confirmPassword) {
-      toast.error('Passwords do not match');
+      toast.error(t('mismatch'));
       return;
     }
 
     const parsed = strongPasswordSchema.safeParse(newPassword);
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? 'That password is not strong enough.');
+      toast.error(known(parsed.error.issues[0]?.message ?? 'That password is not strong enough.'));
       return;
     }
 
     setIsSubmitting(true);
     try {
       await resetPassword(email, otp, newPassword, otpIsLinkKey);
-      toast.success('Password reset successfully');
+      toast.success(t('success'));
       router.push('/login');
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || 'Failed to reset password');
+      toast.error(known((error instanceof Error && error.message) || 'Failed to reset password'));
     } finally {
       setIsSubmitting(false);
     }
@@ -93,16 +99,16 @@ function ResetPasswordFormContent() {
     <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-10 text-center md:text-left">
         <h1 className="text-[32px] md:text-[40px] font-extrabold text-[#111827] mb-3 tracking-tight">
-          Reset Password
+          {t('title')}
         </h1>
         <p className="text-[16px] text-[#4B5563] font-medium leading-relaxed">
-          Enter your email, the OTP sent to you, and your new password to restore access to your account.
+          {t('intro')}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
-          <label className="text-[14px] font-bold text-[#374151]">Email Address</label>
+          <label className="text-[14px] font-bold text-[#374151]">{tForgot('emailLabel')}</label>
           <div className="relative group">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#16A34A] transition-colors" />
             <input
@@ -110,14 +116,14 @@ function ResetPasswordFormContent() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              placeholder={tForgot('emailPlaceholder')}
               className="w-full pl-12 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-[14px] font-bold text-[#374151]">Reset OTP</label>
+          <label className="text-[14px] font-bold text-[#374151]">{t('otpLabel')}</label>
           <div className="relative group">
             <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#16A34A] transition-colors" />
             <input
@@ -128,7 +134,7 @@ function ResetPasswordFormContent() {
                 setOtp(e.target.value);
                 setOtpIsLinkKey(false);
               }}
-              placeholder="Enter 6-digit OTP"
+              placeholder={t('otpPlaceholder')}
               className="w-full pl-12 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all uppercase"
             />
           </div>
@@ -139,13 +145,13 @@ function ResetPasswordFormContent() {
               disabled={!email || resendIn > 0 || isResending}
               className="text-[13px] font-semibold text-[#16A34A] disabled:text-gray-400 disabled:cursor-not-allowed hover:underline"
             >
-              {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
+              {resendIn > 0 ? t('resendIn', { seconds: resendIn }) : t('resend')}
             </button>
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-[14px] font-bold text-[#374151]">New Password</label>
+          <label className="text-[14px] font-bold text-[#374151]">{tSet('newPassword')}</label>
           <div className="relative group">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#16A34A] transition-colors" />
             <input
@@ -153,7 +159,7 @@ function ResetPasswordFormContent() {
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Enter new password"
+              placeholder={t('newPasswordPlaceholder')}
               className="w-full pl-12 pr-12 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all"
             />
             <button
@@ -167,7 +173,7 @@ function ResetPasswordFormContent() {
         </div>
 
         <div className="space-y-2">
-            <label className="text-[14px] font-semibold text-[#374151]">Confirm New Password</label>
+            <label className="text-[14px] font-semibold text-[#374151]">{tSet('confirmPassword')}</label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                 <Lock className="w-5 h-5" />
@@ -197,7 +203,7 @@ function ResetPasswordFormContent() {
           disabled={isSubmitting || !email || !otp || !newPassword || !confirmPassword}
           className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center mt-4 shadow-sm"
         >
-          {isSubmitting ? <Spinner size="sm" /> : 'Reset Password'}
+          {isSubmitting ? <Spinner size="sm" /> : t('title')}
         </button>
       </form>
     </div>

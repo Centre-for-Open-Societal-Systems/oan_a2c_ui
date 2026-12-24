@@ -1,3 +1,6 @@
+'use client';
+
+import { useKnownText } from '@/i18n/useKnownText';
 import { PASSWORD_RULES } from '@/lib/api/api.schemas';
 
 interface PasswordRequirementsProps {
@@ -12,6 +15,8 @@ interface PasswordRequirementsProps {
  * would still reject.
  */
 export function PasswordRequirements({ password = '' }: PasswordRequirementsProps) {
+  const known = useKnownText();
+
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1">
       {PASSWORD_RULES.map((rule) => {
@@ -21,7 +26,7 @@ export function PasswordRequirements({ password = '' }: PasswordRequirementsProp
             key={rule.label}
             className={`text-xs font-medium ${met ? 'text-[#16A34A] dark:text-[#16A34A]' : 'text-gray-400'}`}
           >
-            {met ? '✓' : '•'} {rule.label}
+            {met ? '✓' : '•'} {known(rule.label)}
           </li>
         );
       })}

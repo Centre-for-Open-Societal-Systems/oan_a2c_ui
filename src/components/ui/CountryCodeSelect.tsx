@@ -2,6 +2,7 @@
 
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
 
 export interface CountryCodeOption {
@@ -45,6 +46,7 @@ interface CountryCodeSelectProps {
  * item, and Escape returning focus to the trigger it came from.
  */
 export function CountryCodeSelect({ value, onChange, options, triggerClassName, showChevron = false }: CountryCodeSelectProps) {
+  const t = useTranslations('country');
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -72,7 +74,7 @@ export function CountryCodeSelect({ value, onChange, options, triggerClassName, 
         type="button"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-label={`Country code, ${active.country} ${active.code}`}
+        aria-label={t('selected', { country: active.country, code: active.code })}
         onClick={() => setIsOpen(!isOpen)}
         className={triggerClassName}
       >
@@ -86,7 +88,7 @@ export function CountryCodeSelect({ value, onChange, options, triggerClassName, 
         )}
       </button>
       {isOpen && (
-        <div role="menu" aria-label="Country code" className="absolute top-full left-0 mt-1 w-full min-w-[140px] bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden">
+        <div role="menu" aria-label={t('label')} className="absolute top-full left-0 mt-1 w-full min-w-[140px] bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden">
           {options.map((c) => (
             <button
               key={c.code}

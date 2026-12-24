@@ -6,6 +6,8 @@ import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { fetchApi, ApiError, extractFieldErrors } from '@/lib/api/fetchApi';
 import { Lock, Mail, User } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Spinner } from '@/components/ui/Loader';
@@ -18,6 +20,10 @@ import { PHONE_NUMBER_ERROR, isValidLocalPhone, toLocalPhoneDigits } from '@/lib
 
 export default function FarmerSignupPage() {
   const phoneCountries = usePhoneCountries();
+  const t = useTranslations('farmerSignup');
+  const tShell = useTranslations('shell');
+  const tLogin = useTranslations('login');
+  const known = useKnownText();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('+251');
@@ -104,11 +110,11 @@ export default function FarmerSignupPage() {
       <div className="max-w-[460px] mx-auto w-full flex-grow flex flex-col justify-center">
 
         <div className="text-center mb-8">
-          <h2 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Create Account</h2>
-          <p className="text-gray-500 text-lg font-medium leading-relaxed px-4">Register as a farmer to apply for loans.</p>
+          <h2 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">{tShell('createAccount')}</h2>
+          <p className="text-gray-500 text-lg font-medium leading-relaxed px-4">{t('intro')}</p>
         </div>
 
-        {error && <ErrorAlert className="mb-6">{error}</ErrorAlert>}
+        {error && <ErrorAlert className="mb-6">{known(error)}</ErrorAlert>}
 
         {isSuccess ? (
           <div className="flex flex-col items-center justify-center py-8 px-4 text-center space-y-6 animate-in fade-in zoom-in-95 duration-500">
@@ -118,14 +124,14 @@ export default function FarmerSignupPage() {
               </svg>
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">Account Created!</h3>
-              <p className="text-gray-500 font-medium">Your farmer account has been created successfully. You can now log in using your email and password.</p>
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">{t('createdTitle')}</h3>
+              <p className="text-gray-500 font-medium">{t('createdBody')}</p>
             </div>
             <Link 
               href="/login/farmer"
               className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] shadow-sm flex items-center justify-center"
             >
-              Proceed to Login
+              {t('proceed')}
             </Link>
           </div>
         ) : (
@@ -134,7 +140,7 @@ export default function FarmerSignupPage() {
 
             <div className="flex flex-col gap-2">
               <label className="text-[14px] font-bold text-gray-700 flex items-center">
-                Full Name <span className="text-red-500 ml-1">*</span>
+                {t('fullName')} <span className="text-red-500 ml-1">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><User className="w-5 h-5" /></span>
@@ -148,19 +154,19 @@ export default function FarmerSignupPage() {
                   maxLength={PERSON_NAME_MAX_LENGTH}
                   aria-invalid={!!fieldErrors.full_name}
                   aria-describedby={fieldErrors.full_name ? 'farmer-signup-full-name-error' : undefined}
-                  placeholder="Full Name"
+                  placeholder={t('fullName')}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
                 />
               </div>
               {fieldErrors.full_name && (
-                <p id="farmer-signup-full-name-error" role="alert" className="text-xs font-medium text-red-600">{fieldErrors.full_name}</p>
+                <p id="farmer-signup-full-name-error" role="alert" className="text-xs font-medium text-red-600">{known(fieldErrors.full_name)}</p>
               )}
             </div>
 
             <div className="flex flex-col gap-2">
               <label className="text-[14px] font-bold text-gray-700 flex items-center">
-                Email <span className="text-red-500 ml-1">*</span>
+                {t('email')} <span className="text-red-500 ml-1">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Mail className="w-5 h-5" /></span>
@@ -180,17 +186,17 @@ export default function FarmerSignupPage() {
                 />
               </div>
               {fieldErrors.email ? (
-                <p id="farmer-signup-email-error" role="alert" className="text-xs font-medium text-red-600">{fieldErrors.email}</p>
+                <p id="farmer-signup-email-error" role="alert" className="text-xs font-medium text-red-600">{known(fieldErrors.email)}</p>
               ) : (
                 <p className="text-[12px] text-gray-500 font-medium">
-                  You will sign in with this address.
+                  {t('emailHint')}
                 </p>
               )}
             </div>
 
             <div className="flex flex-col gap-2">
               <label className="text-[14px] font-bold text-gray-700 flex items-center">
-                Phone Number <span className="text-red-500 ml-1">*</span>
+                {t('phone')} <span className="text-red-500 ml-1">*</span>
               </label>
               <div className="flex shadow-sm">
                 <CountryCodeSelect
@@ -204,7 +210,7 @@ export default function FarmerSignupPage() {
                   inputMode="numeric"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(toLocalPhoneDigits(e.target.value, countryCode))}
-                  placeholder="Enter phone number"
+                  placeholder={t('phonePlaceholder')}
                   required
                   className="w-full px-4 py-3 bg-white border border-[#D1D5DB] rounded-r-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium"
                 />
@@ -213,7 +219,7 @@ export default function FarmerSignupPage() {
 
             <div className="flex flex-col gap-2">
               <label className="text-[14px] font-bold text-gray-700 flex items-center">
-                Password <span className="text-red-500 ml-1">*</span>
+                {tLogin('password')} <span className="text-red-500 ml-1">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Lock className="w-5 h-5" /></span>
@@ -231,7 +237,7 @@ export default function FarmerSignupPage() {
 
             <div className="flex flex-col gap-2">
               <label className="text-[14px] font-bold text-gray-700 flex items-center">
-                Confirm Password <span className="text-red-500 ml-1">*</span>
+                {t('confirmPassword')} <span className="text-red-500 ml-1">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Lock className="w-5 h-5" /></span>
@@ -255,16 +261,16 @@ export default function FarmerSignupPage() {
               disabled={isLoading}
               className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center mt-4 shadow-sm"
             >
-              {isLoading ? <Spinner size="sm" /> : 'Create Account'}
+              {isLoading ? <Spinner size="sm" /> : tShell('createAccount')}
             </button>
           </form>
         )}
 
         {!isSuccess && (
           <p className="text-center text-gray-600 font-medium">
-            Already have an account?{' '}
+            {t('haveAccount')}{' '}
             <Link href="/login/farmer" className="text-[#16A34A] hover:text-[#15803d] font-bold">
-              Log in
+              {t('logIn')}
             </Link>
           </p>
         )}
