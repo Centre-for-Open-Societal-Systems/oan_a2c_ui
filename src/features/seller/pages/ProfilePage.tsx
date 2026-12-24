@@ -1,6 +1,9 @@
 'use client';
 
 import { useCan } from '@/features/auth/hooks/useCan';
+import { homeRouteFromPermissions } from '@/features/auth/rbac';
+import { selectPermissions } from '@/features/auth/store/authSlice';
+import { useAppSelector } from '@/store/hooks';
 import { ArrowLeft, Building2, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -11,6 +14,9 @@ import TeamManagementTab from '../components/profile/TeamManagementTab';
 function ProfilePageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const permissions = useAppSelector(selectPermissions);
+  // The organisation's details are for anyone who can read the bank; managing the team is a write.
+  const canViewOrganization = useCan('A2C Participating Bank', 'read');
   const canManageTeam = useCan('A2C Participating Bank', 'write');
   const activeTab = canManageTeam && searchParams.get('tab') === 'team' ? 'team' : 'organization';
 
@@ -26,7 +32,7 @@ function ProfilePageInner() {
       {/* Back Link */}
       <div className='mb-4'>
         <Link
-          href="/dashboard"
+          href={homeRouteFromPermissions(permissions) ?? '/'}
           className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-gray-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -37,16 +43,18 @@ function ProfilePageInner() {
       {/* Header Card & Tabs */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex items-center gap-6 border-b border-gray-200 px-6 pt-4 pb-0 overflow-x-auto scrollbar-hide">
-          <button
-            onClick={() => handleTabChange('organization')}
-            className={`flex items-center gap-2 text-sm transition-colors pb-1 whitespace-nowrap outline-none focus:outline-none focus:ring-0 ${activeTab === 'organization'
-              ? 'text-[#16A34A] border-b-2 border-[#16A34A] font-semibold'
-              : 'text-gray-500 hover:text-gray-800 font-medium'
-              }`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span className='font-semibold'>Organization Profile</span>
-          </button>
+          {canViewOrganization && (
+            <button
+              onClick={() => handleTabChange('organization')}
+              className={`flex items-center gap-2 text-sm transition-colors pb-1 whitespace-nowrap outline-none focus:outline-none focus:ring-0 ${activeTab === 'organization'
+                ? 'text-[#16A34A] border-b-2 border-[#16A34A] font-semibold'
+                : 'text-gray-500 hover:text-gray-800 font-medium'
+                }`}
+            >
+              <Building2 className="w-4 h-4" />
+              <span className='font-semibold'>Organization Profile</span>
+            </button>
+          )}
 
           {canManageTeam && (
             <button
@@ -68,17 +76,18 @@ function ProfilePageInner() {
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {activeTab === 'organization'
-              ? 'Org data is collected during registration (Organisation Section) but cannot be viewed or updated afterward.'
+              ? 'Your organisation\'s details come from the Participant Registry. Ask an ATI operator to change them there.'
               : 'Manage your organization team members, roles, and account statuses.'}
           </p>
         </div>
       </div>
 
       {/* Tab Component Content */}
-      {activeTab === 'organization' || !canManageTeam ? (
-        <OrganizationManagementTab readOnly={!canManageTeam} />
-      ) : (
+      {/* The organisation's details come from the Participant Registry and are changed there. */}
+      {activeTab === 'team' ? (
         <TeamManagementTab />
+      ) : (
+        canViewOrganization && <OrganizationManagementTab readOnly />
       )}
     </div>
   );

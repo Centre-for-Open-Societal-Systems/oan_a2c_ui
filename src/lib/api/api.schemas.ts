@@ -399,9 +399,9 @@ export const teamUserSchema = z.object({
   enabled: z.union([z.literal(0), z.literal(1)]),
   role: z.string().nullable().optional(),
   last_active: z.string().nullable().optional(),
-  // True while the member is still on the temporary password their admin issued.
-  // Older backends omit the field entirely, so treat "absent" as "already set".
-  must_change_password: z.boolean().optional().default(false),
+  staff_id: z.string().nullable().optional(),
+  // A participant-registry record: `name` is its registry id.
+  registry_managed: z.boolean().optional(),
 });
 export type TeamUser = z.infer<typeof teamUserSchema>;
 
