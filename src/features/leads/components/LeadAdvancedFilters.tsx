@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Portal } from '@/components/Portal';
 import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KPI_CARDS_LAYOUT, STATUS_STYLE_MAP } from '../constants/leads.constants';
+import { KPI_CARDS_LAYOUT, statusStyleFor } from '../constants/leads.constants';
 import { resetFilters, selectAdvFilters, setAdvFilters } from '../store/leadSlice';
 
 
@@ -156,7 +156,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
             <div className="grid grid-cols-2 gap-2">
               {statusOptions.map(label => {
                 const sel = selStatuses.includes(label);
-                const dot = STATUS_STYLE_MAP[label]?.dotClass ?? 'bg-slate-400';
+                const dot = statusStyleFor(label)?.dotClass ?? 'bg-slate-400';
                 return (
                   <div
                     key={label}

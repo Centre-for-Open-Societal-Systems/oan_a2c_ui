@@ -535,13 +535,15 @@ export const selectLeadLastName = (state: RootState) => state.newLead.leadLastNa
 
 export const selectIsLeadFinalized = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'processed', 'granted'].includes(status);
+  return status === 'rejected' || status.startsWith('loan ');
 };
 
 // From Verified onward the backend refuses a new credit entry (A2C-561).
 export const selectIsLeadVerifiedOrLater = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['verified', 'rejected', 'processed', 'granted'].includes(status);
+  return (
+    status === 'verified' || status === 'rejected' || status.startsWith('assigned to ') || status.startsWith('loan ')
+  );
 };
 
 export const newLeadReducer =newLeadSlice.reducer;
