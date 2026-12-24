@@ -8,7 +8,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectVerificationBlocked } from '../store/newLeadSlice';
 
-export function CreditInformationSection() {
+export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?: boolean }) {
   const dispatch = useAppDispatch();
   const creditInfo = useAppSelector(selectCreditInfo);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
@@ -21,8 +21,8 @@ export function CreditInformationSection() {
   // A lead has one credit entry: add and edit remain allowed until the lead is rejected
   // or its loan application is Disbursed/Rejected.
   const hideLoanCatalog = isBankCatalogHidden();
-  const canAdd = creditInfo.length === 0 && !isFinalized;
-  const canEdit = !isFinalized;
+  const canAdd = creditInfo.length === 0 && !isFinalized && canWorkLead;
+  const canEdit = !isFinalized && canWorkLead;
 
   // Highlight as a verification blocker only if a verify attempt failed and no credit info exists yet.
   const isMissingForVerification = verificationBlocked && creditInfo.length === 0;

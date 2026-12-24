@@ -22,6 +22,7 @@ import LeadContextBanner from '@/features/new-lead/components/LeadContextBanner'
 import { LeadDashboardActions } from '@/features/new-lead/components/LeadDashboardActions';
 import { LeadInfoSection } from '@/features/new-lead/components/LeadInfoSection';
 import { ScheduleVisitCard } from '@/features/new-lead/components/ScheduleVisitCard';
+import { useCanWorkLead } from '@/features/new-lead/hooks/useCanWorkLead';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { notFound } from 'next/navigation';
 import { useEffect } from 'react';
@@ -33,6 +34,9 @@ interface NewLeadDashboardProps {
 export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
     const dispatch = useAppDispatch();
     useLeadInitialization(id);
+    // For someone who only views leads, a disabled fieldset keeps the details readable and
+    // their controls inert. It does not reach links, so sections with links check it too.
+    const canWorkLead = useCanWorkLead();
 
     useEffect(() => {
         dispatch(fetchLeadMetadataThunk());
@@ -74,7 +78,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             phoneNumber={leadPhoneNumber || undefined}
             status={leadStatus}
             statusLabel={farmerDetails?.statusLabel}
-            actions={<LeadDashboardActions leadId={`#${id}`} status={leadStatus} />}
+            actions={canWorkLead ? <LeadDashboardActions leadId={`#${id}`} status={leadStatus} /> : undefined}
         />
     ) : (
         <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
@@ -91,11 +95,13 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
 
     const sidebar = (
         <>
-            <ScheduleVisitCard
-                isScheduled={hasScheduledVisit}
-                visitDate={visitSchedule?.date || undefined}
-                location={visitSchedule?.location || undefined}
-            />
+            <fieldset disabled={Boolean(id) && !canWorkLead} className="contents">
+                <ScheduleVisitCard
+                    isScheduled={hasScheduledVisit}
+                    visitDate={visitSchedule?.date || undefined}
+                    location={visitSchedule?.location || undefined}
+                />
+            </fieldset>
             {id && <LeadAssignmentCard />}
             {id && <InteractionTimelineCard />}
         </>
@@ -105,12 +111,14 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
         <LeadLayoutGrid titleBanner={titleBanner} sidebar={sidebar} isViewMode={Boolean(id)}>
             <LeadInfoSection />
             {id && <BankStatusUpdatesSection />}
-            <ConsentManagementSection />
-            {isOtpVerified && !consentDate && !farmerDetails?.farmer_profile_created && <ConsentFinalizationSection />}
-            <FarmerDetailsSection />
-            <CreditInformationSection />
-            <CallDetailsSection />
-            <ActivitySection />
+            <fieldset disabled={Boolean(id) && !canWorkLead} className="contents">
+                <ConsentManagementSection />
+                {isOtpVerified && !consentDate && !farmerDetails?.farmer_profile_created && <ConsentFinalizationSection />}
+                <FarmerDetailsSection />
+                <CreditInformationSection canWorkLead={canWorkLead} />
+                <CallDetailsSection />
+                <ActivitySection />
+            </fieldset>
         </LeadLayoutGrid>
     );
 }
