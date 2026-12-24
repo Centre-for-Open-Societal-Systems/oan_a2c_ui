@@ -33,13 +33,16 @@ function LeadToolbar({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalSearch(search);
   }, [search]);
-  const tabs = [
-    { key: 'all', label: 'All Leads', count: allLeadsCount },
-    ...(myLeadsCount > 0 || activeTab === 'my'
-      ? [{ key: 'my', label: 'My Leads', count: myLeadsCount }]
-      : []),
-    { key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount },
+  // Only tabs with something of their own: "All" repeats "My" when every lead is the
+  // caller's, and an empty "My" or "Unassigned" is left out.
+  const myTab = { key: 'my', label: 'My Leads', count: myLeadsCount };
+  const shownTabs = [
+    ...(allLeadsCount > myLeadsCount ? [{ key: 'all', label: 'All Leads', count: allLeadsCount }] : []),
+    ...(myLeadsCount > 0 ? [myTab] : []),
+    ...(unassignedLeadsCount > 0 ? [{ key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount }] : []),
   ];
+  const tabs = shownTabs.length > 0 ? shownTabs : [myTab];
+  const shownTab = tabs.some((t) => t.key === activeTab) ? activeTab : tabs[0]?.key;
 
   return (
     <>
@@ -90,7 +93,7 @@ function LeadToolbar({
       {/* tabs row */}
       <div className="flex items-center gap-8 px-8 pt-5 bg-white overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] font-bold border-b border-gray-200">
         {tabs.map(t => {
-          const isActive = activeTab === t.key;
+          const isActive = shownTab === t.key;
           const formattedCount = t.count >= 1000
             ? (t.count / 1000).toFixed(1).replace(/\.0$/, '') + 'k'
             : t.count > 0 ? t.count.toString() : '—';
