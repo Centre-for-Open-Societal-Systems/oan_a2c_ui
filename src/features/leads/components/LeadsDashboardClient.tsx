@@ -41,6 +41,7 @@ export function LeadsDashboardClient() {
   const dispatch = useAppDispatch();
   const canReadProducts = useCan('A2C Loan Product', 'read');
   const canReadBank = useCan('A2C Participating Bank', 'read');
+  const canCreateLead = useCan('A2C Lead', 'create');
   const canDiscoverLoans = canReadProducts && !canReadBank;
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
@@ -291,14 +292,16 @@ export function LeadsDashboardClient() {
                 every row on this page and nothing else is identical to exporting with no selection. */}
             {selectedRows.length > 0 && !(allChecked && selectedRows.length === visible.length) ? `Export Selected (${selectedRows.length})` : 'Export CSV'}
           </button>
-          <button
-            type="button"
-            onClick={() => router.push('/leads/new')}
-            className="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-base font-semibold text-white transition hover:bg-green-700 active:scale-95"
-          >
-            <Plus size={18} strokeWidth={2.5} />
-            Create New Lead
-          </button>
+          {canCreateLead && (
+            <button
+              type="button"
+              onClick={() => router.push('/leads/new')}
+              className="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-base font-semibold text-white transition hover:bg-green-700 active:scale-95"
+            >
+              <Plus size={18} strokeWidth={2.5} />
+              Create New Lead
+            </button>
+          )}
         </div>
       </div>
 

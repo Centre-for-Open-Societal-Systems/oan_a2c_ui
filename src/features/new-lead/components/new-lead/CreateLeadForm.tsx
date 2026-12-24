@@ -1,6 +1,8 @@
 'use client';
 
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
+// eslint-disable-next-line boundaries/dependencies -- the shared permission check
+import { useCan } from '@/features/auth/hooks/useCan';
 import { createLeadSchema } from '@/features/new-lead/schemas/lead.schema';
 import {
     resetNewLeadDraft, selectNewLeadDraft, submitNewLeadThunk, updateNewLeadDraft, type NewLeadDraft
@@ -17,6 +19,7 @@ export function CreateLeadForm() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const draft = useAppSelector(selectNewLeadDraft);
+  const canCreate = useCan('A2C Lead', 'create');
 
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -72,6 +75,10 @@ export function CreateLeadForm() {
       setIsSubmitting(false);
     }
   };
+  if (!canCreate) {
+    return <p className="w-full py-12 text-center text-gray-500">You do not have permission to create leads.</p>;
+  }
+
   return (
     <main className="flex flex-col items-start flex-1 w-full">
       <div className="flex flex-col items-start gap-6 w-full">
