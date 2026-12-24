@@ -22,7 +22,7 @@ import { AccessDenied } from '@/components/AccessDenied';
 import { DiscoverLoansCta } from '@/components/DiscoverLoansCta';
 import { ConnectionError } from '@/components/ConnectionError';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectOfficerName, selectPermissions } from '@/features/auth/store/authSlice';
+import { selectOfficerName } from '@/features/auth/store/authSlice';
 import {
     fetchLeads,
     fetchLeadSummary, resetFilters, selectActiveTab, selectAdvFilters, selectColCallTimeFilter, selectColStatusFilter, selectDateFilter, selectHasActiveLeadFilters, selectIsLeadsLoading, selectLeads, selectLeadsError, selectLeadSummary,
@@ -43,14 +43,6 @@ export function LeadsDashboardClient() {
   const canReadBank = useCan('A2C Participating Bank', 'read');
   const canCreateLead = useCan('A2C Lead', 'create');
   const canDiscoverLoans = canReadProducts && !canReadBank;
-  // Raw grants, not useCan: that drops loan grants when the bank catalog is hidden.
-  const permissions = useAppSelector(selectPermissions);
-  const readsApplications = permissions.includes('A2C Loan Application:read');
-  const isBankAgent = canReadBank && readsApplications && !permissions.includes('A2C Participating Bank:write');
-  const isDevAgent = !canReadBank && readsApplications && permissions.includes('A2C Lead:read');
-  const isAgent = isBankAgent || isDevAgent;
-  // The other agent role's card is always zero for an agent.
-  const hiddenStatus = isBankAgent ? 'Assigned to Development Agent' : isDevAgent ? 'Assigned to Bank Agent' : null;
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
   const allLeads = useAppSelector(selectLeads) || [];
@@ -60,7 +52,7 @@ export function LeadsDashboardClient() {
   const leadsError = useAppSelector(selectLeadsError);
 
   const search = useAppSelector(selectSearch);
-  const selectedTab = useAppSelector(selectActiveTab);
+  const activeTab = useAppSelector(selectActiveTab);
   const dateFilter = useAppSelector(selectDateFilter);
   const colStatusFilter = useAppSelector(selectColStatusFilter);
   const colCallTimeFilter = useAppSelector(selectColCallTimeFilter);
@@ -82,9 +74,6 @@ export function LeadsDashboardClient() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
   }, []);
-
-  // Agents work only their own leads.
-  const activeTab = isAgent ? 'my' : selectedTab;
 
   const tabCounts = useMemo(() => {
     const tc = leadSummary?.tab_counts;
@@ -183,7 +172,7 @@ export function LeadsDashboardClient() {
             statuses: LEAD_STATUS_MAP[card.id] || [],
           }));
 
-    return cards.filter((card) => card.label !== hiddenStatus).map((card) => {
+    return cards.map((card) => {
       const count =
         card.id === 'total'
           ? totalCount
@@ -195,7 +184,7 @@ export function LeadsDashboardClient() {
         display: leadSummary ? count.toLocaleString() : '—',
       };
     });
-  }, [leadSummary, leadStatusesOptions, hiddenStatus]);
+  }, [leadSummary, leadStatusesOptions]);
 
   // `totalCount` reflects the active tab now that filtering is server-side.
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -354,7 +343,6 @@ export function LeadsDashboardClient() {
         <LeadToolbar
           search={search}
           activeTab={activeTab}
-          myLeadsOnly={isAgent}
           allLeadsCount={tabCounts.all}
           myLeadsCount={tabCounts.my}
           unassignedLeadsCount={tabCounts.unassigned}

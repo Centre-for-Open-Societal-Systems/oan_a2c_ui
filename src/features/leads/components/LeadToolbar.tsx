@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 interface LeadToolbarProps {
   search: string;
   activeTab: string;
-  myLeadsOnly: boolean;
   allLeadsCount: number;
   myLeadsCount: number;
   unassignedLeadsCount: number;
@@ -17,7 +16,6 @@ interface LeadToolbarProps {
 function LeadToolbar({
   search,
   activeTab,
-  myLeadsOnly,
   allLeadsCount,
   myLeadsCount,
   unassignedLeadsCount,
@@ -35,14 +33,16 @@ function LeadToolbar({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalSearch(search);
   }, [search]);
+  // Only tabs with something of their own: "All" repeats "My" when every lead is the
+  // caller's, and an empty "My" or "Unassigned" is left out.
   const myTab = { key: 'my', label: 'My Leads', count: myLeadsCount };
-  const tabs = myLeadsOnly
-    ? [myTab]
-    : [
-        { key: 'all', label: 'All Leads', count: allLeadsCount },
-        ...(myLeadsCount > 0 || activeTab === 'my' ? [myTab] : []),
-        { key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount },
-      ];
+  const shownTabs = [
+    ...(allLeadsCount > myLeadsCount ? [{ key: 'all', label: 'All Leads', count: allLeadsCount }] : []),
+    ...(myLeadsCount > 0 ? [myTab] : []),
+    ...(unassignedLeadsCount > 0 ? [{ key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount }] : []),
+  ];
+  const tabs = shownTabs.length > 0 ? shownTabs : [myTab];
+  const shownTab = tabs.some((t) => t.key === activeTab) ? activeTab : tabs[0]?.key;
 
   return (
     <>
@@ -93,7 +93,7 @@ function LeadToolbar({
       {/* tabs row */}
       <div className="flex items-center gap-8 px-8 pt-5 bg-white overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] font-bold border-b border-gray-200">
         {tabs.map(t => {
-          const isActive = activeTab === t.key;
+          const isActive = shownTab === t.key;
           const formattedCount = t.count >= 1000
             ? (t.count / 1000).toFixed(1).replace(/\.0$/, '') + 'k'
             : t.count > 0 ? t.count.toString() : '—';
