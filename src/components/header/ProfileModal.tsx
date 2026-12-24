@@ -1,4 +1,6 @@
 'use client';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { selectBankName, selectOfficerName, setUserImage } from '@/features/auth/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -21,6 +23,8 @@ interface ProfileModalProps {
 }
 
 export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const phoneCountries = usePhoneCountries();
   const dispatch = useAppDispatch();
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -62,7 +66,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
   const lockedWrapFieldClass = `${lockedFieldBaseClass} break-words whitespace-normal`;
 
   /** A stored value, or an honest admission that there isn't one. */
-  const displayValue = (value: string) => value || 'Not provided';
+  const displayValue = (value: string) => value || known('Not provided');
 
   const officerName = profile?.personal_information.full_name || formData.full_name || fallbackOfficerName;
   const organization = profile?.account_information.organization || fallbackOrganization;
@@ -85,11 +89,11 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
       }
     } catch (error) {
       logger.error('getUserProfile failed', { error });
-      toast.error('Failed to load profile');
+      toast.error(known('Failed to load profile'));
     } finally {
       setIsLoading(false);
     }
-  }, [dispatch]);
+  }, [dispatch, known]);
 
   useEffect(() => {
     if (isOpen) {
@@ -101,28 +105,28 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
-      toast.error('New passwords do not match');
+      toast.error(known('New passwords do not match'));
       return;
     }
     if (newPassword === currentPassword) {
-      toast.error('New password must be different from the current password');
+      toast.error(known('New password must be different from the current password'));
       return;
     }
     if (newPassword.length < 8) {
-      toast.error('Password must be at least 8 characters long');
+      toast.error(known('Password must be at least 8 characters long'));
       return;
     }
 
     try {
       setIsChangingPassword(true);
       await changePassword(currentPassword, newPassword);
-      toast.success('Password updated successfully');
+      toast.success(known('Password updated successfully'));
       setIsEditingPassword(false);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || 'Failed to update password');
+      toast.error(known((error instanceof Error && error.message) || 'Failed to update password'));
     } finally {
       setIsChangingPassword(false);
     }
@@ -142,9 +146,9 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
         {/* Header */}
         <div className="px-8 py-6 border-b border-gray-200 bg-white rounded-t-xl flex justify-between items-start">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Settings & Profile</h2>
+            <h2 className="text-xl font-bold text-gray-900">{tf('settingsAndProfile')}</h2>
             <p className="text-sm text-gray-500 mt-1">
-              Manage your personal details, organization profile, and team members.
+              {tf('manageYourPersonalDetailsOrganizationProfileAnd')}
             </p>
           </div>
           <button
@@ -161,18 +165,18 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-8 h-8 text-[#16A34A] animate-spin mb-4" />
-              <p className="text-gray-500 text-sm">Loading profile...</p>
+              <p className="text-gray-500 text-sm">{tf('loadingProfile')}</p>
             </div>
           ) : (
             <>
               {/* Personal Information Section */}
               <section className="bg-white rounded-xl border border-gray-200 shadow-sm">
                 <div className="p-6 pb-5 border-b border-gray-200">
-                  <h3 className="text-lg font-bold text-gray-800">Personal Information</h3>
+                  <h3 className="text-lg font-bold text-gray-800">{tf('personalInformation')}</h3>
                   <p className="text-sm text-gray-500 mt-1">
                     {isFarmer
-                      ? 'These details come from the farmer registry and cannot be changed here.'
-                      : 'These details come from your account and cannot be changed here.'}
+                      ? known('These details come from the farmer registry and cannot be changed here.')
+                      : known('These details come from your account and cannot be changed here.')}
                   </p>
                 </div>
 
@@ -190,7 +194,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                       <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-sm">
                         <Image
                           src={toProxiedFileUrl(profile.personal_information.user_image)!}
-                          alt="Profile"
+                          alt={tf('profile')}
                           fill
                           sizes="96px"
                           className="object-cover"
@@ -203,7 +207,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     )}
                     <h4 className="mt-4 font-bold text-gray-900 text-center break-words max-w-full">{officerName}</h4>
                     <p className="text-xs text-gray-500 mt-1 text-center break-words max-w-full">
-                      {profile?.account_information.user_role || role} &middot; {organization}
+                      {known(profile?.account_information.user_role || role)} &middot; {organization}
                     </p>
                   </div>
 
@@ -221,7 +225,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                           focusable widget, which this non-interactive div
                           (no tabIndex) is not -- it's just labelled text. */}
                       <label id="profile-full-name-label" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Full Name
+                        {tf('fullName')}
                       </label>
                       <div
                         aria-labelledby="profile-full-name-label"
@@ -233,7 +237,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     {!isBankAdmin && (
                       <div>
                         <label htmlFor="profile-gender" className="block text-sm font-medium text-gray-900 mb-1.5">
-                          Gender
+                          {tf('gender')}
                         </label>
                         <input
                           id="profile-gender"
@@ -246,7 +250,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     )}
                     <div>
                       <label htmlFor="profile-phone" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Phone Number
+                        {tf('phoneNumber')}
                       </label>
                       <div className="flex gap-2">
                         <div
@@ -270,7 +274,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     </div>
                     <div>
                       <label htmlFor="profile-language" className="block text-sm font-medium text-gray-900 mb-1.5">
-                        Language
+                        {tf('language')}
                       </label>
                       <input
                         id="profile-language"
@@ -286,19 +290,19 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
               {/* Account Information Section */}
               <section className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-800 mb-6">Account Information</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-6">{tf('accountInformation')}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                   <div className="min-w-0">
-                    <label id="profile-user-role-label" className="block text-sm font-medium text-gray-900 mb-1.5">User Role</label>
+                    <label id="profile-user-role-label" className="block text-sm font-medium text-gray-900 mb-1.5">{tf('userRole')}</label>
                     {/* A wrapping div, not a truncated input with a title tooltip:
                         a title is only reachable by hovering with a mouse, so a
                         keyboard or touch user could never see a clipped value. */}
                     <div aria-labelledby="profile-user-role-label" className={lockedWrapFieldClass}>
-                      {profile?.account_information.user_role || role}
+                      {known(profile?.account_information.user_role || role)}
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <label id="profile-organization-label" className="block text-sm font-medium text-gray-900 mb-1.5">Organization</label>
+                    <label id="profile-organization-label" className="block text-sm font-medium text-gray-900 mb-1.5">{tf('organization')}</label>
                     <div
                       aria-labelledby="profile-organization-label"
                       className={lockedWrapFieldClass}
@@ -307,7 +311,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <label id="profile-email-label" className="block text-sm font-medium text-gray-900 mb-1.5">Email ID</label>
+                    <label id="profile-email-label" className="block text-sm font-medium text-gray-900 mb-1.5">{tf('emailId')}</label>
                     {/* The address the account was registered with; an account that signed
                         up with a phone number only has none. Wraps rather than
                         truncates+titles for the same reason as User Role above. */}
@@ -316,7 +320,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <label id="profile-member-since-label" className="block text-sm font-medium text-gray-900 mb-1.5">Member Since</label>
+                    <label id="profile-member-since-label" className="block text-sm font-medium text-gray-900 mb-1.5">{tf('memberSince')}</label>
                     <div aria-labelledby="profile-member-since-label" className={lockedWrapFieldClass}>
                       {profile?.account_information.member_since || 'N/A'}
                     </div>
@@ -330,14 +334,14 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
               <section className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-0">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-800">Security</h3>
-                    {!isEditingPassword && <p className="text-sm text-gray-500 mt-1">Manage your password and security settings.</p>}
+                    <h3 className="text-lg font-bold text-gray-800">{tf('security')}</h3>
+                    {!isEditingPassword && <p className="text-sm text-gray-500 mt-1">{tf('manageYourPasswordAndSecuritySettings')}</p>}
                   </div>
                   <button
                     onClick={() => setIsEditingPassword(!isEditingPassword)}
                     className={`w-full sm:w-auto justify-center ${isEditingPassword ? 'bg-gray-100 text-gray-700 hover:bg-gray-200' : 'bg-[#16A34A] hover:bg-[#15803d] text-white'} px-4 py-2 rounded-lg text-sm font-medium transition-colors shrink-0`}
                   >
-                    <span className='font-semibold'>{isEditingPassword ? 'Cancel' : 'Update Password'}</span>
+                    <span className='font-semibold'>{known(isEditingPassword ? 'Cancel' : 'Update Password')}</span>
 
                   </button>
                 </div>
@@ -346,7 +350,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                   <div className="space-y-6 pt-6 border-t border-gray-100 animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1.5">Current Password</label>
+                        <label className="block text-sm font-medium text-gray-900 mb-1.5">{tf('currentPassword')}</label>
                         <div className="relative">
                           <input
                             type={showCurrentPassword ? "text" : "password"}
@@ -365,11 +369,11 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         </div>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1.5">New Password</label>
+                        <label className="block text-sm font-medium text-gray-900 mb-1.5">{tf('newPassword')}</label>
                         <div className="relative">
                           <input
                             type={showNewPassword ? "text" : "password"}
-                            placeholder="New password"
+                            placeholder={tf('newPasswordAlt')}
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
                             className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors font-mono tracking-widest text-gray-600"
@@ -384,11 +388,11 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         </div>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1.5">Confirm New Password</label>
+                        <label className="block text-sm font-medium text-gray-900 mb-1.5">{tf('confirmNewPassword')}</label>
                         <div className="relative">
                           <input
                             type={showConfirmPassword ? "text" : "password"}
-                            placeholder="Confirm password"
+                            placeholder={tf('confirmPassword')}
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             {...blockPasteProps}
@@ -412,7 +416,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         className="bg-[#16A34A] hover:bg-[#15803d] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-70 flex items-center"
                       >
                         {isChangingPassword && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                        Save Password
+                        {tf('savePassword')}
                       </button>
                     </div>
                   </div>

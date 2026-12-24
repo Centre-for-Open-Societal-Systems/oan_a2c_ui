@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { homeRouteFromPermissions } from '@/features/auth/rbac';
 import { selectPermissions } from '@/features/auth/store/authSlice';
@@ -12,6 +13,7 @@ import OrganizationManagementTab from '../components/profile/OrganizationManagem
 import TeamManagementTab from '../components/profile/TeamManagementTab';
 
 function ProfilePageInner() {
+  const tx = useTranslations('app');
   const searchParams = useSearchParams();
   const router = useRouter();
   const permissions = useAppSelector(selectPermissions);
@@ -36,7 +38,7 @@ function ProfilePageInner() {
           className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-gray-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
+          {tx('backToDashboard')}
         </Link>
       </div>
 
@@ -52,7 +54,7 @@ function ProfilePageInner() {
                 }`}
             >
               <Building2 className="w-4 h-4" />
-              <span className='font-semibold'>Organization Profile</span>
+              <span className='font-semibold'>{tx('organizationProfile')}</span>
             </button>
           )}
 
@@ -65,19 +67,19 @@ function ProfilePageInner() {
                 }`}
             >
               <UsersRound className="w-4 h-4" />
-              <span className='font-semibold'>Team Management</span>
+              <span className='font-semibold'>{tx('teamManagement')}</span>
             </button>
           )}
         </div>
 
         <div className="px-6 py-5">
           <h1 className="text-xl font-bold text-gray-900">
-            {activeTab === 'organization' ? 'Organization profile' : 'Team Members'}
+            {activeTab === 'organization' ? tx('organizationProfileAlt') : tx('teamMembers')}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {activeTab === 'organization'
-              ? 'Your organisation\'s details come from the Participant Registry. Ask an ATI operator to change them there.'
-              : 'Manage your organization team members, roles, and account statuses.'}
+              ? tx('yourOrganisationSDetailsComeFromThe')
+              : tx('manageYourOrganizationTeamMembersRolesAnd')}
           </p>
         </div>
       </div>
@@ -94,8 +96,9 @@ function ProfilePageInner() {
 }
 
 export default function ProfilePage() {
+  const tx = useTranslations('app');
   return (
-    <Suspense fallback={<div className="p-8 text-center text-gray-500">Loading...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-gray-500">{tx('loadingAlt')}</div>}>
       <ProfilePageInner />
     </Suspense>
   );

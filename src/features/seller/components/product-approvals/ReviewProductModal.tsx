@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import {
   clearMutationError,
   clearSelectedProductDetail,
@@ -30,6 +31,7 @@ interface ReviewProductModalProps {
 }
 
 export function ReviewProductModal({ isOpen, onClose, product, initialMode = null, readOnlyView = false }: ReviewProductModalProps) {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const mutationStatus = useAppSelector(selectProductsMutationStatus);
   const mutationError = useAppSelector(selectProductsMutationError);
@@ -140,16 +142,16 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
         <div className="animate-in slide-in-from-top-2 fade-in duration-200 w-full">
           <label htmlFor="reason" className="mb-1.5 block text-[14px] font-bold text-gray-900">
             {actionMode === 'reject' ? (
-              <>Rejection Reason <span className="text-red-500">*</span></>
+              <>{tx('rejectionReason')} <span className="text-red-500">*</span></>
             ) : (
-              <>Approval Comment <span className="text-red-500">*</span></>
+              <>{tx('approvalComment')} <span className="text-red-500">*</span></>
             )}
           </label>
           <textarea
             id="reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder={actionMode === 'reject' ? "Please provide a reason for rejecting this product..." : "Please provide a comment for approving this product..."}
+            placeholder={actionMode === 'reject' ? tx('pleaseProvideAReasonForRejectingThis') : tx('pleaseProvideACommentForApprovingThis')}
             className={`w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-[14px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 ${actionMode === 'reject' ? 'focus:border-red-500 focus:ring-red-500/20' : 'focus:border-[#16A34A] focus:ring-[#16A34A]/20'
               }`}
             rows={3}
@@ -169,7 +171,7 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
               disabled={isMutating}
               className="rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 text-[14px] font-bold text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
-              <span className='font-semibold'>Cancel</span>
+              <span className='font-semibold'>{tx('cancel')}</span>
             </button>
             {actionMode === 'reject' ? (
               <button
@@ -179,7 +181,7 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
                 className="flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-red-600 px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-80"
               >
                 {isMutating ? <Loader2 size={18} className="animate-spin" /> : <XCircle size={18} />}
-                <span className='font-semibold'>Confirm Reject</span>
+                <span className='font-semibold'>{tx('confirmReject')}</span>
               </button>
             ) : (
               <button
@@ -189,7 +191,7 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
                 className="flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
               >
                 {isMutating ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
-                <span className='font-semibold'>Confirm Approve</span>
+                <span className='font-semibold'>{tx('confirmApprove')}</span>
               </button>
             )}
           </>
@@ -199,7 +201,7 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
             onClick={onClose}
             className="rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 text-[14px] font-bold text-[#374151] transition-colors hover:bg-gray-50"
           >
-            <span className='font-semibold'>Close</span>
+            <span className='font-semibold'>{tx('close')}</span>
           </button>
         ) : (
           <>
@@ -209,7 +211,7 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
               disabled={isMutating}
               className="rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 text-[14px] font-bold text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
-              <span className='font-semibold'>Reject...</span>
+              <span className='font-semibold'>{tx('reject')}</span>
             </button>
             <button
               type="button"
@@ -217,7 +219,7 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
               disabled={isMutating || isLoadingDetail}
               className="flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
             >
-              <span className='font-semibold'>Approve...</span>
+              <span className='font-semibold'>{tx('approve')}</span>
             </button>
           </>
         )}
@@ -230,8 +232,8 @@ export function ReviewProductModal({ isOpen, onClose, product, initialMode = nul
       isOpen={isOpen}
       onClose={onClose}
       mode="view"
-      title={readOnlyView ? "View Loan Product" : "Review Loan Product"}
-      subtitle={readOnlyView ? "Viewing product details." : "Review product details submitted by the agent."}
+      title={readOnlyView ? tx('viewLoanProduct') : tx('reviewLoanProduct')}
+      subtitle={readOnlyView ? tx('viewingProductDetails') : tx('reviewProductDetailsSubmittedByTheAgent')}
       form={formValues}
       imagePreview={productDetail?.image ?? null}
       fileInputRef={fileInputRef}

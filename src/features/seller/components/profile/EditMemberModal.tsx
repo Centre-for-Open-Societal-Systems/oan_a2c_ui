@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { LocationSelects, type LocationValue } from '@/components/ui/LocationSelects';
 import { SelectField } from '@/components/ui/SelectField';
 import { teamService } from '@/features/seller/api/team.service';
@@ -53,6 +55,8 @@ function EditMemberForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [form, setForm] = useState(() => ({
     full_name: member.full_name ?? '',
     middle_name: member.middle_name ?? '',
@@ -113,13 +117,13 @@ function EditMemberForm({
     setSaving(true);
     try {
       await teamService.updateUser({ email: member.email, member_id: member.member_id, ...changes });
-      toast.success('Team member updated');
+      toast.success(known('Team member updated'));
       onSaved();
       onClose();
     } catch (err) {
       const { phone_number, ...fieldErrors } = extractFieldErrors(err);
       setErrors(phone_number ? { ...fieldErrors, phone: phone_number } : fieldErrors);
-      toast.error((err instanceof Error && err.message) || 'Failed to update team member');
+      toast.error(known((err instanceof Error && err.message) || 'Failed to update team member'));
       // Changes before the refused one are already applied.
       onSaved();
     } finally {
@@ -139,7 +143,7 @@ function EditMemberForm({
       {NAME_FIELDS.map(([field, label]) => (
         <div key={field}>
           <label htmlFor={`edit-${field}`} className={labelClass}>
-            {label}
+            {known(label)}
           </label>
           <input
             id={`edit-${field}`}
@@ -155,7 +159,7 @@ function EditMemberForm({
 
       <div>
         <label htmlFor="edit-phone" className={labelClass}>
-          Phone Number
+          {tx('phoneNumber')}
         </label>
         <div className="flex gap-2">
           <span className="flex items-center rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">
@@ -176,14 +180,14 @@ function EditMemberForm({
 
       <div>
         <label htmlFor="edit-role" className={labelClass}>
-          Role
+          {tx('role')}
         </label>
         <SelectField
           id="edit-role"
           value={form.role === 'A2C Bank Agent' ? 'Bank Agent' : 'Bank Helpdesk'}
           onChange={(value) => update('role', value === 'Bank Agent' ? 'A2C Bank Agent' : 'A2C Bank Helpdesk')}
           options={['Bank Agent', 'Bank Helpdesk']}
-          placeholder="Select Role"
+          placeholder={tx('selectRole')}
         />
       </div>
 
@@ -203,7 +207,7 @@ function EditMemberForm({
       </div>
 
       <p className="text-xs text-gray-500">
-        Email, gender and language can only be changed by a registry operator.
+        {tx('emailGenderAndLanguageCanOnlyBe')}
       </p>
 
       <div className="-mx-6 px-6 pt-4 flex justify-end gap-3 border-t border-gray-200">
@@ -212,14 +216,14 @@ function EditMemberForm({
           onClick={onClose}
           className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
         >
-          Cancel
+          {tx('cancel')}
         </button>
         <button
           type="submit"
           disabled={saving}
           className="px-4 py-2 text-sm font-semibold text-white bg-[#16A34A] hover:bg-[#15803d] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px]"
         >
-          {saving ? 'Saving...' : 'Save'}
+          {saving ? tx('saving') : tx('save')}
         </button>
       </div>
     </form>
@@ -228,6 +232,8 @@ function EditMemberForm({
 
 /** View and edit one team member. Mounted only while open. */
 export function EditMemberModal({ email, memberId, onClose, onSaved }: EditMemberModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [member, setMember] = useState<TeamMemberDetail | null>(null);
   const containerRef = useModalA11y<HTMLDivElement>(true, onClose);
 
@@ -238,13 +244,13 @@ export function EditMemberModal({ email, memberId, onClose, onSaved }: EditMembe
       .then((res) => active && setMember(res.data))
       .catch((err) => {
         if (!active) return;
-        toast.error((err instanceof Error && err.message) || 'Failed to load team member');
+        toast.error(known((err instanceof Error && err.message) || 'Failed to load team member'));
         onClose();
       });
     return () => {
       active = false;
     };
-  }, [email, memberId, onClose]);
+  }, [email, memberId, onClose, known]);
 
   if (typeof document === 'undefined') return null;
 
@@ -261,13 +267,13 @@ export function EditMemberModal({ email, memberId, onClose, onSaved }: EditMembe
         <div className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-gray-50/50 px-6 py-4">
           <div className="min-w-0">
             <h3 id="edit-member-title" className="font-bold text-gray-900">
-              Team Member
+              {tx('teamMember')}
             </h3>
             <p className="truncate text-xs text-gray-500">
               {[email, member?.staff_id].filter(Boolean).join(' · ')}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 transition-colors">
+          <button onClick={onClose} aria-label={tx('close')} className="text-gray-400 hover:text-gray-600 transition-colors">
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -275,7 +281,7 @@ export function EditMemberModal({ email, memberId, onClose, onSaved }: EditMembe
         {member ? (
           <EditMemberForm member={member} onClose={onClose} onSaved={onSaved} />
         ) : (
-          <p className="p-6 text-center text-sm text-gray-500">Loading...</p>
+          <p className="p-6 text-center text-sm text-gray-500">{tx('loadingAlt')}</p>
         )}
       </div>
     </div>,

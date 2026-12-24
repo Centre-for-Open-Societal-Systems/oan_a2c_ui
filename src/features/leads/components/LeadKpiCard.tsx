@@ -1,3 +1,4 @@
+import { useKnownText } from '@/i18n/useKnownText';
 import { KpiStat } from '@/features/leads/types/leads.types';
 import { CheckCircle2, ClipboardList, Clock, FileCheck, FileText, Users, XCircle } from 'lucide-react';
 
@@ -19,6 +20,7 @@ function getKpiIconCfg(id: string) {
 }
 
 function LeadKpiCard({ stat, index }: LeadKpiCardProps) {
+  const known = useKnownText();
   const cfg = getKpiIconCfg(stat.id);
 
   return (
@@ -27,7 +29,7 @@ function LeadKpiCard({ stat, index }: LeadKpiCardProps) {
       style={{ animationDelay: `${index * 60}ms` }}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-text-muted font-bold text-sm sm:text-base leading-snug">{stat.label}</p>
+        <p className="text-text-muted font-bold text-sm sm:text-base leading-snug">{known(stat.label)}</p>
         <p className="mt-1 sm:mt-1.5 text-2xl sm:text-3xl font-bold text-text-primary">{stat.display}</p>
       </div>
       <div className={`flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl ${cfg.bg}`}>

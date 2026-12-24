@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 
 interface LoanProductCreatedSuccessProps {
@@ -7,6 +8,7 @@ interface LoanProductCreatedSuccessProps {
 }
 
 export function LoanProductCreatedSuccess({ onDone, height = 'h-[420px]' }: LoanProductCreatedSuccessProps) {
+  const tx = useTranslations('app');
   return (
     <div className={`flex flex-col items-center justify-center p-16 text-center ${height} max-h-[60vh]`}>
       <div className="relative w-20 h-20 mx-auto mb-8">
@@ -16,16 +18,16 @@ export function LoanProductCreatedSuccess({ onDone, height = 'h-[420px]' }: Loan
         </div>
       </div>
       <h2 className="text-[24px] font-bold text-[#1F2937] mb-4 animate-in slide-in-from-bottom-4 fade-in duration-500 delay-300 fill-mode-both">
-        Loan Product Saved!
+        {tx('loanProductSaved')}
       </h2>
       <p className="text-[18px] text-[#6B7280] max-w-[400px] mb-12 leading-relaxed animate-in slide-in-from-bottom-4 fade-in duration-500 delay-500 fill-mode-both">
-        Your loan product changes have been saved successfully.
+        {tx('yourLoanProductChangesHaveBeenSaved')}
       </p>
       <button
         onClick={onDone}
         className="px-8 py-3.5 bg-[#16A34A] hover:bg-[#15803d] text-white rounded-xl text-[16px] font-bold transition-transform hover:scale-[1.02] active:scale-[0.98] w-full max-w-[280px] shadow-sm animate-in zoom-in fade-in duration-500 delay-700 fill-mode-both"
       >
-        Done
+        {tx('done')}
       </button>
     </div>
   );

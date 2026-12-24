@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { archiveProduct, clearMutationError, selectProductsMutationError, selectProductsMutationStatus } from '@/features/seller/store/loanProductsSlice';
 import { useModalA11y } from '@/hooks/useModalA11y';
@@ -14,6 +16,8 @@ interface DeleteLoanProductModalProps {
 }
 
 export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanProductModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const mutationStatus = useAppSelector(selectProductsMutationStatus);
   const mutationError = useAppSelector(selectProductsMutationError);
@@ -60,16 +64,16 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
           </div>
 
           <h2 id={titleId} className="mb-3 text-[22px] font-bold text-[#111827]">
-            Archive Loan Product?
+            {tx('archiveLoanProduct')}
           </h2>
           <p className="mb-8 px-2 text-[15px] leading-relaxed text-[#6B7280]">
-            Are you sure you want to archive <span className="font-bold text-[#374151]">&quot;{product?.product_name}&quot;</span>?<br />
-            Archived products are removed from the active catalog.
+            {tx('areYouSureYouWantToArchive')} <span className="font-bold text-[#374151]">&quot;{product?.product_name}&quot;</span>?<br />
+            {tx('archivedProductsAreRemovedFromTheActive')}
           </p>
 
           {mutationError ? (
             <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-[14px] text-red-700">
-              {mutationError}
+              {known(mutationError)}
             </div>
           ) : null}
 
@@ -80,7 +84,7 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
               disabled={isDeleting}
               className="flex-1 rounded-xl border border-[#E5E7EB] py-3.5 text-[15px] font-bold text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
-              Cancel
+              {tx('cancel')}
             </button>
             <button
               type="button"
@@ -89,7 +93,7 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
               className="flex-1 flex items-center justify-center space-x-2 rounded-xl bg-[#EF4444] py-3.5 text-[15px] font-bold text-white shadow-sm shadow-red-200 transition-colors hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:opacity-80"
             >
               {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
-              <span>{isDeleting ? 'Archiving...' : 'Yes, Archive'}</span>
+              <span>{isDeleting ? tx('archiving') : tx('yesArchive')}</span>
             </button>
           </div>
         </div>

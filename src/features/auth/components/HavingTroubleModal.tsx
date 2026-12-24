@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Check, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ interface HavingTroubleModalProps {
 }
 
 export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps) {
+  const tx = useTranslations('app');
   const [inputValue, setInputValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -54,7 +56,7 @@ export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps)
         <button
           onClick={onClose}
           className="absolute right-4 top-4 sm:right-6 sm:top-6 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-          aria-label="Close modal"
+          aria-label={tx('closeModal')}
         >
           <X size={20} strokeWidth={2.5} />
         </button>
@@ -64,33 +66,33 @@ export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps)
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#16A34A]/10 mb-5">
               <Check className="h-8 w-8 text-[#16A34A]" strokeWidth={3} />
             </div>
-            <h3 className="mb-2 text-[20px] sm:text-[24px] font-bold text-[#111827]">Check your inbox</h3>
+            <h3 className="mb-2 text-[20px] sm:text-[24px] font-bold text-[#111827]">{tx('checkYourInbox')}</h3>
             <p className="mb-8 text-[#6B7280] text-[14px] sm:text-[16px] leading-relaxed">
-              We&apos;ve sent a recovery link to <span className="font-semibold text-gray-900 break-all">{inputValue}</span>. Please check your messages.
+              {tx('weVeSentARecoveryLinkTo')} <span className="font-semibold text-gray-900 break-all">{inputValue}</span>{tx('pleaseCheckYourMessages')}
             </p>
             <button
               onClick={onClose}
               className="w-full h-[46px] rounded-lg bg-[#16A34A] text-white font-bold text-[14px] transition-colors hover:bg-[#10883c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] shadow-[0px_1px_2px_rgba(0,0,0,0.05)]"
             >
-              Back to Login
+              {tx('backToLogin')}
             </button>
           </div>
         ) : (
           <>
             <h2 id="modal-title" className="text-[24px] sm:text-[28px] font-bold text-[#111827] leading-tight mb-2">
-              Account Recovery
+              {tx('accountRecovery')}
             </h2>
             <p className="text-[#6B7280] text-[14px] sm:text-[16px] leading-relaxed mb-6">
-              Enter your registered phone number or email to receive a recovery link.
+              {tx('enterYourRegisteredPhoneNumberOrEmail')}
             </p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
-                <label htmlFor="recovery-input" className="sr-only">Phone Number or Email</label>
+                <label htmlFor="recovery-input" className="sr-only">{tx('phoneNumberOrEmail')}</label>
                 <input
                   id="recovery-input"
                   type="text"
-                  placeholder="Enter phone number or email"
+                  placeholder={tx('enterPhoneNumberOrEmail')}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   className="w-full h-[48px] rounded-lg bg-[#F3F4F6] border-0 px-4 text-[14px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#16A34A] transition-shadow"
@@ -104,14 +106,14 @@ export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps)
                   disabled={isSubmitting || !inputValue.trim()}
                   className="w-full sm:w-auto sm:min-w-[140px] h-[40px] rounded-lg bg-[#16A34A] text-white font-medium text-[14px] transition-colors hover:bg-[#10883c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {isSubmitting ? 'Sending...' : 'Send Recovery Link'}
+                  {isSubmitting ? tx('sending') : tx('sendRecoveryLink')}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
                   className="w-full sm:w-auto sm:min-w-[100px] h-[40px] rounded-lg border border-[#D1D5DB] bg-white text-[#374151] font-medium text-[14px] transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#374151]"
                 >
-                  Cancel
+                  {tx('cancel')}
                 </button>
               </div>
             </form>

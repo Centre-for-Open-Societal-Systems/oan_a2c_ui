@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
 import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
 import { LocationSelects } from '@/components/ui/LocationSelects';
@@ -29,6 +30,7 @@ export function RegisteredAddressSection({
   errors = {},
   submitAttempted = false,
 }: RegisteredAddressSectionProps) {
+  const tx = useTranslations('app');
   const { errorFor, touch } = useShownFieldErrors(
     {
       registered_street: fields.registered_street,
@@ -42,11 +44,11 @@ export function RegisteredAddressSection({
   );
 
   return (
-    <FormCard title="Registered Address" bodyClassName="space-y-5">
+    <FormCard title={tx('registeredAddress')} bodyClassName="space-y-5">
       <InputField
-        label="Street address"
+        label={tx('streetAddress')}
         required
-        placeholder="Enter Street address"
+        placeholder={tx('enterStreetAddress')}
         maxLength={ORG_TEXT_MAX_LENGTH}
         value={fields.registered_street}
         onChange={(e) => onChange({ registered_street: e.target.value })}
@@ -74,17 +76,17 @@ export function RegisteredAddressSection({
           errors={{ region: errorFor('registered_region'), zone: errorFor('registered_zone') }}
         />
         <InputField
-          label="Country"
+          label={tx('country')}
           required
-          placeholder="Enter Country"
+          placeholder={tx('enterCountry')}
           value={fields.registered_country}
           onChange={(e) => onChange({ registered_country: e.target.value })}
           error={errors.registered_country}
         />
         <InputField
-          label="Postal code"
+          label={tx('postalCode')}
           required
-          placeholder="Enter Postal code"
+          placeholder={tx('enterPostalCode')}
           maxLength={POSTAL_CODE_MAX_LENGTH}
           inputMode="numeric"
           value={fields.registered_postal_code}
@@ -93,9 +95,9 @@ export function RegisteredAddressSection({
           error={errorFor('registered_postal_code')}
         />
         <InputField
-          label="Website"
+          label={tx('website')}
           type="text"
-          placeholder="Enter Website"
+          placeholder={tx('enterWebsite')}
           hint="Your website - used as your network address - can be added later"
           maxLength={ORG_TEXT_MAX_LENGTH}
           value={fields.website}

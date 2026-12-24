@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { PHONE_NUMBER_ERROR, formatPhoneForDisplay, isValidLocalPhone, splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
@@ -37,6 +38,7 @@ export function ContactDetailsSection({
   isPhoneLocked = false,
   isLoading = false,
 }: ContactDetailsSectionProps) {
+  const tx = useTranslations('app');
   const phoneCountries = usePhoneCountries();
   const initialPhone = splitPhoneNumber(fields.registered_phone);
   const [selectedPhoneCode, setSelectedPhoneCode] = useState(initialPhone.countryCode || '+251');
@@ -59,11 +61,11 @@ export function ContactDetailsSection({
     'w-full px-3 py-2.5 bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg text-[14px] text-[#6B7280] cursor-not-allowed';
 
   return (
-    <FormCard title="Contact Details" bodyClassName="space-y-6">
+    <FormCard title={tx('contactDetails')} bodyClassName="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-1.5">
           <label htmlFor="register-work-email" className="text-[14px] font-semibold text-[#374151]">
-            Work email <span className="text-red-500">*</span>
+            {tx('workEmail')} <span className="text-red-500">*</span>
           </label>
           <input
             id="register-work-email"
@@ -71,7 +73,7 @@ export function ContactDetailsSection({
             autoComplete="off"
             value={fields.registered_email}
             onChange={(e) => onChange({ registered_email: e.target.value })}
-            placeholder={isLoading ? 'Loading...' : 'Enter email address'}
+            placeholder={isLoading ? tx('loadingAlt') : tx('enterEmailAddress')}
             disabled={isEmailLocked || isLoading}
             aria-invalid={errors.registered_email ? true : undefined}
             aria-describedby={errors.registered_email ? 'register-work-email-error' : undefined}
@@ -84,15 +86,15 @@ export function ContactDetailsSection({
           {errors.registered_email ? (
             <span id="register-work-email-error" className="text-[12px] text-red-500">{errors.registered_email}</span>
           ) : isEmailLocked ? (
-            <span className="text-[12px] text-[#6B7280]">The email you created your account with — this is your portal login</span>
+            <span className="text-[12px] text-[#6B7280]">{tx('theEmailYouCreatedYourAccountWith')}</span>
           ) : (
-            <span className="text-[12px] text-[#6B7280]">Use your work email — this will be your portal login</span>
+            <span className="text-[12px] text-[#6B7280]">{tx('useYourWorkEmailThisWillBe')}</span>
           )}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="register-phone" className="text-[14px] font-semibold text-[#374151]">
-            Phone <span className="text-red-500">*</span>
+            {tx('phone')} <span className="text-red-500">*</span>
           </label>
           {isPhoneLocked || isLoading ? (
             // The number as the account holds it, dial code first, so the whole of it is read out.
@@ -100,7 +102,7 @@ export function ContactDetailsSection({
               id="register-phone"
               type="tel"
               value={isPhoneLocked ? formatPhoneForDisplay(fields.registered_phone) : ''}
-              placeholder={isLoading ? 'Loading...' : 'Enter phone number'}
+              placeholder={isLoading ? tx('loadingAlt') : tx('enterPhoneNumber')}
               disabled
               aria-invalid={errors.registered_phone ? true : undefined}
               aria-describedby={errors.registered_phone ? 'register-phone-error' : undefined}
@@ -124,7 +126,7 @@ export function ContactDetailsSection({
               type="tel"
               inputMode="numeric"
               autoComplete="off"
-              placeholder="Enter phone number"
+              placeholder={tx('enterPhoneNumber')}
               aria-invalid={errors.registered_phone || phoneLengthError ? true : undefined}
               aria-describedby={errors.registered_phone || phoneLengthError ? 'register-phone-error' : undefined}
               value={localPhoneDigits}
@@ -155,11 +157,11 @@ export function ContactDetailsSection({
           />
         </div>
         <label htmlFor="terms" className="text-[14px] text-[#4B5563] leading-relaxed cursor-pointer">
-          I confirm I am authorised to register this organisation and agree to the{' '}
-          <a href="#" className="text-[#16A34A] hover:underline font-medium">OAN Privacy Policy</a>
-          . I understand that network participation is subject to the{' '}
-          <a href="#" className="text-[#16A34A] hover:underline font-medium">OAN Network Participation Agreement</a>
-          , which I will review and accept before going live.
+          {tx('iConfirmIAmAuthorisedToRegister')}{' '}
+          <a href="#" className="text-[#16A34A] hover:underline font-medium">{tx('oanPrivacyPolicy')}</a>
+          {tx('iUnderstandThatNetworkParticipationIsSubject')}{' '}
+          <a href="#" className="text-[#16A34A] hover:underline font-medium">{tx('oanNetworkParticipationAgreement')}</a>
+          {tx('whichIWillReviewAndAcceptBefore')}
         </label>
       </div>
     </FormCard>

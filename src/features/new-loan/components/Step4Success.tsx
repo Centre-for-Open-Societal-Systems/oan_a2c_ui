@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { LoanTableRow } from '@/features/loans/components/LoanTable';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -14,6 +16,8 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 export function Step4Success() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useDispatch();
   const [showSummaryPopup, setShowSummaryPopup] = useState(false);
@@ -105,13 +109,13 @@ export function Step4Success() {
             <Check className="h-8 w-8 text-white" strokeWidth={4} />
           </div>
 
-          <h2 className="text-[28px] font-bold mb-3 relative z-10 tracking-tight">Application Submitted Successfully!</h2>
+          <h2 className="text-[28px] font-bold mb-3 relative z-10 tracking-tight">{tx('applicationSubmittedSuccessfully')}</h2>
           <p className="text-green-50 text-[15px] max-w-xl mb-6 relative z-10">
-            The loan application for <span className="font-bold text-white">{farmerName}</span> has been securely transmitted{lenderName ? <> to {lenderName}</> : null}.
+            {tx('theLoanApplicationFor')} <span className="font-bold text-white">{farmerName}</span> {tx('hasBeenSecurelyTransmitted')}{lenderName ? <> {tx('toLender', { lender: lenderName })}</> : null}.
           </p>
 
           <div className="relative z-10 flex items-center gap-1.5 rounded-full bg-[#117b38] px-4 py-1.5 text-xs font-bold text-white shadow-inner">
-            <Check size={14} strokeWidth={3} /> Verified & Submitted
+            <Check size={14} strokeWidth={3} /> {tx('verifiedAndSubmitted')}
           </div>
         </div>
 
@@ -137,7 +141,7 @@ export function Step4Success() {
                   <FileText size={16} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Application ID</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{tx('applicationId')}</p>
                   <p className="text-sm font-bold text-gray-900">{applicationId || '—'}</p>
                 </div>
               </div>
@@ -147,7 +151,7 @@ export function Step4Success() {
                   <Calendar size={16} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Submitted On</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{tx('submittedOn')}</p>
                   <p className="text-sm font-bold text-gray-900">{formattedSubmittedDate}</p>
                 </div>
               </div>
@@ -161,25 +165,25 @@ export function Step4Success() {
               onClick={handleDownloadPdf}
               className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-gray-300 bg-white px-6 py-2.5 text-sm font-bold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
             >
-              <Download size={16} /> Download PDF
+              <Download size={16} /> {tx('downloadPdf')}
             </button>
             <button
               onClick={() => setShowSummaryPopup(true)}
               className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-[#16A34A] bg-white px-6 py-2.5 text-sm font-bold text-[#16A34A] shadow-sm hover:bg-green-50 transition-colors"
             >
-              View Summary
+              {tx('viewSummary')}
             </button>
             <button
               onClick={handleReturnToDashboard}
               className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-[#16A34A] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#15803d] transition-colors"
             >
-              <LayoutDashboard size={16} /> Return to Dashboard
+              <LayoutDashboard size={16} /> {tx('returnToDashboard')}
             </button>
           </div>
 
           {downloadError && (
             <p role="alert" className="text-center text-sm font-medium text-red-600">
-              {downloadError}
+              {known(downloadError)}
             </p>
           )}
 

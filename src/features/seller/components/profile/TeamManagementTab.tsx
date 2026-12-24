@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { teamService } from '@/features/seller/api/team.service';
 // eslint-disable-next-line boundaries/dependencies -- same existing cross-feature read as KycComplianceContent
 import { selectBankStatus } from '@/features/auth/store/authSlice';
@@ -27,6 +29,8 @@ function formatLastActive(value?: string | null): string {
 }
 
 export default function TeamManagementTab() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const bankStatus = useAppSelector(selectBankStatus);
   // The backend refuses an invite from any bank that is not Active, so the button
   // is disabled for a known non-Active status (A2C-574). An unknown status (null)
@@ -45,11 +49,11 @@ export default function TeamManagementTab() {
       const res = await teamService.listUsers();
       setUsers(res.data);
     } catch {
-      toast.error('Failed to load team members');
+      toast.error(known('Failed to load team members'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [known]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -64,17 +68,17 @@ export default function TeamManagementTab() {
         enabled: !currentEnabled,
         ...(registry_managed && name ? { member_id: name } : {}),
       });
-      toast.success(`Team member ${!currentEnabled ? 'activated' : 'deactivated'} successfully`);
+      toast.success(known(!currentEnabled ? 'Team member activated successfully' : 'Team member deactivated successfully'));
       fetchUsers();
     } catch (err) {
-      toast.error((err instanceof Error && err.message) || 'Failed to update team member status');
+      toast.error(known((err instanceof Error && err.message) || 'Failed to update team member status'));
     }
   };
 
   const closeInviteModal = useCallback(() => setIsInviteModalOpen(false), []);
   const closeEditModal = useCallback(() => setEditing(null), []);
 
-  if (loading) return <div className="py-12 text-center text-gray-500 font-medium">Loading team members...</div>;
+  if (loading) return <div className="py-12 text-center text-gray-500 font-medium">{tx('loadingTeamMembers')}</div>;
 
   return (
     <>
@@ -82,15 +86,15 @@ export default function TeamManagementTab() {
         <div className="p-6 border-b border-gray-200 min-w-0">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div className="min-w-0">
-              <h3 className="text-lg font-bold text-gray-900 truncate">Team Members</h3>
-              <p className="text-sm text-gray-500 truncate">Manage your team&apos;s access and roles within the platform.</p>
+              <h3 className="text-lg font-bold text-gray-900 truncate">{tx('teamMembers')}</h3>
+              <p className="text-sm text-gray-500 truncate">{tx('manageYourTeamSAccessAndRoles')}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search members..."
+                  placeholder={tx('searchMembers')}
                   className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors"
                 />
               </div>
@@ -101,13 +105,13 @@ export default function TeamManagementTab() {
                 className="bg-[#16A34A] hover:bg-[#15803d] text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 w-full sm:w-auto shrink-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#16A34A]"
               >
                 <UserPlus className="w-4 h-4" />
-                <span className='font-semibold'>Invite Member</span>
+                <span className='font-semibold'>{tx('inviteMember')}</span>
               </button>
             </div>
           </div>
           {!canInvite ? (
             <p id="invite-blocked-hint" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              Complete KYC and wait for approval to invite team members.
+              {tx('completeKycAndWaitForApprovalTo')}
             </p>
           ) : null}
         </div>
@@ -115,11 +119,11 @@ export default function TeamManagementTab() {
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-gray-50 text-gray-600 font-medium border-b border-gray-200">
               <tr>
-                <th className="px-6 py-4">Name</th>
-                <th className="px-6 py-4">Role</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Last Active</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4">{tx('name')}</th>
+                <th className="px-6 py-4">{tx('role')}</th>
+                <th className="px-6 py-4">{tx('status')}</th>
+                <th className="px-6 py-4">{tx('lastActive')}</th>
+                <th className="px-6 py-4 text-right">{tx('actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -140,7 +144,7 @@ export default function TeamManagementTab() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full border border-blue-100">
-                      {user.role || 'Agent'}
+                      {user.role || tx('agent')}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -148,12 +152,12 @@ export default function TeamManagementTab() {
                       {user.enabled ? (
                         <>
                           <CheckCircle2 className="w-4 h-4 text-green-500" />
-                          <span className="text-green-700 font-medium">Active</span>
+                          <span className="text-green-700 font-medium">{tx('active')}</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-500 font-medium">Inactive</span>
+                          <span className="text-gray-500 font-medium">{tx('inactive')}</span>
                         </>
                       )}
                     </div>
@@ -169,20 +173,20 @@ export default function TeamManagementTab() {
                           <button
                             onClick={() => setEditing(user)}
                             className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-                            title="View or edit team member"
+                            title={tx('viewOrEditTeamMember')}
                           >
                             <Pencil className="w-4 h-4" />
-                            <span className="sr-only">Edit {user.first_name || user.email}</span>
+                            <span className="sr-only">{tx('editName', { name: String(user.first_name || user.email) })}</span>
                           </button>
                         )}
                         <button
                           onClick={() => toggleUserStatus(user)}
                           className={`p-1.5 rounded-lg transition-colors ${user.enabled ? 'text-red-500 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}
-                          title={user.enabled ? 'Deactivate team member' : 'Activate team member'}
+                          title={user.enabled ? tx('deactivateTeamMember') : tx('activateTeamMember')}
                         >
                           {user.enabled ? <Trash2 className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
                           <span className="sr-only">
-                            {user.enabled ? 'Deactivate' : 'Activate'} {user.first_name || user.email}
+                            {user.enabled ? tx('deactivate') : tx('activate')} {user.first_name || user.email}
                           </span>
                         </button>
                       </div>
@@ -193,7 +197,7 @@ export default function TeamManagementTab() {
               {users.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                    No team members found. Invite someone to get started.
+                    {tx('noTeamMembersFoundInviteSomeoneTo')}
                   </td>
                 </tr>
               )}

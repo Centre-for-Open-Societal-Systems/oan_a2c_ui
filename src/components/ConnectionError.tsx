@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { ServerCrash } from 'lucide-react';
 
 interface ConnectionErrorProps {
@@ -15,16 +16,17 @@ interface ConnectionErrorProps {
 // an empty state (a successful response with zero results). The failure is
 // usually transient, so the primary action is Retry rather than navigation.
 export function ConnectionError({ title, message, onRetry }: ConnectionErrorProps) {
+  const tx = useTranslations('app');
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] w-full p-6 text-center">
       <div className="w-16 h-16 mb-6 rounded-full bg-red-100 flex items-center justify-center">
         <ServerCrash className="w-8 h-8 text-red-600" />
       </div>
       <h2 className="text-2xl font-bold text-gray-900 mb-2 font-display">
-        {title || "We couldn't load this right now"}
+        {title || tx('weCouldnTLoadThisRightNow')}
       </h2>
       <p className="text-gray-600 mb-8 max-w-md">
-        {message || 'Our servers are not responding at the moment. Please try again in a few seconds.'}
+        {message || tx('ourServersAreNotRespondingAtThe')}
       </p>
       {onRetry && (
         <button
@@ -32,7 +34,7 @@ export function ConnectionError({ title, message, onRetry }: ConnectionErrorProp
           onClick={onRetry}
           className="px-6 py-2 bg-[var(--button-bg)] text-white rounded-md font-medium hover:opacity-90 transition-opacity"
         >
-          Try Again
+          {tx('tryAgainAlt')}
         </button>
       )}
     </div>

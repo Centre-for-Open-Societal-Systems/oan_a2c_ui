@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { PanelLoader } from '@/components/ui/Loader';
 
 /**
@@ -8,5 +9,6 @@ import { PanelLoader } from '@/components/ui/Loader';
  * stay on screen rather than being replaced by a spinner.
  */
 export default function DashboardLoading() {
-  return <PanelLoader label="Loading your workspace…" />;
+  const tx = useTranslations('app');
+  return <PanelLoader label={tx('loadingYourWorkspace')} />;
 }

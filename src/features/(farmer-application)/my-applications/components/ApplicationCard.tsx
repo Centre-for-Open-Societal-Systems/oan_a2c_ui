@@ -1,4 +1,6 @@
 "use client";
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { archetypeOf } from '@/features/loans';
 import { Award, CheckCircle2, Clock, FileText, XCircle, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -91,6 +93,8 @@ export default function ApplicationCard({
   repayment,
   onApplicationUpdated,
 }: ApplicationCardProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const theme = themeForApplication(application);
@@ -106,32 +110,32 @@ export default function ApplicationCard({
             <Icon className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-gray-900 text-sm">{title}</h3>
-            <p className={`text-xs font-medium ${theme.subtitle}`}>{subtitle}</p>
+            <h3 className="font-bold text-gray-900 text-sm">{known(title)}</h3>
+            <p className={`text-xs font-medium ${theme.subtitle}`}>{known(subtitle)}</p>
           </div>
           {/* The bank's own wording for where this stands — shown as sent, since
               no client-side mapping could be right for every bank. */}
           <span className={`ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`}>
-            {isDraft ? 'Draft' : statusLabel}
+            {known(isDraft ? 'Draft' : statusLabel)}
           </span>
         </div>
 
         <div className="grid grid-cols-4 gap-2 mb-6">
           <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
             <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{maxAmount}</h4>
-            <p className="text-[12px] text-gray-500 font-medium leading-tight">Max Amount</p>
+            <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('maxAmount')}</p>
           </div>
           <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
             <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{interest}</h4>
-            <p className="text-[12px] text-gray-500 font-medium leading-tight">Interest p.a</p>
+            <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('interestPA')}</p>
           </div>
           <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
             <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{tenure}</h4>
-            <p className="text-[12px] text-gray-500 font-medium leading-tight">Tenure</p>
+            <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('tenure')}</p>
           </div>
           <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
             <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{repayment}</h4>
-            <p className="text-[12px] text-gray-500 font-medium leading-tight">Repayment Schedule</p>
+            <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('repaymentSchedule')}</p>
           </div>
         </div>
       </div>
@@ -141,7 +145,7 @@ export default function ApplicationCard({
         className={`w-full py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-colors ${theme.button}`}
       >
         <CheckCircle2 className="w-4 h-4" />
-        {theme.buttonText}
+        {known(theme.buttonText)}
       </button>
 
       <ApplicationActionModal
@@ -155,7 +159,7 @@ export default function ApplicationCard({
         interest={interest}
         tenure={tenure}
         repayment={repayment}
-        modalTitle={theme.buttonText}
+        modalTitle={known(theme.buttonText)}
         onApplicationUpdated={onApplicationUpdated}
       />
     </div>

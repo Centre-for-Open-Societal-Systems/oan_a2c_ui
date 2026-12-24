@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectBankName, selectBankStatus } from '@/features/auth/store/authSlice';
 import { fetchBankProfile, selectBankProfile, selectBankProfileError, selectBankProfileStatus } from '@/features/seller/store/onboardingSlice';
@@ -9,6 +11,8 @@ import { OrganisationDocumentsCard } from './OrganisationDocumentsCard';
 import { OrganizationContactsCard } from './OrganizationContactsCard';
 
 export function KycComplianceContent() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const bankStatus = useAppSelector(selectBankStatus);
   const bankName = useAppSelector(selectBankName);
@@ -38,10 +42,10 @@ export function KycComplianceContent() {
             </div>
             <div className="space-y-2">
               <h2 className="text-[20px] font-bold text-emerald-950">
-                KYC complete
+                {tx('kycComplete')}
               </h2>
               <p className="text-[14px] text-emerald-900/80">
-                {resolvedBankName ?? 'This bank'} is already Active. KYC & compliance actions are hidden until the status changes.
+                {tx('alreadyActive', { bank: resolvedBankName ?? tx('thisBank') })}
               </p>
             </div>
           </div>
@@ -54,7 +58,7 @@ export function KycComplianceContent() {
     return (
       <div className="mx-auto flex w-full items-center justify-center rounded-xl border border-[#F1F3F4] bg-white p-12 text-gray-500 shadow-sm">
         <Loader2 size={24} className="mr-3 animate-spin text-[#16A34A]" />
-        <span className="text-[14px] font-medium">Loading KYC & compliance details...</span>
+        <span className="text-[14px] font-medium">{tx('loadingKycAndComplianceDetails')}</span>
       </div>
     );
   }
@@ -67,14 +71,14 @@ export function KycComplianceContent() {
             <Landmark size={24} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-[18px] font-bold text-gray-900 min-h-[1em] truncate" title={resolvedBankName ?? undefined}>{isSessionLoading ? '' : (resolvedBankName ?? 'Seller Portal')}</h2>
-            <p className="text-[14px] text-gray-500">KYC & compliance settings for your bank tenant</p>
+            <h2 className="text-[18px] font-bold text-gray-900 min-h-[1em] truncate" title={resolvedBankName ?? undefined}>{isSessionLoading ? '' : (resolvedBankName ?? tx('sellerPortal'))}</h2>
+            <p className="text-[14px] text-gray-500">{tx('kycAndComplianceSettingsForYourBank')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-3 py-1.5 text-green-700">
           <ShieldCheck size={16} />
           <span className="text-[12px] font-bold">
-            {resolvedBankStatus ? `Bank status: ${resolvedBankStatus}` : 'Loading bank status...'}
+            {resolvedBankStatus ? tx('bankStatus', { status: known(resolvedBankStatus) }) : tx('loadingBankStatus')}
           </span>
           {!resolvedBankStatus ? <Loader2 size={14} className="animate-spin" /> : null}
         </div>
@@ -83,7 +87,7 @@ export function KycComplianceContent() {
       {profileError ? (
         <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-[14px] text-red-700">
           <AlertCircle size={18} className="shrink-0" />
-          <span>{profileError}</span>
+          <span>{known(profileError)}</span>
         </div>
       ) : null}
 

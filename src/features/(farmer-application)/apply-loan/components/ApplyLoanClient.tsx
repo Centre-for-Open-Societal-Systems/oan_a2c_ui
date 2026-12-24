@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Loader } from '@/components/ui/Loader';
 import { logger } from '@/lib/logger';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
@@ -18,6 +19,8 @@ interface ApplyLoanClientProps {
 }
 
 export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientProps) {
+  const tx = useTranslations('app');
+  const tf = useTranslations('farmer');
   // Loan product state
   const [loanProduct, setLoanProduct] = useState<DetailedLoanProduct | null>(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(true);
@@ -76,27 +79,27 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
     <div className="min-h-screen bg-gray-50 flex flex-col p-6">
       <div className="w-full max-w-4xl mx-auto">
         <Link href="/discover-loans" className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors mb-6">
-          <ArrowLeft className="w-4 h-4" /> Back
+          <ArrowLeft className="w-4 h-4" /> {tf('back')}
         </Link>
 
         {isLoadingProduct || isLoadingDraft ? (
           <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-[#F1F3F4]">
-            <Loader label="Loading loan details…" />
+            <Loader label={tf('loadingLoanDetails')} />
           </div>
         ) : draftProblem ? (
           <div role="alert" className="p-8 bg-white rounded-2xl border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
             <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
               <AlertCircle className="w-6 h-6 text-red-500" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900">We could not open this draft</h2>
+            <h2 className="text-xl font-bold text-gray-900">{tf('weCouldNotOpenThisDraft')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
-              It could not be loaded just now, or it belongs to a different loan.
+              {tf('itCouldNotBeLoadedJustNow')}
             </p>
             <Link
               href="/my-applications"
               className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
             >
-              Back to My Applications
+              {tf('backToMyApplications')}
             </Link>
           </div>
         ) : loanProduct ? (
@@ -117,17 +120,17 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
             <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
               <AlertCircle className="w-6 h-6 text-red-500" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900">We could not open this loan</h2>
+            <h2 className="text-xl font-bold text-gray-900">{tf('weCouldNotOpenThisLoan')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
               {loadFailed
-                ? 'This loan product is no longer available, or it could not be loaded just now.'
-                : 'This loan product is no longer available.'}
+                ? tx('thisLoanProductIsNoLongerAvailable')
+                : tx('thisLoanProductIsNoLongerAvailableAlt')}
             </p>
             <Link
               href="/discover-loans"
               className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
             >
-              Browse loans
+              {tf('browseLoans')}
             </Link>
           </div>
         )}

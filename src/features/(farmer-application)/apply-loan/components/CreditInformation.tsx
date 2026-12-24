@@ -1,5 +1,7 @@
 "use client";
 
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { Send, FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -18,6 +20,8 @@ interface CreditInformationProps {
 }
 
 export default function CreditInformation({ product, draft = null }: CreditInformationProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const router = useRouter();
   const { consentDate, consentRequestId } = useAppSelector(selectConsentState);
 
@@ -82,20 +86,20 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
 
   const handleSaveDraft = async () => {
     if (!product.name) {
-      toast.error('Missing loan product reference.');
+      toast.error(known('Missing loan product reference.'));
       return;
     }
     const amount = getNumericAmount();
     if (amount !== undefined && amount <= 0) {
-      toast.error('Enter an amount greater than zero, or leave it empty to save without one.');
+      toast.error(known('Enter an amount greater than zero, or leave it empty to save without one.'));
       return;
     }
 
     const cleared = clearedSavedField(amount);
     if (cleared) {
-      const msg = `A saved ${cleared} cannot be cleared. Change it to a new value instead.`;
+      const msg = tf('cannotBeCleared', { field: known(cleared) });
       setActionError(msg);
-      toast.error(msg);
+      toast.error(known(msg));
       return;
     }
 
@@ -103,13 +107,13 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
     setIsSavingDraft(true);
     try {
       await persistDraft(amount);
-      toast.success('Application saved as draft!');
+      toast.success(known('Application saved as draft!'));
       router.push('/my-applications');
     } catch (err) {
       logger.error('Failed to save draft application', err);
       const msg = err instanceof Error ? err.message : 'Failed to save draft application.';
       setActionError(msg);
-      toast.error(msg);
+      toast.error(known(msg));
     } finally {
       setIsSavingDraft(false);
     }
@@ -117,23 +121,23 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
 
   const handleSubmitApplication = async () => {
     if (!product.name) {
-      toast.error('Missing loan product reference.');
+      toast.error(known('Missing loan product reference.'));
       return;
     }
 
     if (!isConsentCompleted) {
       setActionError('Consent authorization is required before submitting your application. Please complete the consent section above.');
-      toast.error('Please complete consent authorization before submitting.');
+      toast.error(known('Please complete consent authorization before submitting.'));
       return;
     }
 
     const amount = getNumericAmount();
     if (amount === undefined || amount <= 0) {
-      toast.error('Please enter a valid loan amount.');
+      toast.error(known('Please enter a valid loan amount.'));
       return;
     }
     if (!loanPurpose.trim()) {
-      toast.error('Please enter the loan purpose.');
+      toast.error(known('Please enter the loan purpose.'));
       return;
     }
 
@@ -143,13 +147,13 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
       const appId = await persistDraft(amount);
       await submitApplication(appId);
 
-      toast.success('Loan application submitted successfully!');
+      toast.success(known('Loan application submitted successfully!'));
       router.push('/my-applications');
     } catch (err) {
       logger.error('Failed to submit loan application', err);
       const msg = err instanceof Error ? err.message : 'Failed to submit loan application.';
       setActionError(msg);
-      toast.error(msg);
+      toast.error(known(msg));
     } finally {
       setIsSubmitting(false);
     }
@@ -159,15 +163,15 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
     <div className="bg-white rounded-2xl p-6 mb-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
       <div className="border-b border-gray-200 pb-4 mb-6 -mx-6 px-6 flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-bold text-gray-900">Credit Information</h3>
-          <p className="text-xs text-gray-500 mt-0.5">Specify your requested loan amount and business purpose.</p>
+          <h3 className="text-lg font-bold text-gray-900">{tf('creditInformation')}</h3>
+          <p className="text-xs text-gray-500 mt-0.5">{tf('specifyYourRequestedLoanAmountAndBusiness')}</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-5 mb-6">
         <div>
           <label htmlFor="loan-amount-input" className="block text-sm font-medium text-gray-700 mb-2">
-            Requested Amount (ETB) <span className="text-red-500">*</span>
+            {tf('requestedAmountEtb')} <span className="text-red-500">*</span>
           </label>
           <input
             id="loan-amount-input"
@@ -179,36 +183,36 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
           />
           {product.min_amount !== undefined && product.max_amount !== undefined && (
             <p className="text-[11px] text-gray-400 mt-1">
-              Min: ETB {product.min_amount.toLocaleString()} - Max: ETB {product.max_amount.toLocaleString()}
+              {tf('amountRange', { min: product.min_amount.toLocaleString(), max: product.max_amount.toLocaleString() })}
             </p>
           )}
         </div>
 
         <div className="w-full">
-          <label htmlFor="loan-purpose-input" className="block text-sm font-medium text-gray-700 mb-2">Loan Purpose <span className="text-red-500">*</span></label>
+          <label htmlFor="loan-purpose-input" className="block text-sm font-medium text-gray-700 mb-2">{tf('loanPurpose')} <span className="text-red-500">*</span></label>
           <textarea
             id="loan-purpose-input"
             value={loanPurpose}
             onChange={(e) => setLoanPurpose(e.target.value)}
-            placeholder="e.g. Seeds, fertilizer, and irrigation equipment"
+            placeholder={tf('eGSeedsFertilizerAndIrrigationEquipment')}
             rows={3}
             className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] placeholder:text-gray-400 transition-all resize-y"
           />
         </div>
       </div>
 
-      {actionError && <ErrorAlert className="mb-6">{actionError}</ErrorAlert>}
+      {actionError && <ErrorAlert className="mb-6">{known(actionError)}</ErrorAlert>}
 
       {/* Submission Actions Footer */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-100">
         <div className="text-xs text-gray-500 flex items-center gap-2">
           {!isConsentCompleted ? (
             <span className="flex items-center gap-1.5 text-amber-600 font-medium">
-              <AlertCircle size={14} /> Consent authorization pending
+              <AlertCircle size={14} /> {tf('consentAuthorizationPending')}
             </span>
           ) : (
             <span className="text-emerald-600 font-medium">
-              ✓ Ready for submission
+              {tf('readyForSubmission')}
             </span>
           )}
         </div>
@@ -221,7 +225,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
             className="flex-1 sm:flex-none px-5 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-sm rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isSavingDraft ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-            Save as Draft
+            {tf('saveAsDraft')}
           </button>
 
           <button
@@ -233,12 +237,12 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Submitting...
+                {tf('submitting')}
               </>
             ) : (
               <>
                 <Send className="w-4 h-4" />
-                Submit Application
+                {tf('submitApplication')}
               </>
             )}
           </button>

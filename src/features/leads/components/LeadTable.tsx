@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Lead } from '@/features/leads/types/leads.types';
 import { ArrowDown, ArrowUp, ArrowUpDown, Filter, Phone } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -115,6 +117,8 @@ function LeadTable({
   sortOrder,
   onSortChange,
 }: LeadTableProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const anchorRefs = useRef<Record<string, { current: HTMLButtonElement | null }>>({});
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -260,7 +264,7 @@ function LeadTable({
                   <th key={col.id} className={getCellClassName(col.align, true)} style={col.minWidth ? { minWidth: col.minWidth } : undefined}>
                     <div className={`relative flex items-center gap-1.5 whitespace-nowrap ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
                       <span className="font-sans font-bold text-[13px] uppercase tracking-wider text-[#6B7280]">
-                        {col.label}
+                        {known(col.label)}
                       </span>
 
                       {col.isFilterable && (
@@ -295,7 +299,7 @@ function LeadTable({
                         return (
                           <button
                             type="button"
-                            title={`Sort by ${col.label}`}
+                            title={tx('sortBy', { column: known(col.label) })}
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
@@ -392,7 +396,7 @@ function LeadTable({
                 hasFilters={hasFilters}
                 onClearFilters={onClearFilters}
                 colSpan={8}
-                emptyTitle="No leads yet"
+                emptyTitle={tx('noLeadsYet')}
                 emptyDescription="Create your first lead to get started with the pipeline."
                 filteredTitle="No leads match your filters"
               />

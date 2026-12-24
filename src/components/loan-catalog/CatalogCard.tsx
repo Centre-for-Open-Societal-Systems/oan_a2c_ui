@@ -1,4 +1,6 @@
 'use client';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { formatAmount, formatRate, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
 import { toast } from '@/lib/toast';
 import { toProxiedFileUrl } from '@/lib/utils';
@@ -49,6 +51,8 @@ export default function CatalogCard({
   showRateRange = false,
   onBookmarkToggle,
 }: CatalogCardProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const [isBookmarked, setIsBookmarked] = useState(product.is_saved ?? false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -79,7 +83,7 @@ export default function CatalogCard({
     try {
       await onBookmarkToggle(product, previous);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update bookmark');
+      toast.error(known(err instanceof Error ? err.message : 'Failed to update bookmark'));
       setIsBookmarked(previous);
     } finally {
       setIsSaving(false);
@@ -152,7 +156,7 @@ export default function CatalogCard({
               onClick={handleBookmark}
               disabled={isSaving}
               aria-pressed={isBookmarked}
-              aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this loan'}
+              aria-label={isBookmarked ? tf('removeBookmark') : tf('bookmarkThisLoan')}
               className={`w-9 h-9 rounded-full bg-white/95 backdrop-blur-md border border-white/40 shadow-sm flex items-center justify-center transition-all hover:scale-110 disabled:opacity-60 ${isBookmarked ? 'text-[#16A34A]' : 'text-gray-400 hover:text-gray-600'
                 }`}
             >
@@ -203,7 +207,7 @@ export default function CatalogCard({
             <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
               {formatAmount(product.max_amount)}
             </div>
-            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">Max Amount</div>
+            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">{tf('maxAmount')}</div>
           </div>
           <div className="border-l border-r border-gray-200/60 px-1 min-w-0">
             <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
@@ -211,11 +215,11 @@ export default function CatalogCard({
                 ? formatRateRange(product.min_interest_rate, product.max_interest_rate)
                 : formatRate(product.min_interest_rate)}
             </div>
-            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">Interest p.a</div>
+            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">{tf('interestPA')}</div>
           </div>
           <div className="min-w-0">
             <div className="text-sm sm:text-base font-bold text-gray-900 truncate">{formatTenure(product.tenure_months)}</div>
-            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">Tenure</div>
+            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">{tf('tenure')}</div>
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from 'next-intl';
 import { logger } from '@/lib/logger';
 
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
@@ -17,6 +18,7 @@ interface LeadLayoutGridProps {
 }
 
 export function LeadLayoutGrid({ children, sidebar, titleBanner, isViewMode = false }: LeadLayoutGridProps) {
+  const tx = useTranslations('app');
     const router = useRouter();
     const dispatch = useAppDispatch();
 
@@ -57,7 +59,7 @@ export function LeadLayoutGrid({ children, sidebar, titleBanner, isViewMode = fa
                         className="flex flex-row justify-center items-center gap-2 h-6 text-[#374151] hover:text-[#111827] transition-colors"
                     >
                         <ArrowLeft size={16} />
-                        <span className=" text-base leading-6 font-semibold">Back</span>
+                        <span className=" text-base leading-6 font-semibold">{tx('back')}</span>
                     </button>
                 </div>
 
@@ -79,14 +81,14 @@ export function LeadLayoutGrid({ children, sidebar, titleBanner, isViewMode = fa
                                     onClick={handleClear}
                                     className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-white border border-[#D1D5DC] rounded-[10px] text-[#364153] font-inter font-medium text-sm hover:bg-gray-50 transition-colors"
                                 >
-                                    Clear Form
+                                    {tx('clearForm')}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
                                     className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-[#16A34A] rounded-[10px] text-white font-inter font-medium text-sm shadow-[0px_1px_3px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] hover:bg-[#15803d] transition-colors disabled:opacity-70"
                                 >
-                                    {isSubmitting ? 'Submitting...' : 'Submit Lead'}
+                                    {isSubmitting ? tx('submitting') : tx('submitLead')}
                                 </button>
                             </div>
                         )}
@@ -105,7 +107,7 @@ export function LeadLayoutGrid({ children, sidebar, titleBanner, isViewMode = fa
                     onClose={() => setShowErrorPopup(false)}
                     type="error"
                     title="Error"
-                    message="Failed to submit the form. Please check your inputs."
+                    message={tx('failedToSubmitTheFormPleaseCheck')}
                     buttonText="Close"
                 />
 
@@ -113,8 +115,8 @@ export function LeadLayoutGrid({ children, sidebar, titleBanner, isViewMode = fa
                     isOpen={showSuccessPopup}
                     onClose={() => { setShowSuccessPopup(false); router.push('/leads'); }}
                     type="success"
-                    title="Lead Created Successfully"
-                    message="The new lead has been saved to the system."
+                    title={tx('leadCreatedSuccessfully')}
+                    message={tx('theNewLeadHasBeenSavedTo')}
                     buttonText="Go to Lead Dashboard"
                     onAction={() => { setShowSuccessPopup(false); router.push('/leads'); }}
                 />

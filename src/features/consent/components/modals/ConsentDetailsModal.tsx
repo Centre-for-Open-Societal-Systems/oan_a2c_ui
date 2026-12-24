@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import type { RegistryView } from '@/types/registry-view';
@@ -22,6 +23,7 @@ export function ConsentDetailsModal({
   validityTo,
   registryView,
 }: ConsentDetailsModalProps) {
+  const tc = useTranslations('consent');
   if (!isOpen) return null;
 
   const modalContent = (
@@ -32,18 +34,18 @@ export function ConsentDetailsModal({
         <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-[#E5E7EB] shrink-0">
           <div>
             <h2 className="font-roboto font-bold text-[20px] leading-7 text-[#111827] m-0">
-              Consent Details
+              {tc('details')}
             </h2>
             {validityFrom && validityTo && (
               <p className="text-xs text-gray-500 mt-0.5">
-                Valid: {validityFrom} to {validityTo}
+                {tc('validFromTo', { from: validityFrom, to: validityTo })}
               </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tc('close')}
             className="flex items-center justify-center w-8 h-8 rounded hover:bg-gray-100 transition-colors"
           >
             <X size={20} className="text-[#0A0A0A]" />
@@ -55,14 +57,14 @@ export function ConsentDetailsModal({
           {purpose && (
             <div className="p-3 bg-gray-50 rounded-lg border border-gray-100 text-xs text-gray-700">
               <span className="font-semibold text-gray-500 uppercase tracking-wider block text-[10px] mb-0.5">
-                Purpose
+                {tc('purpose')}
               </span>
               <span>{purpose}</span>
             </div>
           )}
 
           <p className="font-inter font-medium text-[15px] leading-5 text-[#111827] mb-2">
-            Data shared as part of Agri Loan consent:
+            {tc('dataShared')}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -82,7 +84,7 @@ export function ConsentDetailsModal({
           {registryView?.registries?.length ? (
             <div className="mt-4 pt-4 border-t border-gray-100">
               <p className="font-inter font-medium text-[15px] leading-5 text-[#111827] mb-4">
-                Data received from the registries:
+                {tc('dataReceived')}
               </p>
               <RegistryDataView view={registryView} bare />
             </div>
@@ -96,7 +98,7 @@ export function ConsentDetailsModal({
             onClick={onClose}
             className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
           >
-            Close
+            {tc('close')}
           </button>
         </div>
 

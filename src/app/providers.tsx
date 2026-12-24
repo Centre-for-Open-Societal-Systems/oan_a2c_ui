@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { logger } from '@/lib/logger';
 
 import { GlobalLoader } from '@/components/GlobalLoader';
@@ -10,6 +11,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { Toaster } from 'sonner';
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const tx = useTranslations('app');
 
   const [mswReady, setMswReady] = useState(
     process.env.NEXT_PUBLIC_API_MOCKING !== 'true'
@@ -44,7 +46,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   if (!mswReady) {
     // Mock-mode only, and previously `null` — a blank white page for as long as
     // the service worker took to register, with nothing to say it was working.
-    return <FullPageLoader label="Starting mock API…" />;
+    return <FullPageLoader label={tx('startingMockApi')} />;
   }
 
   return (

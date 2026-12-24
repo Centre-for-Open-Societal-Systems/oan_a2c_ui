@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { DiscoverLoansCta } from '@/components/DiscoverLoansCta';
 import { MotionEffects } from '@/components/motion/MotionEffect';
 import { RegistryDataView } from '@/components/registry/RegistryDataView';
@@ -16,6 +17,7 @@ import { getCatalog, getDashboardSummary } from '@/features/(farmer-application)
 import type { FarmerDashboardSummary } from '@/features/(farmer-application)/types';
 
 export default function FarmerDashboard() {
+  const tf = useTranslations('farmer');
   const [data, setData] = useState<FarmerDashboardSummary | null>(null);
   const [offers, setOffers] = useState<TopOffer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -79,7 +81,7 @@ export default function FarmerDashboard() {
   }, [hideLoanCatalog]);
 
   if (isLoading) {
-    return <PanelLoader label="Loading your dashboard…" />;
+    return <PanelLoader label={tf('loadingYourDashboard')} />;
   }
 
   return (
@@ -116,7 +118,7 @@ export default function FarmerDashboard() {
 
         {/* Everything the registries returned about the farmer, under their consent. */}
         {data?.farmer_profile?.registry_view?.registries?.length ? (
-          <RegistryDataView view={data.farmer_profile.registry_view} title="Detailed" />
+          <RegistryDataView view={data.farmer_profile.registry_view} title={tf('detailed')} />
         ) : null}
       </MotionEffects>
     </div>

@@ -1,4 +1,6 @@
 "use client";
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Building2, Calendar, DollarSign, FileText, Loader2, Send, X } from 'lucide-react';
@@ -43,6 +45,8 @@ export default function ApplicationActionModal({
   modalTitle,
   onApplicationUpdated,
 }: ApplicationActionModalProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
   const [details, setDetails] = useState<FarmerLoanApplication | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -97,7 +101,7 @@ export default function ApplicationActionModal({
     setIsSubmitting(true);
     try {
       await submitApplication(applicationId);
-      toast.success('Application submitted successfully!');
+      toast.success(known('Application submitted successfully!'));
       setHasSubmitted(true);
       onApplicationUpdated?.();
       onClose();
@@ -107,7 +111,7 @@ export default function ApplicationActionModal({
       // that is no longer a draft, and a missing or unapproved consent — and
       // says which in the message. Passing it through beats a generic failure
       // that leaves them with nothing to do about it.
-      toast.error(err instanceof Error ? err.message : 'Failed to submit application.');
+      toast.error(known(err instanceof Error ? err.message : 'Failed to submit application.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -127,14 +131,14 @@ export default function ApplicationActionModal({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
             <div>
-              <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900">{modalTitle}</h2>
+              <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900">{known(modalTitle)}</h2>
               {applicationId && (
-                <p className="text-xs font-semibold text-gray-500 mt-0.5">Application #{applicationId}</p>
+                <p className="text-xs font-semibold text-gray-500 mt-0.5">{tf('applicationNumber', { id: applicationId ?? '' })}</p>
               )}
             </div>
             <button
               onClick={onClose}
-              aria-label="Close"
+              aria-label={tf('close')}
               className="p-2 rounded-full hover:bg-gray-100 transition-colors group"
             >
               <X className="w-5 h-5 text-gray-500 group-hover:text-gray-900 transition-all duration-300" />
@@ -151,31 +155,31 @@ export default function ApplicationActionModal({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-gray-900 text-sm truncate">{title}</h3>
+                    <h3 className="font-bold text-gray-900 text-sm truncate">{known(title)}</h3>
                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`}>
-                      {isDraftApplication(current) ? 'Draft' : statusLabel}
+                      {known(isDraftApplication(current) ? 'Draft' : statusLabel)}
                     </span>
                   </div>
-                  <p className={`text-xs font-medium ${theme.subtitle} mt-0.5`}>{subtitle}</p>
+                  <p className={`text-xs font-medium ${theme.subtitle} mt-0.5`}>{known(subtitle)}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-4 gap-2">
                 <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
                   <h4 className={`text-sm font-bold mb-1 ${theme.statValue}`}>{maxAmount}</h4>
-                  <p className="text-[10px] text-gray-400 font-medium leading-tight">Requested</p>
+                  <p className="text-[10px] text-gray-400 font-medium leading-tight">{tf('requested')}</p>
                 </div>
                 <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
                   <h4 className={`text-sm font-bold mb-1 ${theme.statValue}`}>{interest}</h4>
-                  <p className="text-[10px] text-gray-400 font-medium leading-tight">Interest p.a</p>
+                  <p className="text-[10px] text-gray-400 font-medium leading-tight">{tf('interestPA')}</p>
                 </div>
                 <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
                   <h4 className={`text-sm font-bold mb-1 ${theme.statValue}`}>{tenure}</h4>
-                  <p className="text-[10px] text-gray-400 font-medium leading-tight">Tenure</p>
+                  <p className="text-[10px] text-gray-400 font-medium leading-tight">{tf('tenure')}</p>
                 </div>
                 <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
                   <h4 className={`text-sm font-bold mb-1 ${theme.statValue}`}>{repayment}</h4>
-                  <p className="text-[10px] text-gray-400 font-medium leading-tight">Repayment</p>
+                  <p className="text-[10px] text-gray-400 font-medium leading-tight">{tf('repayment')}</p>
                 </div>
               </div>
             </div>
@@ -184,23 +188,23 @@ export default function ApplicationActionModal({
             {isLoading ? (
               <div className="py-6 flex items-center justify-center gap-2 text-gray-500 text-sm">
                 <Loader2 className="w-5 h-5 animate-spin text-emerald-600" />
-                Loading application details...
+                {tf('loadingApplicationDetails')}
               </div>
             ) : details ? (
               <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-3 text-xs">
-                <h4 className="font-bold text-gray-700 uppercase tracking-wider text-[11px]">Application Info</h4>
+                <h4 className="font-bold text-gray-700 uppercase tracking-wider text-[11px]">{tf('applicationInfo')}</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-gray-400" />
                     <div>
-                      <span className="text-gray-400 block">Bank</span>
+                      <span className="text-gray-400 block">{tf('bank')}</span>
                       <span className="font-semibold text-gray-800">{(details.bank && bankNames[details.bank]) || details.bank || NO_VALUE}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-gray-400" />
                     <div>
-                      <span className="text-gray-400 block">Requested Amount</span>
+                      <span className="text-gray-400 block">{tf('requestedAmount')}</span>
                       <span className="font-semibold text-gray-800">
                         {details.requested_amount != null ? `ETB ${details.requested_amount.toLocaleString()}` : isDraftApplication(details) ? NOT_ENTERED : maxAmount}
                       </span>
@@ -209,7 +213,7 @@ export default function ApplicationActionModal({
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-gray-400" />
                     <div>
-                      <span className="text-gray-400 block">Created On</span>
+                      <span className="text-gray-400 block">{tf('createdOn')}</span>
                       <span className="font-semibold text-gray-800">{formatDateTime(details.creation)}</span>
                     </div>
                   </div>
@@ -218,10 +222,10 @@ export default function ApplicationActionModal({
                 {details.loan_reason && (
                   <div className="pt-2 border-t border-gray-200/60">
                     <span className="text-gray-400 block flex items-center gap-1 mb-0.5">
-                      <FileText className="w-3.5 h-3.5" /> Purpose / Reason
+                      <FileText className="w-3.5 h-3.5" /> {tf('purposeReason')}
                     </span>
                     <p className="text-gray-700 font-medium leading-relaxed bg-white p-2.5 rounded-lg border border-gray-100">
-                      {details.loan_reason}
+                      {known(details.loan_reason)}
                     </p>
                   </div>
                 )}
@@ -239,14 +243,14 @@ export default function ApplicationActionModal({
                   onClick={onClose}
                   className="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-sm rounded-lg transition-colors"
                 >
-                  Close
+                  {tf('close')}
                 </button>
                 {current.loan_product && !isBankCatalogHidden() && (
                   <Link
                     href={`/discover-loans/apply/${encodeURIComponent(current.loan_product)}?draft=${encodeURIComponent(applicationId ?? current.application_id)}`}
                     className="px-4 py-2 border border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"
                   >
-                    Continue editing
+                    {tf('continueEditing')}
                   </Link>
                 )}
                 <button
@@ -258,12 +262,12 @@ export default function ApplicationActionModal({
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Submitting...
+                      {tf('submitting')}
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      Submit Application
+                      {tf('submitApplication')}
                     </>
                   )}
                 </button>

@@ -1,5 +1,7 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { getCatalogFacets } from '@/lib/api/catalogApi';
 import { logger } from '@/lib/logger';
 import { Loader } from '@/components/ui/Loader';
@@ -77,6 +79,8 @@ export default function CatalogBrowser({
   emptyTitle = 'No loans found',
   emptySubtitle = 'No loan products are available yet. Please check back soon.',
 }: CatalogBrowserProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const [searchQuery, setSearchQuery] = useState('');
   // What the box shows and what we query are separate: firing a request per
   // keystroke means results trail the input, and on a slow link whichever
@@ -230,7 +234,7 @@ export default function CatalogBrowser({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      {header}
+      {known(header)}
 
       <div className="flex flex-col lg:flex-row gap-6 w-full lg:items-start">
         {/* Sidebar - Left */}
@@ -258,7 +262,7 @@ export default function CatalogBrowser({
 
           {isLoading ? (
             <div className="flex-1 flex justify-center items-center py-20">
-              <Loader label="Loading loans…" />
+              <Loader label={tf('loadingLoans')} />
             </div>
           ) : products.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -270,19 +274,23 @@ export default function CatalogBrowser({
                 <Search className="w-7 h-7 text-[#16A34A]" strokeWidth={2} />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">
-                {loadError
-                  ? 'Could not load loans'
-                  : showsOnlyBookmarks
-                    ? 'No bookmarks yet'
-                    : emptyTitle}
+                {known(
+                  loadError
+                    ? 'Could not load loans'
+                    : showsOnlyBookmarks
+                      ? 'No bookmarks yet'
+                      : emptyTitle
+                )}
               </h3>
               <p className="text-[15px] text-gray-500 max-w-sm mx-auto leading-relaxed">
-                {loadError ??
-                  (showsOnlyBookmarks
-                    ? 'Tap the bookmark icon on any loan to save it, and it will show up here.'
-                    : searchQuery || hasActiveFilters
-                      ? "Try adjusting your filters or search query to find what you're looking for."
-                      : emptySubtitle)}
+                {known(
+                  loadError ??
+                    (showsOnlyBookmarks
+                      ? 'Tap the bookmark icon on any loan to save it, and it will show up here.'
+                      : searchQuery || hasActiveFilters
+                        ? "Try adjusting your filters or search query to find what you're looking for."
+                        : emptySubtitle)
+                )}
               </p>
             </div>
           )}

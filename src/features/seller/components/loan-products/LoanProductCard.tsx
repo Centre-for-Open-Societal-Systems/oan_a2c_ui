@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
 import { getLoanProductStatusPresentation } from '@/features/seller/constants/loan-product-status';
 import type { LoanProductSummary } from '@/lib/api/api.schemas';
@@ -88,6 +90,8 @@ export function canEditLoanProduct(status: string | null | undefined): boolean {
  * bank admin (`canDelete`) may archive.
  */
 export function LoanProductCard({ product, variant = 'default', canDelete = true }: LoanProductCardProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -110,7 +114,7 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-sm ${status.badgeClasses}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${status.dotClasses}`} />
-            {status.label}
+            {known(status.label)}
           </span>
         }
         meta={
@@ -126,15 +130,15 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
                 <span className="h-1 w-1 rounded-full bg-gray-300" />
                 <span className="inline-flex items-center gap-1">
                   <CalendarDays size={13} />
-                  Created {formatCreationDate(product.creation)}
+                  {tx('createdOn', { date: known(formatCreationDate(product.creation)) })}
                 </span>
                 <span className="h-1 w-1 rounded-full bg-gray-300" />
-                <span>ID: {product.name}</span>
+                <span>{tx('productId', { id: String(product.name) })}</span>
               </>
             ) : (
               <>
                 <span className="h-1 w-1 rounded-full bg-gray-300" />
-                <span className="font-bold text-gray-900">{applicantsCount} applicants</span>
+                <span className="font-bold text-gray-900">{tx('applicantsCount', { count: applicantsCount })}</span>
               </>
             )}
           </div>
@@ -148,25 +152,25 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
                   onClick={() => setIsReviewModalOpen(true)}
                   className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
                 >
-                  <span className='font-semibold'>Review</span>
+                  <span className='font-semibold'>{tx('review')}</span>
                 </button>
               ) : canEdit ? (
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(true)}
-                  aria-label={`Edit ${product.product_name}`}
+                  aria-label={tx('editName', { name: String(product.product_name) })}
                   className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-2.5 px-3.5 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
                 >
-                  <span className='font-semibold'><Pencil className="w-4 h-4" /> Edit</span>
+                  <span className='font-semibold'><Pencil className="w-4 h-4" /> {tx('edit')}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setIsViewModalOpen(true)}
-                  aria-label={`View ${product.product_name}`}
+                  aria-label={tx('viewName', { name: String(product.product_name) })}
                   className="w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-2.5 rounded-xl border border-gray-200 shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
                 >
-                  <Eye className="w-4 h-4" /> View
+                  <Eye className="w-4 h-4" /> {tx('view')}
                 </button>
               )}
             </div>
@@ -175,7 +179,7 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
                 type="button"
                 onClick={() => setIsDeleteModalOpen(true)}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-500 transition-colors hover:bg-red-100 active:scale-95"
-                aria-label={`Archive ${product.product_name}`}
+                aria-label={tx('archiveName', { name: String(product.product_name) })}
               >
                 <Trash2 size={16} />
               </button>

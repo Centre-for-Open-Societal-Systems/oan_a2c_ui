@@ -1,5 +1,6 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { Check } from 'lucide-react';
 import { useCallback, useRef, useState, useTransition } from 'react';
@@ -24,6 +25,7 @@ const LANGUAGES: readonly Language[] = [
 ];
 
 export function LanguageSelector() {
+  const known = useKnownText();
   const locale = useLocale();
   const t = useTranslations('language');
   const router = useRouter();
@@ -58,7 +60,7 @@ export function LanguageSelector() {
     } catch (error) {
       if (request.signal.aborted) return;
       logger.error('Changing the language failed:', error);
-      toast.error(t('failed'));
+      toast.error(known(t('failed')));
     }
   };
 
@@ -90,7 +92,7 @@ export function LanguageSelector() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={activeLanguage.flagUrl} alt="" width={20} height={20} className="w-full h-full rounded-sm object-cover" />
         </span>
-        <span className={`transition-colors duration-300 ${isLanguageMenuOpen ? 'text-[#16A34A]' : 'group-hover:text-[#16A34A]'}`}>{activeLanguage.label}</span>
+        <span className={`transition-colors duration-300 ${isLanguageMenuOpen ? 'text-[#16A34A]' : 'group-hover:text-[#16A34A]'}`}>{known(activeLanguage.label)}</span>
       </button>
       {isLanguageMenuOpen && (
         <div role="menu" aria-label={t('menuLabel')} className="absolute end-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -109,7 +111,7 @@ export function LanguageSelector() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={lang.flagUrl} alt="" width={20} height={20} className="w-full h-full rounded-sm object-cover" />
                 </span>
-                <span className={activeLanguage.code === lang.code ? 'font-bold' : ''}>{lang.label}</span>
+                <span className={activeLanguage.code === lang.code ? 'font-bold' : ''}>{known(lang.label)}</span>
               </span>
               {activeLanguage.code === lang.code && <Check className="w-4 h-4 text-[#16A34A]" />}
             </button>

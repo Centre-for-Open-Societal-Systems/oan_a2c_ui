@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 import { Calendar, ChevronDown } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -33,6 +35,8 @@ interface DatePickerFieldProps {
 }
 
 export function DatePickerField({ id, label, value, onChange, required, error, disabled, placeholder = 'dd/mm/yyyy', minDate, maxDate, usePortal = true, align = 'left', openUpwards = false, forcePosition, onOpenChange }: DatePickerFieldProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const today = new Date();
 
   // Use today as fallback if value is empty, but don't set it to state
@@ -175,11 +179,11 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
           <ChevronDown size={14} className={`transition-transform ${mode === 'year' ? 'rotate-180' : ''}`} />
         </button>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={prevMonth} aria-label="Previous month"
+          <button type="button" onClick={prevMonth} aria-label={tx('previousMonth')}
             className="flex h-7 w-7 items-center justify-center text-gray-500 hover:text-gray-900 transition-colors">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
           </button>
-          <button type="button" onClick={nextMonth} aria-label="Next month"
+          <button type="button" onClick={nextMonth} aria-label={tx('nextMonth')}
             className="flex h-7 w-7 items-center justify-center text-gray-500 hover:text-gray-900 transition-colors">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
           </button>
@@ -187,7 +191,7 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
       </div>
 
       {mode === 'year' ? (
-        <div className="h-56 overflow-y-auto px-2 py-2" role="listbox" aria-label="Select year">
+        <div className="h-56 overflow-y-auto px-2 py-2" role="listbox" aria-label={tx('selectYear')}>
           <div className="grid grid-cols-3 gap-1">
             {yearRange.map(y => (
               <button key={y} type="button" onClick={() => { setViewYear(y); setMode('day'); }}
@@ -233,9 +237,9 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
           </div>
           <div className="mt-4 flex items-center justify-between pt-1">
             <button type="button" onClick={() => { onChange(''); setIsOpen(false); }}
-              className="text-sm font-medium text-green-600 hover:text-green-800 transition-colors">Clear</button>
+              className="text-sm font-medium text-green-600 hover:text-green-800 transition-colors">{tx('clear')}</button>
             <button type="button" onClick={selectToday}
-              className="text-sm font-medium text-green-600 hover:text-green-800 transition-colors">Today</button>
+              className="text-sm font-medium text-green-600 hover:text-green-800 transition-colors">{tx('today')}</button>
           </div>
         </div>
       )}
@@ -247,7 +251,7 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
       <input type="text" className="absolute opacity-0 w-0 h-0 p-0 m-0 border-0" value={value} onChange={() => { }} required={required} tabIndex={-1} aria-hidden="true" />
       {label && (
         <label htmlFor={id} className="text-sm font-medium text-[#374151]">
-          {label} {required && <span className="text-[#EF4444]">*</span>}
+          {known(label)} {required && <span className="text-[#EF4444]">*</span>}
         </label>
       )}
       <button ref={ref} id={id} type="button" onClick={() => { if (disabled) return; setIsOpen(o => !o); setMode('day'); }}
@@ -270,17 +274,17 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
             left: dropdownPos.left,
             maxWidth: '100vw'
           }}>
-          <span id={dialogTitleId} className="sr-only">Choose date</span>
+          <span id={dialogTitleId} className="sr-only">{tx('chooseDate')}</span>
           {calendarBody}
         </div>,
         document.body
       ) : (
         <div ref={dropdownRef} role="dialog" aria-modal="false" aria-labelledby={dialogTitleId} className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} ${(forcePosition ? forcePosition === 'top' : openUpwards) ? 'bottom-[calc(100%+4px)] origin-bottom animate-in fade-in slide-in-from-bottom-2' : 'top-[calc(100%+4px)] origin-top animate-in fade-in slide-in-from-top-2'} z-50 w-[280px] rounded-lg border border-gray-200 bg-white shadow-xl overflow-hidden duration-200`}>
-          <span id={dialogTitleId} className="sr-only">Choose date</span>
+          <span id={dialogTitleId} className="sr-only">{tx('chooseDate')}</span>
           {calendarBody}
         </div>
       ))}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-red-500">{known(error)}</p>}
     </div>
   );
 }

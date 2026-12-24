@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 import { Clock } from 'lucide-react';
@@ -40,6 +42,7 @@ function TimeListbox({ label, options, value, onChange, selectedExtraClassName }
   onChange: (v: string) => void;
   selectedExtraClassName?: string;
 }) {
+  const known = useKnownText();
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const activeIndex = Math.max(0, options.indexOf(value));
 
@@ -67,7 +70,7 @@ function TimeListbox({ label, options, value, onChange, selectedExtraClassName }
   };
 
   return (
-    <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" role="listbox" aria-label={label}>
+    <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" role="listbox" aria-label={known(label)}>
       {options.map((opt, index) => (
         <button
           key={opt}
@@ -90,6 +93,8 @@ function TimeListbox({ label, options, value, onChange, selectedExtraClassName }
 }
 
 export function TimePickerField({ id, label, value, onChange, required, error, disabled, placeholder = '--:-- --' }: TimePickerFieldProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -183,7 +188,7 @@ export function TimePickerField({ id, label, value, onChange, required, error, d
       <input type="text" className="absolute opacity-0 w-0 h-0 p-0 m-0 border-0" value={value} onChange={() => { }} required={required} tabIndex={-1} aria-hidden="true" />
       {label && (
         <label htmlFor={id} className="text-sm font-medium text-[#374151]">
-          {label} {required && <span className="text-[#EF4444]">*</span>}
+          {known(label)} {required && <span className="text-[#EF4444]">*</span>}
         </label>
       )}
       <button ref={triggerRef} id={id} type="button" onClick={() => { if (disabled) return; setIsOpen(o => !o); }}
@@ -202,15 +207,15 @@ export function TimePickerField({ id, label, value, onChange, required, error, d
       {isOpen && (
         <div role="dialog" aria-modal="false" aria-labelledby={dialogTitleId}
           className={`absolute top-full left-0 z-50 mt-1.5 w-[240px] rounded-lg border border-gray-200 bg-white shadow-xl overflow-hidden transform-origin-top transition-all duration-200 ${styles.dropdown}`}>
-          <span id={dialogTitleId} className="sr-only">Choose time</span>
+          <span id={dialogTitleId} className="sr-only">{tx('chooseTime')}</span>
           <div className="flex flex-row h-64 p-2 gap-1 bg-white">
-            <TimeListbox label="Hour" options={HOURS} value={hour} onChange={setHour} selectedExtraClassName="border-2 border-black" />
-            <TimeListbox label="Minute" options={MINUTES} value={minute} onChange={setMinute} />
-            <TimeListbox label="AM or PM" options={PERIODS} value={period} onChange={setPeriod} />
+            <TimeListbox label={tx('hour')} options={HOURS} value={hour} onChange={setHour} selectedExtraClassName="border-2 border-black" />
+            <TimeListbox label={tx('minute')} options={MINUTES} value={minute} onChange={setMinute} />
+            <TimeListbox label={tx('amOrPm')} options={PERIODS} value={period} onChange={setPeriod} />
           </div>
         </div>
       )}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-red-500">{known(error)}</p>}
     </div>
   );
 }

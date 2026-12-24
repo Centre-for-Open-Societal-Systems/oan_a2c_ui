@@ -1,5 +1,6 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
 import { DashboardHeader } from '@/components/header/DashboardHeader';
 import Sidebar, { NavSection } from '@/components/Sidebar';
 import { useDashboardSidebar } from '@/hooks/useDashboardSidebar';
@@ -46,12 +47,13 @@ export function DashboardShell({
   children,
   innerContentClassName,
 }: DashboardShellProps) {
+  const known = useKnownText();
   const pathname = usePathname();
   const { isCollapsed, isMobileOpen, toggle, closeMobile } = useDashboardSidebar(pathname);
 
   useEffect(() => {
-    document.title = `${pageTitle} | Open AgriNet`;
-  }, [pageTitle]);
+    document.title = `${known(pageTitle)} | Open AgriNet`;
+  }, [pageTitle, known]);
 
   return (
     <div

@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useAppSelector } from '@/store/hooks';
 import { Check, Clock, History, MapPin, XCircle } from 'lucide-react';
 import { selectVisitState } from '../store/visitSlice';
 
 export function VisitHistoryCard() {
+  const tx = useTranslations('app');
     const { visitHistory } = useAppSelector(selectVisitState);
 
     return (
@@ -15,7 +17,7 @@ export function VisitHistoryCard() {
                 <div className="flex flex-row items-center gap-2">
                     <History size={16} className="text-[#16335A]" />
                     <h2 className="font-roboto font-semibold text-base leading-6 text-gray-900">
-                        Visit History
+                        {tx('visitHistory')}
                     </h2>
                 </div>
             </div>
@@ -76,8 +78,8 @@ export function VisitHistoryCard() {
                                 <div className="flex flex-col items-start pl-6 gap-[2px] w-full">
                                     <div className="flex flex-row justify-between items-start w-full gap-2">
                                         <h4 className="font-roboto font-medium text-sm leading-5 text-gray-900">
-                                            {visit.status === 'Completed' ? 'Completed Visit' : 
-                                             visit.status === 'Missed' ? 'Missed Visit' : 'Scheduled Visit'}
+                                            {visit.status === 'Completed' ? tx('completedVisit') : 
+                                             visit.status === 'Missed' ? tx('missedVisit') : tx('scheduledVisit')}
                                         </h4>
                                         <span className="font-roboto font-normal text-xs leading-4 text-gray-500 whitespace-nowrap pt-[2px]">
                                             {formattedDate} {visit.visit_time?.substring(0, 5)}
@@ -92,7 +94,7 @@ export function VisitHistoryCard() {
                                         )}
                                         {visit.status === 'Scheduled' && (
                                             <span className="inline-block px-2 py-0.5 mt-1 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                                Upcoming
+                                                {tx('upcoming')}
                                             </span>
                                         )}
                                     </div>
@@ -102,7 +104,7 @@ export function VisitHistoryCard() {
                     })
                 ) : (
                     <div className="flex items-center justify-center w-full py-4 text-sm text-gray-500 italic">
-                        No visit history available.
+                        {tx('noVisitHistoryAvailable')}
                     </div>
                 )}
             </div>

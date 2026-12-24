@@ -1,5 +1,6 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
 import { ArrowRight, Compass } from 'lucide-react';
 import Link from 'next/link';
 
@@ -35,19 +36,20 @@ export function DiscoverLoansCta({
   description = 'Browse loan products from every participating bank and compare amounts, rates and tenure.',
   actionLabel = 'Discover Loans',
 }: DiscoverLoansCtaProps) {
+  const known = useKnownText();
   if (variant === 'empty') {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-12 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E6F9F3] text-[#16A34A]">
           <Compass className="h-7 w-7" />
         </div>
-        <h3 className="text-[17px] font-bold text-gray-900">{title}</h3>
-        <p className="max-w-sm text-[14px] leading-relaxed text-gray-500">{description}</p>
+        <h3 className="text-[17px] font-bold text-gray-900">{known(title)}</h3>
+        <p className="max-w-sm text-[14px] leading-relaxed text-gray-500">{known(description)}</p>
         <Link
           href={href}
           className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-green-700"
         >
-          {actionLabel} <ArrowRight className="h-4 w-4" />
+          {known(actionLabel)} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
     );
@@ -60,15 +62,15 @@ export function DiscoverLoansCta({
           <Compass className="h-6 w-6" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-[16px] font-bold text-gray-900">{title}</h3>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-gray-500">{description}</p>
+          <h3 className="text-[16px] font-bold text-gray-900">{known(title)}</h3>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-gray-500">{known(description)}</p>
         </div>
       </div>
       <Link
         href={href}
         className="inline-flex w-full sm:w-auto justify-center shrink-0 items-center rounded-lg bg-[#16A34A] px-5 py-3 text-base font-bold text-white shadow-sm transition-colors hover:bg-green-700"
       >
-        <span className="inline-flex items-center gap-2 text-white whitespace-nowrap">{actionLabel} <ArrowRight className="h-4 w-4" /></span>
+        <span className="inline-flex items-center gap-2 text-white whitespace-nowrap">{known(actionLabel)} <ArrowRight className="h-4 w-4" /></span>
       </Link>
     </div>
   );

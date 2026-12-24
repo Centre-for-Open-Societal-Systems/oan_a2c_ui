@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { AlertTriangle, Ban, Lock, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -26,6 +28,8 @@ export default function LeadStatusModal({
   leadId,
   initialOutcome = 'Rejected',
 }: LeadStatusModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
@@ -79,10 +83,10 @@ export default function LeadStatusModal({
         <div className="flex flex-row justify-between items-start sm:items-center px-6 py-5 border-b border-[#F1F3F4] min-h-[93px] gap-4 shrink-0">
           <div className="flex flex-col gap-1 flex-1">
             <h2 id="lead-status-modal-title" className="font-inter font-bold text-2xl leading-8 text-[#232F34] m-0">
-              Reject Lead
+              {tx('rejectLead')}
             </h2>
             <p className="font-inter font-normal text-base leading-6 text-[#414141] m-0 break-words">
-              Lead ID: {leadId} {isFinalize && `(Current: ${currentStatus.toUpperCase()})`}
+              {tx('leadIdCurrent', { leadId: String(leadId) })} {isFinalize && tx('currentStatus', { status: known(currentStatus).toUpperCase() })}
             </p>
           </div>
           <button
@@ -103,12 +107,12 @@ export default function LeadStatusModal({
             </div>
             <div className="flex flex-col gap-1">
               <h3 className="font-inter font-bold text-base leading-6 text-[#232F34] m-0">
-                Mark Lead as Rejected
+                {tx('markLeadAsRejected')}
               </h3>
               <p className="font-inter font-normal text-sm leading-5 text-[#414141] m-0">
                 {isRejectedDisabled
-                  ? 'Lead is already finalized.'
-                  : 'This action is final and will lock the lead from further processing.'}
+                  ? tx('leadIsAlreadyFinalized')
+                  : tx('thisActionIsFinalAndWillLock')}
               </p>
             </div>
           </div>
@@ -116,7 +120,7 @@ export default function LeadStatusModal({
           {/* Internal Notes */}
           <div className="flex flex-col gap-2">
             <label htmlFor="modal-notes" className="font-inter font-semibold text-base leading-6 text-[#232F34]">
-              Rejection Reason <span className="text-red-500 ml-1">*</span>
+              {tx('rejectionReason')} <span className="text-red-500 ml-1">*</span>
             </label>
             <div className={`flex flex-col border rounded-lg bg-white overflow-hidden transition-all ${
               error ? 'border-red-500 focus-within:ring-1 focus-within:ring-red-500' : 'border-[#E5E7EB] focus-within:border-[#EF4444] focus-within:ring-1 focus-within:ring-[#EF4444]'
@@ -128,16 +132,16 @@ export default function LeadStatusModal({
                   setNotes(e.target.value.substring(0, 500));
                   if (error) setError(null);
                 }}
-                placeholder="Please enter reason / notes for marking as Rejected (required)..."
+                placeholder={tx('pleaseEnterReasonNotesForMarkingAs')}
                 className="w-full h-[104px] p-4 text-base leading-6 text-[#414141] placeholder:text-[#bababa] resize-none outline-none"
               />
             </div>
             {error && (
-              <p className="text-red-500 text-xs font-medium m-0 mt-0.5">{error}</p>
+              <p className="text-red-500 text-xs font-medium m-0 mt-0.5">{known(error)}</p>
             )}
             <div className="flex flex-row justify-between items-center w-full mt-1">
               <span className="font-inter font-normal text-sm leading-4 text-[#9CA3AF]">
-                {isFinalize ? 'This note will be added to the lead\'s final audit log.' : 'This note will be added to the lead\'s audit history.'}
+                {isFinalize ? tx('thisNoteWillBeAddedToThe') : tx('thisNoteWillBeAddedToTheAlt')}
               </span>
               <span className="font-inter font-normal text-xs leading-4 text-[#D1DACE]">
                 {notes.length}/500
@@ -150,9 +154,9 @@ export default function LeadStatusModal({
             <div className="flex flex-row items-start p-4 bg-[#F6F8FA] border-l-4 border-[#F59E0B] rounded-r-lg gap-3">
               <AlertTriangle size={20} className="text-[#F59E0B] shrink-0 mt-[2px]" />
               <div className="flex flex-col gap-1">
-                <h5 className="font-inter font-semibold text-base leading-6 text-[#232F34] m-0">Confirm Action</h5>
+                <h5 className="font-inter font-semibold text-base leading-6 text-[#232F34] m-0">{tx('confirmAction')}</h5>
                 <p className="font-inter font-normal text-sm leading-5 text-[#9CA3AF] m-0">
-                  Once marked as Rejected, this lead&apos;s status cannot be changed again. All further actions will be locked.
+                  {tx('onceMarkedAsRejectedThisLeadS')}
                 </p>
               </div>
             </div>
@@ -165,7 +169,7 @@ export default function LeadStatusModal({
             onClick={onClose}
             className="w-full sm:w-auto px-6 py-[12px] bg-white border border-[#E5E7EB] rounded-lg font-inter font-semibold text-base leading-6 text-[#3A474E] hover:bg-slate-50 transition-colors"
           >
-            Cancel
+            {tx('cancel')}
           </button>
           <button
             onClick={handleConfirm}
@@ -175,7 +179,7 @@ export default function LeadStatusModal({
             }`}
           >
             {isFinalize && <Lock size={16} className="text-white font-semibold" />}
-            Reject Lead
+            {tx('rejectLead')}
           </button>
         </div>
 

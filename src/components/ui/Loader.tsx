@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { cn } from '@/lib/utils';
 
 /**
@@ -72,13 +74,15 @@ interface LoaderProps {
  * happening — a silent spinner is invisible to anyone not looking at it.
  */
 export function Loader({ size = 'md', label = 'Loading…', className }: LoaderProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   return (
     <div role="status" aria-live="polite" className={cn('flex flex-col items-center gap-3.5', className)}>
       <Spinner size={size} />
       {label === null ? (
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{tx('loading')}</span>
       ) : (
-        <p className="text-sm font-semibold tracking-tight text-gray-500">{label}</p>
+        <p className="text-sm font-semibold tracking-tight text-gray-500">{known(label)}</p>
       )}
     </div>
   );

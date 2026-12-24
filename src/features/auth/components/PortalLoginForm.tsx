@@ -213,7 +213,7 @@ export function PortalLoginForm({
                 onFocus={unlockUsername}
                 value={username}
                 onChange={(e) => setUsername(normalizeLoginIdentifierInput(e.target.value))}
-                placeholder={usernamePlaceholder}
+                placeholder={known(usernamePlaceholder)}
                 required
                 className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
               />

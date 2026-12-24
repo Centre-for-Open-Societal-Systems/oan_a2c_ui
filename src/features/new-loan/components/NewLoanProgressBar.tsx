@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Check } from 'lucide-react';
 
 export const STEPS = [
@@ -7,6 +9,8 @@ export const STEPS = [
 ];
 
 export function NewLoanProgressBar({ currentStep }: { currentStep: number }) {
+  const tx = useTranslations('app');
+  const known = useKnownText();
   // Calculate the width of the active (green) line based on current step
   const activeLineWidth = currentStep === 1 ? '0%' : currentStep === 2 ? '33.33%' : currentStep === 3 ? '66.66%' : '100%';
 
@@ -31,8 +35,8 @@ export function NewLoanProgressBar({ currentStep }: { currentStep: number }) {
                   ${isDone ? 'bg-[#509f6e] text-white' : isActive ? 'bg-[#16A34A] text-white' : 'bg-[#e2e8f0] text-[#1e293b]'}`}>
                   {isDone ? <Check strokeWidth={3} className="h-4 w-4 sm:h-5 sm:w-5" /> : step.number}
                 </div>
-                <p className="text-[12px] sm:text-[15px] font-bold text-[#16335A] mb-0.5">Step {step.number}</p>
-                <p className={`text-[11px] sm:text-[13px] leading-tight sm:leading-normal ${isActive || isDone ? 'text-[#475569] font-bold' : 'text-[#64748b] font-medium'}`}>{step.label}</p>
+                <p className="text-[12px] sm:text-[15px] font-bold text-[#16335A] mb-0.5">{tx('stepNumber', { number: step.number })}</p>
+                <p className={`text-[11px] sm:text-[13px] leading-tight sm:leading-normal ${isActive || isDone ? 'text-[#475569] font-bold' : 'text-[#64748b] font-medium'}`}>{known(step.label)}</p>
               </div>
             );
           })}

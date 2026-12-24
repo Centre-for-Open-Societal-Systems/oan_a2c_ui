@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { createPortal } from 'react-dom';
 
@@ -23,6 +25,8 @@ export function FeedbackModal({
   buttonText,
   onAction
 }: FeedbackModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen || typeof document === 'undefined') return null;
@@ -57,8 +61,8 @@ export function FeedbackModal({
           )}
         </div>
         
-        <h3 id="feedback-modal-title" className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
-        <p className="text-sm text-gray-500 mb-6">{message}</p>
+        <h3 id="feedback-modal-title" className="text-lg font-bold text-gray-900 mb-2">{known(title)}</h3>
+        <p className="text-sm text-gray-500 mb-6">{known(message)}</p>
         
         <button 
           onClick={handleAction} 
@@ -68,7 +72,7 @@ export function FeedbackModal({
               : 'bg-red-600 hover:bg-red-700'
           }`}
         >
-          {buttonText || (isSuccess ? 'Okay' : 'Close')}
+          {known(buttonText) || (isSuccess ? tx('okay') : tx('close'))}
         </button>
       </div>
     </div>,

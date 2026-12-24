@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Info, Smartphone, X } from 'lucide-react';
@@ -24,6 +26,8 @@ export function OtpVerificationPopup({
   destination = '091****645',
   message,
 }: OtpVerificationPopupProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -93,7 +97,7 @@ export function OtpVerificationPopup({
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
-            <h2 id="otp-verification-title" className="text-[16px] font-bold text-[#1F2937]">OTP Verification</h2>
+            <h2 id="otp-verification-title" className="text-[16px] font-bold text-[#1F2937]">{tx('otpVerification')}</h2>
             <button
               onClick={onClose}
               className="text-[#6B7280] hover:text-[#1F2937] transition-colors"
@@ -108,11 +112,9 @@ export function OtpVerificationPopup({
             <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-4 mb-6 flex items-start space-x-3">
               <Info size={20} className="text-[#3B82F6] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-[14px] font-semibold text-[#1E3A8A] mb-1">Consent Authorization</h3>
+                <h3 className="text-[14px] font-semibold text-[#1E3A8A] mb-1">{tx('consentAuthorization')}</h3>
                 <p className="text-[14px] text-[#1E40AF] leading-relaxed">
-                  By providing this OTP, you hereby confirm your agreement to share your personal data
-                  with the OpenAgriNet portal for purposes of sharing the Registry and enabling
-                  associated services on the platform.
+                  {tx('byProvidingThisOtpYouHerebyConfirm')}
                 </p>
               </div>
             </div>
@@ -123,12 +125,12 @@ export function OtpVerificationPopup({
                 <Smartphone size={24} className="text-[#16A34A]" />
               </div>
 
-              <h3 className="text-[18px] font-bold text-[#1F2937] mb-2">Fayda OTP Verification</h3>
+              <h3 className="text-[18px] font-bold text-[#1F2937] mb-2">{tx('faydaOtpVerification')}</h3>
               <p className="text-[14px] text-[#6B7280] mb-6">
                 {message ?? (
                   <>
-                    OTP sent to <span className="font-semibold text-[#374151]">{destination || 'your registered contact'}</span>.<br />
-                    Ask the farmer to provide the 6-digit code.
+                    {tx('otpSentTo')} <span className="font-semibold text-[#374151]">{destination || 'your registered contact'}</span>.<br />
+                    {tx('askTheFarmerToProvideThe6')}
                   </>
                 )}
               </p>
@@ -153,7 +155,7 @@ export function OtpVerificationPopup({
 
                 {error && (
                   <div className="text-red-500 text-sm font-bold mb-4 -mt-4 text-center animate-in fade-in slide-in-from-top-1">
-                    {error}
+                    {known(error)}
                   </div>
                 )}
 
@@ -162,11 +164,11 @@ export function OtpVerificationPopup({
                   disabled={otp.some(d => d === '')}
                   className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-3 rounded-lg font-bold text-[15px] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed mb-4 shadow-sm"
                 >
-                  Submit
+                  {tx('submit')}
                 </button>
 
                 <p className="text-[14px] text-[#6B7280]">
-                  Didn&apos;t receive code? <button type="button" className="text-[#9CA3AF] hover:text-[#6B7280] font-medium transition-colors ml-1">Resend in 01:42</button>
+                  {tx('didnTReceiveCode')} <button type="button" className="text-[#9CA3AF] hover:text-[#6B7280] font-medium transition-colors ml-1">{tx('resendIn0142')}</button>
                 </p>
               </form>
             </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useFitPopup } from '@/hooks/useFitPopup';
 import { useState } from 'react';
@@ -33,6 +35,8 @@ interface StatusFilterProps {
  * every checkbox toggle would otherwise be its own round trip.
  */
 export default function StatusFilter({ options, selectedValues, onChange }: StatusFilterProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [tempSelected, setTempSelected] = useState<string[]>(selectedValues);
   const { isOpen, setIsOpen, dropdownRef, menuRef, triggerRef, dropdownPos, toggleDropdown: handleClick } = useColumnFilterDropdown({
     menuWidth: 300,
@@ -58,7 +62,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
     <div ref={dropdownRef} className="inline-block">
       <FilterTrigger
         ref={triggerRef}
-        label="STATUS"
+        label={tx('statusAlt')}
         isOpen={isOpen}
         isActive={selectedValues.length > 0}
         onClick={handleClick}
@@ -73,21 +77,21 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
             className="absolute bg-white border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-xl overflow-hidden z-[100] w-[300px] flex flex-col animate-in fade-in zoom-in-95 duration-200"
           >
             <div className="px-5 py-4 border-b border-gray-100">
-              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">Status</span>
+              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">{tx('status')}</span>
             </div>
 
-            <div role="group" aria-label="Status" className="flex min-h-0 flex-col py-2 max-h-[300px] overflow-y-auto">
+            <div role="group" aria-label={tx('status')} className="flex min-h-0 flex-col py-2 max-h-[300px] overflow-y-auto">
               {options.length === 0 ? (
                 // Not an empty menu over a live Apply button: a bank that has not
                 // defined its pipeline yet has nothing to filter by, and saying so
                 // is the difference between "no stages" and "the filter is broken".
                 <p className="px-5 py-4 text-[13px] font-medium text-gray-400 normal-case">
-                  No stages defined for this bank yet.
+                  {tx('noStagesDefinedForThisBankYet')}
                 </p>
               ) : (
                 <>
                   <FilterCheckboxRow checked={isAllSelected} onToggle={toggleAll}>
-                    All
+                    {tx('all')}
                   </FilterCheckboxRow>
 
                   {options.map((option) => {
@@ -99,7 +103,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
                         onToggle={() => toggleOption(option.value)}
                       >
                         <span className={`h-2 w-2 shrink-0 rounded-full ${option.color ?? 'bg-slate-400'}`} aria-hidden="true" />
-                        <span className="truncate">{option.label}</span>
+                        <span className="truncate">{known(option.label)}</span>
                       </FilterCheckboxRow>
                     );
                   })}
@@ -119,7 +123,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
                 }}
                 className="text-[14px] font-semibold text-gray-500 hover:text-gray-700 transition-colors"
               >
-                <span className="font-semibold">Clear</span>
+                <span className="font-semibold">{tx('clear')}</span>
               </button>
               <button
                 type="button"
@@ -129,7 +133,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
                 }}
                 className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
               >
-                <span className="font-semibold">Apply</span>
+                <span className="font-semibold">{tx('apply')}</span>
               </button>
             </div>
           </div>
