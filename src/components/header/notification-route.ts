@@ -1,4 +1,5 @@
 import type { NotificationItem } from '@/features/notifications/api/notification.service';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 
 /** Only link to record views the user holds DocPerm grants to open. */
 export function notificationRoute(item: NotificationItem, permissions: ReadonlyArray<string>): string | null {
@@ -16,6 +17,7 @@ export function notificationRoute(item: NotificationItem, permissions: ReadonlyA
     case 'A2C Lead':
       return has('A2C Lead:read') ? `/leads/${encodeURIComponent(id)}` : null;
     case 'A2C Loan Product': {
+      if (isBankCatalogHidden()) return null;
       const path = isAdmin
         ? '/loan-products'
         : isBankUser && has('A2C Loan Product:read')
@@ -24,6 +26,7 @@ export function notificationRoute(item: NotificationItem, permissions: ReadonlyA
       return path ? `${path}?${new URLSearchParams({ product: id })}` : null;
     }
     case 'A2C Loan Application': {
+      if (isBankCatalogHidden()) return null;
       const path = isAdmin
         ? '/application-lists'
         : isBankUser && has('A2C Loan Application:read')

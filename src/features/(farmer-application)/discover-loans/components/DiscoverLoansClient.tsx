@@ -1,7 +1,9 @@
 'use client';
 
+import { AccessDenied } from '@/components/AccessDenied';
 import CatalogBrowser, { type CatalogCardControls } from '@/components/loan-catalog/CatalogBrowser';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import type { CatalogProduct } from '@/types/loan-catalog';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -47,9 +49,11 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
     []
   );
 
+  const hideCatalog = isBankCatalogHidden();
+
   const renderCard = useCallback(
     (product: CatalogProduct, controls: CatalogCardControls) => {
-      const showApply = portal !== 'development-agent' || !!leadId;
+      const showApply = !hideCatalog && (portal !== 'development-agent' || !!leadId);
       return (
         <CatalogCard
           key={product.name}
@@ -68,8 +72,12 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
         />
       );
     },
-    [portal, leadId, creditInfoId]
+    [hideCatalog, portal, leadId, creditInfoId]
   );
+
+  if (hideCatalog) {
+    return <AccessDenied />;
+  }
 
   return (
     <CatalogBrowser

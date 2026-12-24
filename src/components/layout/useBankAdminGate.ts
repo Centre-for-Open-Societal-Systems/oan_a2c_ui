@@ -1,5 +1,6 @@
 import { selectAuthStatus, selectUser } from '@/features/auth/store/authSlice';
 import { fetchDashboardStats, selectSellerStats } from '@/features/seller/store/loanProductsSlice';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -42,7 +43,7 @@ export function useBankAdminGate(enabled = true): { authResolved: boolean; needs
   // here so the count is right on every page of the portal, not just the one that
   // happens to load stats for its own tiles.
   useEffect(() => {
-    if (enabled && authResolved && !needsOnboarding && !sellerStats) {
+    if (enabled && !isBankCatalogHidden() && authResolved && !needsOnboarding && !sellerStats) {
       dispatch(fetchDashboardStats());
     }
   }, [enabled, authResolved, needsOnboarding, sellerStats, dispatch]);

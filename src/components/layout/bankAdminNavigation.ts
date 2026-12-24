@@ -1,19 +1,6 @@
 import type { NavItem, NavSection } from '@/components/Sidebar';
+import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 import { ClipboardCheck, FileText, LayoutDashboard, Package, ShieldCheck, Users } from 'lucide-react';
-
-/**
- * Set NEXT_PUBLIC_HIDE_BANK_CATALOG=true to drop Dashboard, Loan Products and Product Approvals
- * from the sidebar. Navigation only: the pages and APIs stay reachable by URL. Next inlines
- * NEXT_PUBLIC_* at build time, so changing it needs a rebuild.
- */
-const HIDE_BANK_CATALOG = process.env.NEXT_PUBLIC_HIDE_BANK_CATALOG === 'true';
-const CATALOG_PATHS = new Set([
-  '/dashboard',
-  '/loan-products',
-  '/product-approvals',
-  '/agent-dashboard',
-  '/agent-loan-products',
-]);
 
 export interface BankNavInput {
   /** Only picks the URLs: a bank admin's pages are /dashboard, an agent's are /agent-dashboard. */
@@ -79,5 +66,10 @@ export function bankSections(input: BankNavInput): NavSection[] {
         ]
       : []),
   ];
-  return [{ title: 'DASHBOARDS', items: HIDE_BANK_CATALOG ? items.filter((i) => !CATALOG_PATHS.has(i.path)) : items }];
+  return [
+    {
+      title: 'DASHBOARDS',
+      items: isBankCatalogHidden() ? items.filter((i) => !isLoanRoutePath(i.path)) : items,
+    },
+  ];
 }

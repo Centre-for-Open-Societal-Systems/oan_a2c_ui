@@ -8,6 +8,7 @@ import {
 } from '@/features/auth/rbac';
 import { readAppIamSession } from '@/lib/activeSession';
 import { buildCsp } from '@/lib/csp';
+import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 import { canRefreshIamSession } from '@/lib/iamSession';
 import {
     AUTH_TOKEN_COOKIE,
@@ -105,7 +106,15 @@ export function proxy(request: NextRequest) {
   // 2. Role-based routing (routing/UX only — the backend authorizes every API
   //    call). Bounce role mismatches to where they belong.
   const kind = isAuthenticated && !iam ? localSession.kind : null;
-  const home = iam?.option.home ?? (kind ? homeRouteFor(kind) : '/login');
+  const rawHome = iam?.option.home ?? (kind ? homeRouteFor(kind) : '/login');
+  const home =
+    isBankCatalogHidden() && isLoanRoutePath(rawHome)
+      ? iam?.option.routes?.includes('/leads')
+        ? '/leads'
+        : iam?.option.routes?.includes('/farmer-dashboard')
+          ? '/farmer-dashboard'
+          : '/profile'
+      : rawHome;
   const canVisit = iam?.option.routes
     ? canAccessFromRoutes(iam.option.routes, pathname)
     : kind

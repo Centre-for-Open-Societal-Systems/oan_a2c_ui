@@ -7,6 +7,8 @@
 // in a broken shell. A forged/unsigned token can bypass this, but every API call
 // it makes is still rejected by the backend.
 
+import { isBankCatalogHidden, isLoanPermissionHidden, isLoanRoutePath } from '@/lib/featureFlags';
+
 export type UserKind =
   | 'bank_admin'
   | 'bank_agent'
@@ -28,7 +30,11 @@ const HOME_ROUTE: Record<UserKind, string> = {
 };
 
 export function homeRouteFor(kind: UserKind): string {
-  return HOME_ROUTE[kind];
+  const route = HOME_ROUTE[kind];
+  if (isBankCatalogHidden() && isLoanRoutePath(route)) {
+    return kind === 'farmer' ? '/farmer-dashboard' : '/leads';
+  }
+  return route;
 }
 
 export function isBankAdminPermissions(permissions: ReadonlyArray<string>): boolean {
@@ -47,30 +53,39 @@ export function homeRouteFromPermissions(
   permissions: ReadonlyArray<string>,
   loginKey?: string
 ): string | null {
-  const has = (grant: string) => permissions.includes(grant);
-  const isBankAdmin = isBankAdminPermissions(permissions);
+  const effectivePermissions = isBankCatalogHidden()
+    ? permissions.filter((p) => !isLoanPermissionHidden(p))
+    : permissions;
+  const has = (grant: string) => effectivePermissions.includes(grant);
+  const isBankAdmin = isBankAdminPermissions(effectivePermissions);
+  const fallbackIfHidden = (route: string | null) => {
+    if (!route || !isBankCatalogHidden() || !isLoanRoutePath(route)) return route;
+    if (has('A2C Lead:read')) return '/leads';
+    if (has('A2C Farmer Profile:read')) return '/farmer-dashboard';
+    return '/profile';
+  };
 
   if (loginKey === 'beneficiary') {
     return has('A2C Farmer Profile:read') ? '/farmer-dashboard' : null;
   }
 
   if (loginKey === 'agent') {
-    if (has('A2C Participating Bank:delete')) return '/dashboard';
+    if (has('A2C Participating Bank:delete')) return fallbackIfHidden('/dashboard');
     if (has('A2C Lead:read')) return '/leads';
     return null;
   }
 
   if (loginKey === 'partner') {
-    if (isBankAdmin) return '/dashboard';
-    if (has('A2C Loan Application:read')) return '/agent-dashboard';
+    if (isBankAdmin) return fallbackIfHidden('/dashboard');
+    if (has('A2C Loan Application:read')) return fallbackIfHidden('/agent-dashboard');
     if (has('A2C Lead:read')) return '/leads';
     return null;
   }
 
   // Fallback when loginKey is unknown (e.g. local password sessions).
-  if (isBankAdmin) return '/dashboard';
+  if (isBankAdmin) return fallbackIfHidden('/dashboard');
   if (has('A2C Loan Application:read') && has('A2C Participating Bank:read')) {
-    return '/agent-dashboard';
+    return fallbackIfHidden('/agent-dashboard');
   }
   if (has('A2C Lead:read')) return '/leads';
   if (has('A2C Farmer Profile:read')) return '/farmer-dashboard';
@@ -84,15 +99,19 @@ export function allowedRoutesFromPermissions(
   permissions: ReadonlyArray<string>,
   loginKey?: string
 ): string[] {
-  const has = (grant: string) => permissions.includes(grant);
-  const isBankAdmin = isBankAdminPermissions(permissions);
+  const hideCatalog = isBankCatalogHidden();
+  const effectivePermissions = hideCatalog
+    ? permissions.filter((p) => !isLoanPermissionHidden(p))
+    : permissions;
+  const has = (grant: string) => effectivePermissions.includes(grant);
+  const isBankAdmin = isBankAdminPermissions(effectivePermissions);
   const routes: string[] = [];
 
   if (loginKey === 'beneficiary') {
     if (has('A2C Farmer Profile:read')) {
       routes.push('/farmer-dashboard', '/discover-loans', '/my-applications');
     }
-    return routes;
+    return hideCatalog ? routes.filter((r) => !isLoanRoutePath(r)) : routes;
   }
 
   if (loginKey === 'agent') {
@@ -104,7 +123,7 @@ export function allowedRoutesFromPermissions(
     if (has('A2C Loan Application:read')) {
       routes.push('/loan-application-dashboard', '/dev-application-lists', '/update-loan-application-status', '/loans');
     }
-    return routes;
+    return hideCatalog ? routes.filter((r) => !isLoanRoutePath(r)) : routes;
   }
 
   if (loginKey === 'partner') {
@@ -114,7 +133,7 @@ export function allowedRoutesFromPermissions(
       routes.push('/agent-dashboard', '/agent-loan-products', '/agent-application-lists', '/loan-products');
     }
     if (has('A2C Lead:read')) routes.push('/leads');
-    return routes;
+    return hideCatalog ? routes.filter((r) => !isLoanRoutePath(r)) : routes;
   }
 
   // Fallback when loginKey is unknown.
@@ -145,10 +164,11 @@ export function allowedRoutesFromPermissions(
   if (canReadFarmer && !canReadLeads) {
     routes.push('/farmer-dashboard', '/discover-loans', '/my-applications');
   }
-  return routes;
+  return hideCatalog ? routes.filter((r) => !isLoanRoutePath(r)) : routes;
 }
 
 export function canAccessFromRoutes(allowedPrefixes: ReadonlyArray<string>, pathname: string): boolean {
+  if (isBankCatalogHidden() && isLoanRoutePath(pathname)) return false;
   const match = ROUTE_ACCESS.find(([prefix]) => pathname.startsWith(prefix));
   if (!match) return true;
   return allowedPrefixes.includes(match[0]);
@@ -221,6 +241,7 @@ const ROUTE_ACCESS: ReadonlyArray<readonly [string, ReadonlyArray<UserKind>]> = 
 // Returns true if `kind` may access `pathname`. Paths with no policy entry are
 // treated as unguarded (shared/neutral routes) and allowed.
 export function canAccess(kind: UserKind, pathname: string): boolean {
+  if (isBankCatalogHidden() && isLoanRoutePath(pathname)) return false;
   const match = ROUTE_ACCESS.find(([prefix]) => pathname.startsWith(prefix));
   if (!match) return true;
   return match[1].includes(kind);
