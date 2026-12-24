@@ -23,12 +23,36 @@ export interface UpdateUserProfilePayload {
   role?: 'A2C Bank Admin' | 'A2C Bank Agent';
 }
 
-// Consolidated user update: change full_name, role and/or enabled state in a
-// single call. `email` identifies the target user; send only the fields you
-// want to change (omitting all of them is a valid no-op).
+// Consolidated user update: `email` identifies the person; send only the fields
+// that change. `member_id` picks one of several registry records with that email.
 export interface UpdateUserPayload {
   email: string;
+  member_id?: string;
+  // A name change carries all three names.
   full_name?: string;
-  role?: 'A2C Bank Admin' | 'A2C Bank Agent';
+  middle_name?: string;
+  last_name?: string;
+  phone_number?: string;
+  role?: 'A2C Bank Admin' | 'A2C Bank Agent' | 'A2C Bank Helpdesk';
+  // An area id.
+  woreda?: string;
   enabled?: boolean;
+}
+
+export interface TeamMemberDetail {
+  member_id: string;
+  staff_id: string | null;
+  email: string;
+  role: string;
+  enabled: number;
+  full_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  phone_number: string | null;
+  gender: string | null;
+  language: string | null;
+  woreda: string | null;
+  region_name: string | null;
+  zone_name: string | null;
+  woreda_name: string | null;
 }

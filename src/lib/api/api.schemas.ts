@@ -397,6 +397,9 @@ export const teamUserSchema = z.object({
   enabled: z.union([z.literal(0), z.literal(1)]),
   role: z.string().nullable().optional(),
   last_active: z.string().nullable().optional(),
+  staff_id: z.string().nullable().optional(),
+  // A participant-registry record: `name` is its registry id.
+  registry_managed: z.boolean().optional(),
 });
 export type TeamUser = z.infer<typeof teamUserSchema>;
 

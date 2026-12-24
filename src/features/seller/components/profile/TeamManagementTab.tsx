@@ -4,9 +4,10 @@ import { teamService } from '@/features/seller/api/team.service';
 import { selectBankStatus } from '@/features/auth/store/authSlice';
 import type { TeamUser } from '@/lib/api/api.schemas';
 import { toast } from '@/lib/toast';
+import { EditMemberModal } from '@/features/seller/components/profile/EditMemberModal';
 import { InviteMemberModal } from '@/features/seller/components/profile/InviteMemberModal';
 import { useAppSelector } from '@/store/hooks';
-import { CheckCircle2, Search, Trash2, UserPlus, XCircle } from 'lucide-react';
+import { CheckCircle2, Pencil, Search, Trash2, UserPlus, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 // Backend returns a space-separated timestamp (e.g. "2026-07-31 16:07:09.337795").
@@ -35,9 +36,12 @@ export default function TeamManagementTab() {
   const [loading, setLoading] = useState(true);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
 
+  const [editing, setEditing] = useState<TeamUser | null>(null);
+
+  // Only the first load shows the placeholder (`loading` starts true); a refresh keeps the
+  // table and any open dialog in place.
   const fetchUsers = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await teamService.listUsers();
       setUsers(res.data);
     } catch {
@@ -52,9 +56,14 @@ export default function TeamManagementTab() {
     fetchUsers();
   }, [fetchUsers]);
 
-  const toggleUserStatus = async (email: string, currentEnabled: boolean) => {
+  const toggleUserStatus = async ({ email, name, enabled, registry_managed }: TeamUser) => {
+    const currentEnabled = !!enabled;
     try {
-      await teamService.updateUser({ email, enabled: !currentEnabled });
+      await teamService.updateUser({
+        email,
+        enabled: !currentEnabled,
+        ...(registry_managed && name ? { member_id: name } : {}),
+      });
       toast.success(`Team member ${!currentEnabled ? 'activated' : 'deactivated'} successfully`);
       fetchUsers();
     } catch (err) {
@@ -63,6 +72,7 @@ export default function TeamManagementTab() {
   };
 
   const closeInviteModal = useCallback(() => setIsInviteModalOpen(false), []);
+  const closeEditModal = useCallback(() => setEditing(null), []);
 
   if (loading) return <div className="py-12 text-center text-gray-500 font-medium">Loading team members...</div>;
 
@@ -114,7 +124,7 @@ export default function TeamManagementTab() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {users.map((user) => (
-                <tr key={user.email} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={user.name || user.email} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-green-100 text-green-700 font-bold flex items-center justify-center shrink-0">
@@ -122,7 +132,9 @@ export default function TeamManagementTab() {
                       </div>
                       <div>
                         <p className="font-bold text-gray-900">{user.first_name || user.name}</p>
-                        <p className="text-xs text-gray-500">{user.email}</p>
+                        <p className="text-xs text-gray-500">
+                          {[user.email, user.staff_id].filter(Boolean).join(' · ')}
+                        </p>
                       </div>
                     </div>
                   </td>
@@ -150,18 +162,31 @@ export default function TeamManagementTab() {
                     {formatLastActive(user.last_active)}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <button
-                        onClick={() => toggleUserStatus(user.email, !!user.enabled)}
-                        className={`p-1.5 rounded-lg transition-colors ${user.enabled ? 'text-red-500 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}
-                        title={user.enabled ? 'Deactivate team member' : 'Activate team member'}
-                      >
-                        {user.enabled ? <Trash2 className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                        <span className="sr-only">
-                          {user.enabled ? 'Deactivate' : 'Activate'} {user.first_name || user.email}
-                        </span>
-                      </button>
-                    </div>
+                    {/* A Bank Admin's record is changed in the registry only. */}
+                    {user.role !== 'BANK_ADMIN' && user.role !== 'A2C Bank Admin' && (
+                      <div className="inline-flex items-center gap-1">
+                        {user.registry_managed && user.name && (
+                          <button
+                            onClick={() => setEditing(user)}
+                            className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
+                            title="View or edit team member"
+                          >
+                            <Pencil className="w-4 h-4" />
+                            <span className="sr-only">Edit {user.first_name || user.email}</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => toggleUserStatus(user)}
+                          className={`p-1.5 rounded-lg transition-colors ${user.enabled ? 'text-red-500 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}
+                          title={user.enabled ? 'Deactivate team member' : 'Activate team member'}
+                        >
+                          {user.enabled ? <Trash2 className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+                          <span className="sr-only">
+                            {user.enabled ? 'Deactivate' : 'Activate'} {user.first_name || user.email}
+                          </span>
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -176,6 +201,15 @@ export default function TeamManagementTab() {
           </table>
         </div>
       </div>
+
+      {editing?.name && (
+        <EditMemberModal
+          email={editing.email}
+          memberId={editing.name}
+          onClose={closeEditModal}
+          onSaved={fetchUsers}
+        />
+      )}
 
       {isInviteModalOpen && (
         <InviteMemberModal onClose={closeInviteModal} onInvited={fetchUsers} />

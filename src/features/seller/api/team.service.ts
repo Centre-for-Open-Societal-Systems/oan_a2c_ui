@@ -4,6 +4,7 @@ import type { ApiResponse } from '@/types/api';
 import { z } from 'zod';
 import type {
   InviteTeamMemberPayload,
+  TeamMemberDetail,
   UpdateUserPayload,
 } from '../types/team.types';
 
@@ -23,8 +24,13 @@ export const teamService = {
     }) as Promise<ApiResponse<{ message: string }>>;
   },
 
-  // Consolidated update endpoint: change full_name, role and/or enabled in one
-  // call. Send only the fields that should change.
+  async getMember(email: string, memberId: string): Promise<ApiResponse<TeamMemberDetail>> {
+    return fetchApi(
+      `v1/banks/me/team/${encodeURIComponent(email)}?member_id=${encodeURIComponent(memberId)}`,
+    ) as Promise<ApiResponse<TeamMemberDetail>>;
+  },
+
+  // Consolidated update endpoint. Send only the fields that should change.
   async updateUser(payload: UpdateUserPayload): Promise<ApiResponse<null>> {
     const { email, ...body } = payload;
     return fetchApi(`v1/banks/me/team/${encodeURIComponent(email)}`, {
