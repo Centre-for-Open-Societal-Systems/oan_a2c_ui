@@ -7,6 +7,8 @@ import { endServerSession } from '@/features/auth/api/authApi';
 import { PortalLoginForm, type PortalLoginFormProps } from '@/features/auth/components/PortalLoginForm';
 import { HIDDEN_LOGIN_KEYS, LOCAL_LOGIN_KEY, type LoginProvider } from '@/lib/loginOptions';
 import { ArrowRight, LogOut } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -47,6 +49,8 @@ export function SsoSignIn({ loginPath, providers, form }: SsoSignInProps) {
   const hasLocal = !!options?.some((p) => p.key === LOCAL_LOGIN_KEY);
   const buttons = options?.filter((p) => p.key !== LOCAL_LOGIN_KEY) ?? [];
 
+  const known = useKnownText();
+
   const optionsProps: IamOptionsProps = {
     loginPath,
     buttons,
@@ -60,10 +64,10 @@ export function SsoSignIn({ loginPath, providers, form }: SsoSignInProps) {
     <div className="flex-1 flex flex-col items-center justify-center h-full px-0 sm:px-0 max-w-lg mx-auto w-full">
       <div className="w-full flex flex-col items-center text-center mb-8">
         <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">
-          {form.heading ?? 'Welcome Back'}
+          {known(form.heading ?? 'Welcome Back')}
         </h2>
         <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto md:max-w-[280px] mx-auto">
-          {form.subtitle}
+          {known(form.subtitle)}
         </p>
       </div>
       <IamOptions {...optionsProps} standalone />
@@ -84,6 +88,9 @@ interface IamOptionsProps {
 
 function IamOptions({ loginPath, buttons, notice, withDivider, standalone = false }: IamOptionsProps) {
   const reason = useSearchParams().get('reason');
+  const t = useTranslations('sso');
+  const tChooser = useTranslations('chooser');
+  const known = useKnownText();
   const [switchFailed, setSwitchFailed] = useState(false);
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
   const [isSwitching, setIsSwitching] = useState(false);
@@ -115,13 +122,12 @@ function IamOptions({ loginPath, buttons, notice, withDivider, standalone = fals
     <div className="w-full flex flex-col">
       {standalone && <SessionEndedNotice suppressed={!!errorMessage} />}
 
-      {errorMessage && <ErrorAlert className="mb-6 w-full">{errorMessage}</ErrorAlert>}
+      {errorMessage && <ErrorAlert className="mb-6 w-full">{known(errorMessage)}</ErrorAlert>}
 
       {showSwitch && (
         <div className="w-full mb-6 flex flex-col gap-3">
           <p className="text-[13px] text-[#6B7280]">
-            You are signed in with an SSO account that has no access here. Signing out also signs you out of the
-            registry and other OpenG2P apps.
+            {t('switchExplain')}
           </p>
           <Button
             type="button"
@@ -132,7 +138,7 @@ function IamOptions({ loginPath, buttons, notice, withDivider, standalone = fals
             className="w-full py-3 text-[14px] space-x-2"
           >
             {!isSwitching && <LogOut size={18} strokeWidth={2.25} aria-hidden="true" />}
-            <span className="font-semibold">{isSwitching ? 'Signing out…' : 'Sign out and use a different account'}</span>
+            <span className="font-semibold">{isSwitching ? t('signingOut') : t('switchAccount')}</span>
           </Button>
         </div>
       )}
@@ -164,7 +170,7 @@ function IamOptions({ loginPath, buttons, notice, withDivider, standalone = fals
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={option.iconUrl} alt="" className="h-5 w-5 object-contain" />
               )}
-              <span className="font-semibold">{isNavigating ? 'Redirecting…' : option.label}</span>
+              <span className="font-semibold">{isNavigating ? tChooser('redirecting') : option.label}</span>
               {!isNavigating && <ArrowRight size={18} strokeWidth={2.5} />}
             </Button>
           );
@@ -174,7 +180,7 @@ function IamOptions({ loginPath, buttons, notice, withDivider, standalone = fals
       {withDivider && (
         <div className="w-full flex items-center gap-3 my-6 text-[13px] font-medium text-[#9CA3AF]">
           <span className="h-px flex-1 bg-[#E5E7EB]" />
-          or
+          {t('or')}
           <span className="h-px flex-1 bg-[#E5E7EB]" />
         </div>
       )}

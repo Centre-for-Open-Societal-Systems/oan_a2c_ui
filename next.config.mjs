@@ -1,4 +1,7 @@
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 export default function config(phase) {
   const API_BASE_URL = process.env.API_BASE_URL;
@@ -17,7 +20,7 @@ export default function config(phase) {
     }
   }
 
-  return {
+  return withNextIntl({
     reactStrictMode: true,
 
     // Next 16.3 appends a managed block to AGENTS.md (and creates CLAUDE.md) on
@@ -91,5 +94,5 @@ export default function config(phase) {
         },
       ];
     },
-  };
+  });
 }

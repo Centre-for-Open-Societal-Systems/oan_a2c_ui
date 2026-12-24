@@ -2,23 +2,48 @@
 
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { Check } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, useTransition } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import type { Locale } from '@/i18n/locales';
+import { toast } from '@/lib/toast';
 
-const languages = [
+const languages: { code: Locale; label: string; country: string; flagUrl: string }[] = [
   { code: 'en', label: 'English', country: 'United States', flagUrl: '/images/flags/us.svg' },
-  { code: 'am', label: 'Amharic', country: 'Ethiopia', flagUrl: '/images/flags/et.svg' },
-  { code: 'om', label: 'Afaan Oromo', country: 'Ethiopia', flagUrl: '/images/flags/et.svg' },
-  { code: 'ar', label: 'Arabic', country: 'Saudi Arabia', flagUrl: '/images/flags/sa.svg' },
+  { code: 'am', label: 'አማርኛ', country: 'Ethiopia', flagUrl: '/images/flags/et.svg' },
+  { code: 'om', label: 'Afaan Oromoo', country: 'Ethiopia', flagUrl: '/images/flags/et.svg' },
 ];
 
 export function LanguageSelector() {
-  const [activeLanguage, setActiveLanguage] = useState(languages[0]!);
+  const locale = useLocale();
+  const t = useTranslations('language');
+  const router = useRouter();
+  const [isSaving, startTransition] = useTransition();
+  const activeLanguage = languages.find((l) => l.code === locale) ?? languages[0]!;
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
   const languageMenuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const closeMenu = useCallback(() => setIsLanguageMenuOpen(false), []);
   useClickOutside(languageMenuRef, closeMenu, isLanguageMenuOpen);
+
+  // The choice lives in a cookie the server reads, so save it and re-render.
+  const choose = async (code: Locale) => {
+    setIsLanguageMenuOpen(false);
+    triggerRef.current?.focus();
+    if (code === locale) return;
+    try {
+      const response = await fetch('/api/locale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale: code }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      startTransition(() => router.refresh());
+    } catch {
+      toast.error(t('failed'));
+    }
+  };
 
   return (
     <div
@@ -39,7 +64,8 @@ export function LanguageSelector() {
         type="button"
         aria-haspopup="menu"
         aria-expanded={isLanguageMenuOpen}
-        aria-label={`Language, ${activeLanguage.label}`}
+        aria-label={t('ariaLabel', { language: activeLanguage.label })}
+        aria-busy={isSaving}
         onClick={() => setIsLanguageMenuOpen(!isLanguageMenuOpen)}
         className={`flex items-center gap-2 text-sm font-bold transition-all duration-300 group border rounded-full px-3.5 py-1.5 hover:shadow-sm cursor-pointer ${isLanguageMenuOpen ? 'border-[#16A34A] bg-[#16A34A]/5 text-[#16A34A] shadow-sm' : 'border-gray-300 bg-white text-gray-700 hover:border-[#16A34A] hover:bg-gray-50'}`}
       >
@@ -50,14 +76,15 @@ export function LanguageSelector() {
         <span className={`transition-colors duration-300 ${isLanguageMenuOpen ? 'text-[#16A34A]' : 'group-hover:text-[#16A34A]'}`}>{activeLanguage.label}</span>
       </button>
       {isLanguageMenuOpen && (
-        <div role="menu" aria-label="Language" className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div role="menu" aria-label={t('ariaLabel', { language: activeLanguage.label })} className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
           {languages.map((lang) => (
             <button
               type="button"
               key={lang.code}
               role="menuitemradio"
               aria-checked={activeLanguage.code === lang.code}
-              onClick={() => { setActiveLanguage(lang); setIsLanguageMenuOpen(false); triggerRef.current?.focus(); }}
+              lang={lang.code}
+              onClick={() => void choose(lang.code)}
               className="w-full text-left px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between cursor-pointer"
             >
               <span className="flex items-center gap-2 group/item">
