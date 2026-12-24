@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/Button';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { ASSIGNED_LEAD_STATUSES } from '@/features/leads/constants/leads.constants';
 import { loanService } from '@/features/loans/api/loan.service';
 import LeadStatusModal, { LeadStatusOutcome } from '@/features/new-lead/components/modals/LeadStatusModal';
 import { updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
@@ -111,7 +112,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
         ['processed', 'granted'].includes(normalizedStatus);
     const canHaveApplication =
         isFinalized ||
-        ['verified', 'assigned - to bank agent', 'assigned - to development agent'].includes(normalizedStatus);
+        ['Verified', ...ASSIGNED_LEAD_STATUSES].some((s) => s.toLowerCase() === normalizedStatus);
     const canShowApplicationButton =
         canHaveApplication && (existingAppId || isFinalized ? canReadApp : canCreateApp);
 
