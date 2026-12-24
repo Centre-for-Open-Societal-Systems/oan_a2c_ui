@@ -6,12 +6,21 @@ import { useCallback, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import type { Locale } from '@/i18n/locales';
+import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
 
-const languages: { code: Locale; label: string; country: string; flagUrl: string }[] = [
-  { code: 'en', label: 'English', country: 'United States', flagUrl: '/images/flags/us.svg' },
-  { code: 'am', label: 'አማርኛ', country: 'Ethiopia', flagUrl: '/images/flags/et.svg' },
-  { code: 'om', label: 'Afaan Oromoo', country: 'Ethiopia', flagUrl: '/images/flags/et.svg' },
+interface Language {
+  code: Locale;
+  label: string;
+  flagUrl: string;
+}
+
+const ENGLISH: Language = { code: 'en', label: 'English', flagUrl: '/images/flags/us.svg' };
+
+const LANGUAGES: readonly Language[] = [
+  ENGLISH,
+  { code: 'am', label: 'አማርኛ', flagUrl: '/images/flags/et.svg' },
+  { code: 'om', label: 'Afaan Oromoo', flagUrl: '/images/flags/et.svg' },
 ];
 
 export function LanguageSelector() {
@@ -19,28 +28,36 @@ export function LanguageSelector() {
   const t = useTranslations('language');
   const router = useRouter();
   const [isSaving, startTransition] = useTransition();
-  const activeLanguage = languages.find((l) => l.code === locale) ?? languages[0]!;
+  const activeLanguage = LANGUAGES.find((l) => l.code === locale) ?? ENGLISH;
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
   const languageMenuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
 
   const closeMenu = useCallback(() => setIsLanguageMenuOpen(false), []);
   useClickOutside(languageMenuRef, closeMenu, isLanguageMenuOpen);
 
   // The choice lives in a cookie the server reads, so save it and re-render.
-  const choose = async (code: Locale) => {
+  const handleSelect = async (code: Locale) => {
     setIsLanguageMenuOpen(false);
     triggerRef.current?.focus();
+    // Only the latest choice counts: drop a request that is still on its way.
+    requestRef.current?.abort();
     if (code === locale) return;
+    const request = new AbortController();
+    requestRef.current = request;
     try {
       const response = await fetch('/api/locale', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ locale: code }),
+        signal: request.signal,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       startTransition(() => router.refresh());
-    } catch {
+    } catch (error) {
+      if (request.signal.aborted) return;
+      logger.error('Changing the language failed:', error);
       toast.error(t('failed'));
     }
   };
@@ -76,16 +93,16 @@ export function LanguageSelector() {
         <span className={`transition-colors duration-300 ${isLanguageMenuOpen ? 'text-[#16A34A]' : 'group-hover:text-[#16A34A]'}`}>{activeLanguage.label}</span>
       </button>
       {isLanguageMenuOpen && (
-        <div role="menu" aria-label={t('ariaLabel', { language: activeLanguage.label })} className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-          {languages.map((lang) => (
+        <div role="menu" aria-label={t('menuLabel')} className="absolute end-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+          {LANGUAGES.map((lang) => (
             <button
               type="button"
               key={lang.code}
               role="menuitemradio"
               aria-checked={activeLanguage.code === lang.code}
               lang={lang.code}
-              onClick={() => void choose(lang.code)}
-              className="w-full text-left px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between cursor-pointer"
+              onClick={() => void handleSelect(lang.code)}
+              className="w-full text-start px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between cursor-pointer"
             >
               <span className="flex items-center gap-2 group/item">
                 <span className="flex items-center justify-center w-4 h-4 transition-transform duration-300 group-hover/item:scale-125 group-hover/item:rotate-12">

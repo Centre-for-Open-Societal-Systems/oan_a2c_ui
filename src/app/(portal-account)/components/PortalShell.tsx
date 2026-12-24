@@ -1,5 +1,3 @@
-'use client';
-
 import { useKnownText } from '@/i18n/useKnownText';
 import { BackLink } from '@/app/(portal-account)/components/BackLink';
 import { LanguageSelector } from '@/app/(portal-account)/components/LanguageSelector';

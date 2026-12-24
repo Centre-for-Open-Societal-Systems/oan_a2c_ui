@@ -1,7 +1,8 @@
 {
   "language": {
     "ariaLabel": "Afaan, {language}",
-    "failed": "Afaan jijjiiruun hin danda’amne. Maaloo irra deebi’ii yaali."
+    "failed": "Afaan jijjiiruun hin danda’amne. Maaloo irra deebi’ii yaali.",
+    "menuLabel": "Afaan"
   },
   "shell": {
     "back": "Deebi’i",

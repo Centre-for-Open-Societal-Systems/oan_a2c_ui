@@ -8,5 +8,5 @@ export const DEFAULT_LOCALE: Locale = 'en';
 export const LOCALE_COOKIE = 'oan_locale';
 
 export function isLocale(value: unknown): value is Locale {
-  return LOCALES.includes(value as Locale);
+  return LOCALES.some((locale) => locale === value);
 }

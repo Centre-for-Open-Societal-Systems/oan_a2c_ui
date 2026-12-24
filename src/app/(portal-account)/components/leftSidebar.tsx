@@ -43,7 +43,7 @@ export function LeftSidebar({ badge }: LeftSidebarProps) {
       <div className="mt-8 md:mt-auto relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-3">
         <div className="flex -space-x-3">
           {activeAgents.map((src, index) => (
-            <div key={index} className="w-10 h-10 rounded-full border-2 border-[#0B6C43] overflow-hidden flex items-center justify-center bg-white z-[3]">
+            <div key={src} className="w-10 h-10 rounded-full border-2 border-[#0B6C43] overflow-hidden flex items-center justify-center bg-white z-[3]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={t('agentAlt', { number: index + 1 })} width={80} height={80} className="w-full h-full object-cover" />
             </div>

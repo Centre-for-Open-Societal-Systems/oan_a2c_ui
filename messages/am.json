@@ -1,7 +1,8 @@
 {
   "language": {
     "ariaLabel": "ቋንቋ፣ {language}",
-    "failed": "ቋንቋውን መቀየር አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+    "failed": "ቋንቋውን መቀየር አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "menuLabel": "ቋንቋ"
   },
   "shell": {
     "back": "ተመለስ",

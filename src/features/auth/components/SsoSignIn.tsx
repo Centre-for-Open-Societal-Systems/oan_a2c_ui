@@ -26,6 +26,9 @@ const NONE_CONFIGURED = 'No sign-in method is configured.';
 const SWITCH_FAILED =
   'Could not sign you out of the SSO account. Sign out from the other OpenG2P app, then try again.';
 
+/** Every sentence above, so a test can hold the translations to their wording. */
+export const SSO_MESSAGES: readonly string[] = [...Object.values(SSO_ERRORS), PROVIDERS_FAILED, NONE_CONFIGURED, SWITCH_FAILED];
+
 export interface SsoSignInProps {
   /** This portal's login page: where IAM failures come back to. */
   loginPath: string;

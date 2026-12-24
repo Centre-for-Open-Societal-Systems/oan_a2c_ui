@@ -8,7 +8,7 @@ import 'sonner/dist/styles.css';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
-import { Roboto, Space_Grotesk } from 'next/font/google';
+import { Noto_Sans_Ethiopic, Roboto, Space_Grotesk } from 'next/font/google';
 import { Providers } from './providers';
 
 const roboto = Roboto({
@@ -22,6 +22,14 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
   variable: '--font-display',
   display: 'swap',
+});
+
+// Roboto has no Ethiopic letters. Not preloaded: only Amharic pages fetch it.
+const notoEthiopic = Noto_Sans_Ethiopic({
+  subsets: ['ethiopic'],
+  variable: '--font-ethiopic',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -46,7 +54,7 @@ export default async function RootLayout({
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={`${roboto.variable} ${spaceGrotesk.variable} h-full antialiased`} data-hide-bank-catalog={isBankCatalogHidden()} suppressHydrationWarning>
+    <html lang={locale} className={`${roboto.variable} ${spaceGrotesk.variable} ${notoEthiopic.variable} h-full antialiased`} data-hide-bank-catalog={isBankCatalogHidden()} suppressHydrationWarning>
       <body className="font-body min-h-full flex flex-col antialiased" suppressHydrationWarning>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
