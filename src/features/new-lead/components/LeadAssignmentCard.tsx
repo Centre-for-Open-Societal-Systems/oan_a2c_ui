@@ -5,7 +5,7 @@ import { Edit } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { assignLeadThunk, selectAssignmentState, selectIsLeadFinalized } from '..';
+import { assignLeadThunk, fetchLeadProfileThunk, selectAssignmentState, selectIsLeadFinalized } from '..';
 import type { AssignableUser } from './modals/AssignOwnerModal';
 
 const AssignOwnerModal = dynamic(() => import('./modals/AssignOwnerModal'), {
@@ -50,6 +50,8 @@ export function LeadAssignmentCard() {
       return;
     }
     setIsModalOpen(false);
+    // Assigning moves the lead's status on the backend; reload it so the page shows the new one.
+    dispatch(fetchLeadProfileThunk(activeLeadId));
   };
   const hasAssignment = !!assignment?.assigneeName;
   const canAssignOrReassign = canWrite;
