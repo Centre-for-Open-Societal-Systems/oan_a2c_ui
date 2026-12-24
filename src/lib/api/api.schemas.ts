@@ -85,6 +85,7 @@ export const loanApplicationFullSchema = z.object({
   profile_data: z.record(z.string(), z.unknown()).nullish(),
   loan_product: z.string().nullish().transform(val => val ?? undefined),
   loan_product_name: z.string().nullish().transform(val => val ?? undefined),
+  tenure_months: z.number().nullable().optional(),
   loan_reason: z.string().nullish().transform(val => val ?? ''),
   loan_officer: z.string().nullish().transform(val => val ?? undefined),
   loan_officer_name: z.string().nullish().transform(val => val ?? undefined),
@@ -161,6 +162,7 @@ export const loanApplicationSummarySchema = z.object({
   loan_type: z.string().nullish().transform((val) => val ?? undefined),
   loan_product: z.string().nullish().transform((val) => val ?? undefined),
   loan_product_name: z.string().nullish().transform((val) => val ?? undefined),
+  tenure_months: z.number().nullable().optional(),
   // Location is the three hierarchy fields, not one `location` string. `location`
   // was declared here and defaulted to '' — the endpoint selected a column that
   // does not exist on the doctype, Frappe dropped it from the SELECT silently, and

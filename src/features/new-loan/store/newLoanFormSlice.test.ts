@@ -109,6 +109,7 @@ describe('persisted loan application context', () => {
         loan_type: 'Input Scheme',
         loan_reason: 'Irrigation pump',
         loan_amount: 25000,
+        tenure_months: 12,
         phone_number: '+251911000000',
       },
     } as never);
@@ -119,5 +120,6 @@ describe('persisted loan application context', () => {
     expect(loanService.getFullProfile).toHaveBeenCalledWith('APP-3');
     expect(store.getState().loanForm.formData.purpose).toBe('Irrigation pump');
     expect(store.getState().loanForm.formData.requestedAmount).toBe('25000');
+    expect(store.getState().loanForm.formData.duration).toBe('12 mo');
   });
 });
