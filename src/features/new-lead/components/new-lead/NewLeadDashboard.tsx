@@ -21,8 +21,8 @@ import { LeadAssignmentCard } from '@/features/new-lead/components/LeadAssignmen
 import LeadContextBanner from '@/features/new-lead/components/LeadContextBanner';
 import { LeadDashboardActions } from '@/features/new-lead/components/LeadDashboardActions';
 import { LeadInfoSection } from '@/features/new-lead/components/LeadInfoSection';
-import { useCan } from '@/features/auth/hooks/useCan';
 import { ScheduleVisitCard } from '@/features/new-lead/components/ScheduleVisitCard';
+import { useCanWorkLead } from '@/features/new-lead/hooks/useCanWorkLead';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { notFound } from 'next/navigation';
 import { useEffect } from 'react';
@@ -34,9 +34,9 @@ interface NewLeadDashboardProps {
 export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
     const dispatch = useAppDispatch();
     useLeadInitialization(id);
-    // A Bank Admin views leads without working them: it is the one staff role with no visit
-    // to schedule. A disabled fieldset keeps the details readable and their controls inert.
-    const canWorkLead = useCan('A2C Visit Schedule', 'create');
+    // For someone who only views leads, a disabled fieldset keeps the details readable and
+    // their controls inert. It does not reach links, so sections with links check it too.
+    const canWorkLead = useCanWorkLead();
 
     useEffect(() => {
         dispatch(fetchLeadMetadataThunk());
