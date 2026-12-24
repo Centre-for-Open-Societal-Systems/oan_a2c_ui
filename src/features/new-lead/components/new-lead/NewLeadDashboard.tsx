@@ -115,7 +115,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
                 <ConsentManagementSection />
                 {isOtpVerified && !consentDate && !farmerDetails?.farmer_profile_created && <ConsentFinalizationSection />}
                 <FarmerDetailsSection />
-                <CreditInformationSection />
+                <CreditInformationSection canWorkLead={canWorkLead} />
                 <CallDetailsSection />
                 <ActivitySection />
             </fieldset>

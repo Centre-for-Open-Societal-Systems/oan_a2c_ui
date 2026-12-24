@@ -6,10 +6,9 @@ import { AlertCircle, CreditCard, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useCanWorkLead } from '../hooks/useCanWorkLead';
 import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectVerificationBlocked } from '../store/newLeadSlice';
 
-export function CreditInformationSection() {
+export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?: boolean }) {
   const dispatch = useAppDispatch();
   const creditInfo = useAppSelector(selectCreditInfo);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
@@ -22,7 +21,6 @@ export function CreditInformationSection() {
   // A lead has one credit entry: add and edit remain allowed until the lead is rejected
   // or its loan application is Disbursed/Rejected.
   const hideLoanCatalog = isBankCatalogHidden();
-  const canWorkLead = useCanWorkLead();
   const canAdd = creditInfo.length === 0 && !isFinalized && canWorkLead;
   const canEdit = !isFinalized && canWorkLead;
 
