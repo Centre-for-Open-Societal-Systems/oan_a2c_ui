@@ -3,7 +3,7 @@
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppSelector } from '@/store/hooks';
-import { Landmark, X } from 'lucide-react';
+import { AlertTriangle, Landmark, X } from 'lucide-react';
 import { useState } from 'react';
 import { type LoanApplicationAuditEvent, selectLoanApplicationAudit } from '../store/newLeadSlice';
 
@@ -63,7 +63,15 @@ export function BankStatusUpdatesSection() {
                     {event.bankCode}
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34]">
-                    {event.statusLabel}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>{event.statusLabel}</span>
+                      {event.applicationIdMismatch && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                          <AlertTriangle size={12} />
+                          Application ID Mismatch
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3.5 px-4 text-sm text-right whitespace-nowrap">
                     <button
@@ -107,6 +115,37 @@ export function BankStatusUpdatesSection() {
               </div>
 
               <div className="flex flex-col gap-3 px-6 py-5 text-sm text-[#374151]">
+                {selectedEvent.applicationIdMismatch && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"
+                  >
+                    <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex flex-col gap-1 text-xs">
+                      <span className="font-semibold">Application ID Mismatch</span>
+                      <span>
+                        Multiple loan application IDs have been recorded for this lead.
+                      </span>
+                      {selectedEvent.leadApplicationIds.length > 0 && (
+                        <span>
+                          A2C IDs:{' '}
+                          <span className="font-medium break-all">
+                            {selectedEvent.leadApplicationIds.join(', ')}
+                          </span>
+                        </span>
+                      )}
+                      {selectedEvent.leadExternalIds.length > 0 && (
+                        <span>
+                          External Bank IDs:{' '}
+                          <span className="font-medium break-all">
+                            {selectedEvent.leadExternalIds.join(', ')}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <span className="text-xs font-medium text-[#6B7280] block">Bank</span>
@@ -120,6 +159,12 @@ export function BankStatusUpdatesSection() {
                     <div>
                       <span className="text-xs font-medium text-[#6B7280] block">Loan Application</span>
                       <span className="font-medium text-[#232F34]">{selectedEvent.loanApplication}</span>
+                    </div>
+                  )}
+                  {selectedEvent.externalId && (
+                    <div>
+                      <span className="text-xs font-medium text-[#6B7280] block">External Application ID</span>
+                      <span className="font-medium text-[#232F34] break-all">{selectedEvent.externalId}</span>
                     </div>
                   )}
                   {selectedEvent.owner && (

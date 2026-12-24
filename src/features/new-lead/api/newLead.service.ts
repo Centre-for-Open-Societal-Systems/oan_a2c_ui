@@ -146,6 +146,10 @@ export interface TimelineItemAPI {
 export interface LoanApplicationAuditEventAPI {
   name: string;
   loan_application: string;
+  external_id?: string | null;
+  application_id_mismatch?: boolean;
+  lead_application_ids?: string[];
+  lead_external_ids?: string[];
   bank?: string | null;
   bank_code?: string | null;
   bank_name?: string | null;
