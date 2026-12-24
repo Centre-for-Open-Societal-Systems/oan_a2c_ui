@@ -49,7 +49,10 @@ export const statusDisplayName = (status: string | null | undefined): string => 
   return Object.keys(STATUS_STYLE_MAP).find((k) => k.toLowerCase() === wanted) ?? (status || '').trim();
 };
 
-export const STATUS_OPTS = ['All', 'Active', 'Verified', 'Assigned to Bank Agent', 'Assigned to Development Agent', 'Rejected'] as const;
+/** The backend's two "assigned" statuses, spelled exactly as it sends them. */
+export const ASSIGNED_LEAD_STATUSES = ['Assigned to Bank Agent', 'Assigned to Development Agent'] as const;
+
+export const STATUS_OPTS = ['All', 'Active', 'Verified', ...ASSIGNED_LEAD_STATUSES, 'Rejected'] as const;
 
 export const DATE_OPTS = ['All Time', 'Last 7 Days', 'Last 30 Days', 'This Month'] as const;
 
