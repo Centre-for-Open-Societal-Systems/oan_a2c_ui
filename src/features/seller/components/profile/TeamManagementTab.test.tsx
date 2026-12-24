@@ -66,8 +66,13 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
 
   const openForm = async () => {
     fireEvent.click(await renderTab());
-    fireEvent.change(screen.getByPlaceholderText('e.g. John Doe'), { target: { value: 'Abebe Kebede' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. Hanna'), { target: { value: 'Abebe' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. Girma'), { target: { value: 'Kebede' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. Tesfaye'), { target: { value: 'Alemu' } });
     fireEvent.change(screen.getByPlaceholderText('john@coopbank.com'), { target: { value: 'abebe@bank.com' } });
+    // A Bank Agent needs a woreda; a Bank Helpdesk does not, which keeps these tests off the area tree.
+    fireEvent.click(screen.getByRole('combobox', { name: /^Role/ }));
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'Bank Helpdesk' }));
   };
 
   const choose = (field: RegExp, optionName: string) => {
@@ -115,7 +120,7 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
     await waitFor(() => expect(inviteTeamMember).toHaveBeenCalledTimes(1));
     expect(inviteTeamMember.mock.calls[0]?.[0]).toMatchObject({
       email: 'abebe@bank.com',
-      full_name: 'Abebe Kebede',
+      full_name: 'Abebe',
       phone_number: '+251911000000',
       gender: 'Female',
       language: 'Amharic',
@@ -132,11 +137,11 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
   it('reports a whitespace-only name and a malformed email, and sends nothing', async () => {
     await openForm();
     fillValid();
-    fireEvent.change(screen.getByLabelText(/^Full Name/), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText(/^First Name/), { target: { value: '   ' } });
     fireEvent.change(screen.getByLabelText(/^Email Address/), { target: { value: 'not-an-email' } });
     send();
 
-    expect(await screen.findByText('Full Name is required')).toBeInTheDocument();
+    expect(await screen.findByText('First name is required')).toBeInTheDocument();
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
     expect(inviteTeamMember).not.toHaveBeenCalled();
   });
@@ -208,6 +213,6 @@ describe('TeamManagementTab invite form fields (A2C-565)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Invite Member/ }));
 
     expect(screen.getByLabelText(/^Phone Number/)).toHaveValue('');
-    expect(screen.getByLabelText(/^Full Name/)).toHaveValue('');
+    expect(screen.getByLabelText(/^First Name/)).toHaveValue('');
   });
 });

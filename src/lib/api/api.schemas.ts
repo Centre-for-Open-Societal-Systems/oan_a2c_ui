@@ -85,6 +85,7 @@ export const loanApplicationFullSchema = z.object({
   profile_data: z.record(z.string(), z.unknown()).nullish(),
   loan_product: z.string().nullish().transform(val => val ?? undefined),
   loan_product_name: z.string().nullish().transform(val => val ?? undefined),
+  tenure_months: z.number().nullable().optional(),
   loan_reason: z.string().nullish().transform(val => val ?? ''),
   loan_officer: z.string().nullish().transform(val => val ?? undefined),
   loan_officer_name: z.string().nullish().transform(val => val ?? undefined),
@@ -161,6 +162,7 @@ export const loanApplicationSummarySchema = z.object({
   loan_type: z.string().nullish().transform((val) => val ?? undefined),
   loan_product: z.string().nullish().transform((val) => val ?? undefined),
   loan_product_name: z.string().nullish().transform((val) => val ?? undefined),
+  tenure_months: z.number().nullable().optional(),
   // Location is the three hierarchy fields, not one `location` string. `location`
   // was declared here and defaulted to '' — the endpoint selected a column that
   // does not exist on the doctype, Frappe dropped it from the SELECT silently, and
@@ -397,9 +399,9 @@ export const teamUserSchema = z.object({
   enabled: z.union([z.literal(0), z.literal(1)]),
   role: z.string().nullable().optional(),
   last_active: z.string().nullable().optional(),
-  // True while the member is still on the temporary password their admin issued.
-  // Older backends omit the field entirely, so treat "absent" as "already set".
-  must_change_password: z.boolean().optional().default(false),
+  staff_id: z.string().nullable().optional(),
+  // A participant-registry record: `name` is its registry id.
+  registry_managed: z.boolean().optional(),
 });
 export type TeamUser = z.infer<typeof teamUserSchema>;
 

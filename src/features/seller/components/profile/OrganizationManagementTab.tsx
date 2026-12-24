@@ -257,6 +257,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
               kebele: profile.registered_kebele_village || '',
             }}
             onChange={handleLocationChange}
+            disabled={readOnly}
             labels={{ woreda: 'Woreda / District', kebele: 'Kebele / Village' }}
             required={{ region: true, zone: true }}
             errors={{ region: fieldErrors.registered_region, zone: fieldErrors.registered_zone }}

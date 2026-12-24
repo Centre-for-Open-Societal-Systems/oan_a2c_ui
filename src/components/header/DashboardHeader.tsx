@@ -37,7 +37,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   const userImage = useAppSelector(selectUserImage);
   const unreadCount = useAppSelector((state) => state.notifications.unreadCount);
 
-  // Organization Settings & Team Management are admin-only surfaces.
+  // Organization Settings is for anyone who can read the bank; Team Management needs write on it.
   const canManageOrganization = useCan('A2C Participating Bank', 'write');
   const canDeleteBank = useCan('A2C Participating Bank', 'delete');
   const canReadBank = useCan('A2C Participating Bank', 'read');
@@ -196,26 +196,26 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   <span className='font-medium'>My Profile</span>
                 </button>
 
-                {canManageOrganization && (
-                  <>
-                    <Link
-                      href="/profile?tab=organization"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
-                    >
-                      <Building2 className="w-5 h-5 text-[#16A34A] shrink-0" />
-                      <span className='font-medium text-base'>Organization Settings</span>
-                    </Link>
+                {canReadBank && (
+                  <Link
+                    href="/profile?tab=organization"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
+                  >
+                    <Building2 className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <span className='font-medium text-base'>Organization Settings</span>
+                  </Link>
+                )}
 
-                    <Link
-                      href="/profile?tab=team"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
-                    >
-                      <UsersRound className="w-5 h-5 text-[#16A34A] shrink-0" />
-                      <span className='font-medium  text-base'>Team Management</span>
-                    </Link>
-                  </>
+                {canManageOrganization && (
+                  <Link
+                    href="/profile?tab=team"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
+                  >
+                    <UsersRound className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <span className='font-medium  text-base'>Team Management</span>
+                  </Link>
                 )}
 
                 <button
