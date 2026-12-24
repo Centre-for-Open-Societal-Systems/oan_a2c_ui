@@ -1,4 +1,6 @@
 'use client';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { LanguageSelector } from '@/app/(portal-account)/components/LanguageSelector';
 import { getUserProfile } from '@/features/auth/api/authApi';
 import { performGlobalLogout } from '@/features/auth/logout';
@@ -27,6 +29,8 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: DashboardHeaderProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const dispatch = useAppDispatch();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -104,8 +108,8 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   // layout does not (unaddressed — same class of hydration flash bug as the
   // one this component was fixed for elsewhere), so this component still
   // can't assume auth has resolved on every render path.
-  const userName = officerName ?? config.fallbackName;
-  const institutionName = subtitle ?? bankName ?? `${config.fallbackName} Portal`;
+  const userName = officerName ?? known(config.fallbackName);
+  const institutionName = subtitle ?? bankName ?? known(`${config.fallbackName} Portal`);
 
   return (
     <>
@@ -119,7 +123,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
               <Menu className="w-6 h-6 group-hover:scale-110 group-hover:-rotate-90 group-hover:text-green-600 transition-all duration-300 ease-in-out" />
             </button>
           )}
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight hidden sm:block">{title}</h1>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight hidden sm:block">{known(title)}</h1>
         </div>
 
         <div className="flex items-center gap-4 min-w-0">
@@ -142,7 +146,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
             />
           </div>
 
-          <div className="hidden sm:block">
+          <div>
             <LanguageSelector />
           </div>
 
@@ -158,7 +162,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                 {userImage ? (
                   <Image
                     src={toProxiedFileUrl(userImage)!}
-                    alt="Profile"
+                    alt={tf('profile')}
                     fill
                     sizes="36px"
                     className="object-cover"
@@ -193,7 +197,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                 >
                   <UserRound className="w-5 h-5 text-[#16A34A] shrink-0" />
-                  <span className='font-medium'>My Profile</span>
+                  <span className='font-medium'>{tf('myProfile')}</span>
                 </button>
 
                 {canReadBank && (
@@ -203,7 +207,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                     className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                   >
                     <Building2 className="w-5 h-5 text-[#16A34A] shrink-0" />
-                    <span className='font-medium text-base'>Organization Settings</span>
+                    <span className='font-medium text-base'>{tf('organizationSettings')}</span>
                   </Link>
                 )}
 
@@ -214,7 +218,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                     className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                   >
                     <UsersRound className="w-5 h-5 text-[#16A34A] shrink-0" />
-                    <span className='font-medium  text-base'>Team Management</span>
+                    <span className='font-medium  text-base'>{tf('teamManagement')}</span>
                   </Link>
                 )}
 
@@ -224,7 +228,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-bold text-[#FF4D4D] hover:bg-red-50/60 transition-colors text-left whitespace-nowrap"
                 >
                   <LogOut className="w-5 h-5 text-[#FF4D4D] shrink-0" />
-                  <span className='font-medium'>Logout</span>
+                  <span className='font-medium'>{tf('logout')}</span>
                 </button>
               </div>
             )}

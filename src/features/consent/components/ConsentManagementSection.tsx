@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectUser } from '@/features/auth/store/authSlice';
 import { logger } from '@/lib/logger';
@@ -34,6 +36,8 @@ interface ConsentManagementSectionProps {
 }
 
 export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent' }: ConsentManagementSectionProps = {}) {
+  const tc = useTranslations('consent');
+  const known = useKnownText();
   const dispatch = useAppDispatch();
   const { farmerId: storedFarmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
   const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
@@ -155,36 +159,36 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       <div className="flex flex-row items-center justify-between p-5 w-full border-b border-[#dedede]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <ShieldCheck size={20} className="text-[#6B7280]" />
-          Consent Management
+          {tc('management')}
           {isMissingForVerification && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FEF2F2] border border-[#FECACA] rounded-md text-[#DC2626] text-xs font-medium">
               <AlertCircle size={12} />
-              Required for verification
+              {tc('requiredForVerification')}
             </span>
           )}
         </h2>
         {isApproved && !isRedoingConsent && (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-full">
-            <CheckCircle2 size={13} /> Consent Active
+            <CheckCircle2 size={13} /> {tc('active')}
           </span>
         )}
         {!isApproved && isOtpVerifiedReady && !isRedoingConsent && (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-full">
-            <CheckCircle2 size={13} /> Consent Approved • Farmer Data Pending
+            <CheckCircle2 size={13} /> {tc('approvedPending')}
           </span>
         )}
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
         <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-[#374151] mb-1">
-          {isFarmer ? "Your Fayda ID / National ID" : "Farmer ID / Fayda ID"} <span className="text-red-500">*</span>
+          {isFarmer ? tc('yourFaydaId') : tc('farmerFaydaId')} <span className="text-red-500">*</span>
         </label>
         {isVerified ? (
           <div className="w-full flex flex-col gap-3">
             <div className="w-full bg-[#F9FAFB] border border-[#D1D5DB] rounded-md shadow-sm h-[42px] px-4 flex items-center justify-between">
               <span className="text-[14px] font-medium text-gray-700">{displayFaydaId}</span>
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                <CheckCircle2 size={14} /> {isApproved ? 'Verified' : 'Consent Approved'}
+                <CheckCircle2 size={14} /> {isApproved ? tc('verified') : tc('approved')}
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -196,17 +200,17 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                     onClick={() => setIsConsentModalOpen(true)}
                     className="text-[14px] font-bold text-[#16A34A] leading-[20px] hover:underline cursor-pointer focus:outline-none"
                   >
-                    View Consent Details
+                    {tc('viewDetails')}
                   </button>
                 )}
                 <span className="text-[13px] font-medium text-[#6B7280]">
                   {isApproved
                     ? consentDate
-                      ? `provided on ${consentDate}`
+                      ? tc('providedOn', { date: consentDate })
                       : farmerDetails?.validity_from
-                        ? `valid until ${farmerDetails.validity_to || 'expiry'}`
-                        : 'verified via registry'
-                    : "Consent approved. Fetch the farmer's registry data below."}
+                        ? tc('validUntil', { date: farmerDetails.validity_to || tc('expiry') })
+                        : tc('verifiedViaRegistry')
+                    : tc('approvedFetchBelow')}
                 </span>
               </div>
             </div>
@@ -214,7 +218,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
             {/* Bottom Redo Action Footer */}
             <div className="w-full pt-3 mt-1 border-t border-gray-100 flex items-center justify-between">
               <span className="text-sm text-gray-500">
-                {isApproved ? 'Need to update permissions or re-verify?' : 'Need to use a different ID?'}
+                {isApproved ? tc('needUpdate') : tc('needDifferentId')}
               </span>
               <button
                 type="button"
@@ -223,7 +227,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-xs rounded-lg shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <RotateCcw size={13} />
-                <span className='font-medium'>{isApproved ? 'Redo Consent' : 'Restart Verification'}</span>
+                <span className='font-medium'>{isApproved ? tc('redo') : tc('restart')}</span>
 
               </button>
             </div>
@@ -232,13 +236,13 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
           <div className="flex flex-col gap-3 w-full">
             {isRedoingConsent && isApproved && (
               <div className="flex items-center justify-between p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 mb-1">
-                <span>Re-authorizing consent will update your registry permissions.</span>
+                <span>{tc('reauthorizing')}</span>
                 <button
                   type="button"
                   onClick={() => setIsRedoingConsent(false)}
                   className="font-bold underline text-blue-900 hover:text-blue-700"
                 >
-                  Cancel & Keep Existing
+                  {tc('cancelKeep')}
                 </button>
               </div>
             )}
@@ -250,7 +254,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   value={farmerId}
                   readOnly={!!ownFaydaId || isLeadFrozen}
                   onChange={(e) => dispatch(setFarmerId(e.target.value))}
-                  placeholder={isFarmer ? "Enter your Fayda ID or National ID" : "Search by Farmer ID or National ID"}
+                  placeholder={isFarmer ? tc('enterFaydaId') : tc('searchPlaceholder')}
                   className="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-[0.02rem] focus-visible:ring-green-600 focus-visible:ring-offset-0 border-gray-200 hover:border-green-600 bg-white ring-1 ring-green-600/15 read-only:bg-gray-50 read-only:text-gray-600"
                 />
                 {!isFarmer && (
@@ -264,13 +268,13 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   disabled={isLeadFrozen || !farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
                   className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
                 >
-                  {isSearchingFarmer ? 'Searching...' : 'Search'}
+                  {isSearchingFarmer ? tc('searching') : tc('search')}
                 </button>
                 )}
               </div>
               {!isFarmer && searchedFarmer?.firstName && (
                 <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
-                  {isFarmer ? 'Matched: ' : 'Farmer: '}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
+                  {isFarmer ? tc('matched') : tc('farmerPrefix')}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
                 </div>
               )}
               {!isFarmer && searchedFarmer?.locationWarning && (
@@ -280,8 +284,10 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 >
                   {searchedFarmer.locationWarning.message}
                   <div className="font-normal">
-                    Farmer: {searchedFarmer.locationWarning.farmerArea || 'unknown'} · Your area:{' '}
-                    {searchedFarmer.locationWarning.agentArea || 'unknown'}
+                    {tc('areas', {
+                      farmerArea: searchedFarmer.locationWarning.farmerArea || tc('unknownArea'),
+                      agentArea: searchedFarmer.locationWarning.agentArea || tc('unknownArea'),
+                    })}
                   </div>
                 </div>
               )}
@@ -301,7 +307,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   disabled={!isOptionsReady || isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
                   className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
                 >
-                  <span className='font-semibold'>{isLoadingConsent ? 'Sending...' : 'Submit & Request OTP'}</span>
+                  <span className='font-semibold'>{isLoadingConsent ? tc('sending') : tc('submitRequest')}</span>
 
                 </button>
               </>
@@ -309,7 +315,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
             {(consentError || searchError) && (
               <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-[#FEF2F2] text-[#DC2626] p-3 rounded-md border border-[#FECACA]">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                <p className="text-[14px] font-medium leading-[20px]">{consentError || searchError}</p>
+                <p className="text-[14px] font-medium leading-[20px]">{known(consentError || searchError || '')}</p>
               </div>
             )}
           </div>

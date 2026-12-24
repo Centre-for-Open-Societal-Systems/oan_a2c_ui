@@ -1,4 +1,6 @@
 "use client";
+import { useKnownText } from '@/i18n/useKnownText';
+import { useLocale, useTranslations } from 'next-intl';
 import { DiscoverLoansCta } from '@/components/DiscoverLoansCta';
 import { useMemo } from 'react';
 import { NOT_ENTERED, NO_VALUE, formatAmount, formatRate, formatRateRange, formatTenure } from '../../format';
@@ -6,17 +8,14 @@ import { isDraftApplication, type CatalogProduct, type FarmerLoanApplication } f
 import { ALL_TAB, filterByTab, type StageTab } from '../counts';
 import ApplicationCard from './ApplicationCard';
 
-export function formatCreationDate(creation?: string | null): string {
-  if (!creation) return NO_VALUE;
+export function formatCreationDate(creation: string, locale: string): string {
   const d = new Date(creation);
-  if (isNaN(d.getTime())) {
-    return `Created on ${creation.split(' ')[0]}`;
-  }
-  return `Created on ${d.toLocaleDateString('en-US', {
+  if (isNaN(d.getTime())) return creation.split(' ')[0] ?? creation;
+  return d.toLocaleDateString(locale === 'en' ? 'en-US' : locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  })}`;
+  });
 }
 
 export default function ApplicationList({
@@ -35,6 +34,9 @@ export default function ApplicationList({
   tabs: StageTab[];
   onRefresh?: () => void;
 }) {
+  const known = useKnownText();
+  const locale = useLocale();
+  const tf = useTranslations('farmer');
   const filteredApplications = useMemo(
     () => filterByTab(applications, activeTab),
     [applications, activeTab]
@@ -53,10 +55,10 @@ export default function ApplicationList({
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
       <div className="flex items-center justify-between gap-4 mb-6">
-        <h2 className="text-xl font-bold text-gray-900 shrink-0">Status</h2>
+        <h2 className="text-xl font-bold text-gray-900 shrink-0">{tf('status')}</h2>
         <div className="flex items-center gap-1 overflow-x-auto bg-gray-50 rounded-lg p-1 border border-gray-100">
           <TabButton
-            label="Total"
+            label={tf('total')}
             count={applications.length}
             isActive={activeTab === ALL_TAB}
             onClick={() => onTabChange(ALL_TAB)}
@@ -64,7 +66,7 @@ export default function ApplicationList({
           {tabs.map((tab) => (
             <TabButton
               key={tab.value}
-              label={tab.label}
+              label={known(tab.label)}
               count={tab.count}
               isActive={activeTab === tab.value}
               onClick={() => onTabChange(tab.value)}
@@ -81,14 +83,14 @@ export default function ApplicationList({
         applications.length === 0 ? (
           <DiscoverLoansCta
             variant="empty"
-            title="You have not applied for a loan yet"
-            description="Browse loan products from every participating bank and compare amounts, rates and tenure before you apply."
+            title={tf('youHaveNotAppliedForALoan')}
+            description={tf('browseLoanProductsFromEveryParticipatingBank')}
           />
         ) : (
           <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-12 text-center">
-            <p className="text-[15px] font-semibold text-gray-900">No {activeTab.toLowerCase()} applications</p>
+            <p className="text-[15px] font-semibold text-gray-900">{tf('noApplicationsInTab', { status: known(activeTab) })}</p>
             <p className="mt-1 text-[14px] text-gray-500">
-              Your other applications are still here — switch tabs to see them.
+              {tf('yourOtherApplicationsAreStillHereSwitch')}
             </p>
           </div>
         )
@@ -113,8 +115,8 @@ export default function ApplicationList({
               app.requested_amount == null && app.loan_amount == null && isDraftApplication(app)
                 ? NOT_ENTERED
                 : formatAmount(app.requested_amount ?? app.loan_amount ?? product?.max_amount);
-            const title = app.loan_product_name || product?.product_name || app.loan_type || 'Unknown Product';
-            const subtitle = formatCreationDate(app.creation);
+            const title = app.loan_product_name || product?.product_name || app.loan_type || known('Unknown Product');
+            const subtitle = app.creation ? tf('createdOn', { date: formatCreationDate(app.creation, locale) }) : NO_VALUE;
 
             return (
               <ApplicationCard

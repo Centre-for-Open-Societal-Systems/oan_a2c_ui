@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { AlertCircle, Calendar, Database, FileText, Loader2, Sparkles } from 'lucide-react';
 import { useParams } from 'next/navigation';
@@ -22,6 +24,8 @@ interface ConsentFinalizationSectionProps {
 }
 
 export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'agent' }: ConsentFinalizationSectionProps = {}) {
+  const tc = useTranslations('consent');
+  const known = useKnownText();
   const dispatch = useAppDispatch();
   const params = useParams();
   const leadId = leadIdProp || (audience === 'agent' ? (params?.id as string) : undefined) || '';
@@ -87,7 +91,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
     return (
       <section className="flex flex-col items-center py-8 px-6 gap-3 w-full bg-white border border-red-100 rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05)]">
         <AlertCircle className="text-red-500" size={32} />
-        <p className="text-sm font-semibold text-red-700 text-center">{consentRequestError}</p>
+        <p className="text-sm font-semibold text-red-700 text-center">{known(consentRequestError)}</p>
       </section>
     );
   }
@@ -96,7 +100,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
     return (
       <section className="flex flex-col items-center py-12 gap-3 w-full bg-white border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05)]">
         <Loader2 className="animate-spin text-[#16A34A]" size={32} />
-        <p className="text-sm font-medium text-[#4B5563]">Loading the approved consent...</p>
+        <p className="text-sm font-medium text-[#4B5563]">{tc('loadingApproved')}</p>
       </section>
     );
   }
@@ -119,7 +123,10 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
     (approvedConsent?.data_scopes ?? []).map((scope, index) => ({ id: index + 1, name: scope, code: scope })),
   );
   const validity = approvedConsent?.validity_from
-    ? `${approvedConsent.validity_from} to ${approvedConsent.validity_to || 'expiry'}`
+    ? tc('validRange', {
+        from: approvedConsent.validity_from,
+        to: approvedConsent.validity_to || tc('expiry'),
+      })
     : null;
 
   return (
@@ -128,12 +135,12 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
         {/* Header */}
         <div className="flex flex-col p-5 w-full border-b border-[#dedede] gap-1">
           <h2 className="font-inter font-bold text-[17px] text-[#232F34]">
-            Approved Consent
+            {tc('approvedTitle')}
           </h2>
           <p className="text-[13.5px] text-[#4B5563]">
             {isFarmer
-              ? 'You approved this consent with the OTP. Your registry data can now be fetched under it.'
-              : "The farmer approved this consent with the OTP. Fetch the farmer's registry data under it to continue."}
+              ? tc('approvedByFarmer')
+              : tc('approvedByAgentFarmer')}
           </p>
         </div>
 
@@ -149,25 +156,25 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
                   {/* eslint-disable-next-line @next/next/no-img-element -- see note above */}
                   <img
                     src={farmerDetails?.profileImageUrl || searchedFarmer?.profileImageUrl}
-                    alt="Farmer Profile"
+                    alt={tc('profilePhoto')}
                     className="w-16 h-16 rounded-full object-cover border-2 border-[#16A34A] shadow-sm bg-white"
                   />
                 </div>
               )}
               <div className="flex flex-col gap-2 items-start">
                 <span className="px-2 py-0.5 bg-[#E8F5E9] text-[#16A34A] text-[10px] font-bold tracking-wider rounded uppercase">
-                  {isFarmer ? 'APPLICANT' : 'SELECTED FARMER'}
+                  {isFarmer ? tc('applicant') : tc('selectedFarmer')}
                 </span>
                 <div className="flex flex-col gap-1.5">
                   <span className="font-bold text-[#1F2937] text-lg bg-[#E0E7FF] px-1.5 rounded-sm w-fit leading-tight uppercase">
                     {farmerDetails?.firstName || searchedFarmer?.firstName || ''} {farmerDetails?.lastName || searchedFarmer?.lastName || ''}
                   </span>
                   <span className="text-sm text-[#6B7280]">
-                    Farmer ID: <span className="bg-[#E0E7FF] px-1 rounded-sm font-medium text-[#4B5563] ml-1">{farmerId || '—'}</span>
+                    {tc('farmerIdLabel')} <span className="bg-[#E0E7FF] px-1 rounded-sm font-medium text-[#4B5563] ml-1">{farmerId || '—'}</span>
                   </span>
                   {(farmerDetails?.phoneNumber || searchedFarmer?.phoneNumber) && (
                     <span className="text-sm text-[#6B7280]">
-                      Phone: <span className="font-medium text-[#4B5563] ml-1">{farmerDetails?.phoneNumber || searchedFarmer?.phoneNumber}</span>
+                      {tc('phoneLabel')} <span className="font-medium text-[#4B5563] ml-1">{farmerDetails?.phoneNumber || searchedFarmer?.phoneNumber}</span>
                     </span>
                   )}
                 </div>
@@ -180,7 +187,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
             <div className="flex flex-col gap-2">
               <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
                 <Sparkles size={14} className="text-[#16A34A]" />
-                Purpose
+                {tc('purpose')}
               </span>
               <span className="text-[14px] text-[#111827] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
                 {approvedConsent?.purpose || '—'}
@@ -189,7 +196,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
             <div className="flex flex-col gap-2">
               <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
                 <Calendar size={14} className="text-[#6B7280]" />
-                Valid
+                {tc('valid')}
               </span>
               <span className="text-[14px] text-[#111827] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
                 {validity || '—'}
@@ -201,15 +208,15 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
           <div className="flex flex-col gap-2">
             <span className="text-[14px] font-semibold text-[#374151] flex items-center gap-1.5">
               <FileText size={14} className="text-[#6B7280]" />
-              Registry Data Covered
+              {tc('dataCovered')}
             </span>
             <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-4 space-y-4">
               {scopeGroups.length === 0 ? (
-                <p className="text-[13px] text-[#6B7280]">No data scopes were recorded for this consent.</p>
+                <p className="text-[13px] text-[#6B7280]">{tc('noScopes')}</p>
               ) : (
                 scopeGroups.map((group) => (
                   <div key={group.key} className="space-y-2">
-                    <h4 className="text-[12px] font-bold text-[#6B7280] uppercase tracking-wide">{group.title}</h4>
+                    <h4 className="text-[12px] font-bold text-[#6B7280] uppercase tracking-wide">{known(group.title)}</h4>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-1">
                       {group.fields.map(({ field, label }) => (
                         <li key={field.id} title={field.name} className="min-w-0 break-words text-[13px] font-medium text-[#374151] p-2">
@@ -232,12 +239,12 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
               className="w-full xl:w-auto xl:self-end shrink-0 flex flex-row justify-center items-center gap-2 px-6 py-[10px] bg-[#16A34A] hover:bg-[#15803D] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-medium text-[14px] leading-5 text-white transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
             >
               <Database size={15} />
-              <span className='font-semibold'>{isSubmittingConsent ? 'Fetching Farmer Data...' : 'Fetch Farmer Data'}</span>
+              <span className='font-semibold'>{isSubmittingConsent ? tc('fetching') : tc('fetch')}</span>
             </button>
 
             {(localError || consentError) && (
               <p role="alert" aria-live="assertive" className="text-red-500 text-[14px] font-medium m-0 mt-1">
-                {localError || consentError}
+                {known(localError || consentError || '')}
               </p>
             )}
           </div>

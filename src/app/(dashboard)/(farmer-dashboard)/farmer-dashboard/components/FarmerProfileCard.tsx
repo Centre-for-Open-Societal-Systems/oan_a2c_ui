@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { selectOfficerName } from '@/features/auth/store/authSlice';
 import type { FarmerDashboardProfile } from '@/features/(farmer-application)/types';
 import { useAppSelector } from '@/store/hooks';
@@ -26,6 +27,7 @@ export default function FarmerProfileCard({
 }: {
   profile?: FarmerDashboardProfile | undefined;
 }) {
+  const tf = useTranslations('farmer');
   // The name on the account, which is not the name on the profile.
   // get_dashboard_summary finds A2C Farmer Profile by `user`, and most farmers
   // have none bound until a consent creates one — so for them this is the only
@@ -73,12 +75,12 @@ export default function FarmerProfileCard({
           {hasProfile ? (
             <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#16A34A] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-md">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Verified
+              {tf('verified')}
             </span>
           ) : (
             <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 rounded-md">
               <AlertCircle className="w-3.5 h-3.5" />
-              Profile incomplete
+              {tf('profileIncomplete')}
             </span>
           )}
         </div>
@@ -88,7 +90,7 @@ export default function FarmerProfileCard({
             card never asserts something the profile does not say. */}
         <div className="flex flex-wrap items-center gap-4 text-[14px] text-[#6B7280] font-medium mb-4">
           {profile?.farmer_id && (
-            <span>Farmer ID: <span className="font-bold text-[#4B5563]">{profile.farmer_id}</span></span>
+            <span>{tf.rich('farmerId', { id: profile.farmer_id, b: (chunks) => <span className="font-bold text-[#4B5563]">{chunks}</span> })}</span>
           )}
           {location && (
             <span className="flex items-center gap-1.5">
@@ -97,7 +99,7 @@ export default function FarmerProfileCard({
             </span>
           )}
           {!hasProfile && (
-            <span>Your details appear here once you complete a loan application.</span>
+            <span>{tf('yourDetailsAppearHereOnceYouComplete')}</span>
           )}
         </div>
 
@@ -106,7 +108,7 @@ export default function FarmerProfileCard({
           {profile?.farmland_size_hectares != null && (
             <div className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
               <MapPin className="w-5 h-5" />
-              <span>Land: {profile.farmland_size_hectares} ha</span>
+              <span>{tf('landSize', { size: String(profile.farmland_size_hectares) })}</span>
             </div>
           )}
 

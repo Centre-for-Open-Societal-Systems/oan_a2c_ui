@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Check, ShieldCheck, X } from 'lucide-react';
@@ -32,6 +34,8 @@ interface OTPVerificationModalProps {
 }
 
 export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, maskedPhone, onResend, leadId: leadIdProp, audience = 'agent', evidence, onVerified }: OTPVerificationModalProps) {
+  const tc = useTranslations('consent');
+  const known = useKnownText();
   const dispatch = useAppDispatch();
   const { isVerifyingOtp } = useAppSelector(selectConsentState);
   const params = useParams();
@@ -151,7 +155,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
         {/* Header */}
         <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-[#E5E7EB]">
           <h2 className="font-roboto font-bold text-[18px] leading-7 text-[#111827] m-0">
-            OTP Verification
+            {tc('otpTitle')}
           </h2>
           <button
             onClick={onClose}
@@ -172,12 +176,12 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
               </div>
               <div className="flex flex-col gap-1">
                 <h4 className="font-inter font-medium text-[14px] leading-5 text-[#1E3A8A] m-0">
-                  Consent Authorization
+                  {tc('authorization')}
                 </h4>
                 <p className="font-inter font-normal text-[12px] leading-5 text-[#1E40AF] m-0">
                   {audience === 'farmer'
-                    ? 'Entering this code confirms you agree to share your registry data with the bank for the purpose of this loan application.'
-                    : 'By requesting OTP, you confirm the farmer is present and has verbally agreed to share their registry data with AgriBank for the purpose of this loan application.'}
+                    ? tc('otpMeaningFarmer')
+                    : tc('otpMeaningAgent')}
                 </p>
               </div>
             </div>
@@ -194,10 +198,12 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
 
               {/* Text */}
               <h3 className="font-inter font-bold text-[18px] leading-7 text-center text-[#111827] m-0">
-                Enter Verification Code
+                {tc('enterCode')}
               </h3>
               <p className="font-inter font-normal text-[14px] leading-5 text-center text-[#6B7280] m-0">
-                A 6-digit code has been sent to {audience === 'farmer' ? 'your' : "the farmer's"} registered phone{maskedPhone && /\d/.test(maskedPhone) ? ` ${maskedPhone}` : ''}.
+                {tc(audience === 'farmer' ? 'codeSentFarmer' : 'codeSentAgent', {
+                  phone: maskedPhone && /\d/.test(maskedPhone) ? ` ${maskedPhone}` : '',
+                })}
               </p>
 
               {/* Inputs */}
@@ -221,7 +227,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
               </div>
 
               {error && (
-                <p className="text-red-500 text-sm font-medium -mt-2 mb-2">{error}</p>
+                <p className="text-red-500 text-sm font-medium -mt-2 mb-2">{known(error)}</p>
               )}
 
               {/* Verify Button */}
@@ -230,17 +236,17 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                 disabled={isVerifyingOtp}
                 className="flex flex-row justify-center items-center px-4 py-[10px] w-full h-[42px] bg-[#16A34A] hover:bg-[#15803D] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-medium text-[14px] leading-5 text-white transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                <span className='font-semibold'>{isVerifyingOtp ? 'Verifying...' : 'Verify OTP & Approve Consent'}</span>
+                <span className='font-semibold'>{isVerifyingOtp ? tc('verifying') : tc('verify')}</span>
               </button>
 
               {/* Resend */}
               <div className="flex flex-row items-center justify-center gap-1 mt-2">
                 <span className="font-inter font-normal text-[14px] leading-5 text-[#6B7280]">
-                  Didn&apos;t receive the code?
+                  {tc('noCode')}
                 </span>
                 {resendCooldown > 0 ? (
                   <span className="font-inter font-medium text-[14px] leading-5 text-[#9CA3AF]">
-                    Resend in {resendCooldown}s
+                    {tc('resendIn', { seconds: resendCooldown })}
                   </span>
                 ) : (
                   <button
@@ -249,7 +255,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                     disabled={isResending || !onResend}
                     className="font-inter font-medium text-[14px] leading-5 text-[#16A34A] hover:text-[#15803D] transition-colors disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
                   >
-                    {isResending ? 'Resending...' : 'Resend Code'}
+                    {isResending ? tc('resending') : tc('resend')}
                   </button>
                 )}
               </div>

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import sentences from './knownSentences.json';
 
@@ -13,8 +14,12 @@ const KEY_BY_ENGLISH = new Map(Object.entries(sentences).map(([key, text]) => [t
 export function useKnownText(): (text: string) => string {
   const locale = useLocale();
   const t = useTranslations('known');
-  return (text) => {
-    const key = locale === 'en' ? undefined : KEY_BY_ENGLISH.get(text);
-    return key ? t(key) : text;
-  };
+  // Stable between renders: it is a dependency of callbacks that load data.
+  return useCallback(
+    (text: string) => {
+      const key = locale === 'en' ? undefined : KEY_BY_ENGLISH.get(text);
+      return key ? t(key) : text;
+    },
+    [locale, t]
+  );
 }

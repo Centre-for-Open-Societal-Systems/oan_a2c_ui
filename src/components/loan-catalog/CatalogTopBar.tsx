@@ -1,4 +1,6 @@
 'use client';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { CatalogSortKey } from '@/types/loan-catalog';
@@ -24,6 +26,8 @@ const SORT_OPTIONS: ReadonlyArray<{ value: CatalogSortKey; label: string }> = [
 ];
 
 export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onSortChange }: CatalogTopBarProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +60,7 @@ export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onS
             className="block w-full pl-11 pr-4 py-3 border border-[#E5E7EB] rounded-xl text-[15px] bg-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 transition-colors"
             // Search matches the product name — the only text field the catalog
             // endpoint searches. Promising bank or crop search would be a lie.
-            placeholder="Search loan products..."
+            placeholder={tf('searchLoanProducts')}
           />
         </div>
 
@@ -67,7 +71,7 @@ export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onS
             aria-expanded={isDropdownOpen}
             className="flex items-center justify-between w-full pl-4 pr-4 py-3 border border-[#E5E7EB] rounded-xl text-[15px] bg-white text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 transition-colors font-medium text-left"
           >
-            <span className="truncate">{currentSortLabel}</span>
+            <span className="truncate">{known(currentSortLabel)}</span>
             <ChevronDown
               className={`h-[18px] w-[18px] text-gray-500 transition-transform duration-200 shrink-0 ml-2 ${isDropdownOpen ? 'rotate-180' : ''}`}
               strokeWidth={2.5}
@@ -88,7 +92,7 @@ export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onS
                       : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium'
                     }`}
                 >
-                  {opt.label}
+                  {known(opt.label)}
                   {sortBy === opt.value && <Check className="w-4 h-4 text-green-600" strokeWidth={3} />}
                 </button>
               ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
 import { formatDateTime } from '@/lib/format/dateTime';
 import { maskSensitiveId } from '@/lib/utils';
 import type { RegistryView, RegistryViewTable } from '@/types/registry-view';
@@ -33,6 +34,7 @@ type RegistryDataViewProps = {
 // lists it. Used by the loan form, the farmer profile and the application summary,
 // so a scope added to the consent shows on all three without a UI change.
 export function RegistryDataView({ view, bare = false, title = 'Registry Data' }: RegistryDataViewProps) {
+  const known = useKnownText();
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const toggle = (key: string) => setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
 
@@ -104,7 +106,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
   if (bare) return body;
   return (
     <div className="rounded-xl bg-white p-4 sm:p-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
-      <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">{title}</h2>
+      <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">{known(title)}</h2>
       {body}
     </div>
   );

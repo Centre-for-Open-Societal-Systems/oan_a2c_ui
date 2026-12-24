@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { AlertTriangle, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 
@@ -6,6 +7,7 @@ interface ProfileSyncLoadingModalProps {
 }
 
 export function ProfileSyncLoadingModal({ isOpen }: ProfileSyncLoadingModalProps) {
+  const tc = useTranslations('consent');
   if (!isOpen) return null;
 
   const modalContent = (
@@ -26,10 +28,10 @@ export function ProfileSyncLoadingModal({ isOpen }: ProfileSyncLoadingModalProps
 
           {/* Text Section */}
           <h3 className="font-inter font-bold text-xl leading-7 text-[#1F2937] m-0 mb-2">
-            Retrieving Farmer Profile
+            {tc('retrieving')}
           </h3>
           <p className="font-inter font-normal text-sm leading-6 text-[#6B7280] m-0 mb-6 max-w-[360px]">
-            We are fetching the updated profile details from the national registry. This takes a few moments to sync securely.
+            {tc('retrievingHint')}
           </p>
 
           {/* Progress Tracker Cards */}
@@ -40,10 +42,10 @@ export function ProfileSyncLoadingModal({ isOpen }: ProfileSyncLoadingModalProps
               <CheckCircle2 size={18} className="text-emerald-500 shrink-0" fill="#10B981" color="white" />
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-[#111827] leading-none">
-                  Registry Upload
+                  {tc('registryUpload')}
                 </span>
                 <span className="text-[10px] text-[#6B7280] mt-0.5 leading-none">
-                  Consent documents verified and uploaded
+                  {tc('registryUploadHint')}
                 </span>
               </div>
             </div>
@@ -58,10 +60,10 @@ export function ProfileSyncLoadingModal({ isOpen }: ProfileSyncLoadingModalProps
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-[#111827] leading-none">
-                  Demographic Sync
+                  {tc('demographicSync')}
                 </span>
                 <span className="text-[10px] text-[#6B7280] mt-0.5 leading-none">
-                  Fetching validated demographic profile (In Progress)
+                  {tc('demographicSyncHint')}
                 </span>
               </div>
             </div>
@@ -74,10 +76,10 @@ export function ProfileSyncLoadingModal({ isOpen }: ProfileSyncLoadingModalProps
               <Circle size={18} className="text-gray-300 shrink-0" strokeWidth={2} />
               <div className="flex flex-col opacity-65">
                 <span className="text-xs font-semibold text-[#374151] leading-none">
-                  Finalization
+                  {tc('finalization')}
                 </span>
                 <span className="text-[10px] text-[#9CA3AF] mt-0.5 leading-none">
-                  Activating lead for credit eligibility assessment
+                  {tc('finalizationHint')}
                 </span>
               </div>
             </div>
@@ -88,7 +90,7 @@ export function ProfileSyncLoadingModal({ isOpen }: ProfileSyncLoadingModalProps
           <div className="flex items-start gap-2.5 p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-left w-full">
             <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={15} />
             <p className="text-[11px] font-medium text-amber-800 leading-4 m-0">
-              Please do not close or refresh this page. The system is actively waiting for the registry response and will proceed automatically.
+              {tc('doNotClose')}
             </p>
           </div>
 

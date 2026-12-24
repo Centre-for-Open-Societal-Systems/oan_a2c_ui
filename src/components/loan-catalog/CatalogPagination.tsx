@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -22,6 +23,7 @@ export default function CatalogPagination({
   onPageChange,
   onPageSizeChange,
 }: CatalogPaginationProps) {
+  const tf = useTranslations('farmer');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -60,7 +62,7 @@ export default function CatalogPagination({
       <div className="flex flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 mb-4 sm:mb-0">
         {/* Dropdown (Now on the left side) */}
         <div className="flex items-center gap-2" ref={dropdownRef}>
-          <span className="text-sm text-gray-500">Show</span>
+          <span className="text-sm text-gray-500">{tf('show')}</span>
           <div className="relative">
             <button
               type="button"
@@ -99,8 +101,8 @@ export default function CatalogPagination({
 
         {/* Info Text */}
         <div className="text-sm text-gray-500 shrink-0">
-          <span className="font-medium text-gray-900">{visibleCount}</span> of{' '}
-          <span className="font-medium text-gray-900">{totalEntries}</span> records
+          <span className="font-medium text-gray-900">{visibleCount}</span> {tf('of')}{' '}
+          <span className="font-medium text-gray-900">{totalEntries}</span> {tf('records')}
         </div>
       </div>
 
@@ -113,7 +115,7 @@ export default function CatalogPagination({
           className="inline-flex h-8 items-center justify-center px-2.5 text-sm font-medium text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 transition-colors"
         >
           <ChevronLeft size={16} className="mr-0.5" />
-          Previous
+          {tf('previous')}
         </button>
 
         {pages.map((page, idx) => (
@@ -141,7 +143,7 @@ export default function CatalogPagination({
           disabled={currentPage === totalPages}
           className="inline-flex h-8 items-center justify-center px-2.5 text-sm font-medium text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 transition-colors"
         >
-          Next
+          {tf('next')}
           <ChevronRight size={16} className="ml-0.5" />
         </button>
       </div>

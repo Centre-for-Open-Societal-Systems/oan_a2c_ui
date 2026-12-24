@@ -1,3 +1,5 @@
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { getStageCardIcon } from '@/features/loans';
 import { Users, type LucideIcon } from 'lucide-react';
 import { ALL_TAB, type StageTab } from '../counts';
@@ -21,10 +23,12 @@ export default function ApplicationSummary({
   total: number;
   tabs: StageTab[];
 }) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <SummaryCard
-        label="Total"
+        label={tf('total')}
         value={total}
         icon={Users}
         iconBgColor="bg-blue-100"
@@ -37,7 +41,7 @@ export default function ApplicationSummary({
         return (
           <SummaryCard
             key={tab.value}
-            label={tab.label}
+            label={known(tab.label)}
             value={tab.count}
             icon={icon}
             iconBgColor={iconBgColor}

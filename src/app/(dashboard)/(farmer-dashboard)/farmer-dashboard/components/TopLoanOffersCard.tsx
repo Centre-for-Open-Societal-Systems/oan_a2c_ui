@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { toProxiedFileUrl } from '@/lib/utils';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
@@ -40,6 +41,7 @@ function getBankInitials(bankName: string): string {
 }
 
 export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[] | undefined }) {
+  const tf = useTranslations('farmer');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   // The carousel advances on its own, which is fine to watch and hostile to
@@ -66,7 +68,7 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
   if (offers.length === 0) {
     return (
       <div className="bg-white rounded-2xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] border border-[#F1F3F4] p-6 flex flex-col h-full items-center justify-center">
-        <p className="text-gray-400 font-medium">No loan offers available.</p>
+        <p className="text-gray-400 font-medium">{tf('noLoanOffersAvailable')}</p>
       </div>
     );
   }
@@ -74,14 +76,14 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
   return (
     <div className="bg-white rounded-2xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] border border-[#F1F3F4] p-6 flex flex-col h-full hover:-translate-y-1 hover:shadow-lg transition-all">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-bold text-gray-900">Top Loan Offers</h3>
+        <h3 className="text-lg font-bold text-gray-900">{tf('topLoanOffers')}</h3>
         {/* The rest of the catalogue, for a farmer who would rather compare than
             take the pick at the top. */}
         <Link
           href="/discover-loans"
           className="inline-flex items-center gap-0.5 text-[13px] font-bold text-[#16A34A] hover:text-[#15803d] transition-colors"
         >
-          See all
+          {tf('seeAll')}
           <ChevronRight className="w-4 h-4" />
         </Link>
       </div>
@@ -122,7 +124,7 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                 href={`/discover-loans/apply/${offer.id}`}
                 aria-hidden={!isActive}
                 tabIndex={isActive ? 0 : -1}
-                aria-label={`Apply for ${offer.loan_product_name} from ${offer.bank}`}
+                aria-label={tf('applyFor', { product: offer.loan_product_name ?? '', bank: offer.bank ?? '' })}
                 className={`group w-full shrink-0 flex flex-col justify-between p-4 h-full rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset ${
                   isActive ? '' : 'pointer-events-none'
                 }`}
@@ -168,24 +170,24 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
                   <div>
                     <div className="text-lg font-bold text-gray-900">
-                      ETB {offer.max_loan_amount?.toLocaleString() || 0}
+                      {tf('etb')} {offer.max_loan_amount?.toLocaleString() || 0}
                     </div>
-                    <div className="text-[12px] font-medium text-gray-400">Max Amount</div>
+                    <div className="text-[12px] font-medium text-gray-400">{tf('maxAmount')}</div>
                   </div>
                   <div>
                     <div className="text-lg font-bold text-gray-900">{offer.interest_rate}%</div>
-                    <div className="text-[12px] font-medium text-gray-400">Interest</div>
+                    <div className="text-[12px] font-medium text-gray-400">{tf('interest')}</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-gray-900">{offer.max_tenure_months} mo</div>
-                    <div className="text-[12px] font-medium text-gray-400">Tenure</div>
+                    <div className="text-lg font-bold text-gray-900">{offer.max_tenure_months} {tf('mo')}</div>
+                    <div className="text-[12px] font-medium text-gray-400">{tf('tenure')}</div>
                   </div>
                 </div>
 
                 {/* Sits above the dots, which are absolutely positioned over the
                     bottom of the track. */}
                 <div className="flex items-center justify-center gap-1.5 mt-3 mb-2 text-[13px] font-bold text-[#16A34A] opacity-80 group-hover:opacity-100 transition-opacity">
-                  Apply now
+                  {tf('applyNow')}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </Link>
@@ -204,7 +206,7 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                 className={`w-1.5 h-1.5 rounded-full transition-all ${
                   activeIndex === i ? 'bg-green-500 w-3' : 'bg-gray-300'
                 }`}
-                aria-label={`Go to slide ${i + 1}`}
+                aria-label={tf('goToSlide', { number: i + 1 })}
               />
             ))}
           </div>
