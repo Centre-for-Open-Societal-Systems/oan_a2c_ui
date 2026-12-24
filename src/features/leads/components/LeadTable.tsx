@@ -23,11 +23,12 @@ const TABLE_COLS: ColumnDef[] = [
   { id: 'STATUS', label: 'STATUS', align: 'center', isFilterable: true },
   { id: 'LOAN TYPE', label: 'LOAN TYPE', align: 'center', isFilterable: true },
   { id: 'LOAN AMOUNT', label: 'LOAN AMOUNT', align: 'center', isSortable: true },
-  { id: 'STATUS CHANGE DATE', label: 'STATUS CHANGE DATE', align: 'center', isSortable: true, minWidth: '200px' },
+  { id: 'STATUS CHANGE DATE', label: 'STATUS CHANGE DATE', align: 'center', isSortable: true },
   { id: 'ACTIONS', label: 'ACTIONS', align: 'center' }
 ];
 
-const CELL_CLASS = "w-table-cell min-w-table-cell max-w-table-cell px-5 py-3 align-middle";
+// No fixed cell width: the columns share the page width, so the table fits without scrolling.
+const CELL_CLASS = "px-3 py-3 align-middle";
 
 interface LeadTableProps {
   visible: Lead[];
@@ -50,25 +51,32 @@ interface LeadTableProps {
   onSortChange?: ((sortBy?: 'loan_amount' | 'creation' | undefined, sortOrder?: 'asc' | 'desc' | undefined) => void) | undefined;
 }
 
-// Utility to format date to: May 28, 2026, 10:42 AM
-const formatStatusDate = (dateStr?: string): string => {
-  if (!dateStr) return '';
+// A status date as separate date and time ("May 28, 2026" / "10:42 AM"), so the column can stack them.
+const formatStatusDateParts = (dateStr?: string): { date: string; time: string } => {
+  if (!dateStr) return { date: '', time: '' };
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return dateStr;
+  if (isNaN(d.getTime())) return { date: dateStr, time: '' };
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const month = MONTHS[d.getMonth()];
-  const day = d.getDate();
-  const year = d.getFullYear();
-
-  let hours = d.getHours();
   const minutes = d.getMinutes().toString().padStart(2, '0');
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12;
-  hours = hours ? hours : 12;
+  const ampm = d.getHours() >= 12 ? 'PM' : 'AM';
+  const hours = d.getHours() % 12 || 12;
 
-  return `${month} ${day}, ${year}, ${hours}:${minutes} ${ampm}`;
+  return {
+    date: `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+    time: `${hours}:${minutes} ${ampm}`,
+  };
 };
+
+function StatusDate({ value }: { readonly value?: string }) {
+  const { date, time } = formatStatusDateParts(value);
+  return (
+    <div className="flex flex-col items-center justify-center h-full">
+      <span className="whitespace-nowrap text-sm text-gray-600">{date}</span>
+      {time && <span className="whitespace-nowrap text-xs text-gray-400">{time}</span>}
+    </div>
+  );
+}
 
 // Utility to format currency to: ETB 1,50,000 (Indian grouping style)
 const formatCurrency = (amt?: number | string): string => {
@@ -208,13 +216,7 @@ function LeadTable({
           </span>
         );
       case 'STATUS CHANGE DATE':
-        return (
-          <div className="flex flex-col items-center justify-center h-full">
-            <span className="flex flex-col text-md text-gray-500">
-              {formatStatusDate(l.statusChangedAt || l.creation)}
-            </span>
-          </div>
-        );
+        return <StatusDate value={l.statusChangedAt || l.creation} />;
       case 'ACTIONS':
         return (
           <div className="flex justify-center w-full">
@@ -233,7 +235,7 @@ function LeadTable({
         onScroll={handleTableScroll}
         className="overflow-x-auto w-full flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-2"
       >
-        <table className="w-full min-w-[1118px] table-fixed border-collapse">
+        <table className="w-full table-auto border-collapse">
           <thead>
             <tr className="border-b border-[#EDEFF1] bg-[rgba(248,250,252,0.5)] h-[57px] select-none">
               <th className="w-[56px] min-w-[56px] max-w-[56px] p-0 text-center align-middle">

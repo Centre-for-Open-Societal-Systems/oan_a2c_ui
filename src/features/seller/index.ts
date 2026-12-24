@@ -20,12 +20,12 @@ export {
 // Store — team
 export {
     clearTeamMutationError, deactivateUser, fetchTeamUsers,
-    inviteTeamMember, resetMemberPassword, selectTeamListError, selectTeamListStatus, selectTeamMutationError, selectTeamMutationStatus, selectTeamUsers, sellerTeamReducer, updateUser
+    inviteTeamMember, selectTeamListError, selectTeamListStatus, selectTeamMutationError, selectTeamMutationStatus, selectTeamUsers, sellerTeamReducer, updateUser
 } from './store/teamSlice';
 // Types — safe to import from server and client contexts
 export type { ArchiveLoanProductInput, CreateLoanProductCompoundInput, CreateLoanProductPayload, ListProductsParams, SetLoanProductStatusInput, UpdateLoanProductCompoundInput, UpdateLoanProductPayload } from './types/loan-products.types';
 export type { RegisterSellerPayload, SaveOrgContactsPayload, UploadKycDocumentPayload } from './types/onboarding.types';
-export type { InviteTeamMemberPayload, ResetMemberPasswordPayload, UpdateUserPayload, UpdateUserProfilePayload } from './types/team.types';
+export type { InviteTeamMemberPayload, UpdateUserPayload, UpdateUserProfilePayload } from './types/team.types';
 
 
 

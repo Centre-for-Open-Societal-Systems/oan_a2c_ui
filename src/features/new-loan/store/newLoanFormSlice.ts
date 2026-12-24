@@ -5,6 +5,7 @@ import { consentService } from '@/features/consent/api/consent.service';
 import type { VerifyOtpResponse } from '@/lib/api/api.schemas';
 import { getCatalogBank } from '@/lib/api/catalogApi';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
+import { formatTenure } from '@/lib/format/loanTerms';
 import { logger } from '@/lib/logger';
 import { normalizeLeadId } from '@/lib/utils';
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
@@ -142,6 +143,8 @@ function buildHydratedFormData(
   application?: LoanApplicationSummary
 ): Record<string, string> {
   const amount = fullProfile?.loan_amount ?? application?.loan_amount;
+  const tenureMonths = fullProfile?.tenure_months ?? application?.tenure_months;
+  const duration = fullProfile?.duration || (tenureMonths != null ? formatTenure(tenureMonths) : undefined);
   const hydratedFormData: Record<string, string> = {};
   const candidates: Record<string, string | undefined | null> = {
     firstName: fullProfile?.first_name || application?.first_name,
@@ -149,6 +152,7 @@ function buildHydratedFormData(
     loanType: fullProfile?.loan_type || application?.loan_type,
     purpose: fullProfile?.loan_reason,
     requestedAmount: amount != null ? String(amount) : undefined,
+    duration,
     mobilePhone: fullProfile?.phone_number || application?.phone_number,
     region: application?.region,
   };
@@ -180,7 +184,7 @@ export const fetchLoanApplicationAPI = createAsyncThunk<
       }
 
       let fullProfile: Awaited<ReturnType<typeof loanService.getFullProfile>>['data'] | null = null;
-      if (application.application_id && !getState().loanForm.formData.purpose) {
+      if (application.application_id && (!getState().loanForm.formData.purpose || !getState().loanForm.formData.duration)) {
         try {
           const profileRes = await loanService.getFullProfile(application.application_id);
           fullProfile = profileRes?.data ?? null;
@@ -318,7 +322,7 @@ export const submitApplicationAPI = createAsyncThunk<
       const response = await loanService.submitApplication(applicationId);
       const { formData } = getState().loanForm;
       let hydratedFormData: Record<string, string> | undefined;
-      if (!formData.purpose || !formData.requestedAmount) {
+      if (!formData.purpose || !formData.requestedAmount || !formData.duration) {
         try {
           const profileRes = await loanService.getFullProfile(applicationId);
           if (profileRes?.data) {

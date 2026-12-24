@@ -24,6 +24,8 @@ export interface FarmerDetails {
   place?: { region: string; zone: string; woreda: string; kebele: string } | undefined;
   /** Set when the farmer is outside the signed-in agent's area. A notice only: the agent can continue. */
   locationWarning?: LocationWarning | undefined;
+  /** How an assigned lead's status reads, e.g. "(Assigned) to Awash Bank, Aseko"; the status itself is unchanged. */
+  statusLabel?: string | null | undefined;
   phoneNumber: string;
   email: string;
   gender?: string | undefined;
@@ -233,6 +235,7 @@ export interface BasicProfileBackendData {
   phone_number?: string;
   email?: string | null;
   location?: string | null;
+  status_label?: string | null;
   region?: string | null;
   zone?: string | null;
   woreda?: string | null;
@@ -325,13 +328,14 @@ export const newLeadService = {
       firstName: lead.first_name ?? '',
       lastName: lead.last_name ?? '',
       phoneNumber: lead.phone_number ?? '',
-      location: lead.region ?? lead.location ?? '',
+      location: [lead.kebele, lead.woreda, lead.region].filter(Boolean).join(', ') || lead.location || '',
       place: {
         region: lead.region ?? '',
         zone: lead.zone ?? '',
         woreda: lead.woreda ?? '',
         kebele: lead.kebele ?? '',
       },
+      statusLabel: lead.status_label ?? undefined,
       email: lead.email ?? '',
       gender: lead.gender ?? '',
       websub_delivered_at: lead.websub_delivered_at ?? '',

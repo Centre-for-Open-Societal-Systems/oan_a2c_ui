@@ -450,7 +450,7 @@ export const handlers = [
     return HttpResponse.json({
       status: "success",
       lead_id: leadId,
-      new_status: data.status || "Processed",
+      new_status: data.status || "Verified",
       message: "Lead status updated successfully."
     });
   }),

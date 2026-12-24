@@ -23,6 +23,10 @@ interface LocationSelectsProps {
   labels?: Partial<Record<Level, string>>;
   errors?: Partial<Record<Level, string | undefined>>;
   onAreaIdChange?: (areaId: string) => void;
+  /** The deepest level to show; the default shows all four. */
+  maxLevel?: Level;
+  /** Show the saved values without letting anyone change them. */
+  disabled?: boolean;
 }
 
 const LEVELS: Level[] = ['region', 'zone', 'woreda', 'kebele'];
@@ -64,6 +68,8 @@ export function LocationSelects({
   labels = {},
   errors = {},
   onAreaIdChange,
+  maxLevel = 'kebele',
+  disabled = false,
 }: LocationSelectsProps) {
   const regions = useAreas(undefined);
   const regionId = regions.find((a) => a.area_name === value.region)?.area_id ?? null;
@@ -100,7 +106,7 @@ export function LocationSelects({
 
   return (
     <>
-      {LEVELS.map((level) => {
+      {LEVELS.slice(0, LEVELS.indexOf(maxLevel) + 1).map((level) => {
         const names = areasByLevel[level].map((a) => a.area_name);
         const current = value[level];
         // A saved value the tree does not know (older free-text entry) stays selectable.
@@ -116,7 +122,7 @@ export function LocationSelects({
             onChange={pick(level)}
             required={!!required[level]}
             error={errors[level]}
-            disabled={!parentPicked[level] && !current}
+            disabled={disabled || (!parentPicked[level] && !current)}
           />
         );
       })}

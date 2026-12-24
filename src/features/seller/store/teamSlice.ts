@@ -5,7 +5,6 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { teamService } from '../api/team.service';
 import type {
   InviteTeamMemberPayload,
-  ResetMemberPasswordPayload,
   UpdateUserPayload,
 } from '../types/team.types';
 
@@ -50,30 +49,6 @@ export const inviteTeamMember = createAsyncThunk(
     } catch (error) {
       logger.error('inviteTeamMember thunk failed', { email: payload.email, error });
       return rejectWithValue(error instanceof Error ? error.message : 'Failed to invite team member');
-    }
-  }
-);
-
-export const resetMemberPassword = createAsyncThunk(
-  'sellerTeam/resetMemberPassword',
-  async (payload: ResetMemberPasswordPayload, { dispatch, signal, rejectWithValue }) => {
-    try {
-      const response = await teamService.resetMemberPassword(payload, signal);
-      // Refetch so the member's "pending password setup" flag reappears in the list.
-      await dispatch(fetchTeamUsers());
-      return response.data;
-    } catch (error) {
-      // An abort is the component unmounting, not a failure. Re-thrown so RTK
-      // records it as `aborted` — routing it through `rejectWithValue` would
-      // leave "Failed to reset the team member password" on screen after the
-      // modal that asked for it has already gone.
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw error;
-      }
-      logger.error('resetMemberPassword thunk failed', { email: payload.email, error });
-      return rejectWithValue(
-        error instanceof Error ? error.message : 'Failed to reset the team member password'
-      );
     }
   }
 );
@@ -123,9 +98,6 @@ const teamSlice = createSlice({
       .addCase(inviteTeamMember.pending, (s) => { s.mutationStatus = 'loading'; s.mutationError = null; })
       .addCase(inviteTeamMember.fulfilled, (s) => { s.mutationStatus = 'succeeded'; })
       .addCase(inviteTeamMember.rejected, (s, action) => { s.mutationStatus = 'failed'; s.mutationError = action.payload as string; })
-      .addCase(resetMemberPassword.pending, (s) => { s.mutationStatus = 'loading'; s.mutationError = null; })
-      .addCase(resetMemberPassword.fulfilled, (s) => { s.mutationStatus = 'succeeded'; })
-      .addCase(resetMemberPassword.rejected, (s, action) => { s.mutationStatus = 'failed'; s.mutationError = action.payload as string; })
       .addCase(deactivateUser.pending, (s) => { s.mutationStatus = 'loading'; s.mutationError = null; })
       .addCase(deactivateUser.fulfilled, (s) => { s.mutationStatus = 'succeeded'; })
       .addCase(deactivateUser.rejected, (s, action) => { s.mutationStatus = 'failed'; s.mutationError = action.payload as string; })
