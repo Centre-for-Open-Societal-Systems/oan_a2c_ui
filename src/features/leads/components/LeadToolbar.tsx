@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 interface LeadToolbarProps {
   search: string;
   activeTab: string;
+  myLeadsOnly: boolean;
   allLeadsCount: number;
   myLeadsCount: number;
   unassignedLeadsCount: number;
@@ -16,6 +17,7 @@ interface LeadToolbarProps {
 function LeadToolbar({
   search,
   activeTab,
+  myLeadsOnly,
   allLeadsCount,
   myLeadsCount,
   unassignedLeadsCount,
@@ -33,13 +35,14 @@ function LeadToolbar({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalSearch(search);
   }, [search]);
-  const tabs = [
-    { key: 'all', label: 'All Leads', count: allLeadsCount },
-    ...(myLeadsCount > 0 || activeTab === 'my'
-      ? [{ key: 'my', label: 'My Leads', count: myLeadsCount }]
-      : []),
-    { key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount },
-  ];
+  const myTab = { key: 'my', label: 'My Leads', count: myLeadsCount };
+  const tabs = myLeadsOnly
+    ? [myTab]
+    : [
+        { key: 'all', label: 'All Leads', count: allLeadsCount },
+        ...(myLeadsCount > 0 || activeTab === 'my' ? [myTab] : []),
+        { key: 'unassigned', label: 'Unassigned', count: unassignedLeadsCount },
+      ];
 
   return (
     <>
