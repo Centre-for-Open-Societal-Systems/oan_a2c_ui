@@ -1,3 +1,4 @@
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import '@/styles/main.scss';
 // Statically bundled so it loads as a same-origin <link>, not sonner's
 // runtime-injected <style> tag — the latter has no way to carry our
@@ -41,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${roboto.variable} ${spaceGrotesk.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${roboto.variable} ${spaceGrotesk.variable} h-full antialiased`} data-hide-bank-catalog={isBankCatalogHidden()} suppressHydrationWarning>
       <body className="font-body min-h-full flex flex-col antialiased" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>

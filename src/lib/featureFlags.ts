@@ -2,10 +2,13 @@
  * Set NEXT_PUBLIC_HIDE_BANK_CATALOG=true to hide all loan application (read,
  * create, write) and loan product UI across agent and bank views. The farmer view
  * hides only loan discovery and applying; their own applications stay visible.
- * Frontend-only: backend APIs remain authoritative. Next inlines NEXT_PUBLIC_*
- * at build time, so changing it needs a rebuild.
+ * Frontend-only: backend APIs remain authoritative. Set it on the running
+ * container: the server reads its env and the root layout passes the value to
+ * the browser on <html>, so one image serves every environment.
  */
 export function isBankCatalogHidden(): boolean {
+  const fromServer = typeof document === 'undefined' ? undefined : document.documentElement.dataset.hideBankCatalog;
+  if (fromServer !== undefined) return fromServer === 'true';
   return process.env.NEXT_PUBLIC_HIDE_BANK_CATALOG === 'true';
 }
 
