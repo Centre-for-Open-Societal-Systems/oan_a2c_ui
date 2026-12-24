@@ -135,7 +135,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
       <div className="max-h-[340px] overflow-y-auto divide-y divide-gray-100">
         {error && items.length > 0 && (
           <div role="alert" className="bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
-            {error}
+            {known(error)}
           </div>
         )}
         {loading && items.length === 0 ? (
@@ -146,7 +146,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
         ) : error && items.length === 0 ? (
           <div role="alert" className="flex flex-col items-center gap-3 px-5 py-8 text-center">
             <XCircle className="h-6 w-6 text-red-500" aria-hidden="true" />
-            <p className="text-xs font-medium text-red-700">{error}</p>
+            <p className="text-xs font-medium text-red-700">{known(error)}</p>
             <button
               type="button"
               onClick={loadNotifications}

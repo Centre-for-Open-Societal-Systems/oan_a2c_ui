@@ -1,5 +1,7 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { SelectField } from '@/components/ui/SelectField';
 import { logger } from '@/lib/logger';
 import { useEffect, useState } from 'react';
@@ -71,6 +73,8 @@ export function LocationSelects({
   maxLevel = 'kebele',
   disabled = false,
 }: LocationSelectsProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const regions = useAreas(undefined);
   const regionId = regions.find((a) => a.area_name === value.region)?.area_id ?? null;
   const zones = useAreas(regionId);
@@ -111,12 +115,12 @@ export function LocationSelects({
         const current = value[level];
         // A saved value the tree does not know (older free-text entry) stays selectable.
         const options = current && !names.includes(current) ? [...names, current] : names;
-        const label = labels[level] ?? DEFAULT_LABELS[level];
+        const label = known(labels[level] ?? DEFAULT_LABELS[level]);
         return (
           <SelectField
             key={level}
             label={label}
-            placeholder={parentPicked[level] ? `Select ${label}` : `Select ${DEFAULT_LABELS[LEVELS[LEVELS.indexOf(level) - 1] as Level]} first`}
+            placeholder={parentPicked[level] ? tx('selectLevel', { level: label }) : tx('selectLevelFirst', { level: known(DEFAULT_LABELS[LEVELS[LEVELS.indexOf(level) - 1] as Level]) })}
             options={options}
             value={current}
             onChange={pick(level)}

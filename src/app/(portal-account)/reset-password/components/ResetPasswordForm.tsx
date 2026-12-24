@@ -59,7 +59,7 @@ function ResetPasswordFormContent() {
     setIsResending(true);
     try {
       await forgotPassword(email);
-      toast.success(t('codeSent'));
+      toast.success(known(t('codeSent')));
       setResendIn(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       toast.error(known((error instanceof Error && error.message) || 'Failed to resend code'));
@@ -73,7 +73,7 @@ function ResetPasswordFormContent() {
     if (!email || !otp || !newPassword || !confirmPassword) return;
 
     if (newPassword !== confirmPassword) {
-      toast.error(t('mismatch'));
+      toast.error(known(t('mismatch')));
       return;
     }
 
@@ -86,7 +86,7 @@ function ResetPasswordFormContent() {
     setIsSubmitting(true);
     try {
       await resetPassword(email, otp, newPassword, otpIsLinkKey);
-      toast.success(t('success'));
+      toast.success(known(t('success')));
       router.push('/login');
     } catch (error) {
       toast.error(known((error instanceof Error && error.message) || 'Failed to reset password'));

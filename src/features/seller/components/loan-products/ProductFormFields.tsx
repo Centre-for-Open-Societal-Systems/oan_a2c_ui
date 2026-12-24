@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import type { TaxonomyAttribute } from '@/lib/api/api.schemas';
 import { NumericInput } from '@/components/ui/NumericInput';
 import { CheckCircle2, Image as ImageIcon, X } from 'lucide-react';
@@ -63,6 +65,7 @@ export function ProductTextField({
   mode, label, required, value, onChange, error, type = 'text', placeholder, min, max, step,
   maxIntegerDigits, maxDecimalDigits, maxDigits, disabled,
 }: ProductTextFieldProps) {
+  const known = useKnownText();
   const style = styleFor(mode);
   const styles = TEXT_FIELD_STYLES[style];
   const hasDigitRestrictions = maxIntegerDigits !== undefined || maxDecimalDigits !== undefined || maxDigits !== undefined;
@@ -80,7 +83,7 @@ export function ProductTextField({
   return (
     <div className={FIELD_WRAPPER[style]}>
       <label htmlFor={inputId} className={styles.label}>
-        {label} {required && <span className="text-red-500">*</span>}
+        {known(label)} {required && <span className="text-red-500">*</span>}
       </label>
       {hasDigitRestrictions ? (
         <NumericInput
@@ -108,11 +111,11 @@ export function ProductTextField({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
+          placeholder={known(placeholder)}
           className={`${error ? styles.inputError : styles.input} ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : ''}`}
         />
       )}
-      {error && <p id={errorId} role="alert" className={styles.error}>{error}</p>}
+      {error && <p id={errorId} role="alert" className={styles.error}>{known(error)}</p>}
     </div>
   );
 }
@@ -138,11 +141,13 @@ interface ProductImageDropzoneProps {
 export function ProductImageDropzone({
   mode, required, imagePreview, onPick, onRemove, fileInputRef, onFileSelect, altText, placeholderText, disabled,
 }: ProductImageDropzoneProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const styles = DROPZONE_STYLES[styleFor(mode)];
   return (
     <div className={styles.wrapper}>
       <label className={styles.label}>
-        Product Image {required && <span className="text-red-500">*</span>}
+        {tx('productImage')} {required && <span className="text-red-500">*</span>}
       </label>
       <input type="file" ref={fileInputRef} accept="image/png,image/jpeg,image/jpg" className="hidden" onChange={onFileSelect} disabled={disabled} />
       <div
@@ -160,7 +165,7 @@ export function ProductImageDropzone({
         {imagePreview ? (
           <div className="relative w-full h-32 rounded-xl overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element -- imagePreview can be a data: URL (fresh selection, needs `unoptimized` on next/image, unverified without a browser here) or an already-hosted URL */}
-            <img src={imagePreview} alt={altText} className="w-full h-full object-cover" />
+            <img src={imagePreview} alt={known(altText)} className="w-full h-full object-cover" />
             {!disabled && (
               <button
                 type="button"
@@ -176,8 +181,8 @@ export function ProductImageDropzone({
             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm border border-gray-100 text-gray-400">
               <ImageIcon className="h-5 w-5" />
             </div>
-            <p className="text-xs font-semibold text-gray-700">{placeholderText}</p>
-            <p className="text-[11px] text-gray-400 mt-1">PNG, JPG up to 5MB</p>
+            <p className="text-xs font-semibold text-gray-700">{known(placeholderText)}</p>
+            <p className="text-[11px] text-gray-400 mt-1">{tx('pngJpgUpTo5mb')}</p>
           </>
         )}
       </div>
@@ -233,10 +238,11 @@ interface ProductAttributesGridProps {
 }
 
 export function ProductAttributesGrid({ mode, heading, attributes, selectedAttributeTermIds, onToggle, emptyMessage, disabled }: ProductAttributesGridProps) {
+  const known = useKnownText();
   const styles = ATTRIBUTE_STYLES[styleFor(mode)];
   return (
     <div className={mode === 'add' ? 'pt-2' : 'space-y-3 pt-2'}>
-      <h3 className={styles.heading}>{heading}</h3>
+      <h3 className={styles.heading}>{known(heading)}</h3>
       {attributes && attributes.length > 0 ? (
         <div className={styles.grid}>
           {attributes.map((attr, idx) => {
@@ -271,7 +277,7 @@ export function ProductAttributesGrid({ mode, heading, attributes, selectedAttri
           })}
         </div>
       ) : (
-        <p className={styles.empty}>{emptyMessage}</p>
+        <p className={styles.empty}>{known(emptyMessage)}</p>
       )}
     </div>
   );

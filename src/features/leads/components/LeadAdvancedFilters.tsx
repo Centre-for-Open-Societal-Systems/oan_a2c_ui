@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { DateRangeFilter } from '@/components/ui/DateRangeFilter';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectLeadSourcesOptions, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
@@ -27,6 +29,8 @@ interface LeadAdvancedFiltersProps {
 }
 
 function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const activeFilters = useAppSelector(selectAdvFilters);
   const leadSourcesOptions = useAppSelector(selectLeadSourcesOptions);
@@ -132,7 +136,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Advanced Filters"
+        aria-label={tx('advancedFilters')}
         tabIndex={-1}
         className="fixed right-0 top-0 z-[9999] flex h-full w-full sm:w-[540px] flex-col bg-white shadow-2xl font-sans">
 
@@ -140,7 +144,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <SlidersHorizontal size={20} className="text-text-primary" strokeWidth={2} />
-            <h3 className="text-lg font-semibold text-text-primary">Advanced Filters</h3>
+            <h3 className="text-lg font-semibold text-text-primary">{tx('advancedFilters')}</h3>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-text-muted transition hover:bg-slate-100">
             <X size={18} />
@@ -152,7 +156,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
 
           {/* Status */}
           <section>
-            <p className="mb-3 text-base font-semibold text-text-primary">Status</p>
+            <p className="mb-3 text-base font-semibold text-text-primary">{tx('status')}</p>
             <div className="grid grid-cols-2 gap-2">
               {statusOptions.map(label => {
                 const sel = selStatuses.includes(label);
@@ -178,7 +182,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                         }`}>
                         {sel && <Check size={12} strokeWidth={3} className="text-white" />}
                       </div>
-                      <span className={`text-base font-medium ${sel ? 'text-[#10883c]' : 'text-text-primary'}`}>{label}</span>
+                      <span className={`text-base font-medium ${sel ? 'text-[#10883c]' : 'text-text-primary'}`}>{known(label)}</span>
                     </div>
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} />
                   </div>
@@ -191,7 +195,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
 
           {/* Loan Amount */}
           <section ref={amountRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-text-primary">Loan Amount</p>
+            <p className="mb-3 text-base font-semibold text-text-primary">{tx('loanAmount')}</p>
             <div className="relative">
               <button
                 type="button"
@@ -202,7 +206,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                   }`}
               >
                 <span className={selectedAmountSummary ? 'text-[#232F34] font-medium' : 'text-[#8E9AA0]'}>
-                  {selectedAmountSummary || 'Select Loan Amount'}
+                  {selectedAmountSummary || tx('selectLoanAmount')}
                 </span>
                 <ChevronDown size={14} className={`text-gray-400 transition-transform ${isAmountOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
               </button>
@@ -282,7 +286,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                           <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-400 bg-white'}`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{opt.label}</span>
+                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{known(opt.label)}</span>
                         </div>
                       );
                     })}
@@ -295,7 +299,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
 
           {/* Loan Type */}
           <section ref={loanTypeRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-text-primary">Loan Type</p>
+            <p className="mb-3 text-base font-semibold text-text-primary">{tx('loanType')}</p>
             <div className="relative">
               <button
                 type="button"
@@ -309,7 +313,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                 }}
               >
                 <span className={tempLoanTypes.length > 0 ? 'text-[#232F34] font-medium font-sans' : 'text-[#8E9AA0] font-sans'}>
-                  {tempLoanTypes.length > 0 ? `${tempLoanTypes.length} Selected` : 'Select Loan Type'}
+                  {tempLoanTypes.length > 0 ? `${tempLoanTypes.length} Selected` : tx('selectLoanType')}
                 </span>
                 <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLoanTypeOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
               </button>
@@ -358,7 +362,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
 
           {/* Lead Source */}
           <section ref={sourcesRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-text-primary">Lead Source</p>
+            <p className="mb-3 text-base font-semibold text-text-primary">{tx('leadSource')}</p>
             <div className="relative">
               <button
                 type="button"
@@ -372,7 +376,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                 }}
               >
                 <span className={tempSources.length > 0 ? 'text-[#232F34] font-medium font-sans' : 'text-[#8E9AA0] font-sans'}>
-                  {tempSources.length > 0 ? `${tempSources.length} Selected` : 'Select Lead Source'}
+                  {tempSources.length > 0 ? `${tempSources.length} Selected` : tx('selectLeadSource')}
                 </span>
                 <ChevronDown size={14} className={`text-gray-400 transition-transform ${isSourcesOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
               </button>
@@ -422,13 +426,13 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
 
           {/* Region */}
           <section>
-            <p className="mb-3 text-base font-semibold text-text-primary">Region</p>
+            <p className="mb-3 text-base font-semibold text-text-primary">{tx('region')}</p>
             <div className="relative">
               <input
                 type="text"
                 value={region}
                 onChange={e => setRegion(e.target.value)}
-                placeholder="Enter Region"
+                placeholder={tx('enterRegion')}
                 className="w-full rounded-xl border border-[#EDEFF1] bg-white py-3 px-4 text-sm text-[#232F34] placeholder:text-[#8E9AA0] focus:border-[#16A34A] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 font-sans shadow-sm"
               />
               {/* One field, and it says which one. The dropdown that used to hang off
@@ -436,7 +440,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                   names of the levels, not values — so picking one filtered for a lead
                   whose region was literally "Woreda". The value went out appended to
                   `search_query` besides, which only ORs over name/phone/external_id. */}
-              <p className="mt-2 text-[13px] text-[#8E9AA0]">Matched from the start of the region name.</p>
+              <p className="mt-2 text-[13px] text-[#8E9AA0]">{tx('matchedFromTheStartOfTheRegion')}</p>
             </div>
           </section>
 
@@ -472,7 +476,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
             }}
             className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-[#232F34] transition hover:bg-slate-50"
           >
-            Reset Filters
+            {tx('resetFilters')}
           </button>
           <button
             type="button"
@@ -496,7 +500,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
             }}
             className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] mb-3 py-3 text-sm font-semibold text-white transition hover:bg-[#10883c]"
           >
-            Apply Filters
+            {tx('applyFilters')}
             {activeCount > 0 && (
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-xs">
                 {activeCount}

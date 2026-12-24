@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 // eslint-disable-next-line boundaries/dependencies -- the shared permission check
 import { useCan } from '@/features/auth/hooks/useCan';
@@ -16,6 +17,7 @@ import { LeadInfoSection } from '../LeadInfoSection';
 
 
 export function CreateLeadForm() {
+  const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useAppDispatch();
   const draft = useAppSelector(selectNewLeadDraft);
@@ -76,7 +78,7 @@ export function CreateLeadForm() {
     }
   };
   if (!canCreate) {
-    return <p className="w-full py-12 text-center text-gray-500">You do not have permission to create leads.</p>;
+    return <p className="w-full py-12 text-center text-gray-500">{tx('youDoNotHavePermissionToCreate')}</p>;
   }
 
   return (
@@ -88,17 +90,17 @@ export function CreateLeadForm() {
           className="flex flex-row justify-center items-center gap-2 h-6 text-[#374151] hover:text-[#111827] transition-colors"
         >
           <ArrowLeft size={16} />
-          <span className="text-base leading-6 font-semibold">Back</span>
+          <span className="text-base leading-6 font-semibold">{tx('back')}</span>
         </button>
 
         {/* Title Banner */}
         <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
           <div className="flex flex-col items-start gap-1">
             <h1 className="font-roboto font-bold text-2xl leading-8 text-[#111827]">
-              Create New Lead
+              {tx('createNewLead')}
             </h1>
             <p className="font-roboto font-normal text-sm leading-5 text-[#6B7280]">
-              Manually enter lead details to begin the qualification process.
+              {tx('manuallyEnterLeadDetailsToBeginThe')}
             </p>
           </div>
         </div>
@@ -119,14 +121,14 @@ export function CreateLeadForm() {
               onClick={handleClear}
               className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-white border border-[#D1D5DC] rounded-[10px] text-[#364153] font-inter font-medium text-sm hover:bg-gray-50 transition-colors"
             >
-              Clear Form
+              {tx('clearForm')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-[#16A34A] rounded-[10px] text-white font-inter font-medium text-sm shadow-[0px_1px_3px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] hover:bg-[#15803d] transition-colors disabled:opacity-70"
             >
-              {isSubmitting ? 'Submitting...' : 'Submit Lead'}
+              {isSubmitting ? tx('submitting') : tx('submitLead')}
             </button>
           </div>
         </form>
@@ -136,7 +138,7 @@ export function CreateLeadForm() {
           onClose={() => setShowErrorPopup(false)}
           type="error"
           title="Error"
-          message="Failed to submit the form. Please check your inputs."
+          message={tx('failedToSubmitTheFormPleaseCheck')}
           buttonText="Close"
         />
       </div>

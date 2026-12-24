@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import { useModalA11y } from '@/hooks/useModalA11y';
@@ -22,6 +24,8 @@ const Field = ({ label, value }: { label: string; value: string | null | undefin
 );
 
 export default function LoanApplicationModalLegacy({ isOpen, onClose, data, applicationId }: LoanApplicationModalLegacyProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const reference = applicationId ? { id: applicationId } : data ?? null;
   const { isLoading, fullProfile, error } = useLoanApplicationModal(isOpen, reference);
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
@@ -57,9 +61,9 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
         {/* Header */}
         <div className="bg-[#16A34A] px-5 sm:px-8 py-5 flex justify-between items-start gap-4 shrink-0">
           <div className="min-w-0 flex-1">
-            <h2 id="loan-application-legacy-modal-title" className="text-xl font-bold text-white mb-1">Application Summary</h2>
+            <h2 id="loan-application-legacy-modal-title" className="text-xl font-bold text-white mb-1">{tx('applicationSummary')}</h2>
             <p className="text-emerald-100 text-[13px] font-medium tracking-wide">
-              ID: {reference.id} &bull; Submitted {data?.updated ?? (fullProfile?.creation ? new Date(fullProfile.creation).toLocaleString() : '—')}
+              {tx('idSubmitted', { id: String(reference.id), date: String(data?.updated ?? (fullProfile?.creation ? new Date(fullProfile.creation).toLocaleString() : '—')) })}
             </p>
           </div>
           <button
@@ -80,13 +84,13 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
 
         {/* Body */}
         <div className="px-8 py-8 overflow-y-auto max-h-[60vh] space-y-8 custom-scrollbar">
-          {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : <>
+          {error ? <p role="alert" className="text-sm text-red-600">{known(error)}</p> : <>
 
           {/* Section 1: Farmer Information */}
           <section>
             <div className="flex items-center gap-2 mb-4">
               <User size={18} className="text-[#3b5998]" fill="#3b5998" />
-              <h4 className="text-[15px] font-bold text-gray-900">Farmer Information</h4>
+              <h4 className="text-[15px] font-bold text-gray-900">{tx('farmerInformation')}</h4>
             </div>
             {isLoading ? (
               <div className="flex items-center justify-center py-6">
@@ -94,10 +98,10 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
-                <Field label="FULL NAME" value={fullName} />
-                <Field label="MOBILE PHONE" value={fullProfile?.phone_number || data?.phone || null} />
+                <Field label={tx('fullName')} value={fullName} />
+                <Field label={tx('mobilePhone')} value={fullProfile?.phone_number || data?.phone || null} />
                 <Field
-                  label="LOAN OFFICER"
+                  label={tx('loanOfficer')}
                   value={fullProfile?.loan_officer_name || fullProfile?.loan_officer || 'Unassigned'}
                 />
               </div>
@@ -108,7 +112,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           <section>
             <div className="flex items-center gap-2 mb-4">
               <Lock size={18} className="text-[#bfae34]" fill="#bfae34" />
-              <h4 className="text-[15px] font-bold text-gray-900">Loan Details</h4>
+              <h4 className="text-[15px] font-bold text-gray-900">{tx('loanDetailsAlt')}</h4>
             </div>
             {isLoading ? (
               <div className="flex items-center justify-center py-6">
@@ -116,9 +120,9 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
-                <Field label="LOAN PRODUCT" value={fullProfile?.loan_product_name || fullProfile?.loan_product || null} />
+                <Field label={tx('loanProductAltAlt')} value={fullProfile?.loan_product_name || fullProfile?.loan_product || null} />
                 <Field
-                  label="REQUESTED AMOUNT"
+                  label={tx('requestedAmount')}
                   value={
                     fullProfile?.loan_amount
                       ? `ETB ${fullProfile.loan_amount.toLocaleString()}`
@@ -127,7 +131,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
                         : null
                   }
                 />
-                <Field label="PURPOSE / REASON" value={fullProfile?.loan_reason || fullProfile?.purpose || null} />
+                <Field label={tx('purposeReason')} value={fullProfile?.loan_reason || fullProfile?.purpose || null} />
               </div>
             )}
           </section>
@@ -137,7 +141,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
             <section>
               <div className="flex items-center gap-2 mb-4">
                 <Info size={18} className="text-[#6366f1]" fill="#6366f1" />
-                <h4 className="text-[15px] font-bold text-gray-900">Additional Information</h4>
+                <h4 className="text-[15px] font-bold text-gray-900">{tx('additionalInformation')}</h4>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
                 {extraEntries.map(([key, value]) => (
@@ -150,7 +154,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           {/* Section 4: everything the farmer registries returned (nested, so not in the flat list above) */}
           {!isLoading && fullProfile?.registry_view?.registries?.length ? (
             <section>
-              <h4 className="mb-4 text-[15px] font-bold text-gray-900">Detailed</h4>
+              <h4 className="mb-4 text-[15px] font-bold text-gray-900">{tx('detailedAlt')}</h4>
               <RegistryDataView view={fullProfile.registry_view} bare />
             </section>
           ) : null}
@@ -160,13 +164,16 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
         {/* Footer */}
         <div className="bg-white px-5 sm:px-8 py-5 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left gap-4 sm:gap-0 border-t border-gray-100">
           <span className="text-sm font-medium text-gray-400">
-            {`Generated on ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} • ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`}
+            {tx('generatedOn', {
+              date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+              time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            })}
           </span>
           <button
             onClick={onClose}
             className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors active:scale-95 cursor-pointer"
           >
-            <span className='font-semibold'>Close</span>
+            <span className='font-semibold'>{tx('close')}</span>
           </button>
         </div>
 

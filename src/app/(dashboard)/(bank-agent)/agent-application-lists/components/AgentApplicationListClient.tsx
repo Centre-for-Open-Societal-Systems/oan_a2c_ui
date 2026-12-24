@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { AccessDenied } from '@/components/AccessDenied';
 import { NotificationRecordTarget } from '@/components/header/NotificationRecordTarget';
 import { ConnectionError } from '@/components/ConnectionError';
@@ -49,6 +50,7 @@ export default function AgentApplicationListClient() {
 }
 
 function ApplicationList() {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const queryParams = useAppSelector(selectBankQueryParams);
   const error = useAppSelector(selectBankApplicationsError);
@@ -115,7 +117,7 @@ function ApplicationList() {
   // when there is nothing already on screen — a failed background refresh keeps
   // the stale table rather than blanking it.
   if (classifyError(error) === ApiErrorCode.Forbidden) {
-    return <AccessDenied message="You don't have permission to view your bank's applications." />;
+    return <AccessDenied message={tx('youDonTHavePermissionToView')} />;
   }
 
   if (error && totalCount === 0 && !isLoading) {

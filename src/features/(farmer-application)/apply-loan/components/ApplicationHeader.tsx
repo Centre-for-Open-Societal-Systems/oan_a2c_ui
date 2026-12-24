@@ -107,7 +107,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
       {/* Description */}
       {loan.description && (
         <p className="text-sm text-gray-600 mb-5 leading-relaxed bg-gray-50/70 p-3.5 rounded-xl border border-gray-100">
-          {loan.description}
+          {known(loan.description)}
         </p>
       )}
 

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import React, { useState } from 'react';
@@ -5,6 +6,7 @@ import { resetAllFilters, selectActiveTab, selectSearchQuery, selectTabCounts, s
 import LoanAdvancedFilters from './LoanAdvancedFilters';
 
 export default function LoanToolbar() {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const activeTab = useAppSelector(selectActiveTab);
   const currentSearch = useAppSelector(selectSearchQuery);
@@ -47,7 +49,7 @@ export default function LoanToolbar() {
             <Search size={18} className="text-gray-400" />
             <input
               type="text"
-              placeholder="Search by Application ID, Lead ID, or Phone Number"
+              placeholder={tx('searchByApplicationIdLeadIdOr')}
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -58,7 +60,7 @@ export default function LoanToolbar() {
             onClick={handleSearch}
             className="w-full sm:w-auto rounded-lg bg-[#16A34A] px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#10883c] active:scale-95"
           >
-            Search
+            {tx('search')}
           </button>
         </div>
 
@@ -68,14 +70,14 @@ export default function LoanToolbar() {
             className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-base font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95"
           >
             <SlidersHorizontal size={18} />
-            <span className="hidden sm:inline">Advanced Filters</span>
-            <span className="sm:hidden">Filters</span>
+            <span className="hidden sm:inline">{tx('advancedFilters')}</span>
+            <span className="sm:hidden">{tx('filters')}</span>
           </button>
           <button
             onClick={handleClearFilters}
             className="text-base font-semibold text-[#16A34A] transition hover:text-[#10883c] whitespace-nowrap"
           >
-            Clear Filters
+            {tx('clearFilters')}
           </button>
         </div>
       </div>
@@ -85,7 +87,7 @@ export default function LoanToolbar() {
           className={getTabClass('all')}
           onClick={() => dispatch(setActiveTab('all'))}
         >
-          All Applications <span className={getBadgeClass('all')}>{tabCounts != null ? tabCounts.all : '—'}</span>
+          {tx('allApplications')} <span className={getBadgeClass('all')}>{tabCounts != null ? tabCounts.all : '—'}</span>
           {activeTab === 'all' && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md " />}
         </button>
 
@@ -93,7 +95,7 @@ export default function LoanToolbar() {
           className={getTabClass('my')}
           onClick={() => dispatch(setActiveTab('my'))}
         >
-          My Applications <span className={getBadgeClass('my')}>{tabCounts != null ? tabCounts.my : '—'}</span>
+          {tx('myApplications')} <span className={getBadgeClass('my')}>{tabCounts != null ? tabCounts.my : '—'}</span>
           {activeTab === 'my' && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md" />}
         </button>
 
@@ -101,7 +103,7 @@ export default function LoanToolbar() {
           className={getTabClass('unassigned')}
           onClick={() => dispatch(setActiveTab('unassigned'))}
         >
-          Unassigned <span className={getBadgeClass('unassigned')}>{tabCounts != null ? tabCounts.unassigned : '—'}</span>
+          {tx('unassigned')} <span className={getBadgeClass('unassigned')}>{tabCounts != null ? tabCounts.unassigned : '—'}</span>
           {activeTab === 'unassigned' && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md" />}
         </button>
       </div>

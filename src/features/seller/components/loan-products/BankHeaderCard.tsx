@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectBankName, selectBankStatus } from '@/features/auth/store/authSlice';
 import { useAppSelector } from '@/store/hooks';
@@ -11,6 +13,8 @@ interface BankHeaderCardProps {
 }
 
 export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product Management' }: BankHeaderCardProps) => {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const bankName = useAppSelector(selectBankName);
   const bankStatus = useAppSelector(selectBankStatus);
@@ -30,21 +34,21 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
             <Landmark size={24} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-[18px] font-bold text-[#1F2937] min-h-[1em] truncate" title={bankName ?? undefined}>{isSessionLoading ? '' : (bankName ?? 'Seller Portal')}</h2>
-            <p className="text-[14px] text-[#6B7280]">{portalLabel}</p>
+            <h2 className="text-[18px] font-bold text-[#1F2937] min-h-[1em] truncate" title={bankName ?? undefined}>{isSessionLoading ? '' : (bankName ?? tx('sellerPortal'))}</h2>
+            <p className="text-[14px] text-[#6B7280]">{known(portalLabel)}</p>
           </div>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
           disabled={isAddDisabled}
-          title={isAddDisabled ? 'Your bank is still under review. You can add loan products once it is approved.' : undefined}
+          title={isAddDisabled ? tx('yourBankIsStillUnderReviewYou') : undefined}
           className={`px-5 py-2.5 w-full sm:w-auto justify-center sm:justify-start rounded-lg font-bold text-[14px] transition-colors flex items-center space-x-2 whitespace-nowrap shrink-0 shadow-sm ${isAddDisabled
             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
             : 'bg-[#16A34A] hover:bg-[#15803d] text-white'
             }`}
         >
           <Plus size={18} strokeWidth={2.5} />
-          <span className='font-semibold'>Add Loan Product</span>
+          <span className='font-semibold'>{tx('addLoanProduct')}</span>
         </button>
       </div>
       <AddLoanProductModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />

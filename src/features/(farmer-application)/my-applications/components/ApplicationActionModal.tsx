@@ -131,7 +131,7 @@ export default function ApplicationActionModal({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
             <div>
-              <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900">{modalTitle}</h2>
+              <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900">{known(modalTitle)}</h2>
               {applicationId && (
                 <p className="text-xs font-semibold text-gray-500 mt-0.5">{tf('applicationNumber', { id: applicationId ?? '' })}</p>
               )}
@@ -155,12 +155,12 @@ export default function ApplicationActionModal({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-gray-900 text-sm truncate">{title}</h3>
+                    <h3 className="font-bold text-gray-900 text-sm truncate">{known(title)}</h3>
                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`}>
                       {known(isDraftApplication(current) ? 'Draft' : statusLabel)}
                     </span>
                   </div>
-                  <p className={`text-xs font-medium ${theme.subtitle} mt-0.5`}>{subtitle}</p>
+                  <p className={`text-xs font-medium ${theme.subtitle} mt-0.5`}>{known(subtitle)}</p>
                 </div>
               </div>
 
@@ -225,7 +225,7 @@ export default function ApplicationActionModal({
                       <FileText className="w-3.5 h-3.5" /> {tf('purposeReason')}
                     </span>
                     <p className="text-gray-700 font-medium leading-relaxed bg-white p-2.5 rounded-lg border border-gray-100">
-                      {details.loan_reason}
+                      {known(details.loan_reason)}
                     </p>
                   </div>
                 )}

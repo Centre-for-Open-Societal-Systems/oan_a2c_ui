@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -24,6 +26,8 @@ function LeadToolbar({
   onClearFilters,
   onSearchSubmit,
 }: LeadToolbarProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [localSearch, setLocalSearch] = useState(search);
 
   useEffect(() => {
@@ -54,7 +58,7 @@ function LeadToolbar({
             <Search size={18} className="absolute left-3 text-[#9CA3AF]" />
             <input
               type="text"
-              placeholder="Search by Lead ID or Phone Number..."
+              placeholder={tx('searchByLeadIdOrPhoneNumber')}
               value={localSearch}
               onChange={e => setLocalSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && onSearchSubmit(localSearch)}
@@ -66,7 +70,7 @@ function LeadToolbar({
             onClick={() => onSearchSubmit(localSearch)}
             className="flex sm:inline-flex items-center justify-center rounded-lg bg-[#16A34A] px-6 py-2.5 text-base font-semibold text-white transition hover:bg-[#10883c] active:scale-95 shrink-0"
           >
-            Search
+            {tx('search')}
           </button>
         </div>
 
@@ -78,14 +82,14 @@ function LeadToolbar({
             className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-6 py-2.5 text-base font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95 whitespace-nowrap"
           >
             <SlidersHorizontal size={18} className="text-[#6B7280]" />
-            Advanced Filters
+            {tx('advancedFilters')}
           </button>
           <button
             type="button"
             onClick={onClearFilters}
             className="text-base font-semibold text-[#16A34A] transition hover:text-[#10883c] whitespace-nowrap"
           >
-            Clear Filters
+            {tx('clearFilters')}
           </button>
         </div>
       </div>
@@ -113,7 +117,7 @@ function LeadToolbar({
               onClick={() => onTabChange(t.key)}
               className={tabClass}
             >
-              {t.label} <span className={badgeClass}>{formattedCount}</span>
+              {known(t.label)} <span className={badgeClass}>{formattedCount}</span>
               {isActive && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md " />}
             </button>
           );

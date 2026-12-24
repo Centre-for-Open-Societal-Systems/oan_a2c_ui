@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Trash2 } from 'lucide-react';
@@ -12,6 +13,7 @@ interface DeleteDocumentModalProps {
 }
 
 export function DeleteDocumentModal({ isOpen, onClose, onConfirm, fileName }: DeleteDocumentModalProps) {
+  const tx = useTranslations('app');
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
   const titleId = useId();
 
@@ -39,12 +41,12 @@ export function DeleteDocumentModal({ isOpen, onClose, onConfirm, fileName }: De
 
         {/* Text */}
         <h2 id={titleId} className="text-[22px] font-bold text-[#111827] mb-3">
-          Delete Document?
+          {tx('deleteDocument')}
         </h2>
         <p className="text-[15px] text-[#6B7280] leading-relaxed mb-8 px-2">
-          Are you sure you want to permanently delete <br />
+          {tx('areYouSureYouWantToPermanently')} <br />
           <span className="font-bold text-[#374151]">&quot;{fileName}&quot;</span>?<br />
-          This action cannot be undone and you will need to re-upload it.
+          {tx('thisActionCannotBeUndoneAndYou')}
         </p>
 
         {/* Buttons */}
@@ -53,14 +55,14 @@ export function DeleteDocumentModal({ isOpen, onClose, onConfirm, fileName }: De
             onClick={onClose} 
             className="flex-1 py-3.5 border border-[#E5E7EB] rounded-2xl text-[15px] font-bold text-[#374151] hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
-            Cancel
+            {tx('cancel')}
           </button>
           <button 
             onClick={onConfirm}
             className="flex-1 py-3.5 bg-[#EF4444] hover:bg-[#DC2626] text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center space-x-2 disabled:opacity-80 disabled:cursor-not-allowed shadow-sm shadow-red-200"
           >
             <Trash2 size={18} />
-            <span>Yes, Remove</span>
+            <span>{tx('yesRemove')}</span>
           </button>
         </div>
 

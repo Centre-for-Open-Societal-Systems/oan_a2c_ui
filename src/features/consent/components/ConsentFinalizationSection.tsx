@@ -220,7 +220,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
                     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-1">
                       {group.fields.map(({ field, label }) => (
                         <li key={field.id} title={field.name} className="min-w-0 break-words text-[13px] font-medium text-[#374151] p-2">
-                          {label}
+                          {known(label)}
                         </li>
                       ))}
                     </ul>

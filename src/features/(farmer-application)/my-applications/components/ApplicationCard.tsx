@@ -110,8 +110,8 @@ export default function ApplicationCard({
             <Icon className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-gray-900 text-sm">{title}</h3>
-            <p className={`text-xs font-medium ${theme.subtitle}`}>{subtitle}</p>
+            <h3 className="font-bold text-gray-900 text-sm">{known(title)}</h3>
+            <p className={`text-xs font-medium ${theme.subtitle}`}>{known(subtitle)}</p>
           </div>
           {/* The bank's own wording for where this stands — shown as sent, since
               no client-side mapping could be right for every bank. */}

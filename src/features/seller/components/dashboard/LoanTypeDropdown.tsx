@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -31,6 +32,7 @@ interface LoanTypeDropdownProps {
 }
 
 export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSelect = false, hideCheckbox = false, disabled = false, labelledBy, describedBy, invalid = false, onChange }: LoanTypeDropdownProps) {
+  const tx = useTranslations('app');
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +100,7 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
           {selectedDisplayNames.length > 0 ? (
             selectedDisplayNames.join(', ')
           ) : (
-            <span className="text-[#6B7280]">{placeholder ?? 'Select Loan Type'}</span>
+            <span className="text-[#6B7280]">{placeholder ?? tx('selectLoanType')}</span>
           )}
         </div>
         <ChevronDown className={`h-4 w-4 flex-shrink-0 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />

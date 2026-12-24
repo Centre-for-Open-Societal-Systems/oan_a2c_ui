@@ -1,5 +1,6 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
 import { useTranslations } from 'next-intl';
 import { selectOfficerName } from '@/features/auth/store/authSlice';
 import type { FarmerDashboardProfile } from '@/features/(farmer-application)/types';
@@ -27,6 +28,7 @@ export default function FarmerProfileCard({
 }: {
   profile?: FarmerDashboardProfile | undefined;
 }) {
+  const known = useKnownText();
   const tf = useTranslations('farmer');
   // The name on the account, which is not the name on the profile.
   // get_dashboard_summary finds A2C Farmer Profile by `user`, and most farmers
@@ -115,7 +117,7 @@ export default function FarmerProfileCard({
           {profile?.land_ownership_status && (
             <div className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
               <Leaf className="w-5 h-5" />
-              <span>{profile.land_ownership_status}</span>
+              <span>{known(profile.land_ownership_status)}</span>
             </div>
           )}
 

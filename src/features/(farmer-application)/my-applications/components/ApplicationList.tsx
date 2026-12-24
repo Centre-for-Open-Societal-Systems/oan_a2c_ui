@@ -150,13 +150,14 @@ function TabButton({
   isActive: boolean;
   onClick: () => void;
 }) {
+  const known = useKnownText();
   return (
     <button
       onClick={onClick}
       aria-pressed={isActive}
       className={`flex shrink-0 items-center gap-1.5 px-4 py-1.5 rounded-md font-medium text-sm transition-colors ${isActive ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
     >
-      {label}{' '}
+      {known(label)}{' '}
       <span className="bg-gray-200 text-gray-600 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
         {count}
       </span>

@@ -19,6 +19,7 @@ interface ApplyLoanClientProps {
 }
 
 export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientProps) {
+  const tx = useTranslations('app');
   const tf = useTranslations('farmer');
   // Loan product state
   const [loanProduct, setLoanProduct] = useState<DetailedLoanProduct | null>(null);
@@ -122,8 +123,8 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
             <h2 className="text-xl font-bold text-gray-900">{tf('weCouldNotOpenThisLoan')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
               {loadFailed
-                ? 'This loan product is no longer available, or it could not be loaded just now.'
-                : 'This loan product is no longer available.'}
+                ? tx('thisLoanProductIsNoLongerAvailable')
+                : tx('thisLoanProductIsNoLongerAvailableAlt')}
             </p>
             <Link
               href="/discover-loans"

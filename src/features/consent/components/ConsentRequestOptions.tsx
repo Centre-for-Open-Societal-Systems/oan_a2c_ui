@@ -514,7 +514,7 @@ export function ConsentRequestOptions({
                               className="rounded border-gray-300 text-[#16A34A] focus:ring-[#16A34A]"
                             />
                             <span className="min-w-0 break-words" title={field.name}>
-                              {label}
+                              {known(label)}
                               {required && (
                                 <span className="ml-1 text-[10px] font-semibold text-[#6B7280]">
                                   {tc('required')}

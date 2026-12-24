@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { DateRangeFilter } from '@/components/ui/DateRangeFilter';
 import { useModalA11y } from '@/hooks/useModalA11y';
@@ -37,6 +39,8 @@ export default function LoanAdvancedFilters({
   onClose,
   statusOptions = LOAN_FILTER_STATUS_OPTIONS,
 }: LoanAdvancedFiltersProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const currentFilters = useAppSelector(selectAdvancedFilters);
   // `loan_type` is free text on the doctype, so there is no enum to render — the
@@ -147,7 +151,7 @@ export default function LoanAdvancedFilters({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Advanced Filters"
+        aria-label={tx('advancedFilters')}
         tabIndex={-1}
         className="relative w-full max-w-[540px] bg-white shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
 
@@ -155,7 +159,7 @@ export default function LoanAdvancedFilters({
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 ">
           <div className="flex items-center gap-2.5 ">
             <SlidersHorizontal size={20} className="text-[#232F34]" strokeWidth={2} />
-            <h3 className="text-lg font-semibold text-[#232F34]">Advanced Filters</h3>
+            <h3 className="text-lg font-semibold text-[#232F34]">{tx('advancedFilters')}</h3>
           </div>
           <button
             type="button"
@@ -171,7 +175,7 @@ export default function LoanAdvancedFilters({
 
           {/* Status */}
           <section>
-            <p className="mb-3 text-base font-semibold text-[#232F34]">Status</p>
+            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('status')}</p>
             <div className="grid grid-cols-2 gap-2">
               {statusOptions.map(opt => {
                 const sel = selStatuses.includes(opt.value);
@@ -194,7 +198,7 @@ export default function LoanAdvancedFilters({
                       <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${sel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'}`}>
                         {sel && <Check size={12} strokeWidth={3} className="text-white" />}
                       </div>
-                      <span className={`text-base font-medium ${sel ? 'text-[#10883c]' : 'text-[#232F34]'}`}>{opt.label}</span>
+                      <span className={`text-base font-medium ${sel ? 'text-[#10883c]' : 'text-[#232F34]'}`}>{known(opt.label)}</span>
                     </div>
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${opt.dot}`} />
                   </div>
@@ -205,7 +209,7 @@ export default function LoanAdvancedFilters({
 
           {/* Loan Amount */}
           <section ref={amountRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-[#232F34]">Loan Amount</p>
+            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('loanAmount')}</p>
             <div className="relative">
               <button
                 type="button"
@@ -213,7 +217,7 @@ export default function LoanAdvancedFilters({
                 className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isAmountOpen ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15' : 'border-gray-200 bg-white hover:border-[#16A34A]/50'}`}
               >
                 <span className={selectedAmountSummary ? 'text-[#232F34] font-medium' : 'text-[#8E9AA0]'}>
-                  {selectedAmountSummary || 'Select Loan Amount'}
+                  {selectedAmountSummary || tx('selectLoanAmount')}
                 </span>
                 <ChevronDown size={14} className={`text-gray-400 transition-transform ${isAmountOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
               </button>
@@ -291,7 +295,7 @@ export default function LoanAdvancedFilters({
                           <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-400 bg-white'}`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{opt.label}</span>
+                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{known(opt.label)}</span>
                         </div>
                       );
                     })}
@@ -303,7 +307,7 @@ export default function LoanAdvancedFilters({
 
           {/* Loan Type */}
           <section ref={loanTypeRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-[#232F34]">Loan Type</p>
+            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('loanType')}</p>
             <div className="relative">
               <button
                 type="button"
@@ -311,7 +315,7 @@ export default function LoanAdvancedFilters({
                 className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isLoanTypeOpen ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15' : 'border-[#EDEFF1] bg-white hover:border-[#16A34A]/50'}`}
               >
                 <span className={tempLoanTypes.length > 0 ? 'text-[#232F34] font-medium' : 'text-[#8E9AA0]'}>
-                  {tempLoanTypes.length > 0 ? `${tempLoanTypes.length} Selected` : 'Select Loan Type'}
+                  {tempLoanTypes.length > 0 ? `${tempLoanTypes.length} Selected` : tx('selectLoanType')}
                 </span>
                 <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLoanTypeOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
               </button>
@@ -321,7 +325,7 @@ export default function LoanAdvancedFilters({
                   <div className="flex flex-col">
                     {loanTypeOptions.length === 0 ? (
                       <p className="px-6 py-4 text-[13px] text-[#8E9AA0]">
-                        No loan types seen yet — they appear as applications load.
+                        {tx('noLoanTypesSeenYetTheyAppear')}
                       </p>
                     ) : loanTypeOptions.map((opt, idx) => {
                       const isSel = tempLoanTypes.includes(opt);
@@ -355,19 +359,19 @@ export default function LoanAdvancedFilters({
 
           {/* Region */}
           <section>
-            <p className="mb-3 text-base font-semibold text-[#232F34]">Region</p>
+            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('region')}</p>
             <div className="relative">
               <input
                 type="text"
                 value={region}
                 onChange={e => setRegion(e.target.value)}
-                placeholder="Enter Region"
+                placeholder={tx('enterRegion')}
                 className="w-full rounded-md border border-[#EDEFF1] bg-white py-3 px-4 text-[16px] md:text-sm text-[#232F34] placeholder:text-[#8E9AA0] focus:border-[#16A34A] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 shadow-sm"
               />
               {/* One field, and it says which one. It used to invite "Region, Woreda
                   or Kebele" and send the lot as a `location` param that matches no
                   column on A2C Loan Application — a 500 rather than a filter. */}
-              <p className="mt-2 text-[13px] text-[#8E9AA0]">Matched from the start of the region name.</p>
+              <p className="mt-2 text-[13px] text-[#8E9AA0]">{tx('matchedFromTheStartOfTheRegion')}</p>
             </div>
           </section>
 
@@ -390,14 +394,14 @@ export default function LoanAdvancedFilters({
             onClick={handleReset}
             className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-[#232F34] transition hover:bg-slate-50"
           >
-            <span className='font-semibold'>Reset Filters</span>
+            <span className='font-semibold'>{tx('resetFilters')}</span>
           </button>
           <button
             type="button"
             onClick={handleApply}
             className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] mb-3 py-3 text-sm font-semibold text-white transition hover:bg-[#10883c]"
           >
-            <span className='font-semibold'>Apply Filters</span>
+            <span className='font-semibold'>{tx('applyFilters')}</span>
             {activeCount > 0 && (
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-xs">
                 {activeCount}

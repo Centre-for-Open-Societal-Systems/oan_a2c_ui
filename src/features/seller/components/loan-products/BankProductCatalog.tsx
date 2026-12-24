@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { NotificationRecordTarget } from '@/components/header/NotificationRecordTarget';
 import CatalogBrowser from '@/components/loan-catalog/CatalogBrowser';
 import { LOAN_PRODUCT_STATUS_PRESENTATION } from '@/features/seller/constants/loan-product-status';
@@ -47,6 +48,7 @@ const STATUS_OPTIONS: ReadonlyArray<CatalogStatusOption> = Object.entries(
  * once per mutation, and the browser refetches when it moves.
  */
 export function BankProductCatalog({ portalLabel }: BankProductCatalogProps) {
+  const tx = useTranslations('app');
   const catalogVersion = useAppSelector(selectCatalogVersion);
 
   const renderCard = useCallback(
@@ -63,8 +65,8 @@ export function BankProductCatalog({ portalLabel }: BankProductCatalogProps) {
         refreshToken={catalogVersion}
         statusOptions={STATUS_OPTIONS}
         header={<BankHeaderCard portalLabel={portalLabel} />}
-        emptyTitle="No loan products found"
-        emptySubtitle="Create a loan product to publish it to the marketplace."
+        emptyTitle={tx('noLoanProductsFound')}
+        emptySubtitle={tx('createALoanProductToPublishIt')}
       />
     </>
   );

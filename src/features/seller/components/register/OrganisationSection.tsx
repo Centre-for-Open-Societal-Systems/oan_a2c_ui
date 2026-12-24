@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { FormCard } from './FormCard';
 import { ORG_TEXT_MAX_LENGTH } from '@/features/seller/constants/field-limits';
 import { useShownFieldErrors } from '@/features/seller/hooks/useShownFieldErrors';
@@ -30,6 +31,7 @@ export function OrganisationSection({
   errors = {},
   submitAttempted = false,
 }: OrganisationSectionProps) {
+  const tx = useTranslations('app');
   // Not reported while the number is still being typed for the first time.
   const [isTaxNumberTouched, setIsTaxNumberTouched] = useState(false);
   const showTaxNumberError =
@@ -42,11 +44,11 @@ export function OrganisationSection({
   );
 
   return (
-    <FormCard title="Organisation" bodyClassName="space-y-5">
+    <FormCard title={tx('organisation')} bodyClassName="space-y-5">
       <InputField
-        label="Legal entity name"
+        label={tx('legalEntityName')}
         required
-        placeholder="Enter Legal entity name"
+        placeholder={tx('enterLegalEntityName')}
         maxLength={ORG_TEXT_MAX_LENGTH}
         value={fields.bank_name}
         onChange={(e) => onChange({ bank_name: e.target.value })}
@@ -55,8 +57,8 @@ export function OrganisationSection({
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <InputField
-          label="Brand / display name"
-          placeholder="Enter if different from legal name"
+          label={tx('brandDisplayName')}
+          placeholder={tx('enterIfDifferentFromLegalName')}
           hint="If different from legal name"
           maxLength={ORG_TEXT_MAX_LENGTH}
           value={fields.brand_name}
@@ -65,9 +67,9 @@ export function OrganisationSection({
           error={errorFor('brand_name')}
         />
         <InputField
-          label="Entity type"
+          label={tx('entityType')}
           required
-          placeholder="Enter Entity type"
+          placeholder={tx('enterEntityType')}
           maxLength={ORG_TEXT_MAX_LENGTH}
           value={fields.entity_type}
           onChange={(e) => onChange({ entity_type: e.target.value })}
@@ -75,9 +77,9 @@ export function OrganisationSection({
           error={errorFor('entity_type')}
         />
         <InputField
-          label="Tax registration number"
+          label={tx('taxRegistrationNumber')}
           required
-          placeholder="Enter Tax registration number"
+          placeholder={tx('enterTaxRegistrationNumber')}
           hint="Tax Identification number (9–10 digits)"
           inputMode="numeric"
           value={fields.bank_code}

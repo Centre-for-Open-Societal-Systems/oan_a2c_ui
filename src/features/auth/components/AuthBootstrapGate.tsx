@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FullPageLoader } from '@/components/ui/Loader';
 import { isProtectedRoute } from '@/features/auth/rbac';
 import { getMeThunk, selectAuthStatus } from '@/features/auth/store/authSlice';
@@ -32,6 +33,7 @@ import { useEffect, useRef } from 'react';
  * screen wants to say about it.
  */
 export function AuthBootstrapGate({ children }: { children: React.ReactNode }) {
+  const tx = useTranslations('app');
   const pathname = usePathname();
   const dispatch = useAppDispatch();
   const status = useAppSelector(selectAuthStatus);
@@ -58,7 +60,7 @@ export function AuthBootstrapGate({ children }: { children: React.ReactNode }) {
   }, [dispatch, needsRestore, onProtectedRoute]);
 
   if (onProtectedRoute && isRestoring) {
-    return <FullPageLoader label="Restoring your session…" />;
+    return <FullPageLoader label={tx('restoringYourSession')} />;
   }
 
   return <>{children}</>;

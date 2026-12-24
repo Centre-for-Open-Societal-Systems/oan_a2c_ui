@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import {
   clearMutationError,
   createProductCompound,
@@ -37,6 +39,8 @@ interface AddLoanProductModalProps {
 }
 
 export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const mutationStatus = useAppSelector(selectProductsMutationStatus);
   const mutationError = useAppSelector(selectProductsMutationError);
@@ -160,7 +164,7 @@ export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProp
       const errMsg =
         (result.payload as { message?: string } | undefined)?.message ??
         'Failed to create loan product.';
-      toast.error(errMsg);
+      toast.error(known(errMsg));
     }
   };
 
@@ -177,7 +181,7 @@ export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProp
         disabled={isSubmitting}
         className="w-full sm:w-auto rounded-lg border border-gray-300 px-6 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
       >
-        Cancel
+        {tx('cancel')}
       </button>
       <button
         type="button"
@@ -186,7 +190,7 @@ export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProp
         className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
       >
         {isSubmitting ? <Loader2 size={16} className="animate-spin shrink-0" /> : <Plus size={16} strokeWidth={2.5} className="shrink-0" />}
-        <span className='font-semibold whitespace-nowrap'>{isSubmitting ? 'Publishing...' : 'Create & Publish'}</span>
+        <span className='font-semibold whitespace-nowrap'>{isSubmitting ? tx('publishing') : tx('createAndPublish')}</span>
       </button>
     </div>
   );

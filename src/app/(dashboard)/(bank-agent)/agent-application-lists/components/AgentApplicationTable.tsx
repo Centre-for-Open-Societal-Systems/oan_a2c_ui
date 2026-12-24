@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   BankApplicationRow,
   clearBankFilters,
@@ -57,6 +58,7 @@ interface AgentApplicationTableProps {
 }
 
 export default function AgentApplicationTable({ onView }: AgentApplicationTableProps) {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
 
   // Rows come from `get_all_loans`, which the backend scopes to the caller's own
@@ -163,7 +165,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
               onKeyDown={(e) => {
                 if (e.key === 'Enter') applySearch();
               }}
-              placeholder="Search applications..."
+              placeholder={tx('searchApplications')}
               className="w-full pl-10 pr-4 py-2.5 text-[14px] bg-[#F8FAFC] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] text-gray-800 placeholder-gray-400 transition-all"
             />
           </div>
@@ -171,7 +173,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
             onClick={applySearch}
             className="bg-[#16A34A] hover:bg-[#15803d] text-white px-6 py-2.5 rounded-lg text-[14px]  transition-colors shadow-sm shrink-0"
           >
-            <span className='font-semibold'>Search</span>
+            <span className='font-semibold'>{tx('search')}</span>
           </button>
         </div>
 
@@ -181,13 +183,13 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
             className="flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
           >
             <SlidersHorizontal size={18} className="text-gray-500" />
-            <span className='font-semibold'>Advanced Filters</span>
+            <span className='font-semibold'>{tx('advancedFilters')}</span>
           </button>
           <button
             onClick={handleClearAllFilters}
             className="text-[14px] font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors"
           >
-            <span className='font-semibold'>Clear Filters</span>
+            <span className='font-semibold'>{tx('clearFilters')}</span>
           </button>
         </div>
       </div>
@@ -201,12 +203,12 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={handleSelectAll}
-                  aria-label="Select all applications on this page"
+                  aria-label={tx('selectAllApplicationsOnThisPage')}
                   className="h-6 w-6 rounded-md border-2 border-gray-300 text-emerald-600 focus:ring-emerald-600 focus:ring-offset-1 cursor-pointer transition-all duration-200 hover:border-emerald-500 hover:shadow-sm hover:scale-110 active:scale-95"
                 />
               </th>
-              <th className="px-6 py-4 font-semibold">Application Details</th>
-              <th className="px-6 py-4 font-semibold">Phone Number</th>
+              <th className="px-6 py-4 font-semibold">{tx('applicationDetails')}</th>
+              <th className="px-6 py-4 font-semibold">{tx('phoneNumber')}</th>
               <th className="px-6 py-4 font-semibold">
                 <LoanTypeFilter
                   options={loanTypeOptions}
@@ -225,7 +227,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                 onClick={handleSortToggle}
               >
                 <div className="flex items-center justify-center gap-1.5">
-                  Applied On
+                  {tx('appliedOn')}
                   <span className="flex items-center justify-center text-gray-400 group-hover:text-gray-600 transition-colors">
                     {sortBy === 'creation' ? (
                       sortOrder === 'asc' ? <ArrowUp size={14} className="text-[#16A34A]" /> : <ArrowDown size={14} className="text-[#16A34A]" />
@@ -242,7 +244,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                   onChange={(statuses) => dispatch(setBankFilters({ ...filters, status: statuses }))}
                 />
               </th>
-              <th className="px-6 py-4 font-semibold text-center">Actions</th>
+              <th className="px-6 py-4 font-semibold text-center">{tx('actions')}</th>
             </tr>
           </thead>
           {rows.length === 0 ? (
@@ -254,7 +256,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                       {isLoading ? (
                         <>
                           <Loader2 className="w-8 h-8 mb-6 text-[#00C48C] animate-spin" />
-                          <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">Loading applications…</h3>
+                          <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">{tx('loadingApplications')}</h3>
                         </>
                       ) : (
                         <>
@@ -269,25 +271,23 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                           </div>
                           {hasFilters ? (
                             <>
-                              <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">No matching applications</h3>
+                              <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">{tx('noMatchingApplications')}</h3>
                               <p className="text-[#6B7280] text-[14px] text-center leading-relaxed mb-4">
-                                No application in your bank matches the current filters.
+                                {tx('noApplicationInYourBankMatchesThe')}
                               </p>
                               <button
                                 type="button"
                                 onClick={handleClearAllFilters}
                                 className="text-[14px] font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors"
                               >
-                                Clear Filters
+                                {tx('clearFilters')}
                               </button>
                             </>
                           ) : (
                             <>
-                              <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">No applications yet</h3>
+                              <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">{tx('noApplicationsYet')}</h3>
                               <p className="text-[#6B7280] text-[14px] text-center leading-relaxed">
-                                Farmer loan applications routed through the OAN Farmer<br />
-                                Profiling System will appear here once your loan products are<br />
-                                active and published.
+                                {tx('routedApplications')}
                               </p>
                             </>
                           )}
@@ -310,7 +310,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleSelectRow(row.id)}
-                        aria-label={`Select application ${row.id}`}
+                        aria-label={tx('selectApplication', { id: String(row.id) })}
                         className="h-6 w-6 rounded-md border-2 border-gray-300 text-emerald-600 focus:ring-emerald-600 focus:ring-offset-1 cursor-pointer transition-all duration-200 hover:border-emerald-500 hover:shadow-sm hover:scale-110 active:scale-95"
                       />
                     </td>
@@ -357,11 +357,11 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                         <button
                           type="button"
                           onClick={() => onView(row)}
-                          aria-label={`View application ${row.id}`}
+                          aria-label={tx('viewApplication', { id: String(row.id) })}
                           className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95 whitespace-nowrap"
                         >
                           <Eye size={16} className="text-gray-600" />
-                          <span className='font-semibold'>View</span>
+                          <span className='font-semibold'>{tx('view')}</span>
                         </button>
                       </div>
                     </td>

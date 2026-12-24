@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { formatDateTime } from '@/lib/format/dateTime';
 import { maskSensitiveId } from '@/lib/utils';
@@ -34,6 +35,7 @@ type RegistryDataViewProps = {
 // lists it. Used by the loan form, the farmer profile and the application summary,
 // so a scope added to the consent shows on all three without a UI change.
 export function RegistryDataView({ view, bare = false, title = 'Registry Data' }: RegistryDataViewProps) {
+  const tx = useTranslations('app');
   const known = useKnownText();
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const toggle = (key: string) => setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -50,7 +52,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
         <section key={registry.code} className="space-y-6">
           <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
             <Database size={16} className="text-[#16335A] shrink-0" />
-            <h3 className="text-sm font-bold text-gray-900">{registry.title}</h3>
+            <h3 className="text-sm font-bold text-gray-900">{known(registry.title)}</h3>
           </div>
 
           {registry.registers.map((register, regIdx) => (
@@ -58,7 +60,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
               {register.sections.map((section) => (
                 <div key={section.key}>
                   <h4 className="mb-3 text-[13px] font-semibold text-[#16335A] uppercase tracking-wide">
-                    {section.title}
+                    {known(section.title)}
                   </h4>
                   <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                     {section.fields.map((field) => {
@@ -66,7 +68,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
                       return (
                         <div key={id} className="min-w-0">
                           <dt className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 break-words">
-                            {field.label}
+                            {known(field.label)}
                           </dt>
                           <dd className="flex items-start gap-2 text-[15px] font-medium text-gray-900 break-words">
                             <span className="min-w-0">{shown(id, field.value, field.sensitive)}</span>
@@ -75,7 +77,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
                                 type="button"
                                 onClick={() => toggle(id)}
                                 className="mt-0.5 shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
-                                aria-label={revealed[id] ? `Hide ${field.label}` : `Reveal ${field.label}`}
+                                aria-label={revealed[id] ? tx('hideField', { field: field.label }) : tx('revealField', { field: field.label })}
                               >
                                 {revealed[id] ? <EyeOff size={14} /> : <Eye size={14} />}
                               </button>
@@ -121,10 +123,11 @@ function RegistryTable({
   table: RegistryViewTable;
   shown: (id: string, value: string, sensitive: boolean) => string;
 }) {
+  const known = useKnownText();
   return (
     <div>
       <h4 className="mb-3 text-[13px] font-semibold text-[#16335A] uppercase tracking-wide">
-        {table.title} <span className="text-gray-400 normal-case font-medium">({table.rows.length})</span>
+        {known(table.title)} <span className="text-gray-400 normal-case font-medium">({table.rows.length})</span>
       </h4>
       <div className="overflow-x-auto rounded-lg border border-gray-200">
         <table className="min-w-full text-left text-[13px]">
@@ -132,7 +135,7 @@ function RegistryTable({
             <tr>
               {table.columns.map((col) => (
                 <th key={col.key} scope="col" className="px-3 py-2 font-semibold text-gray-600 whitespace-nowrap">
-                  {col.label}
+                  {known(col.label)}
                 </th>
               ))}
             </tr>

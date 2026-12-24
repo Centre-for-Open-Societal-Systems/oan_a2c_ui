@@ -282,7 +282,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   role="alert"
                   className="text-[13px] text-amber-800 font-medium bg-amber-50 border border-amber-200 rounded px-3 py-1.5 w-full"
                 >
-                  {searchedFarmer.locationWarning.message}
+                  {known(searchedFarmer.locationWarning.message)}
                   <div className="font-normal">
                     {tc('areas', {
                       farmerArea: searchedFarmer.locationWarning.farmerArea || tc('unknownArea'),

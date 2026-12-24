@@ -1,6 +1,7 @@
 'use client';
 
 
+import { useKnownText } from '@/i18n/useKnownText';
 import { DatePickerField } from './DatePickerField';
 
 export interface DateRangeFilterProps {
@@ -26,6 +27,7 @@ export interface DateRangeFilterProps {
 }
 
 export function DateRangeFilter(props: DateRangeFilterProps) {
+  const known = useKnownText();
   const {
     dateFrom,
     dateTo,
@@ -100,7 +102,7 @@ export function DateRangeFilter(props: DateRangeFilterProps) {
         <div className="flex flex-col gap-1.5">
           {fromLabel && (
             <label className="text-sm font-medium text-gray-700">
-              {fromLabel}
+              {known(fromLabel)}
             </label>
           )}
           <DatePickerField
@@ -115,7 +117,7 @@ export function DateRangeFilter(props: DateRangeFilterProps) {
         <div className="flex flex-col gap-1.5">
           {toLabel && (
             <label className="text-sm font-medium text-gray-700">
-              {toLabel}
+              {known(toLabel)}
             </label>
           )}
           <DatePickerField
@@ -140,7 +142,7 @@ export function DateRangeFilter(props: DateRangeFilterProps) {
               : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-gray-700'
               }`}
           >
-            <span className='font-medium'>{option}</span>
+            <span className='font-medium'>{known(option)}</span>
 
           </button>
         ))}

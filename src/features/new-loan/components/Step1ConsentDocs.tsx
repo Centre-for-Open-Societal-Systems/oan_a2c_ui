@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { UndoToast } from '@/components/ui/UndoToast';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -11,11 +13,13 @@ import { logger } from '@/lib/logger';
 import { maskSensitiveId } from '@/lib/utils';
 import type { AppDispatch } from '@/store';
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, Eye, FileText, FolderOpen, Info, X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AddSupportingDocModal } from './AddSupportingDocModal';
 
 export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useDispatch<AppDispatch>();
   const { applicationId } = useSelector(selectLoanFormState);
 
@@ -76,7 +80,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
 
   const [supportingDocs, setSupportingDocs] = useState<SupportingDoc[]>([]);
 
-  const loadDocs = (appId: string) => {
+  const loadDocs = useCallback((appId: string) => {
     loanService.listSupportingDocuments(appId)
       .then(res => {
         if (Array.isArray(res?.data)) {
@@ -84,19 +88,19 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             id: f.name,
             type: 'Uploaded Document',
             name: f.file_name,
-            description: `Uploaded on ${f.creation}`,
+            description: tx('uploadedOn', { date: String(f.creation) }),
           }));
           setSupportingDocs(fetchedDocs);
         }
       })
       .catch(err => logger.error('Failed to fetch documents', err));
-  };
+  }, [tx]);
 
   useEffect(() => {
     if (applicationId) {
       loadDocs(applicationId);
     }
-  }, [applicationId]);
+  }, [applicationId, loadDocs]);
 
   // Document removal is confirm-gated, then optimistic with an undo window:
   // `docPendingConfirm` holds the id awaiting the confirm dialog; once confirmed
@@ -218,7 +222,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                       }}
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-gray-300 hover:bg-gray-50 text-gray-700 transition-colors"
                     >
-                      Download
+                      {tx('download')}
                     </button>
                   )}
                   <button type="button" onClick={() => setShowSupportingDocPopup(false)} className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors">
@@ -238,19 +242,19 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={supportPreviewUrl}
-                        alt="Document Preview"
+                        alt={tx('documentPreview')}
                         className="max-w-full rounded shadow-sm border border-gray-200 object-contain max-h-[70vh]"
                       />
                     );
                   } else if (supportPreviewUrl && isPdf) {
-                    return <iframe src={supportPreviewUrl} className="w-full h-[70vh] border border-gray-200 rounded shadow-sm bg-white" title="Document Preview" />;
+                    return <iframe src={supportPreviewUrl} className="w-full h-[70vh] border border-gray-200 rounded shadow-sm bg-white" title={tx('documentPreview')} />;
                   } else {
                     return (
                       <div className="bg-white p-8 shadow-sm text-center w-full max-w-2xl min-h-[600px] border border-gray-200 flex flex-col items-center justify-center rounded-lg">
                         <FileText className="h-16 w-16 text-gray-300 mb-4" />
-                        <p className="text-gray-500 text-lg font-medium">Document Preview</p>
+                        <p className="text-gray-500 text-lg font-medium">{tx('documentPreview')}</p>
                         <p className="text-gray-400 text-sm mt-2">({selectedSupportingDoc.name})</p>
-                        <p className="text-gray-400 text-xs mt-1 mb-4">Preview not available for this file type.</p>
+                        <p className="text-gray-400 text-xs mt-1 mb-4">{tx('previewNotAvailableForThisFileType')}</p>
                         {supportPreviewUrl && (
                           <button
                             type="button"
@@ -264,7 +268,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                             }}
                             className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md bg-green-600 hover:bg-green-700 text-white shadow-sm transition-colors"
                           >
-                            Download Document
+                            {tx('downloadDocument')}
                           </button>
                         )}
                       </div>
@@ -299,18 +303,18 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
-                    alt="Document Preview"
+                    alt={tx('documentPreview')}
                     className="max-w-full rounded shadow-sm border border-gray-200 object-contain max-h-[70vh]"
                   />
                 </>
               ) : previewUrl && consentFile.type === 'application/pdf' ? (
-                <iframe src={previewUrl} className="w-full h-[70vh] border border-gray-200 rounded shadow-sm bg-white" title="Document Preview" />
+                <iframe src={previewUrl} className="w-full h-[70vh] border border-gray-200 rounded shadow-sm bg-white" title={tx('documentPreview')} />
               ) : (
                 <div className="bg-white p-8 shadow-sm text-center w-full max-w-2xl min-h-[600px] border border-gray-200 flex flex-col items-center justify-center rounded-lg">
                   <FileText className="h-16 w-16 text-gray-300 mb-4" />
-                  <p className="text-gray-500 text-lg font-medium">Document Preview</p>
+                  <p className="text-gray-500 text-lg font-medium">{tx('documentPreview')}</p>
                   <p className="text-gray-400 text-sm mt-2">({consentFile.name})</p>
-                  <p className="text-gray-400 text-xs mt-1">Preview not available for this file type.</p>
+                  <p className="text-gray-400 text-xs mt-1">{tx('previewNotAvailableForThisFileType')}</p>
                 </div>
               )}
             </div>
@@ -324,13 +328,13 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
           <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="flex flex-col w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 shrink-0">
-              <h3 className="text-lg font-medium text-gray-900">Signed Consent Form</h3>
-              <button type="button" onClick={() => setShowConsentPopup(false)} aria-label="Close" className="rounded p-1 text-gray-900 hover:bg-gray-100 hover:text-gray-500 transition-colors">
+              <h3 className="text-lg font-medium text-gray-900">{tx('signedConsentForm')}</h3>
+              <button type="button" onClick={() => setShowConsentPopup(false)} aria-label={tx('close')} className="rounded p-1 text-gray-900 hover:bg-gray-100 hover:text-gray-500 transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-6">
-              <p className="mb-4 text-[15px] font-medium text-gray-900">Data shared as part of Agri Loan consent:</p>
+              <p className="mb-4 text-[15px] font-medium text-gray-900">{tx('dataSharedAsPartOfAgriLoan')}</p>
               {consentFields.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {consentFields.map((item, index) => (
@@ -342,7 +346,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                 </div>
               ) : (
                 <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-6 text-center shadow-sm">
-                  <p className="text-sm font-medium text-gray-500">No specific consent fields found.</p>
+                  <p className="text-sm font-medium text-gray-500">{tx('noSpecificConsentFieldsFound')}</p>
                 </div>
               )}
             </div>
@@ -352,7 +356,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                 onClick={() => setShowConsentPopup(false)}
                 className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
               >
-                Close
+                {tx('close')}
               </button>
             </div>
           </div>
@@ -363,13 +367,13 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
       <form onSubmit={handleSubmit} className="space-y-6 relative z-0">
         {/* Consent Management Section */}
         <div className="bg-white p-6 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
-          <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">Consent Management</h2>
+          <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">{tx('consentManagement')}</h2>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {/* Left Column */}
             <div className="flex flex-col gap-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">Farmer ID / Fayda ID</label>
+                <label className="mb-2 block text-sm font-medium text-gray-700">{tx('farmerIdFaydaId')}</label>
                 <input
                   type="text"
                   value={faydaId ? maskSensitiveId(faydaId) : ''}
@@ -381,16 +385,16 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                 <div className="flex items-center gap-2 font-bold text-gray-600">
                   <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" />
                   <button type="button" onClick={() => setShowConsentPopup(true)} className="font-bold text-green-700 text-left hover:underline">
-                    View Consent Details
+                    {tx('viewConsentDetails')}
                   </button>
                 </div>
-                {consentDate && <span className="font-normal text-gray-500 sm:text-right pl-7 sm:pl-0">provided on {consentDate}</span>}
+                {consentDate && <span className="font-normal text-gray-500 sm:text-right pl-7 sm:pl-0">{tx('providedOn', { date: consentDate })}</span>}
               </div>
               <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-[#f4f8ff] p-4">
                 <Info className="mt-0.5 shrink-0 text-blue-500" size={18} />
                 <div>
-                  <p className="text-sm font-semibold text-[#2563eb]">Consent Authorization</p>
-                  <p className="mt-1 text-xs text-blue-700/80 leading-relaxed">By requesting OTP, you confirm the farmer is present and has verbally agreed to share their registry data with AgriBank.</p>
+                  <p className="text-sm font-semibold text-[#2563eb]">{tx('consentAuthorization')}</p>
+                  <p className="mt-1 text-xs text-blue-700/80 leading-relaxed">{tx('byRequestingOtpYouConfirmTheFarmer')}</p>
                 </div>
               </div>
             </div>
@@ -402,7 +406,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         {/* Supporting Documents Section */}
         <div className="bg-white p-6 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">
-            Supporting Documents
+            {tx('supportingDocuments')}
           </h2>
 
           {/* Drag & Drop Area */}
@@ -410,11 +414,11 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             <div className="mb-3">
               <FolderOpen className="h-8 w-8 text-gray-500 fill-gray-500" />
             </div>
-            <p className="mb-1 text-sm font-medium text-gray-900">Drag and drop files here</p>
-            <p className="mb-1 text-sm text-gray-500">Or</p>
-            <p className="mb-4 text-sm font-medium text-gray-900 break-words w-full">Click Browse files to select a file</p>
+            <p className="mb-1 text-sm font-medium text-gray-900">{tx('dragAndDropFilesHere')}</p>
+            <p className="mb-1 text-sm text-gray-500">{tx('or')}</p>
+            <p className="mb-4 text-sm font-medium text-gray-900 break-words w-full">{tx('clickBrowseFilesToSelectAFile')}</p>
             <button type="button" onClick={() => setShowAddDocPopup(true)} className="flex items-center justify-center gap-1.5 rounded text-sm font-semibold text-green-600 hover:text-green-700 bg-green-100 hover:bg-green-200 px-4 py-1.5 whitespace-nowrap">
-              <span className="text-lg">+</span> Browse Files
+              <span className="text-lg">+</span> {tx('browseFiles')}
             </button>
           </div>
 
@@ -424,9 +428,9 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
               <table className="min-w-[600px] w-full divide-y divide-gray-100">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Type</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Description</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">Action</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">{tx('type')}</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">{tx('description')}</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">{tx('action')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 bg-white">
@@ -441,11 +445,11 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-500 w-1/3 break-words max-w-[200px]">{doc.description}</td>
+                      <td className="px-4 py-4 text-sm text-gray-500 w-1/3 break-words max-w-[200px]">{known(doc.description)}</td>
                       <td className="px-4 py-4 text-right w-1/3">
                         <div className="flex items-center justify-end gap-3">
                           <button type="button" onClick={() => handleViewDoc(doc)} className="flex items-center gap-1.5 rounded-md border border-green-300 px-3 py-1.5 text-xs font-semibold text-green-600 bg-green-50/50 hover:bg-green-100 transition-colors">
-                            <Eye className="h-4 w-4" /> View
+                            <Eye className="h-4 w-4" /> {tx('view')}
                           </button>
                           <button type="button" onClick={() => requestRemoveSupportingDoc(doc)} className="flex items-center justify-center rounded-md border border-red-300 p-1.5 text-red-500 bg-red-50/50 hover:bg-red-100 transition-colors shrink-0">
                             <X className="h-4 w-4" />
@@ -464,11 +468,11 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 font-semibold gap-6 sm:gap-0 mt-8 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 font-normal">
             <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-[#16335A]">
-              <Check className="h-5 w-5 text-[#16335A]" /> Your progress is saved automatically
+              <Check className="h-5 w-5 text-[#16335A]" /> {tx('yourProgressIsSavedAutomatically')}
             </div>
           </div>
           <button type="submit" className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-[#16A34A] px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-[#15803d] transition-colors">
-            Confirm & Next <ArrowRight className="h-4 w-4" />
+            {tx('confirmAndNext')} <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </form>
@@ -481,9 +485,9 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-6">
               <AlertTriangle className="h-8 w-8 text-red-600" strokeWidth={2} />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Remove this document?</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">{tx('removeThisDocument')}</h3>
             <p className="text-[15px] text-gray-600 mb-8">
-              &ldquo;{docPendingConfirm.name}&rdquo; will be removed. You&rsquo;ll have a few seconds to undo.
+              {tx('willBeRemoved', { name: docPendingConfirm.name })}
             </p>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-center gap-3">
               <button
@@ -491,14 +495,14 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                 onClick={() => setDocPendingConfirm(null)}
                 className="rounded-md border border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
               >
-                Cancel
+                {tx('cancel')}
               </button>
               <button
                 type="button"
                 onClick={confirmRemoveSupportingDoc}
                 className="rounded-md bg-red-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition-colors"
               >
-                Remove
+                {tx('remove')}
               </button>
             </div>
           </div>
@@ -509,7 +513,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
       {/* Undo window for an optimistically removed document */}
       {docPendingRemoval && (
         <UndoToast
-          message="Document removed"
+          message={tx('documentRemoved')}
           onUndo={undoRemoveSupportingDoc}
           onCommit={commitRemoveSupportingDoc}
         />

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { DatePickerField } from '@/components/ui/DatePickerField';
 import { logger } from '@/lib/logger';
 import { normalizeLeadId } from '@/lib/utils';
@@ -27,6 +28,7 @@ export function ScheduleVisitCard({
   visitDate,
   location = 'Location Not Set'
 }: ScheduleVisitCardProps) {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const { visitSchedule } = useAppSelector(selectVisitState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
@@ -123,12 +125,12 @@ export function ScheduleVisitCard({
         <div className="flex flex-row items-center gap-2">
           {isScheduled ? <Clock size={18} className={isMissingForVerification ? 'text-[#DC2626]' : 'text-[#1E3A8A]'} /> : <Calendar size={18} className={isMissingForVerification ? 'text-[#DC2626]' : 'text-[#1E3A8A]'} />}
           <h3 className={`font-inter font-semibold text-lg leading-5 ${isMissingForVerification ? 'text-[#DC2626]' : 'text-[#1E3A8A]'}`}>
-            {isScheduled ? (isPassed ? 'Visit Overdue' : 'Upcoming Visit') : 'Schedule Visit'}
+            {isScheduled ? (isPassed ? tx('visitOverdue') : tx('upcomingVisit')) : tx('scheduleVisit')}
           </h3>
           {isMissingForVerification && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FEF2F2] border border-[#FECACA] rounded-md text-[#DC2626] text-xs font-medium ml-2">
               <AlertCircle size={12} />
-              Required for verification
+              {tx('requiredForVerification')}
             </span>
           )}
         </div>
@@ -162,7 +164,7 @@ export function ScheduleVisitCard({
 
         <div className="flex flex-col items-start p-3 w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-md">
           <p className="font-inter font-semibold text-sm leading-5 text-[#4B5563]">
-            Initial assessment and Fayda OTP consent collection.
+            {tx('initialAssessmentAndFaydaOtpConsentCollection')}
           </p>
         </div>
 
@@ -179,12 +181,12 @@ export function ScheduleVisitCard({
                     }`}
                 >
                   {isCompleting ? (
-                    <span className="text-white font-inter font-medium text-sm leading-5">Completing...</span>
+                    <span className="text-white font-inter font-medium text-sm leading-5">{tx('completing')}</span>
                   ) : (
                     <>
                       <CheckCircle size={14} className={isFinalized ? 'text-[#c1dfcc]' : 'text-white'} />
                       <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-[#c1dfcc]' : 'text-white'}`}>
-                        Complete Visit
+                        {tx('completeVisit')}
                       </span>
                     </>
                   )}
@@ -198,12 +200,12 @@ export function ScheduleVisitCard({
                     }`}
                 >
                   {isMarkingMissed ? (
-                    <span className="text-white font-inter font-medium text-sm leading-5">Updating...</span>
+                    <span className="text-white font-inter font-medium text-sm leading-5">{tx('updating')}</span>
                   ) : (
                     <>
                       <XCircle size={14} className={isFinalized ? 'text-[#fca5a5]' : 'text-white'} />
                       <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-[#fca5a5]' : 'text-white'}`}>
-                        Mark as Missed
+                        {tx('markAsMissed')}
                       </span>
                     </>
                   )}
@@ -219,7 +221,7 @@ export function ScheduleVisitCard({
                   }`}
               >
                 <Pencil size={14} className={isFinalized ? 'text-[#9CA3AF]' : 'text-[#374151]'} />
-                Reschedule
+                {tx('reschedule')}
               </button>
             )
           ) : (
@@ -233,7 +235,7 @@ export function ScheduleVisitCard({
                 }`}
             >
               <CalendarCheck size={14} className={isFinalized ? 'text-[#fff]' : 'text-[#fff]'} />
-              Schedule
+              {tx('schedule')}
             </button>
           )}
         </div>

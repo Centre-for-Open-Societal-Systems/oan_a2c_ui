@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { fetchLoanApplicationAPI, selectLoanCurrentStep, selectLoanFormState, setLeadId, setStepAPI } from '@/features/new-loan/store/newLoanFormSlice';
 import { useAppDispatch } from '@/store/hooks';
 import { ArrowLeft, Check, Loader2 } from 'lucide-react';
@@ -18,6 +20,8 @@ const STEP_META = [
 ] as const;
 
 export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [isMounted, setIsMounted] = useState(false);
   const currentStep = useSelector(selectLoanCurrentStep);
   const { applicationId, loadingStates } = useSelector(selectLoanFormState);
@@ -51,7 +55,7 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
     return (
       <div className="flex flex-col h-64 items-center justify-center text-center">
         <Loader2 className="h-8 w-8 animate-spin text-gray-400 mb-4 mx-auto" />
-        <h3 className="text-lg font-medium text-gray-900">Loading Application...</h3>
+        <h3 className="text-lg font-medium text-gray-900">{tx('loadingApplication')}</h3>
       </div>
     );
   }
@@ -62,9 +66,9 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
         <div className="text-gray-400 mb-2">
           <Check className="h-10 w-10 mx-auto" />
         </div>
-        <h3 className="text-lg font-medium text-gray-900">Application Not Initialized</h3>
+        <h3 className="text-lg font-medium text-gray-900">{tx('applicationNotInitialized')}</h3>
         <p className="text-gray-500 max-w-md mx-auto mt-2 text-sm">
-          You must start the application from the Lead Dashboard to properly initialize the draft and obtain an Application ID.
+          {tx('youMustStartTheApplicationFromThe')}
         </p>
       </div>
     );
@@ -85,7 +89,7 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
             }}
             className="flex items-center gap-2 text-[15px] font-medium text-[#16335A] hover:text-gray-900 transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" /> Back
+            <ArrowLeft className="h-4 w-4" /> {tx('back')}
           </button>
         </div>
       )}
@@ -97,8 +101,8 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
               {currentStep === 4 ? <Check strokeWidth={3} className="h-5 w-5 sm:h-6 sm:w-6" /> : currentStep}
             </div>
             <div>
-              <h1 className="text-[17px] sm:text-xl font-bold leading-tight sm:leading-normal text-gray-900">{meta.title}</h1>
-              <p className="text-[13px] sm:text-sm text-gray-500 mt-0.5 sm:mt-0">{meta.subtitle}</p>
+              <h1 className="text-[17px] sm:text-xl font-bold leading-tight sm:leading-normal text-gray-900">{known(meta.title)}</h1>
+              <p className="text-[13px] sm:text-sm text-gray-500 mt-0.5 sm:mt-0">{known(meta.subtitle)}</p>
             </div>
           </div>
       </div>

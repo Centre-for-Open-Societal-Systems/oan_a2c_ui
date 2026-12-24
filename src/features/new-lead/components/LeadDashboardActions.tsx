@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Button } from '@/components/ui/Button';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -25,6 +27,8 @@ interface LeadDashboardActionsProps {
 }
 
 export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
     const [modalAction, setModalAction] = useState<'reject' | null>(null);
     const [isCreatingApp, setIsCreatingApp] = useState(false);
     const [createAppError, setCreateAppError] = useState<string | null>(null);
@@ -164,7 +168,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
                         disabled={action.disabled}
                         onClick={action.onClick}
                     >
-                        {action.label}
+                        {known(action.label)}
                     </Button>
                 ))}
 
@@ -172,7 +176,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
                 isOpen={!!createAppError}
                 onClose={() => setCreateAppError(null)}
                 type="error"
-                title="Application Failed"
+                title={tx('applicationFailed')}
                 message={createAppError || ''}
             />
 
@@ -180,7 +184,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
                 isOpen={!!statusError}
                 onClose={() => setStatusError(null)}
                 type="error"
-                title="Unable to Update Status"
+                title={tx('unableToUpdateStatus')}
                 message={statusError || ''}
             />
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FileOutput, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -37,6 +38,7 @@ import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 export function LeadsDashboardClient() {
+  const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useAppDispatch();
   const canReadProducts = useCan('A2C Loan Product', 'read');
@@ -262,7 +264,7 @@ export function LeadsDashboardClient() {
   const errorCode = classifyError(leadsError);
 
   if (errorCode === ApiErrorCode.Forbidden) {
-    return <AccessDenied message="You don't have permission to view the leads dashboard." />;
+    return <AccessDenied message={tx('youDonTHavePermissionToViewAltAlt')} />;
   }
 
   // Connectivity / server failure (502, 5xx, network down, timeout). This is not
@@ -278,8 +280,8 @@ export function LeadsDashboardClient() {
     <div className="space-y-4 min-w-0 w-full">
       <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-0 rounded-2xl border border-[#e9e9e9] bg-white px-6 py-5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
         <div className="flex-1 min-w-0 pr-0 lg:pr-4">
-          <h1 className="text-2xl font-bold text-text-primary">Welcome, {isMounted && officerName ? officerName : 'Agent'}</h1>
-          <p className="mt-1 text-base text-text-muted">Manage, filter, and process your entire lead pipeline.</p>
+          <h1 className="text-2xl font-bold text-text-primary">{tx('welcome')} {isMounted && officerName ? officerName : tx('agent')}</h1>
+          <p className="mt-1 text-base text-text-muted">{tx('manageFilterAndProcessYourEntireLead')}</p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 font-semibold w-full lg:w-auto mt-2 lg:mt-0 shrink-0">
           <button
@@ -290,7 +292,7 @@ export function LeadsDashboardClient() {
             <FileOutput size={18} />
             {/* Only a selection that differs from the current page is an "Export Selected": picking
                 every row on this page and nothing else is identical to exporting with no selection. */}
-            {selectedRows.length > 0 && !(allChecked && selectedRows.length === visible.length) ? `Export Selected (${selectedRows.length})` : 'Export CSV'}
+            {selectedRows.length > 0 && !(allChecked && selectedRows.length === visible.length) ? tx('exportSelected', { count: selectedRows.length }) : tx('exportCsv')}
           </button>
           {canCreateLead && (
             <button
@@ -299,7 +301,7 @@ export function LeadsDashboardClient() {
               className="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-base font-semibold text-white transition hover:bg-green-700 active:scale-95"
             >
               <Plus size={18} strokeWidth={2.5} />
-              Create New Lead
+              {tx('createNewLead')}
             </button>
           )}
         </div>
@@ -334,8 +336,8 @@ export function LeadsDashboardClient() {
       {canDiscoverLoans && (
         <DiscoverLoansCta
           href="/loan-discovery"
-          title="Browse loans for a farmer"
-          description="Compare products from every participating bank before starting an application on a lead's behalf."
+          title={tx('browseLoansForAFarmer')}
+          description={tx('compareProductsFromEveryParticipatingBankBefore')}
         />
       )}
 

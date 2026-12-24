@@ -41,6 +41,7 @@ function Section({
   children: React.ReactNode;
   defaultOpen?: boolean;
 }) {
+  const known = useKnownText();
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div>
@@ -49,7 +50,7 @@ function Section({
         aria-expanded={open}
         className={`flex items-center justify-between w-full group ${open ? 'mb-4' : ''}`}
       >
-        <h3 className="text-md font-medium text-gray-900">{title}</h3>
+        <h3 className="text-md font-medium text-gray-900">{known(title)}</h3>
         <div className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center transition-colors group-hover:border-gray-300">
           {open ? (
             <ChevronUp className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
@@ -71,6 +72,7 @@ function CustomRangeSlider({ min, max, step, value, onChange, ariaLabel }: {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   ariaLabel: string;
 }) {
+  const known = useKnownText();
   const percentage = max > min ? ((value - min) / (max - min)) * 100 : 0;
 
   return (
@@ -81,7 +83,7 @@ function CustomRangeSlider({ min, max, step, value, onChange, ariaLabel }: {
       step={step}
       value={value}
       onChange={onChange}
-      aria-label={ariaLabel}
+      aria-label={known(ariaLabel)}
       className="w-full h-[6px] rounded-full appearance-none outline-none focus:outline-none transition-all cursor-pointer bg-gray-100
         [&::-webkit-slider-thumb]:appearance-none 
         [&::-webkit-slider-thumb]:w-5 

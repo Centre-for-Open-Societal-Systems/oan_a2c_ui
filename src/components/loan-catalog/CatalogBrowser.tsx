@@ -234,7 +234,7 @@ export default function CatalogBrowser({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      {header}
+      {known(header)}
 
       <div className="flex flex-col lg:flex-row gap-6 w-full lg:items-start">
         {/* Sidebar - Left */}

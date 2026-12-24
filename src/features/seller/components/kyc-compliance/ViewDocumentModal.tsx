@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { fetchFileWithAuthRetry } from '@/lib/api/fetchApi';
@@ -21,6 +22,7 @@ export function ViewDocumentModal({
   onClose,
   document: docSource,
 }: ViewDocumentModalProps) {
+  const tx = useTranslations('app');
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isLoadingBlob, setIsLoadingBlob] = useState(false);
   const [blobError, setBlobError] = useState(false);
@@ -111,7 +113,7 @@ export function ViewDocumentModal({
       return (
         <div className="flex flex-col items-center justify-center p-4">
           <Loader2 size={32} className="animate-spin text-blue-500 mb-2" />
-          <p className="text-sm text-gray-500">Loading document preview...</p>
+          <p className="text-sm text-gray-500">{tx('loadingDocumentPreview')}</p>
         </div>
       );
     }
@@ -130,8 +132,8 @@ export function ViewDocumentModal({
     return (
       <>
         <FileText size={48} className="text-gray-300 mb-4" strokeWidth={1} />
-        <p className="text-sm text-gray-500 font-medium">Document preview unavailable</p>
-        <p className="text-xs text-gray-400 mt-1">Please download to view the full file.</p>
+        <p className="text-sm text-gray-500 font-medium">{tx('documentPreviewUnavailable')}</p>
+        <p className="text-xs text-gray-400 mt-1">{tx('pleaseDownloadToViewTheFullFile')}</p>
       </>
     );
   };
@@ -157,10 +159,10 @@ export function ViewDocumentModal({
             </div>
           </div>
           <h2 id={titleId} className="text-[22px] font-bold text-[#111827] mb-3">
-            Document Preview
+            {tx('documentPreview')}
           </h2>
           <p className="text-[15px] text-[#6B7280] leading-relaxed">
-            You are viewing the uploaded document: <br />
+            {tx('youAreViewingTheUploadedDocument')} <br />
             <span className="font-bold text-[#374151]">&quot;{resolvedName}&quot;</span>
           </p>
         </div>
@@ -178,7 +180,7 @@ export function ViewDocumentModal({
             onClick={onClose} 
             className="flex-1 py-3.5 border border-[#E5E7EB] rounded-2xl text-[15px] font-bold text-[#374151] hover:bg-gray-50 transition-colors"
           >
-            Close
+            {tx('close')}
           </button>
           <a 
             href={resolvedDownloadUrl || '#'}
@@ -186,7 +188,7 @@ export function ViewDocumentModal({
             className="flex-1 py-3.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center space-x-2 shadow-sm shadow-blue-200"
           >
             <Download size={18} />
-            <span>Download</span>
+            <span>{tx('download')}</span>
           </a>
         </div>
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppSelector } from '@/store/hooks';
@@ -25,6 +27,8 @@ function formatAuditTimestamp(value: string): string {
 }
 
 export function BankStatusUpdatesSection() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const auditEvents = useAppSelector(selectLoanApplicationAudit);
   const [selectedEvent, setSelectedEvent] = useState<LoanApplicationAuditEvent | null>(null);
   const dialogRef = useModalA11y<HTMLDivElement>(Boolean(selectedEvent), () => setSelectedEvent(null));
@@ -38,7 +42,7 @@ export function BankStatusUpdatesSection() {
       <div className="flex flex-row items-center p-5 w-full border-b border-[#dedede]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <Landmark size={20} className="text-[#6B7280]" />
-          Status updates from banks
+          {tx('statusUpdatesFromBanks')}
         </h2>
       </div>
 
@@ -47,9 +51,9 @@ export function BankStatusUpdatesSection() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">Timestamp</th>
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">Bank</th>
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">Status</th>
+                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">{tx('timestamp')}</th>
+                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">{tx('bank')}</th>
+                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">{tx('status')}</th>
                 <th className="py-3 px-4 text-sm font-semibold text-[#374151] w-24"></th>
               </tr>
             </thead>
@@ -64,11 +68,11 @@ export function BankStatusUpdatesSection() {
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span>{event.statusLabel}</span>
+                      <span>{known(event.statusLabel)}</span>
                       {event.applicationIdMismatch && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
                           <AlertTriangle size={12} />
-                          Application ID Mismatch
+                          {tx('applicationIdMismatch')}
                         </span>
                       )}
                     </div>
@@ -79,7 +83,7 @@ export function BankStatusUpdatesSection() {
                       onClick={() => setSelectedEvent(event)}
                       className="text-sm font-medium text-[#15803D] underline hover:text-[#166534] cursor-pointer"
                     >
-                      Details
+                      {tx('details')}
                     </button>
                   </td>
                 </tr>
@@ -102,12 +106,12 @@ export function BankStatusUpdatesSection() {
             >
               <div className="flex flex-row justify-between items-center px-6 py-4 border-b border-[#F1F3F4]">
                 <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-[#232F34] m-0">
-                  {selectedEvent.statusLabel}
+                  {known(selectedEvent.statusLabel)}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(null)}
-                  aria-label="Close details"
+                  aria-label={tx('closeDetails')}
                   className="flex items-center justify-center w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E2E8F0] transition-colors"
                 >
                   <X size={18} className="text-[#64748B]" />
@@ -122,13 +126,13 @@ export function BankStatusUpdatesSection() {
                   >
                     <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
                     <div className="flex flex-col gap-1 text-xs">
-                      <span className="font-semibold">Application ID Mismatch</span>
+                      <span className="font-semibold">{tx('applicationIdMismatch')}</span>
                       <span>
-                        Multiple loan application IDs have been recorded for this lead.
+                        {tx('multipleLoanApplicationIdsHaveBeenRecorded')}
                       </span>
                       {selectedEvent.leadApplicationIds.length > 0 && (
                         <span>
-                          A2C IDs:{' '}
+                          {tx('a2cIds')}{' '}
                           <span className="font-medium break-all">
                             {selectedEvent.leadApplicationIds.join(', ')}
                           </span>
@@ -136,7 +140,7 @@ export function BankStatusUpdatesSection() {
                       )}
                       {selectedEvent.leadExternalIds.length > 0 && (
                         <span>
-                          External Bank IDs:{' '}
+                          {tx('externalBankIds')}{' '}
                           <span className="font-medium break-all">
                             {selectedEvent.leadExternalIds.join(', ')}
                           </span>
@@ -148,28 +152,28 @@ export function BankStatusUpdatesSection() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <span className="text-xs font-medium text-[#6B7280] block">Bank</span>
+                    <span className="text-xs font-medium text-[#6B7280] block">{tx('bank')}</span>
                     <span className="font-semibold text-[#232F34]">{selectedEvent.bankName}</span>
                   </div>
                   <div>
-                    <span className="text-xs font-medium text-[#6B7280] block">Timestamp</span>
+                    <span className="text-xs font-medium text-[#6B7280] block">{tx('timestamp')}</span>
                     <span className="font-medium text-[#232F34]">{formatAuditTimestamp(selectedEvent.creation)}</span>
                   </div>
                   {selectedEvent.loanApplication && (
                     <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">Loan Application</span>
+                      <span className="text-xs font-medium text-[#6B7280] block">{tx('loanApplication')}</span>
                       <span className="font-medium text-[#232F34]">{selectedEvent.loanApplication}</span>
                     </div>
                   )}
                   {selectedEvent.externalId && (
                     <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">External Application ID</span>
+                      <span className="text-xs font-medium text-[#6B7280] block">{tx('externalApplicationId')}</span>
                       <span className="font-medium text-[#232F34] break-all">{selectedEvent.externalId}</span>
                     </div>
                   )}
                   {selectedEvent.owner && (
                     <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">Updated By</span>
+                      <span className="text-xs font-medium text-[#6B7280] block">{tx('updatedBy')}</span>
                       <span className="font-medium text-[#232F34] break-all">{selectedEvent.owner}</span>
                     </div>
                   )}
@@ -177,9 +181,9 @@ export function BankStatusUpdatesSection() {
 
                 {selectedEvent.description && (
                   <div className="mt-1">
-                    <span className="text-xs font-medium text-[#6B7280] block mb-1">Details</span>
+                    <span className="text-xs font-medium text-[#6B7280] block mb-1">{tx('details')}</span>
                     <div className="p-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] whitespace-pre-line text-[#232F34]">
-                      {selectedEvent.description}
+                      {known(selectedEvent.description)}
                     </div>
                   </div>
                 )}
@@ -191,7 +195,7 @@ export function BankStatusUpdatesSection() {
                   onClick={() => setSelectedEvent(null)}
                   className="px-4 py-2 bg-white border border-[#E5E7EB] rounded-lg text-sm font-semibold text-[#3A474E] hover:bg-slate-50 transition-colors"
                 >
-                  Close
+                  {tx('close')}
                 </button>
               </div>
             </div>

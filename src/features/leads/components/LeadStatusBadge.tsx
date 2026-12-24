@@ -1,3 +1,5 @@
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import React from 'react';
 
@@ -18,12 +20,14 @@ interface LeadStatusBadgeProps {
 }
 
 export function LeadStatusBadge({ status, label }: LeadStatusBadgeProps): React.JSX.Element {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const style = statusStyleFor(status) ?? UNKNOWN_STYLE;
 
   return (
     <span className={cn(BADGE_BASE, style.badgeClass)}>
       <span className={cn(DOT_BASE, style.dotClass)} />
-      {label || statusDisplayName(status) || 'Unknown'}
+      {known(label || statusDisplayName(status)) || tx('unknown')}
     </span>
   );
 }

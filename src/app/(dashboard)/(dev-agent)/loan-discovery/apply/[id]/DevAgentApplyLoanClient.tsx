@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { Loader } from '@/components/ui/Loader';
 import { NumericInput } from '@/components/ui/NumericInput';
@@ -28,6 +30,8 @@ interface DevAgentApplyLoanClientProps {
 }
 
 export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoanClientProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
@@ -124,17 +128,17 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
       };
       if (creditInfoId) {
         await dispatch(updateCreditInfoThunk({ leadId, creditInfoId, ...fields })).unwrap();
-        toast.success('Credit information updated!');
+        toast.success(known('Credit information updated!'));
       } else {
         await dispatch(addCreditInfoThunk({ leadId, ...fields })).unwrap();
-        toast.success('Credit information added!');
+        toast.success(known('Credit information added!'));
       }
       router.push(`/leads/${encodeURIComponent(leadId)}`);
     } catch (err) {
       const { message, details } = readSubmitError(err);
       setSubmitError(message);
       if (details) setFieldErrors(details);
-      toast.error(message);
+      toast.error(known(message));
     } finally {
       setIsSubmitting(false);
     }
@@ -147,15 +151,15 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
           <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
             <AlertCircle className="w-6 h-6 text-red-500" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900">Select a lead first</h2>
+          <h2 className="text-xl font-bold text-gray-900">{tx('selectALeadFirst')}</h2>
           <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
-            Open a lead and click Add or Edit under Credit Information to select a loan product for that farmer.
+            {tx('openALeadAndClickAddOr')}
           </p>
           <Link
             href="/leads"
             className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
           >
-            Go to Leads
+            {tx('goToLeads')}
           </Link>
         </div>
       </div>
@@ -169,12 +173,12 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
           href={backHref}
           className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors mb-6"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Loan Discovery
+          <ArrowLeft className="w-4 h-4" /> {tx('backToLoanDiscovery')}
         </Link>
 
         {isLoadingProduct ? (
           <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-[#F1F3F4]">
-            <Loader label="Loading loan details…" />
+            <Loader label={tx('loadingLoanDetails')} />
           </div>
         ) : loanProduct ? (
           <>
@@ -186,14 +190,14 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
             >
               <div className="border-b border-gray-200 pb-4 mb-6 -mx-6 px-6">
                 <h3 className="text-lg font-bold text-gray-900">
-                  {creditInfoId ? 'Update Credit Information' : 'Credit Information'}
+                  {creditInfoId ? tx('updateCreditInformation') : tx('creditInformation')}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Specify the requested loan amount and purpose for lead {leadId}.
+                  {tx('specifyForLead', { leadId: String(leadId) })}
                 </p>
               </div>
 
-              {submitError && <ErrorAlert className="mb-4">{submitError}</ErrorAlert>}
+              {submitError && <ErrorAlert className="mb-4">{known(submitError)}</ErrorAlert>}
 
               <div className="flex flex-col gap-5 mb-6">
                 <div>
@@ -201,7 +205,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                     htmlFor="dev-loan-amount-input"
                     className="block text-sm font-medium text-gray-700 mb-2"
                   >
-                    Requested Amount (ETB) <span className="text-red-500">*</span>
+                    {tx('requestedAmountEtb')} <span className="text-red-500">*</span>
                   </label>
                   <NumericInput
                     id="dev-loan-amount-input"
@@ -212,8 +216,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                   />
                   {loanProduct.min_amount !== undefined && loanProduct.max_amount !== undefined && (
                     <p className="text-[11px] text-gray-400 mt-1">
-                      Min: ETB {loanProduct.min_amount.toLocaleString()} - Max: ETB{' '}
-                      {loanProduct.max_amount.toLocaleString()}
+                      {tx('amountRange', { min: loanProduct.min_amount.toLocaleString(), max: loanProduct.max_amount.toLocaleString() })}
                     </p>
                   )}
                   {(fieldErrors.loanAmount || fieldErrors.loan_amount) && (
@@ -228,14 +231,14 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                     htmlFor="dev-purpose-message-input"
                     className="block text-sm font-medium text-gray-700 mb-2"
                   >
-                    Purpose Message <span className="text-red-500">*</span>
+                    {tx('purposeMessage')} <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     id="dev-purpose-message-input"
                     rows={3}
                     value={purposeMessage}
                     onChange={(e) => setTypedPurpose(e.target.value)}
-                    placeholder="Describe how the loan will be used..."
+                    placeholder={tx('describeHowTheLoanWillBeUsed')}
                     className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] placeholder:text-gray-400 transition-all"
                   />
                   {(fieldErrors.purposeMessage || fieldErrors.purpose_message) && (
@@ -251,7 +254,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                   href={`/leads/${encodeURIComponent(leadId)}`}
                   className="px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  Cancel
+                  {tx('cancel')}
                 </Link>
                 <button
                   type="submit"
@@ -261,12 +264,12 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Submitting...
+                      {tx('submitting')}
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      {creditInfoId ? 'Update & Submit' : 'Submit'}
+                      {creditInfoId ? tx('updateAndSubmit') : tx('submit')}
                     </>
                   )}
                 </button>
@@ -278,17 +281,17 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
             <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
               <AlertCircle className="w-6 h-6 text-red-500" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900">We could not open this loan</h2>
+            <h2 className="text-xl font-bold text-gray-900">{tx('weCouldNotOpenThisLoan')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
               {loadFailed
-                ? 'This loan product is no longer available, or it could not be loaded just now.'
-                : 'This loan product is no longer available.'}
+                ? tx('thisLoanProductIsNoLongerAvailable')
+                : tx('thisLoanProductIsNoLongerAvailableAlt')}
             </p>
             <Link
               href={backHref}
               className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
             >
-              Browse loans
+              {tx('browseLoans')}
             </Link>
           </div>
         )}

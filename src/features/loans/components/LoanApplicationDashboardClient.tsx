@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { AccessDenied } from '@/components/AccessDenied';
 import { ConnectionError } from '@/components/ConnectionError';
 import {
@@ -36,6 +37,7 @@ const METRIC_CONFIG: MetricConfig[] = [
 ];
 
 export function LoanApplicationDashboardClient() {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const queryParams = useAppSelector(selectQueryParams);
   const loansError = useAppSelector(selectLoansError);
@@ -77,7 +79,7 @@ export function LoanApplicationDashboardClient() {
   // only replaces the dashboard when there is nothing already on screen — a
   // failed background refresh keeps the stale table rather than blanking it.
   if (classifyError(loansError) === ApiErrorCode.Forbidden) {
-    return <AccessDenied message="You don't have permission to view the loan applications dashboard." />;
+    return <AccessDenied message={tx('youDonTHavePermissionToViewAltAltAlt')} />;
   }
 
   if (loansError && totalCount === 0 && !isLoading) {
@@ -92,7 +94,7 @@ export function LoanApplicationDashboardClient() {
         {stageCards.length > 0 ? (
           <>
             <KpiCard
-              label={<span className="font-medium text-gray-500"><strong className="font-bold text-gray-700">Overall</strong> Applications</span>}
+              label={<span className="font-medium text-gray-500"><strong className="font-bold text-gray-700">{tx('overall')}</strong> {tx('applications')}</span>}
               // The summary's own total, not the list's pagination count — the
               // latter reflects the active filters, so the "Overall" card would
               // shrink every time the user narrowed the table.

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { RegistryDataView } from '@/components/registry/RegistryDataView';
 import { toast } from '@/lib/toast';
@@ -60,6 +62,8 @@ function toneForArchetype(archetype: string): { border: string; ring: string; bu
 }
 
 export default function LoanApplicationModal({ isOpen, onClose, data, stages = [], onStatusChange }: LoanApplicationModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const { isLoading, fullProfile: rawProfile } = useLoanApplicationModal(isOpen, data);
   const fullProfile = rawProfile as LoanApplicationFull | null;
 
@@ -131,7 +135,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
 
   const handleConfirmStatusChange = async () => {
     if (!selectedStage) {
-      toast.error('Select a status to move this application to');
+      toast.error(known('Select a status to move this application to'));
       return;
     }
     if (!onStatusChange || submittingRef.current) return;
@@ -141,7 +145,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       // The stage ID, not the label: the endpoint accepts either, and an ID
       // survives a bank renaming its own stage between load and submit.
       await onStatusChange(data.id, selectedStage.stage_id, reason.trim() || undefined);
-      toast.success(`Application #${data.id} moved to ${selectedStage.label}`);
+      toast.success(tx('applicationMoved', { id: String(data.id), stage: known(selectedStage.label) }));
       setIsChangingStatus(false);
       onClose();
     } catch (error: unknown) {
@@ -149,7 +153,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       let message = '';
       if (error instanceof Error) message = error.message;
       else if (typeof error === 'string') message = error;
-      toast.error(message || 'Failed to update loan status');
+      toast.error(known(message || 'Failed to update loan status'));
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -191,21 +195,21 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 id="loan-application-modal-title" className="text-lg font-bold text-gray-900 truncate">Application Details</h2>
+                <h2 id="loan-application-modal-title" className="text-lg font-bold text-gray-900 truncate">{tx('applicationDetails')}</h2>
               </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 mt-1">
                 <span className="font-semibold text-gray-700 whitespace-nowrap">#{data.id}</span>
                 <span className="hidden sm:inline text-gray-400">&bull;</span>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full font-semibold border whitespace-nowrap ${statusBadgeColor}`}>
                   <span className="mr-1 sm:hidden">&bull;</span>
-                  {data.status || 'Pending'}
+                  {data.status || tx('pending')}
                 </span>
               </div>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={tx('close')}
             onClick={handleClose}
             disabled={isSubmitting}
             className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
@@ -219,35 +223,35 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-12 space-y-3">
               <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
-              <p className="text-xs font-medium text-gray-500">Loading application details...</p>
+              <p className="text-xs font-medium text-gray-500">{tx('loadingApplicationDetails')}</p>
             </div>
           ) : (
             <>
               {/* Section 1: LOAN DETAILS */}
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">LOAN DETAILS</h3>
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('loanDetails')}</h3>
                 <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-gray-100 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">APPLICATION ID</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('applicationIdAlt')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">#{data.id}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">LOAN PRODUCT</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('loanProductAltAlt')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">{loanProduct}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">REQUESTED AMOUNT</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('requestedAmount')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">{amount}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">SUBMISSION DATE</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('submissionDate')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">{appliedDate}</p>
                     </div>
                   </div>
                   {purpose && (
                     <div className="pt-2 border-t border-gray-200/60">
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">PURPOSE OF LOAN</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('purposeOfLoan')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">{purpose}</p>
                     </div>
                   )}
@@ -256,15 +260,15 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
 
               {/* Section 2: FARMER DETAILS */}
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">FARMER DETAILS</h3>
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('farmerDetails')}</h3>
                 <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-gray-100 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">FULL NAME</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('fullName')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">{farmerName}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">PHONE NUMBER</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('phoneNumberAlt')}</p>
                       <p className="text-sm font-bold text-gray-900 mt-0.5">{phone}</p>
                     </div>
 
@@ -294,7 +298,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               {/* Everything the farmer registries returned (nested, so not in the flat list above) */}
               {!isLoading && fullProfile?.registry_view?.registries?.length ? (
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">DETAILED</h3>
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('detailed')}</h3>
                   <RegistryDataView view={fullProfile.registry_view} bare />
                 </div>
               ) : null}
@@ -302,7 +306,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               {/* Section 3: INTERNAL NOTES (Conditional) */}
               {fullProfile?.internal_notes && fullProfile.internal_notes.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">INTERNAL NOTES</h3>
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('internalNotes')}</h3>
                   <div className="space-y-2">
                     {fullProfile.internal_notes.map((note, idx: number) => (
                       <div key={idx} className="bg-[#F9FAFB] rounded-2xl p-4 border border-gray-100 flex items-start gap-3">
@@ -311,10 +315,10 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <p className="text-sm font-bold text-gray-900">{note.author || 'Officer'}</p>
+                            <p className="text-sm font-bold text-gray-900">{note.author || tx('officer')}</p>
                             <span className="text-xs text-gray-400">{note.timestamp || ''}</span>
                           </div>
-                          <p className="text-sm text-gray-600 mt-1">{note.message}</p>
+                          <p className="text-sm text-gray-600 mt-1">{known(note.message)}</p>
                         </div>
                       </div>
                     ))}
@@ -325,11 +329,11 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               {/* Status Change Form */}
               {isChangingStatus && (
                 <div className={`border-2 rounded-2xl p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 ${tone.border}`}>
-                  <h4 className="text-sm font-bold text-gray-900">Update Status</h4>
+                  <h4 className="text-sm font-bold text-gray-900">{tx('updateStatus')}</h4>
 
                   <div>
                     <label htmlFor={stageFieldId} className="block text-xs font-bold text-gray-700 mb-1.5">
-                      Move to stage
+                      {tx('moveToStage')}
                     </label>
                     <div className="relative">
                       <select
@@ -339,23 +343,23 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                         onChange={(e) => setSelectedStageId(e.target.value)}
                         className={`w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 appearance-none ${tone.ring}`}
                       >
-                        <option value="">Select a stage...</option>
+                        <option value="">{tx('selectAStage')}</option>
                         {availableStages.map((stage) => (
                           <option key={stage.stage_id} value={stage.stage_id}>
-                            {stage.label}
+                            {known(stage.label)}
                           </option>
                         ))}
                       </select>
                       <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
                     {selectedStage?.description && (
-                      <p className="mt-1.5 text-xs text-gray-500">{selectedStage.description}</p>
+                      <p className="mt-1.5 text-xs text-gray-500">{known(selectedStage.description)}</p>
                     )}
                   </div>
 
                   <div>
                     <label htmlFor={reasonFieldId} className="block text-xs font-bold text-gray-700 mb-1.5">
-                      Reason (Optional)
+                      {tx('reasonOptional')}
                     </label>
                     <textarea
                       id={reasonFieldId}
@@ -363,7 +367,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                       value={reason}
                       maxLength={REASON_MAX_LENGTH}
                       onChange={(e) => setReason(e.target.value)}
-                      placeholder="Recorded on the application's audit timeline."
+                      placeholder={tx('recordedOnTheApplicationSAuditTimeline')}
                       className={`w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 ${tone.ring}`}
                     />
                     <p className="mt-1 text-right text-xs text-gray-400">
@@ -382,7 +386,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                       }}
                       className="w-full sm:w-auto px-5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl text-sm transition-colors flex justify-center"
                     >
-                      Cancel
+                      {tx('cancel')}
                     </button>
                     <button
                       type="button"
@@ -391,7 +395,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                       aria-busy={isSubmitting}
                       className={`w-full sm:w-auto px-5 py-2 text-white font-bold rounded-xl text-sm transition-colors shadow-sm disabled:cursor-not-allowed disabled:opacity-50 flex justify-center ${tone.button}`}
                     >
-                      {isSubmitting ? 'Updating...' : 'Update Status'}
+                      {isSubmitting ? tx('updating') : tx('updateStatus')}
                     </button>
                   </div>
                 </div>
@@ -409,7 +413,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                 offering a button that can only fail. */}
             {!isChangingStatus && isTerminal && (
               <p className="text-sm font-medium text-gray-500">
-                This application is {currentStage?.label ?? data.status} and can no longer be moved.
+                {tx('cannotMove', { stage: known(String(currentStage?.label ?? data.status)) })}
               </p>
             )}
           </div>
@@ -421,7 +425,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               disabled={isSubmitting}
               className="w-full sm:w-auto px-6 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-lg text-sm transition-colors flex justify-center"
             >
-              <span className='font-semibold'>Close</span>
+              <span className='font-semibold'>{tx('close')}</span>
             </button>
 
             {!isChangingStatus && canChangeStatus && (
@@ -431,7 +435,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                 className="w-full sm:w-auto px-6 py-2.5 bg-[#16A34A] hover:bg-[#15803d] text-white font-bold rounded-lg text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <RefreshCw className="w-4 h-4" />
-                <span className="font-semibold">Update Status</span>
+                <span className="font-semibold">{tx('updateStatus')}</span>
               </button>
             )}
           </div>

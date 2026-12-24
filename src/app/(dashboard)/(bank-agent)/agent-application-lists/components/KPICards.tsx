@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { selectBankMetrics, selectBankStageCards } from '@/features/loans/store/bankApplicationsSlice';
 import { useAppSelector } from '@/store/hooks';
 import { Award, CheckCircle2, Clock, FileCheck, FileText, LucideIcon, Users, XCircle } from 'lucide-react';
@@ -40,6 +42,8 @@ function getStageCardIcon(label: string, archetype?: string): { icon: LucideIcon
  * Showcases the bank-specific loan stages dynamically with live counts from summary.
  */
 export default function StatCards() {
+  const tx = useTranslations('app');
+  const known = useKnownText();
   const metrics = useAppSelector(selectBankMetrics);
   const stageCards = useAppSelector(selectBankStageCards);
   const { scrollRef, activeIndex, scrollTo } = useCarouselScroll({ enableWheelScroll: true });
@@ -89,7 +93,7 @@ export default function StatCards() {
             className="group w-[85vw] sm:w-[280px] shrink-0 snap-center bg-white border border-[#F1F3F4] rounded-xl p-5 flex items-center justify-between shadow-sm shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
           >
             <div>
-              <p className="text-[14px] font-semibold text-[#6B7280] mb-1">{card.label}</p>
+              <p className="text-[14px] font-semibold text-[#6B7280] mb-1">{known(card.label)}</p>
               <h4 className="text-[32px] font-bold text-[#1F2937] leading-none">{card.value}</h4>
             </div>
             <div className={`w-16 h-16 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:shadow-md ${card.iconBgColor}`}>
@@ -116,7 +120,7 @@ export default function StatCards() {
                 ? 'bg-[#16A34A] w-6 h-2'
                 : 'bg-gray-300 w-2 h-2 hover:bg-gray-400'
                 }`}
-              aria-label={`Go to page ${dotIndex + 1}`}
+              aria-label={tx('goToPage', { page: dotIndex + 1 })}
             />
           );
         })}

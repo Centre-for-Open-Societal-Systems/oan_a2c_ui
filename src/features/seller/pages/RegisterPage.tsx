@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { PHONE_NUMBER_ERROR } from '@/lib/validation/phone';
 import { ContactDetailsSection, type ContactFields } from '@/features/seller/components/register/ContactDetailsSection';
 import { OrganisationSection, type OrganisationFields } from '@/features/seller/components/register/OrganisationSection';
@@ -28,6 +30,8 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 export default function RegisterPage() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
 
@@ -108,11 +112,11 @@ export default function RegisterPage() {
     setSubmitAttempted(true);
     // A phone number that comes from the account is not re-checked here.
     if (!isPhoneLocked && !isPhoneValid) {
-      toast.error(PHONE_NUMBER_ERROR);
+      toast.error(known(PHONE_NUMBER_ERROR));
       return;
     }
     if (!isValidTaxRegistrationNumber(orgFields.bank_code)) {
-      toast.error(TAX_REGISTRATION_NUMBER_ERROR);
+      toast.error(known(TAX_REGISTRATION_NUMBER_ERROR));
       return;
     }
     // The same rules the API enforces. The messages are already under the fields.
@@ -127,7 +131,7 @@ export default function RegisterPage() {
       website: addressFields.website,
     });
     if (Object.keys(lengthErrors).length > 0) {
-      toast.error('Please correct the highlighted fields.');
+      toast.error(known('Please correct the highlighted fields.'));
       return;
     }
     const result = await dispatch(registerBank({
@@ -144,7 +148,7 @@ export default function RegisterPage() {
     }));
     if (registerBank.fulfilled.match(result)) {
       const message = (result.payload as { message?: string } | undefined)?.message;
-      toast.success(message || 'Bank registered successfully.');
+      toast.success(known(message || 'Bank registered successfully.'));
       router.push('/dashboard');
     } else if (registerBank.rejected.match(result)) {
       const msg = result.payload?.message ?? '';
@@ -217,7 +221,7 @@ export default function RegisterPage() {
           className="inline-flex items-center text-[14px] font-semibold text-[#4B5563] hover:text-[#1F2937] transition-colors mb-4 cursor-pointer"
         >
           <ArrowLeft size={16} className="mr-1.5" />
-          Back to Sign In
+          {tx('backToSignIn')}
         </button>
 
         <form onSubmit={handleSubmit} className="space-y-6">

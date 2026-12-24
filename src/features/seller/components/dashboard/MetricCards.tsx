@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { useCarouselScroll } from '@/hooks/useCarouselScroll';
 import { CountingNumber } from '@/components/motion/CountingNumber';
 import { MotionEffect } from '@/components/motion/MotionEffect';
@@ -41,6 +43,8 @@ export function MetricCards({
   activeProducts = 0,
   totalProducts = 0,
 }: MetricCardsProps) {
+  const tx = useTranslations('app');
+  const known = useKnownText();
   const metrics: MetricCard[] = [
     { label: 'Active Products', value: activeProducts.toString(), icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-500' },
     { label: 'Total Products', value: totalProducts.toString(), icon: Package, iconBg: 'bg-blue-100', iconColor: 'text-blue-500' },
@@ -76,7 +80,7 @@ export function MetricCards({
               className="group w-[85vw] sm:w-[320px] xl:w-auto shrink-0 snap-center xl:snap-align-none bg-white border border-[#F1F3F4] rounded-xl p-5 flex items-center justify-between shadow-sm shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
             >
               <div>
-                <p className="text-[14px] font-semibold text-[#6B7280] mb-1">{metric.label}</p>
+                <p className="text-[14px] font-semibold text-[#6B7280] mb-1">{known(metric.label)}</p>
                 <h4 className="text-[32px] font-bold text-[#1F2937] leading-none">
                   {numeric === null ? metric.value : <CountingNumber value={numeric} />}
                 </h4>
@@ -108,7 +112,7 @@ export function MetricCards({
                   ? 'bg-[#16A34A] w-6 h-2'
                   : 'bg-gray-300 w-2 h-2 hover:bg-gray-400'
                 }`}
-              aria-label={`Go to page ${dotIndex + 1}`}
+              aria-label={tx('goToPage', { page: dotIndex + 1 })}
             />
           );
         })}

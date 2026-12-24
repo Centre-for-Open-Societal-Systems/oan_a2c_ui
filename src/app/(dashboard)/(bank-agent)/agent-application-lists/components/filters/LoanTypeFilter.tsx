@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { useFitPopup } from '@/hooks/useFitPopup';
 import { useState } from 'react';
@@ -13,6 +14,7 @@ interface LoanTypeFilterProps {
 }
 
 export default function LoanTypeFilter({ options, selectedValues, onChange }: LoanTypeFilterProps) {
+  const tx = useTranslations('app');
   const [tempSelected, setTempSelected] = useState<string[]>(selectedValues);
   const { isOpen, setIsOpen, dropdownRef, menuRef, triggerRef, dropdownPos, toggleDropdown: handleClick } = useColumnFilterDropdown({
     menuWidth: 300,
@@ -54,7 +56,7 @@ export default function LoanTypeFilter({ options, selectedValues, onChange }: Lo
     <div ref={dropdownRef} className="inline-block">
       <FilterTrigger
         ref={triggerRef}
-        label="LOAN TYPE"
+        label={tx('loanTypeAlt')}
         isOpen={isOpen}
         isActive={selectedValues.length > 0}
         onClick={handleClick}
@@ -69,13 +71,13 @@ export default function LoanTypeFilter({ options, selectedValues, onChange }: Lo
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-gray-100">
-              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">Loan Product</span>
+              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">{tx('loanProduct')}</span>
             </div>
 
             {/* Options List */}
-            <div role="group" aria-label="Loan product" className="flex min-h-0 flex-col py-2 max-h-[300px] overflow-y-auto">
+            <div role="group" aria-label={tx('loanProductAlt')} className="flex min-h-0 flex-col py-2 max-h-[300px] overflow-y-auto">
               <FilterCheckboxRow checked={isAllSelected} onToggle={() => toggleOption('All')}>
-                All
+                {tx('all')}
               </FilterCheckboxRow>
 
               {options.map(option => (
@@ -96,14 +98,14 @@ export default function LoanTypeFilter({ options, selectedValues, onChange }: Lo
                 className="text-[14px] font-semibold text-gray-500 hover:text-gray-700 transition-colors"
               >
 
-                <span className='font-semibold'>Clear</span>
+                <span className='font-semibold'>{tx('clear')}</span>
               </button>
               <button
                 onClick={handleApply}
                 className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
               >
 
-                <span className='font-semibold'>Apply</span>
+                <span className='font-semibold'>{tx('apply')}</span>
               </button>
             </div>
           </div>

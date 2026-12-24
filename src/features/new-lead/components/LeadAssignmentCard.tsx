@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 // eslint-disable-next-line boundaries/dependencies -- same cross-feature import BankCatalogCard already has; useCan denies by default
 import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -15,6 +16,7 @@ const FeedbackModal = dynamic(() => import('@/components/ui/FeedbackModal').then
   ssr: false,
 });
 export function LeadAssignmentCard() {
+  const tx = useTranslations('app');
   const { assignment } = useAppSelector(selectAssignmentState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
   const canWrite = useCan('A2C Lead', 'write');
@@ -61,14 +63,14 @@ export function LeadAssignmentCard() {
       <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <Edit size={18} className="text-[#16335A]" />
-          Lead Assignment
+          {tx('leadAssignment')}
         </h2>
       </div>
 
       <div className="flex flex-col items-start px-6 pt-6 gap-6 w-full">
         <div className="flex flex-row items-center pb-1 w-full border-b border-[#F1F3F4]">
           <h4 className="font-roboto font-bold text-[16px] leading-8 text-[#16335A]">
-            {assignment?.assigneeName || 'Unassigned'}
+            {assignment?.assigneeName || tx('unassigned')}
           </h4>
         </div>
 
@@ -77,7 +79,7 @@ export function LeadAssignmentCard() {
             {assignment.agentId && (
               <div className="flex flex-row justify-between items-start gap-4 w-full">
                 <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
-                  Agent ID
+                  {tx('agentId')}
                 </span>
                 <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
                   {assignment.agentId}
@@ -87,7 +89,7 @@ export function LeadAssignmentCard() {
             {assignment.region && (
               <div className="flex flex-row justify-between items-start gap-4 w-full">
                 <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
-                  Region
+                  {tx('region')}
                 </span>
                 <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
                   {assignment.region}
@@ -108,7 +110,7 @@ export function LeadAssignmentCard() {
               : 'bg-[#16A34A] text-white hover:bg-[#15803d]'
               }`}
           >
-            {hasAssignment ? 'Change Assignee' : 'Assign Owner'}
+            {hasAssignment ? tx('changeAssignee') : tx('assignOwner')}
           </button>
         )}
       </div>

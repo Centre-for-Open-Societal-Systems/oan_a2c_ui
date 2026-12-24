@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from 'next-intl';
 import { logger } from '@/lib/logger';
 
 import { Portal } from '@/components/Portal';
@@ -81,6 +82,7 @@ export const ScheduleNewVisitForm = ({
   onClose,
   onSave
 }: ScheduleNewVisitFormProps) => {
+  const tx = useTranslations('app');
   const { visitSchedule } = useAppSelector(selectVisitState);
   const farmerPlace = useAppSelector(selectFarmerState).farmerDetails.place;
   const dispatch = useAppDispatch();
@@ -234,7 +236,7 @@ export const ScheduleNewVisitForm = ({
     <>
       <div className={`flex flex-row items-center w-full px-6 py-[19.5px] border-b border-[#E5E7EB] ${asModal ? 'justify-between' : ''}`}>
         <h2 id={asModal ? dialogTitleId : undefined} className="font-roboto font-semibold text-lg leading-6 text-[#111827]">
-          {asModal ? 'Schedule Visit' : 'Schedule New Visit'}
+          {asModal ? tx('scheduleVisit') : tx('scheduleNewVisit')}
         </h2>
         {asModal && onClose && (
           <button
@@ -253,7 +255,7 @@ export const ScheduleNewVisitForm = ({
           <div className="flex flex-col sm:flex-row items-start gap-4 w-full">
             <div className="flex-1 w-full">
               <DatePickerField
-                label="Visit Date"
+                label={tx('visitDate')}
                 value={date}
                 onChange={edited(setDate)}
                 minDate={new Date(new Date().setHours(0, 0, 0, 0))}
@@ -262,7 +264,7 @@ export const ScheduleNewVisitForm = ({
             </div>
             <div className="flex-1 w-full">
               <TimePickerField
-                label="Visit Time"
+                label={tx('visitTime')}
                 value={time}
                 onChange={edited(setTime)}
                 {...(isPastTimeError ? { error: 'Visit time cannot be in the past' } : {})}
@@ -273,9 +275,9 @@ export const ScheduleNewVisitForm = ({
 
           {/* Agenda / Notes */}
           <div className="flex flex-col gap-1 w-full">
-            <label className="font-inter font-medium text-sm text-[#374151]">Agenda / Notes</label>
+            <label className="font-inter font-medium text-sm text-[#374151]">{tx('agendaNotes')}</label>
             <textarea
-              placeholder="What is the purpose of this visit?"
+              placeholder={tx('whatIsThePurposeOfThisVisit')}
               rows={4}
               value={agenda}
               onChange={(e) => edited(setAgenda)(e.target.value)}
@@ -301,14 +303,14 @@ export const ScheduleNewVisitForm = ({
             onClick={asModal && onClose ? onClose : undefined}
             className="flex justify-center items-center px-4 py-3 bg-white border border-[#D1D5DC] rounded-md text-[#374151] font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-gray-50 transition-colors"
           >
-            Cancel
+            {tx('cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving || isPastTimeError}
             className="flex justify-center items-center px-4 py-3 bg-[#16A34A] rounded-md text-white font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#15803d] transition-colors disabled:opacity-50"
           >
-            {isSaving ? 'Saving...' : 'Save Schedule'}
+            {isSaving ? tx('saving') : tx('saveSchedule')}
           </button>
         </div>
       </div>
