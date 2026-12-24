@@ -9,7 +9,9 @@
 export function isBankCatalogHidden(): boolean {
   const fromServer = typeof document === 'undefined' ? undefined : document.documentElement.dataset.hideBankCatalog;
   if (fromServer !== undefined) return fromServer === 'true';
-  return process.env.NEXT_PUBLIC_HIDE_BANK_CATALOG === 'true';
+  // Looked up through a variable so that Next cannot fix the value at build time.
+  const key = 'NEXT_PUBLIC_HIDE_BANK_CATALOG';
+  return process.env[key] === 'true';
 }
 
 export const LOAN_DOCTYPES: ReadonlySet<string> = new Set([
