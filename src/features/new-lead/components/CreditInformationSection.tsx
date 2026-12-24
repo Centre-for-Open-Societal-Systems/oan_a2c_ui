@@ -22,11 +22,11 @@ export function CreditInformationSection() {
   // A lead has one credit entry (A2C-561): add only while there is none and the lead
   // is not yet verified; edit until the lead is finalized.
   const hideLoanCatalog = isBankCatalogHidden();
-  const canAdd = !hideLoanCatalog && creditInfo.length === 0 && !isVerifiedOrLater;
-  const canEdit = !hideLoanCatalog && !isFinalized;
+  const canAdd = creditInfo.length === 0 && !isVerifiedOrLater;
+  const canEdit = !isFinalized;
 
   // Highlight as a verification blocker only if a verify attempt failed and no credit info exists yet.
-  const isMissingForVerification = !hideLoanCatalog && verificationBlocked && creditInfo.length === 0;
+  const isMissingForVerification = verificationBlocked && creditInfo.length === 0;
 
   useEffect(() => {
     if (leadId) {
@@ -55,6 +55,8 @@ export function CreditInformationSection() {
   }, [hideLoanCatalog]);
 
   const addHref = leadId ? `/loan-discovery?leadId=${encodeURIComponent(leadId)}` : '/loan-discovery';
+
+  if (hideLoanCatalog) return null;
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-6 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>
