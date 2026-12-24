@@ -27,13 +27,16 @@ export function CallDetailsSection() {
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full overflow-hidden">
         <div className="w-full overflow-x-auto">
-          <div className="min-w-[400px] w-full">
+          <div className="min-w-[640px] w-full">
             <div className="w-full bg-[#EEF4FB]/50 border-b border-[#D4D4D4] flex flex-row ">
               <div className="p-3 px-4 flex-1">
                 <span className="font-inter font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">Call Status</span>
               </div>
               <div className="p-3 px-4 flex-1">
                 <span className="font-inter font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">Call Timing</span>
+              </div>
+              <div className="p-3 px-4 flex-[2]">
+                <span className="font-inter font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">Voice Recording</span>
               </div>
             </div>
 
@@ -59,6 +62,13 @@ export function CallDetailsSection() {
                     <span className="font-inter font-normal text-sm leading-5 text-[#232F34]">
                       {call.timing}
                     </span>
+                  </div>
+                  <div className="p-2 px-4 flex-[2] flex flex-col justify-center items-start">
+                    {call.voiceNoteUrl ? (
+                      <audio controls preload="none" src={call.voiceNoteUrl} aria-label={`Voice recording, ${call.timing}`} className="h-9 w-full max-w-[320px]" />
+                    ) : (
+                      <span className="font-inter text-sm text-[#6B7280]">—</span>
+                    )}
                   </div>
                 </div>
               ))}

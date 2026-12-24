@@ -127,6 +127,8 @@ export interface CallLogAPI {
   ref_id: string;
   received: string;
   timestamp: string;
+  /** Backend path of the call's recording; only IVR calls that sent one have it. */
+  voice_note?: string;
 }
 
 export interface GetCallDetailsResponse {
