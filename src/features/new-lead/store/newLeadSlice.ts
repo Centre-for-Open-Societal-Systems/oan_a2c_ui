@@ -545,13 +545,15 @@ export const selectLeadLastName = (state: RootState) => state.newLead.leadLastNa
 // (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
 export const selectIsLeadFinalized = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'loan disbursed', 'loan rejected', 'processed', 'granted'].includes(status);
+  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
 };
 
-// Kept for backwards compatibility; use selectIsLeadFinalized for freezing checks.
+// From Verified onward the backend refuses a new credit entry (A2C-561).
 export const selectIsLeadVerifiedOrLater = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['verified', 'rejected', 'loan disbursed', 'loan rejected', 'processed', 'granted'].includes(status);
+  return (
+    status === 'verified' || status === 'rejected' || status.startsWith('assigned to ') || status.startsWith('loan ')
+  );
 };
 
 export const newLeadReducer =newLeadSlice.reducer;

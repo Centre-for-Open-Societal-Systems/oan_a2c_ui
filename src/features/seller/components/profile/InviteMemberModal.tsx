@@ -4,7 +4,7 @@ import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { SelectField } from '@/components/ui/SelectField';
 import { teamService } from '@/features/seller/api/team.service';
 import { inviteMemberErrors, inviteMemberFormSchema } from '@/features/seller/schemas/inviteMember.schema';
-import { generateTemporaryPassword } from '@/features/seller/utils/team.utils';
+import { LocationSelects, type LocationValue } from '@/components/ui/LocationSelects';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
@@ -12,8 +12,8 @@ import { GENDER_OPTIONS, LANGUAGE_OPTIONS } from '@/lib/profileOptions';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { toLocalPhoneDigits } from '@/lib/validation/phone';
-import { RefreshCw, X } from 'lucide-react';
-import { useState } from 'react';
+import { X } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 interface InviteMemberModalProps {
@@ -60,13 +60,17 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
   const phoneCountries = usePhoneCountries();
   const [form, setForm] = useState(() => ({
     full_name: '',
+    middle_name: '',
+    last_name: '',
     email: '',
     gender: '',
     language: '',
-    // The temporary password is minted here rather than typed: it is the credential
-    // that gets emailed to the invitee, and the field below is read-only.
-    password: generateTemporaryPassword(),
+    role: 'A2C Bank Agent',
   }));
+  // The woreda a Bank Agent serves; the registry finds an agent for a lead by it.
+  const [place, setPlace] = useState<LocationValue>({ region: '', zone: '', woreda: '', kebele: '' });
+  const [areaId, setAreaId] = useState('');
+  const handleAreaId = useCallback((id: string) => setAreaId(id), []);
   const [phone, setPhone] = useState({ countryCode: '+251', localDigits: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [inviting, setInviting] = useState(false);
@@ -84,7 +88,11 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = inviteMemberFormSchema.safeParse({ ...form, phone, role: 'A2C Bank Agent' });
+    const parsed = inviteMemberFormSchema.safeParse({
+      ...form,
+      phone,
+      woreda: place.woreda ? areaId : '',
+    });
     if (!parsed.success) {
       setErrors(inviteMemberErrors(parsed.error));
       return;
@@ -93,7 +101,8 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
     setInviting(true);
     setErrors({});
     try {
-      const res = await teamService.inviteTeamMember(parsed.data);
+      const { woreda, ...rest } = parsed.data;
+      const res = await teamService.inviteTeamMember({ ...rest, ...(woreda ? { woreda } : {}) });
       toast.success(extractMessage(res) || 'Team member invited successfully');
       onInvited();
       onClose();
@@ -129,23 +138,29 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-6">
-          <div>
-            <label htmlFor="invite-full-name" className={labelClass}>
-              Full Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="invite-full-name"
-              type="text"
-              required
-              value={form.full_name}
-              onChange={(e) => update('full_name', e.target.value)}
-              placeholder="e.g. John Doe"
-              aria-invalid={errors.full_name ? true : undefined}
-              aria-describedby={describedBy('full_name', 'invite-full-name-error')}
-              className={inputClass(!!errors.full_name)}
-            />
-            <FieldError id="invite-full-name-error" message={errors.full_name} />
-          </div>
+          {([
+            ['full_name', 'First Name', 'e.g. Hanna'],
+            ['middle_name', "Father's Name", 'e.g. Girma'],
+            ['last_name', "Grandfather's Name", 'e.g. Tesfaye'],
+          ] as const).map(([field, label, placeholder]) => (
+            <div key={field}>
+              <label htmlFor={`invite-${field}`} className={labelClass}>
+                {label} <span className="text-red-500">*</span>
+              </label>
+              <input
+                id={`invite-${field}`}
+                type="text"
+                required
+                value={form[field]}
+                onChange={(e) => update(field, e.target.value)}
+                placeholder={placeholder}
+                aria-invalid={errors[field] ? true : undefined}
+                aria-describedby={describedBy(field, `invite-${field}-error`)}
+                className={inputClass(!!errors[field])}
+              />
+              <FieldError id={`invite-${field}-error`} message={errors[field]} />
+            </div>
+          ))}
 
           <div>
             <label htmlFor="invite-email" className={labelClass}>
@@ -232,50 +247,36 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
           </div>
 
           <div>
-            <label htmlFor="invite-role" className={labelClass}>Role</label>
-            <select
+            <label htmlFor="invite-role" className={labelClass}>
+              Role <span className="text-red-500">*</span>
+            </label>
+            <SelectField
               id="invite-role"
-              value="A2C Bank Agent"
-              disabled
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-500 cursor-not-allowed focus:outline-none"
-            >
-              <option value="A2C Bank Agent">A2C Bank Agent</option>
-            </select>
-            <p className="mt-1 text-xs text-gray-500">Currently only Bank Agent invitations are supported.</p>
+              value={form.role === 'A2C Bank Agent' ? 'Bank Agent' : 'Bank Helpdesk'}
+              onChange={(value) => update('role', value === 'Bank Agent' ? 'A2C Bank Agent' : 'A2C Bank Helpdesk')}
+              options={['Bank Agent', 'Bank Helpdesk']}
+              placeholder="Select Role"
+            />
           </div>
 
-          {/* Generated once when the dialog opens and not editable: the value is
-              emailed to the new member, so an admin-typed password would only
-              create a credential nobody delivered. A member who never receives
-              it goes through the reset action instead of a retyped invite. */}
-          <div>
-            <label htmlFor="invite-temp-password" className={labelClass}>Temporary Password</label>
-            <div className="flex gap-2">
-              <input
-                id="invite-temp-password"
-                type="text"
-                readOnly
-                value={form.password}
-                aria-invalid={errors.password ? true : undefined}
-                aria-describedby={cn('invite-temp-password-hint', describedBy('password', 'invite-temp-password-error'))}
-                className={cn(inputClass(!!errors.password), 'cursor-default bg-gray-50 font-mono text-gray-700')}
-              />
-              <button
-                type="button"
-                onClick={() => update('password', generateTemporaryPassword())}
-                className="flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-600 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500/20"
-                title="Regenerate password"
-                aria-label="Regenerate temporary password"
-              >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-            <p id="invite-temp-password-hint" className="mt-1 text-xs text-gray-500">
-              Generated automatically and emailed to the member. They must set their own password
-              the first time they sign in.
-            </p>
-            <FieldError id="invite-temp-password-error" message={errors.password} />
+          {/* A Bank Agent is found for a lead by the farmer's woreda. */}
+          <div className="space-y-4">
+            <LocationSelects
+              value={place}
+              onChange={(next) => {
+                setPlace((prev) => ({ ...prev, ...next }));
+                clearError('woreda');
+              }}
+              onAreaIdChange={handleAreaId}
+              maxLevel="woreda"
+              required={form.role === 'A2C Bank Agent' ? { region: true, zone: true, woreda: true } : {}}
+              errors={{ woreda: errors.woreda }}
+            />
           </div>
+
+          <p className="text-xs text-gray-500">
+            The registry emails the member a link to set their own password. Nobody else sees it.
+          </p>
 
           <div className="-mx-6 px-6 pt-4 flex justify-end gap-3 border-t border-gray-200">
             <button

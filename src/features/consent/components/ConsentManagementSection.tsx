@@ -96,7 +96,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     if (!farmerId) return false;
     try {
       const resultAction = await dispatch(
-        createConsentRequestThunk({ farmerId, leadId, ...consentOptions })
+        createConsentRequestThunk({ farmerId, leadId, ...consentOptions, evidence: activeEvidence })
       );
       if (createConsentRequestThunk.fulfilled.match(resultAction)) {
         const resolvedPhone = resolveMaskedPhone(resultAction.payload?.masked_phone);

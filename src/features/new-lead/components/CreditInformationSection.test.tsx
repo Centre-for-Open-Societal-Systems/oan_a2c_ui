@@ -77,7 +77,7 @@ describe('CreditInformationSection', () => {
 
   it('removes Edit and Add once the lead is finalized', async () => {
     vi.mocked(newLeadService.getCreditInfo).mockResolvedValue([entry]);
-    renderSection('Processed');
+    renderSection('Rejected');
     expect(await screen.findByText('Crop Loan — Demo Bank')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Edit credit information' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '+ Add' })).not.toBeInTheDocument();

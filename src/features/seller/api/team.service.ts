@@ -4,7 +4,7 @@ import type { ApiResponse } from '@/types/api';
 import { z } from 'zod';
 import type {
   InviteTeamMemberPayload,
-  ResetMemberPasswordPayload,
+  TeamMemberDetail,
   UpdateUserPayload,
 } from '../types/team.types';
 
@@ -24,20 +24,13 @@ export const teamService = {
     }) as Promise<ApiResponse<{ message: string }>>;
   },
 
-  async resetMemberPassword(
-    payload: ResetMemberPasswordPayload,
-    signal?: AbortSignal
-  ): Promise<ApiResponse<null>> {
-    const { email, password } = payload;
-    return fetchApi(`v1/banks/me/team/${encodeURIComponent(email)}/password-reset`, {
-      method: 'POST',
-      body: JSON.stringify({ password }),
-      ...(signal ? { signal } : {}),
-    }) as Promise<ApiResponse<null>>;
+  async getMember(email: string, memberId: string): Promise<ApiResponse<TeamMemberDetail>> {
+    return fetchApi(
+      `v1/banks/me/team/${encodeURIComponent(email)}?member_id=${encodeURIComponent(memberId)}`,
+    ) as Promise<ApiResponse<TeamMemberDetail>>;
   },
 
-  // Consolidated update endpoint: change full_name, role and/or enabled in one
-  // call. Send only the fields that should change.
+  // Consolidated update endpoint. Send only the fields that should change.
   async updateUser(payload: UpdateUserPayload): Promise<ApiResponse<null>> {
     const { email, ...body } = payload;
     return fetchApi(`v1/banks/me/team/${encodeURIComponent(email)}`, {

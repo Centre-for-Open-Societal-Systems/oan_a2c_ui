@@ -171,6 +171,28 @@ describe('newLeadService', () => {
       });
     });
 
+    it('joins kebele, woreda and region into the location', async () => {
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: { first_name: 'A', kebele: 'Kebele 1', woreda: 'Ambo', region: 'Oromia', location: 'Oromia' },
+      });
+      const result = await newLeadService.getLeadDetails('LD-1');
+      expect(result.location).toBe('Kebele 1, Ambo, Oromia');
+    });
+
+    it('skips the missing parts of the place, and falls back to location when there are none', async () => {
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: { first_name: 'A', woreda: 'Ambo', region: 'Oromia' },
+      });
+      expect((await newLeadService.getLeadDetails('LD-1')).location).toBe('Ambo, Oromia');
+      vi.mocked(fetchApi).mockResolvedValue({
+        status: 'success',
+        data: { first_name: 'A', location: 'Bishoftu' },
+      });
+      expect((await newLeadService.getLeadDetails('LD-1')).location).toBe('Bishoftu');
+    });
+
     it('should return empty fields if response data is null', async () => {
       vi.mocked(fetchApi).mockResolvedValue({
         status: 'success',
@@ -277,7 +299,7 @@ describe('newLeadService', () => {
     it('should call status API and return confirmation on success', async () => {
       const mockResponse = {
         lead_id: 'LD-123',
-        new_status: 'Processed',
+        new_status: 'Rejected',
       };
       vi.mocked(fetchApi).mockResolvedValue({
         status: 'success',
@@ -286,14 +308,14 @@ describe('newLeadService', () => {
 
       const result = await newLeadService.updateLeadStatus({
         lead_id: 'LD-123',
-        status: 'Processed',
+        status: 'Rejected',
         reason: 'Checks passed',
       });
 
       expect(fetchApi).toHaveBeenCalledWith('v1/leads/LD-123/status', {
         method: 'PATCH',
         body: JSON.stringify({
-          status: 'Processed',
+          status: 'Rejected',
           reason: 'Checks passed',
         }),
       });
