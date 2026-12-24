@@ -17,11 +17,11 @@ const initialState: AssignmentState = {
   assignment: null,
 };
 
-export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], string>(
+export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], { id: string; name?: string | undefined }>(
   'assignment/fetchAssignmentInfo',
-  async (assigneeEmail: string, { rejectWithValue }) => {
+  async ({ id }, { rejectWithValue }) => {
     try {
-      const response = await newLeadService.getAssignableUsers(assigneeEmail);
+      const response = await newLeadService.getAssignableUsers(id);
       return response;
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to fetch assignment info');
@@ -50,13 +50,15 @@ const assignmentSlice = createSlice({
   reducers: {
     clearAssignmentState() {
       return initialState;
+    },
+    // A lead held for an agent who has not signed in yet carries only their name.
+    setHeldAssignment(state, action: { payload: string }) {
+      state.assignment = { agentId: '', assigneeName: action.payload, region: '' };
     }
   },
   extraReducers: (builder) => {
     builder
       .addCase(assignLeadThunk.fulfilled, (state, action) => {
-        // Held for an agent who has not signed in yet: nothing is assigned, so nothing shows.
-        if (action.payload.response.pending) return;
         const p = action.payload.payload;
         state.assignment = {
           agentId: p.assigneeId || '',
@@ -71,14 +73,14 @@ const assignmentSlice = createSlice({
           if (user) {
             state.assignment = {
               agentId: user.agent_id || '',
-              assigneeName: user.full_name || '',
+              assigneeName: user.full_name || action.meta.arg.name || action.meta.arg.id,
               region: user.region || ''
             };
           }
         } else {
           state.assignment = {
             agentId: '',
-            assigneeName: action.meta.arg,
+            assigneeName: action.meta.arg.name || action.meta.arg.id,
             region: ''
           };
         }
@@ -92,7 +94,7 @@ const assignmentSlice = createSlice({
   }
 });
 
-export const { clearAssignmentState } = assignmentSlice.actions;
+export const { clearAssignmentState, setHeldAssignment } = assignmentSlice.actions;
 export const assignmentReducer = assignmentSlice.reducer;
 
 export const selectAssignmentState = (state: RootState) => state.assignment;

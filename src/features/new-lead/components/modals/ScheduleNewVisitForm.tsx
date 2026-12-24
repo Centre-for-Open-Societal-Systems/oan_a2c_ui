@@ -14,6 +14,7 @@ import { normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useParams, useRouter } from 'next/navigation';
 import { scheduleVisitThunk, selectVisitState } from '../..';
+import { selectFarmerState } from '../../store/farmerSlice';
 
 export interface VisitScheduleDetails {
   date: string;
@@ -81,6 +82,7 @@ export const ScheduleNewVisitForm = ({
   onSave
 }: ScheduleNewVisitFormProps) => {
   const { visitSchedule } = useAppSelector(selectVisitState);
+  const farmerPlace = useAppSelector(selectFarmerState).farmerDetails.place;
   const dispatch = useAppDispatch();
   const params = useParams();
   const router = useRouter();
@@ -110,10 +112,10 @@ export const ScheduleNewVisitForm = ({
   // display string into meeting_location on every reschedule.
   const [location, setLocation] = useState(seed?.meetingLocation || '');
   const [agenda, setAgenda] = useState('');
-  const [region, setRegion] = useState(seed?.region || '');
-  const [zone, setZone] = useState(seed?.zone || '');
-  const [woreda, setWoreda] = useState(seed?.woreda || '');
-  const [kebele, setKebele] = useState(seed?.kebele || '');
+  const [region, setRegion] = useState(seed?.region || farmerPlace?.region || '');
+  const [zone, setZone] = useState(seed?.zone || farmerPlace?.zone || '');
+  const [woreda, setWoreda] = useState(seed?.woreda || farmerPlace?.woreda || '');
+  const [kebele, setKebele] = useState(seed?.kebele || farmerPlace?.kebele || '');
   const [administrativeArea, setAdministrativeArea] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [errorFeedback, setErrorFeedback] = useState<string | null>(null);
@@ -147,6 +149,22 @@ export const ScheduleNewVisitForm = ({
       setZone(seed?.zone || '');
       setWoreda(seed?.woreda || '');
       setKebele(seed?.kebele || '');
+    }
+  }
+
+  // The lead's details can answer after the modal mounts. With no visit to reopen, an
+  // untouched form takes the farmer's place once it arrives.
+  const placeKey = farmerPlace
+    ? `${farmerPlace.region}|${farmerPlace.zone}|${farmerPlace.woreda}|${farmerPlace.kebele}`
+    : '';
+  const [seededPlaceKey, setSeededPlaceKey] = useState(placeKey);
+  if (placeKey !== seededPlaceKey) {
+    setSeededPlaceKey(placeKey);
+    if (!isDirty && !seed && farmerPlace) {
+      setRegion(farmerPlace.region);
+      setZone(farmerPlace.zone);
+      setWoreda(farmerPlace.woreda);
+      setKebele(farmerPlace.kebele);
     }
   }
 

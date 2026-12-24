@@ -156,6 +156,7 @@ describe('newLeadService', () => {
         lastName: 'Smith',
         phoneNumber: '5555555555',
         location: 'Ambo',
+        place: { region: '', zone: '', woreda: '', kebele: '' },
         email: 'alice@example.com',
         gender: 'Female',
         consent_type: '',

@@ -10,7 +10,7 @@ import {
 } from '../api/newLead.service';
 import { createLeadSchema } from '../schemas/lead.schema';
 import { clearForm, initializeLead } from './actions';
-import { fetchAssignmentInfoThunk } from './assignmentSlice';
+import { fetchAssignmentInfoThunk, setHeldAssignment } from './assignmentSlice';
 import { fetchLeadDetailsThunk } from './farmerSlice';
 import { formatTiming } from './helpers';
 import { scheduleVisitThunk } from './visitSlice';
@@ -50,6 +50,10 @@ export interface Activity {
 export interface LoanApplicationAuditEvent {
   id: string;
   loanApplication: string;
+  externalId: string | null;
+  applicationIdMismatch: boolean;
+  leadApplicationIds: string[];
+  leadExternalIds: string[];
   bankCode: string;
   bankName: string;
   statusLabel: string;
@@ -202,7 +206,9 @@ export const fetchLeadProfileThunk = createAsyncThunk<SpecificLeadAPI[], string>
       if (leads.length > 0) {
         const lead = leads[0];
         if (lead && lead.assigned_to) {
-          dispatch(fetchAssignmentInfoThunk(lead.assigned_to));
+          dispatch(fetchAssignmentInfoThunk({ id: lead.assigned_to, name: lead.assignee_name }));
+        } else if (lead?.assignee_name) {
+          dispatch(setHeldAssignment(lead.assignee_name));
         }
       }
       return leads;
@@ -431,6 +437,10 @@ const newLeadSlice = createSlice({
         state.loanApplicationAudit = auditEvents.map((item, index: number) => ({
           id: item.name || `loan-audit-${index}`,
           loanApplication: item.loan_application || '',
+          externalId: item.external_id ?? null,
+          applicationIdMismatch: Boolean(item.application_id_mismatch),
+          leadApplicationIds: Array.isArray(item.lead_application_ids) ? item.lead_application_ids : [],
+          leadExternalIds: Array.isArray(item.lead_external_ids) ? item.lead_external_ids : [],
           bankCode: item.bank_code || item.bank || '—',
           bankName: item.bank_name || item.bank_code || item.bank || '—',
           statusLabel: item.status_label || item.event_title || item.event_type || '—',
@@ -533,9 +543,11 @@ export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPho
 export const selectLeadFirstName = (state: RootState) => state.newLead.leadFirstName;
 export const selectLeadLastName = (state: RootState) => state.newLead.leadLastName;
 
+// Lead is frozen only once rejected or its loan application reaches a terminal state
+// (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
 export const selectIsLeadFinalized = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return status === 'rejected' || status.startsWith('loan ');
+  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
 };
 
 // From Verified onward the backend refuses a new credit entry (A2C-561).
