@@ -127,6 +127,7 @@ export interface FarmerDashboardOffer {
 
 export interface FarmerDashboardApplication {
   application_id: string;
+  external_id?: string | null;
   bank: string;
   loan_product_name: string;
   /** null until the farmer has entered an amount (a draft). */

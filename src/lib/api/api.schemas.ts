@@ -70,6 +70,7 @@ export const loanApplicationStatusSchema = z
 // 4. loan_applications.get_full_profile
 export const loanApplicationFullSchema = z.object({
   application_id: z.string(),
+  external_id: z.string().nullish(),
   lead_id: z.string().nullable().optional(),
   status: loanApplicationStatusSchema,
   stage_id: z.string().nullable().optional(),
@@ -146,6 +147,7 @@ export type LoanApplicationFull = z.infer<typeof loanApplicationFullSchema>;
 
 export const loanApplicationSummarySchema = z.object({
   application_id: z.string(),
+  external_id: z.string().nullish(),
   /**
    * The owning bank's name for the step the application has reached. Tenant free
    * text, resolved by the backend — not an archetype and not a fixed set, so the

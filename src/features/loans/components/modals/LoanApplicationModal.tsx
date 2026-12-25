@@ -1,5 +1,6 @@
 'use client';
 
+import { ApplicationIdValue } from '@/components/ApplicationIdValue';
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
@@ -145,7 +146,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       // The stage ID, not the label: the endpoint accepts either, and an ID
       // survives a bank renaming its own stage between load and submit.
       await onStatusChange(data.id, selectedStage.stage_id, reason.trim() || undefined);
-      toast.success(tx('applicationMoved', { id: String(data.id), stage: known(selectedStage.label) }));
+      toast.success(tx('applicationMoved', { id: String(data.external_id || rawProfile?.external_id || data.id), stage: known(selectedStage.label) }));
       setIsChangingStatus(false);
       onClose();
     } catch (error: unknown) {
@@ -171,6 +172,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
   // Extract dynamic values safely from data & fullProfile
   const farmerName = data.applicant || (fullProfile?.first_name || fullProfile?.last_name ? `${fullProfile.first_name || ''} ${fullProfile.last_name || ''}`.trim() : '—');
   const phone = fullProfile?.phone_number || data.phone || '—';
+  const externalId = fullProfile?.external_id || data.external_id;
   const loanProduct = fullProfile?.loan_product_name || '—';
   const amount = data.amount || (data.loanAmount && data.loanAmount !== '—' ? `ETB ${data.loanAmount}` : null) || (fullProfile?.loan_amount ? `ETB ${fullProfile.loan_amount.toLocaleString()}` : ('—'));
   const appliedDate = data.updated || data.creation || '—';
@@ -198,7 +200,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                 <h2 id="loan-application-modal-title" className="text-lg font-bold text-gray-900 truncate">{tx('applicationDetails')}</h2>
               </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 mt-1">
-                <span className="font-semibold text-gray-700 whitespace-nowrap">#{data.id}</span>
+                <span className="font-semibold text-gray-700 whitespace-nowrap">#{externalId || data.id}</span>
                 <span className="hidden sm:inline text-gray-400">&bull;</span>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full font-semibold border whitespace-nowrap ${statusBadgeColor}`}>
                   <span className="mr-1 sm:hidden">&bull;</span>
@@ -234,7 +236,9 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('applicationIdAlt')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">#{data.id}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5">
+                        <ApplicationIdValue internalId={String(data.id)} externalId={externalId} />
+                      </p>
                     </div>
                     <div>
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('loanProductAltAlt')}</p>

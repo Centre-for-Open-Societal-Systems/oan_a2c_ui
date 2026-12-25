@@ -1,5 +1,6 @@
 'use client';
 
+import { ApplicationIdValue } from '@/components/ApplicationIdValue';
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { useFitPopup } from '@/hooks/useFitPopup';
@@ -47,6 +48,8 @@ export interface LoanTableRow {
   action: string;
   timestamp: number | null;
   application_id?: string;
+  /** The bank's own application id. */
+  external_id?: string | null | undefined;
   creation?: string;
   region?: string | undefined;
   loanTerm?: string;
@@ -689,7 +692,9 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                     className="transition-colors hover:bg-gray-50/50 group"
                   >
                     <td className="px-6 py-5">
-                      <strong className="block text-base font-semibold text-[#16A34A]">{row.application_id || row.id}</strong>
+                      <strong className="block text-base font-semibold text-[#16A34A]">
+                        <ApplicationIdValue internalId={row.application_id || row.id} externalId={row.external_id} />
+                      </strong>
                       {row.applicant !== 'Unknown Applicant' && (
                         <span className="mt-1 block text-sm text-gray-400">{row.applicant}</span>
                       )}

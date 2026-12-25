@@ -84,6 +84,7 @@ export interface BankApplicationFilters {
 export interface BankApplicationRow {
   id: string;
   application_id: string;
+  external_id?: string | null | undefined;
   applicant: string;
   initials: string;
   initialsColor: string;
@@ -379,6 +380,7 @@ const selectRowsData = createSelector([selectRaw, selectBankStages], (raw, stage
     return {
       id: row.application_id,
       application_id: row.application_id,
+      external_id: row.external_id,
       applicant: applicant || 'Unknown Applicant',
       initials: initials || '—',
       initialsColor: tintFor(row.application_id),

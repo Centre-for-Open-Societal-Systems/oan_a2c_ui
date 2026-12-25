@@ -63,7 +63,12 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           <div className="min-w-0 flex-1">
             <h2 id="loan-application-legacy-modal-title" className="text-xl font-bold text-white mb-1">{tx('applicationSummary')}</h2>
             <p className="text-emerald-100 text-[13px] font-medium tracking-wide">
-              {tx('idSubmitted', { id: String(reference.id), date: String(data?.updated ?? (fullProfile?.creation ? new Date(fullProfile.creation).toLocaleString() : '—')) })}
+              {tx('idSubmitted', { id: String(fullProfile?.external_id || data?.external_id || reference.id), date: String(data?.updated ?? (fullProfile?.creation ? new Date(fullProfile.creation).toLocaleString() : '—')) })}
+            </p>
+            <p className="text-emerald-100 text-xs">
+              {fullProfile?.external_id || data?.external_id
+                ? tx('internalReference', { id: String(reference.id) })
+                : tx('pendingBankReference')}
             </p>
           </div>
           <button

@@ -47,6 +47,7 @@ export default function ApplicationActionModal({
 }: ApplicationActionModalProps) {
   const known = useKnownText();
   const tf = useTranslations('farmer');
+  const tx = useTranslations('app');
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
   const [details, setDetails] = useState<FarmerLoanApplication | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -58,6 +59,7 @@ export default function ApplicationActionModal({
   const current = details ?? application;
   const bankNames = useBankNames([details?.bank]);
   const statusLabel = current.status;
+  const externalId = current.external_id;
   // After a successful submit the application is no longer a draft, but the list
   // behind us has not refetched yet — so stop offering to submit it again.
   const canSubmit = !hasSubmitted && isDraftApplication(current);
@@ -133,7 +135,12 @@ export default function ApplicationActionModal({
             <div>
               <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900">{known(modalTitle)}</h2>
               {applicationId && (
-                <p className="text-xs font-semibold text-gray-500 mt-0.5">{tf('applicationNumber', { id: applicationId ?? '' })}</p>
+                <div className="text-xs font-semibold text-gray-500 mt-0.5">
+                  <p>{tf('applicationNumber', { id: externalId || applicationId })}</p>
+                  <p className="font-normal">
+                    {externalId ? tx('internalReference', { id: applicationId }) : tx('pendingBankReference')}
+                  </p>
+                </div>
               )}
             </div>
             <button

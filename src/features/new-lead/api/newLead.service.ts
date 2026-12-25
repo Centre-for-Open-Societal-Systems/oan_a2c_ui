@@ -145,7 +145,27 @@ export interface TimelineItemAPI {
   owner: string | null;
 }
 
+export interface LoanDetailsAPI {
+  loan_product_name?: string | null;
+  loan_type?: string | null;
+  loan_reason?: string | null;
+  requested_amount?: number | null;
+  approved_amount?: number | null;
+  loan_amount?: number | null;
+  interest_rate?: number | null;
+  tenure_months?: number | null;
+  product?: {
+    min_amount?: number | null;
+    max_amount?: number | null;
+    min_interest_rate?: number | null;
+    max_interest_rate?: number | null;
+    tenure_months?: number | null;
+    terms?: { meta_key: string; meta_value: string }[];
+  } | null;
+}
+
 export interface LoanApplicationAuditEventAPI {
+  loan_details?: LoanDetailsAPI | null;
   name: string;
   loan_application: string;
   external_id?: string | null;

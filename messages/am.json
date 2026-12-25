@@ -1650,8 +1650,8 @@
     "details": "ዝርዝር",
     "closeDetails": "ዝርዝሩን ዝጋ",
     "multipleLoanApplicationIdsHaveBeenRecorded": "ለዚህ ሊድ በርካታ የብድር ማመልከቻ መለያዎች ተመዝግበዋል።",
-    "a2cIds": "የA2C መለያዎች፦",
-    "externalBankIds": "የውጭ ባንክ መለያዎች፦",
+    "a2cIds": "የውስጥ ማጣቀሻዎች፦",
+    "externalBankIds": "የማመልከቻ መለያዎች፦",
     "loanApplication": "የብድር ማመልከቻ",
     "externalApplicationId": "የውጭ ማመልከቻ መለያ",
     "updatedBy": "ያዘመነው",
@@ -2000,6 +2000,15 @@
     "revealField": "{field} አሳይ",
     "routedApplications": "በOAN Farmer Profiling System የሚላኩ የአርሶ አደር የብድር ማመልከቻዎች የብድር ምርቶችዎ ንቁ ሆነው ሲታተሙ እዚህ ይታያሉ።",
     "shownOfRecords": "ከ<b>{total}</b> መዝገቦች <b>{shown}</b>",
-    "applicantSingularOrPlural": "{count, plural, one {# አመልካች} other {# አመልካቾች}}"
+    "applicantSingularOrPlural": "{count, plural, one {# አመልካች} other {# አመልካቾች}}",
+    "internalReference": "የውስጥ ማጣቀሻ፦ {id}",
+    "pendingBankReference": "የባንክ ማጣቀሻ በመጠባበቅ ላይ",
+    "amountRequested": "የተጠየቀ መጠን",
+    "amountApproved": "የጸደቀ መጠን",
+    "loanPurpose": "የብድር ዓላማ",
+    "productInterestRate": "የምርቱ የወለድ መጠን",
+    "productTenure": "የምርቱ የመክፈያ ጊዜ",
+    "productMinimumAmount": "የምርቱ ዝቅተኛ መጠን",
+    "productMaximumAmount": "የምርቱ ከፍተኛ መጠን"
   }
 }

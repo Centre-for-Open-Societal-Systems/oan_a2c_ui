@@ -1,12 +1,15 @@
 'use client';
 
+import { ApplicationIdValue } from '@/components/ApplicationIdValue';
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
+import { formatAmount, formatRate, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
 import { useAppSelector } from '@/store/hooks';
 import { AlertTriangle, Landmark, X } from 'lucide-react';
 import { useState } from 'react';
+import type { LoanDetailsAPI } from '../api/newLead.service';
 import { type LoanApplicationAuditEvent, selectLoanApplicationAudit } from '../store/newLeadSlice';
 
 function formatAuditTimestamp(value: string): string {
@@ -24,6 +27,49 @@ function formatAuditTimestamp(value: string): string {
     hour12: true,
   });
   return `${datePart}, ${timePart}`;
+}
+
+/** The application's own terms, then what its product publishes. Missing values are left out. */
+function LoanDetails({ details }: { details: LoanDetailsAPI }) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
+  const { product } = details;
+  const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
+
+  const fields: [string, string | null | undefined][] = [
+    [tx('loanProduct'), details.loan_product_name],
+    [tx('loanType'), details.loan_type && known(details.loan_type)],
+    [tx('amountRequested'), amount(details.requested_amount ?? details.loan_amount)],
+    [tx('amountApproved'), amount(details.approved_amount)],
+    [tx('interestRate'), details.interest_rate == null ? null : formatRate(details.interest_rate)],
+    [tx('tenure'), details.tenure_months == null ? null : formatTenure(details.tenure_months)],
+    [tx('loanPurpose'), details.loan_reason],
+    [
+      tx('productInterestRate'),
+      product?.min_interest_rate == null && product?.max_interest_rate == null
+        ? null
+        : formatRateRange(product?.min_interest_rate, product?.max_interest_rate),
+    ],
+    [tx('productTenure'), product?.tenure_months == null ? null : formatTenure(product.tenure_months)],
+    [tx('productMinimumAmount'), amount(product?.min_amount)],
+    [tx('productMaximumAmount'), amount(product?.max_amount)],
+    ...(product?.terms ?? []).map(
+      (term): [string, string] => [term.meta_key.replace(/_/g, ' '), term.meta_value]
+    ),
+  ];
+  const filled = fields.filter(([, value]) => value);
+  if (filled.length === 0) return null;
+
+  return (
+    <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F1F3F4]">
+      {filled.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-xs font-medium text-[#6B7280] first-letter:uppercase">{label}</dt>
+          <dd className="font-medium text-[#232F34] break-words">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function BankStatusUpdatesSection() {
@@ -64,7 +110,7 @@ export function BankStatusUpdatesSection() {
                     {formatAuditTimestamp(event.creation)}
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34] whitespace-nowrap">
-                    {event.bankCode}
+                    {event.bankName}
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34]">
                     <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +148,7 @@ export function BankStatusUpdatesSection() {
               aria-modal="true"
               aria-labelledby="bank-status-detail-title"
               tabIndex={-1}
-              className="flex flex-col bg-white border border-[#EDEFF1] shadow-xl rounded-xl w-full max-w-[520px] overflow-hidden"
+              className="flex flex-col bg-white border border-[#EDEFF1] shadow-xl rounded-xl w-full max-w-[520px] max-h-[90vh] overflow-hidden"
             >
               <div className="flex flex-row justify-between items-center px-6 py-4 border-b border-[#F1F3F4]">
                 <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-[#232F34] m-0">
@@ -118,7 +164,7 @@ export function BankStatusUpdatesSection() {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-[#374151]">
+              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-[#374151] overflow-y-auto">
                 {selectedEvent.applicationIdMismatch && (
                   <div
                     role="alert"
@@ -161,14 +207,13 @@ export function BankStatusUpdatesSection() {
                   </div>
                   {selectedEvent.loanApplication && (
                     <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">{tx('loanApplication')}</span>
-                      <span className="font-medium text-[#232F34]">{selectedEvent.loanApplication}</span>
-                    </div>
-                  )}
-                  {selectedEvent.externalId && (
-                    <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">{tx('externalApplicationId')}</span>
-                      <span className="font-medium text-[#232F34] break-all">{selectedEvent.externalId}</span>
+                      <span className="text-xs font-medium text-[#6B7280] block">{tx('applicationId')}</span>
+                      <span className="font-medium text-[#232F34]">
+                        <ApplicationIdValue
+                          internalId={selectedEvent.loanApplication}
+                          externalId={selectedEvent.externalId}
+                        />
+                      </span>
                     </div>
                   )}
                   {selectedEvent.owner && (
@@ -178,6 +223,8 @@ export function BankStatusUpdatesSection() {
                     </div>
                   )}
                 </div>
+
+                {selectedEvent.loanDetails && <LoanDetails details={selectedEvent.loanDetails} />}
 
                 {selectedEvent.description && (
                   <div className="mt-1">
