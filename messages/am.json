@@ -1668,6 +1668,7 @@
     "noCreditInformationAddedYet": "እስካሁን የብድር መረጃ አልተጨመረም",
     "clickTheAddButtonToRecordThe": "የብድር ዝርዝር ለመመዝገብ + ጨምር የሚለውን ይጫኑ።",
     "farmerDetailsAlt": "የአርሶ አደር ዝርዝር",
+    "farmerDetailsNotShared": "የአርሶ አደሩ ዝርዝር አይታይም፦ የጸና ፈቃድ የለም፣ ወይም እንዲመለከቱት አልተፈቀደልዎትም።",
     "firstName": "የመጀመሪያ ስም",
     "enterFirstName": "የመጀመሪያ ስም ያስገቡ",
     "lastName": "የአባት ስም",

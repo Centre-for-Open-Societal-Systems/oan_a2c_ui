@@ -8,7 +8,7 @@ import { useLeadInitialization } from '@/features/leads/hooks/useLeadInitializat
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectLeads } from '@/features/leads/store/leadSlice';
 import {
-    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectDetailsError, selectFarmerState, selectLeadFirstName,
+    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectLeadFirstName,
     selectLeadLastName, selectLeadPhoneNumber, selectLeadStatus, selectVisitState
 } from '@/features/new-lead';
 import { ActivitySection } from '@/features/new-lead/components/ActivitySection';
@@ -25,7 +25,6 @@ import { LeadInfoSection } from '@/features/new-lead/components/LeadInfoSection'
 import { ScheduleVisitCard } from '@/features/new-lead/components/ScheduleVisitCard';
 import { useCanWorkLead } from '@/features/new-lead/hooks/useCanWorkLead';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { notFound } from 'next/navigation';
 import { useEffect } from 'react';
 
 interface NewLeadDashboardProps {
@@ -50,7 +49,6 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
         }
     }, [dispatch, id]);
 
-    const detailsError = useAppSelector(selectDetailsError);
     const leads = useAppSelector(selectLeads);
     const leadStatus = useAppSelector(selectLeadStatus);
     const { farmerDetails } = useAppSelector(selectFarmerState);
@@ -59,14 +57,6 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
     const leadPhoneNumber = useAppSelector(selectLeadPhoneNumber);
     const leadFirstName = useAppSelector(selectLeadFirstName);
     const leadLastName = useAppSelector(selectLeadLastName);
-
-    // A 403 on a specific lead is rendered as not-found so the existence of a
-    // record the user can't access isn't confirmed (vs. an Access Denied screen,
-    // which we reserve for feature/role-level denials). Placed after all hooks
-    // to keep hook order stable across renders.
-    if (id && detailsError === 'FORBIDDEN') {
-        notFound();
-    }
 
     const currentLead = id ? leads.find(l => l.id.replace('#', '') === id.replace('#', '')) : null;
     const hasScheduledVisit = Boolean(currentLead?.visitDate) || Boolean(visitSchedule?.id);
