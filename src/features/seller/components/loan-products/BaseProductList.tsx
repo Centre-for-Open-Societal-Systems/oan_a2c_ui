@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { ConnectionError } from '@/components/ConnectionError';
 import { Loader2 } from 'lucide-react';
 import type { LoanProductSummary } from '@/lib/api/api.schemas';
@@ -28,9 +30,11 @@ export function BaseProductList({
   renderItem,
   className = "mx-auto w-full space-y-4"
 }: BaseProductListProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   return (
     <div className={className}>
-      {header}
+      {known(header)}
 
       {error ? (
         // Matches the app-wide fetch-failure pattern (ConnectionError with Retry),
@@ -40,14 +44,14 @@ export function BaseProductList({
         <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-white">
           <div className="flex items-center gap-2 text-sm font-medium text-gray-500">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading products...
+            {tx('loadingProducts')}
           </div>
         </div>
       ) : products.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center">
-          <p className="text-[16px] font-semibold text-gray-900">{emptyTitle}</p>
+          <p className="text-[16px] font-semibold text-gray-900">{known(emptyTitle)}</p>
           <p className="mt-2 text-[14px] text-gray-500">
-            {emptySubtitle}
+            {known(emptySubtitle)}
           </p>
         </div>
       ) : (

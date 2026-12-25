@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectBankName } from '@/features/auth/store/authSlice';
 import { fetchProducts, selectProducts, selectProductsListError, selectProductsListStatus } from '@/features/seller/store/loanProductsSlice';
@@ -14,6 +15,7 @@ interface ProductApprovalsListProps {
 }
 
 export function ProductApprovalsList({ listParams }: ProductApprovalsListProps) {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const products = useAppSelector(selectProducts);
   const listStatus = useAppSelector(selectProductsListStatus);
@@ -38,12 +40,12 @@ export function ProductApprovalsList({ listParams }: ProductApprovalsListProps) 
           <Landmark size={24} />
         </div>
         <div className="min-w-0">
-          <h2 className="text-[18px] font-bold text-gray-900 truncate" title={bankName ?? undefined}>{bankName ?? 'Draft Product Approvals'}</h2>
-          <p className="text-[14px] text-gray-500">Review product submissions before they are published to farmers.</p>
+          <h2 className="text-[18px] font-bold text-gray-900 truncate" title={bankName ?? undefined}>{bankName ?? tx('draftProductApprovals')}</h2>
+          <p className="text-[14px] text-gray-500">{tx('reviewProductSubmissionsBeforeTheyArePublished')}</p>
         </div>
       </div>
       <div className="border-t border-gray-200 px-6 py-4 text-[14px] text-gray-600">
-        Approve to publish a product as active or reject it.
+        {tx('approveToPublishAProductAsActive')}
       </div>
     </div>
   );
@@ -56,8 +58,8 @@ export function ProductApprovalsList({ listParams }: ProductApprovalsListProps) 
       isLoading={isLoading}
       error={listError}
       onRetry={loadProducts}
-      emptyTitle="No products waiting for approval"
-      emptySubtitle="New product submissions will appear here after an agent creates them."
+      emptyTitle={tx('noProductsWaitingForApproval')}
+      emptySubtitle={tx('newProductSubmissionsWillAppearHereAfter')}
       renderItem={(product) => (
         <LoanProductCard key={product.name} product={product} variant="approval" />
       )}

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { splitPhoneNumber, toLocalPhoneDigits } from '@/lib/validation/phone';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
@@ -8,6 +9,7 @@ import { selectConsentState } from '@/features/consent';
 import { selectFarmerState, updateFarmerDetails } from '../store/farmerSlice';
 
 export function FarmerDetailsSection() {
+  const tx = useTranslations('app');
   const phoneCountries = usePhoneCountries();
   const dispatch = useAppDispatch();
   const { farmerDetails } = useAppSelector(selectFarmerState);
@@ -33,7 +35,7 @@ export function FarmerDetailsSection() {
       <div className="flex flex-row items-center p-5 w-full border-b border-[#dedede]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <User size={20} className="text-[#6B7280]" />
-          Farmer Details
+          {tx('farmerDetailsAlt')}
         </h2>
       </div>
 
@@ -41,14 +43,14 @@ export function FarmerDetailsSection() {
       <div className="grid grid-cols-1 md:grid-cols-2 px-6 gap-4 md:gap-6 w-full">
         <div className="flex flex-col gap-2">
           <label htmlFor="farmer-first-name" className="text-[15px] font-semibold text-[#232F34]">
-            First Name <span className="text-red-500">*</span>
+            {tx('firstName')} <span className="text-red-500">*</span>
           </label>
           <input
             id="farmer-first-name"
             type="text"
             value={farmerDetails.firstName}
             onChange={(e) => handleChange('firstName')(e.target.value)}
-            placeholder="Enter First Name"
+            placeholder={tx('enterFirstName')}
             readOnly={isLocked}
             className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
           />
@@ -56,14 +58,14 @@ export function FarmerDetailsSection() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="farmer-last-name" className="text-[15px] font-semibold text-[#232F34]">
-            Last Name <span className="text-red-500">*</span>
+            {tx('lastName')} <span className="text-red-500">*</span>
           </label>
           <input
             id="farmer-last-name"
             type="text"
             value={farmerDetails.lastName}
             onChange={(e) => handleChange('lastName')(e.target.value)}
-            placeholder="Enter Last Name"
+            placeholder={tx('enterLastName')}
             readOnly={isLocked}
             className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
           />
@@ -71,14 +73,14 @@ export function FarmerDetailsSection() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="farmer-location" className="text-[15px] font-semibold text-[#232F34]">
-            Location
+            {tx('location')}
           </label>
           <input
             id="farmer-location"
             type="text"
             value={farmerDetails.location}
             onChange={(e) => handleChange('location')(e.target.value)}
-            placeholder="Location"
+            placeholder={tx('location')}
             readOnly={isLocked}
             className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
           />
@@ -86,7 +88,7 @@ export function FarmerDetailsSection() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="farmer-phone-number" className="text-[15px] font-semibold text-[#232F34]">
-            Phone Number <span className="text-red-500">*</span>
+            {tx('phoneNumber')} <span className="text-red-500">*</span>
           </label>
           {isLocked ? (
             <div className="flex gap-2">
@@ -123,7 +125,7 @@ export function FarmerDetailsSection() {
                 inputMode="numeric"
                 value={phoneLocalDigits}
                 onChange={(e) => handlePhoneDigitsChange(e.target.value)}
-                placeholder="Enter phone number"
+                placeholder={tx('enterPhoneNumber')}
                 className="w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 border-[#D1D5DB] bg-white text-[#232F34]"
               />
             </div>
@@ -132,14 +134,14 @@ export function FarmerDetailsSection() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="farmer-email" className="text-[15px] font-semibold text-[#232F34]">
-            Email ID
+            {tx('emailId')}
           </label>
           <input
             id="farmer-email"
             type="email"
             value={farmerDetails.email}
             onChange={(e) => handleChange('email')(e.target.value)}
-            placeholder="Email ID"
+            placeholder={tx('emailId')}
             readOnly={isLocked}
             className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
           />

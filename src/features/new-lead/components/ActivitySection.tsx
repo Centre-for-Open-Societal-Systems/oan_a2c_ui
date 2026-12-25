@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { logger } from '@/lib/logger';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Edit, Image as ImageIcon, Paperclip } from 'lucide-react';
@@ -6,6 +8,8 @@ import { useEffect, useState } from 'react';
 import { addActivityNoteThunk, fetchActivitiesThunk, selectActivities } from '../store/newLeadSlice';
 
 export function ActivitySection() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const activities = useAppSelector(selectActivities);
   const dispatch = useAppDispatch();
   const params = useParams();
@@ -57,7 +61,7 @@ export function ActivitySection() {
       <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <Edit size={18} className="text-[#16335A]" />
-          Activity
+          {tx('activity')}
         </h2>
       </div>
 
@@ -65,7 +69,7 @@ export function ActivitySection() {
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note about this lead..."
+          placeholder={tx('addANoteAboutThisLead')}
           className="w-full h-24 p-3 bg-white border border-[#D4D4D4] rounded-lg text-sm placeholder:text-[#9CA3AF] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] resize-none"
         />
         <div className="flex flex-row justify-between items-center w-full mt-4">
@@ -85,7 +89,7 @@ export function ActivitySection() {
             disabled={!note.trim() || !leadId || isSubmitting}
             className="flex flex-row justify-center items-center px-4 py-1.5 bg-white border border-[#16335A] rounded-lg text-[#16335A] font-roboto font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
           >
-            <span className='font-semibold'>{isSubmitting ? 'Adding...' : 'Add Note'}</span>
+            <span className='font-semibold'>{isSubmitting ? tx('adding') : tx('addNote')}</span>
           </button>
         </div>
       </div>
@@ -113,7 +117,7 @@ export function ActivitySection() {
                         return 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]';
                       })()
                         }`}>
-                        {activity.title}
+                        {known(activity.title)}
                       </div>
                     </div>
                     <span className="font-roboto font-normal text-[14px] text-[#6B7280] whitespace-nowrap shrink-0">

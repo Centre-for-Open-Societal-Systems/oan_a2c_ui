@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FileOutput, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -29,15 +30,22 @@ import {
     selectSearch, selectTotalCount, setActiveTab, setColCallTimeFilter, setColStatusFilter, setSearch, setSort
 } from '@/features/leads/store/leadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { fetchLeadMetadataThunk } from '@/features/new-lead/store/newLeadSlice';
+import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 export function LeadsDashboardClient() {
+  const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const canReadProducts = useCan('A2C Loan Product', 'read');
+  const canReadBank = useCan('A2C Participating Bank', 'read');
+  const canCreateLead = useCan('A2C Lead', 'create');
+  const canDiscoverLoans = canReadProducts && !canReadBank;
+  const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
   const allLeads = useAppSelector(selectLeads) || [];
   const isLoading = useAppSelector(selectIsLeadsLoading);
@@ -150,10 +158,27 @@ export function LeadsDashboardClient() {
     const byStatus = leadSummary?.by_status || {};
     const totalCount = leadSummary?.total ?? 0;
 
-    return KPI_CARDS_LAYOUT.map((card) => {
-      const count = card.id === 'total'
-        ? totalCount
-        : (LEAD_STATUS_MAP[card.id] || []).reduce((sum, status) => sum + (byStatus[status] || 0), 0);
+    const cards =
+      leadStatusesOptions.length > 0
+        ? [
+            { id: 'total', label: 'Overall Leads', statuses: [] as string[] },
+            ...leadStatusesOptions.map((status) => ({
+              id: status.toLowerCase(),
+              label: status,
+              statuses: [status],
+            })),
+          ]
+        : KPI_CARDS_LAYOUT.map((card) => ({
+            id: card.id,
+            label: card.label,
+            statuses: LEAD_STATUS_MAP[card.id] || [],
+          }));
+
+    return cards.map((card) => {
+      const count =
+        card.id === 'total'
+          ? totalCount
+          : card.statuses.reduce((sum, status) => sum + (byStatus[status] || 0), 0);
 
       return {
         id: card.id,
@@ -161,7 +186,7 @@ export function LeadsDashboardClient() {
         display: leadSummary ? count.toLocaleString() : '—',
       };
     });
-  }, [leadSummary]);
+  }, [leadSummary, leadStatusesOptions]);
 
   // `totalCount` reflects the active tab now that filtering is server-side.
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -239,7 +264,7 @@ export function LeadsDashboardClient() {
   const errorCode = classifyError(leadsError);
 
   if (errorCode === ApiErrorCode.Forbidden) {
-    return <AccessDenied message="You don't have permission to view the leads dashboard." />;
+    return <AccessDenied message={tx('youDonTHavePermissionToViewAltAlt')} />;
   }
 
   // Connectivity / server failure (502, 5xx, network down, timeout). This is not
@@ -255,8 +280,8 @@ export function LeadsDashboardClient() {
     <div className="space-y-4 min-w-0 w-full">
       <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-0 rounded-2xl border border-[#e9e9e9] bg-white px-6 py-5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
         <div className="flex-1 min-w-0 pr-0 lg:pr-4">
-          <h1 className="text-2xl font-bold text-text-primary">Welcome, {isMounted && officerName ? officerName : 'Agent'}</h1>
-          <p className="mt-1 text-base text-text-muted">Manage, filter, and process your entire lead pipeline.</p>
+          <h1 className="text-2xl font-bold text-text-primary">{tx('welcome')} {isMounted && officerName ? officerName : tx('agent')}</h1>
+          <p className="mt-1 text-base text-text-muted">{tx('manageFilterAndProcessYourEntireLead')}</p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 font-semibold w-full lg:w-auto mt-2 lg:mt-0 shrink-0">
           <button
@@ -267,16 +292,18 @@ export function LeadsDashboardClient() {
             <FileOutput size={18} />
             {/* Only a selection that differs from the current page is an "Export Selected": picking
                 every row on this page and nothing else is identical to exporting with no selection. */}
-            {selectedRows.length > 0 && !(allChecked && selectedRows.length === visible.length) ? `Export Selected (${selectedRows.length})` : 'Export CSV'}
+            {selectedRows.length > 0 && !(allChecked && selectedRows.length === visible.length) ? tx('exportSelected', { count: selectedRows.length }) : tx('exportCsv')}
           </button>
-          <button
-            type="button"
-            onClick={() => router.push('/leads/new')}
-            className="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-base font-semibold text-white transition hover:bg-green-700 active:scale-95"
-          >
-            <Plus size={18} strokeWidth={2.5} />
-            Create New Lead
-          </button>
+          {canCreateLead && (
+            <button
+              type="button"
+              onClick={() => router.push('/leads/new')}
+              className="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-base font-semibold text-white transition hover:bg-green-700 active:scale-95"
+            >
+              <Plus size={18} strokeWidth={2.5} />
+              {tx('createNewLead')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -286,7 +313,7 @@ export function LeadsDashboardClient() {
           onScroll={handleSliderScroll}
         >
           {liveKpiStats.map((s: KpiStat, i: number) => (
-            <div key={s.id} className="flex-1 min-w-[175px] shrink-0 snap-start">
+            <div key={s.id} className="flex-1 min-w-[220px] shrink-0 snap-start">
               <LeadKpiCard stat={s} index={i} />
             </div>
           ))}
@@ -306,11 +333,13 @@ export function LeadsDashboardClient() {
           way in belongs on the screen where they work leads. `/loan-discovery`,
           not `/discover-loans`: the dev-agent portal mounts the same catalogue
           under its own route. */}
-      <DiscoverLoansCta
-        href="/loan-discovery"
-        title="Browse loans for a farmer"
-        description="Compare products from every participating bank before starting an application on a lead's behalf."
-      />
+      {canDiscoverLoans && (
+        <DiscoverLoansCta
+          href="/loan-discovery"
+          title={tx('browseLoansForAFarmer')}
+          description={tx('compareProductsFromEveryParticipatingBankBefore')}
+        />
+      )}
 
       <div className="overflow-hidden rounded-2xl border border-[#e9e9e9] bg-white shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
         <LeadToolbar

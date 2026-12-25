@@ -1,3 +1,5 @@
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { LucideIcon } from 'lucide-react';
 
 import Link from 'next/link';
@@ -30,6 +32,8 @@ export interface SidebarProps {
 }
 
 function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const pathname = usePathname();
 
   // Find the single most-specifically matched nav item for the current path.
@@ -82,7 +86,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.svg"
-            alt="OARI Logo"
+            alt={tf('oariLogo')}
             width={1277}
             height={851}
             className={`object-contain transition-all duration-300 ${isCollapsed ? 'w-[80%] h-auto max-h-12' : 'h-[34px] w-auto'}`}
@@ -112,7 +116,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
             Ethiopia OpenAgriNet
           </span>
           <span className="text-[0.85rem] text-[#e2e8f0] tracking-wide leading-tight font-medium whitespace-nowrap">
-            Access to Credit
+            {tf('accessToCredit')}
           </span>
         </div>
       </div>
@@ -123,7 +127,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
           'flex flex-1 flex-col gap-4 py-3',
           isCollapsed ? 'px-[0.35rem]' : 'px-[0.65rem]'
         ].join(' ')}
-        aria-label="Dashboard navigation"
+        aria-label={tf('dashboardNavigation')}
       >
         {sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-[0.45rem]">
@@ -135,7 +139,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
                 isCollapsed ? 'min-[900px]:hidden' : '',
               ].join(' ')}
             >
-              {section.title}
+              {known(section.title)}
             </h2>
 
             {/* Nav items */}
@@ -148,9 +152,9 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
                   <Link
                     key={item.path}
                     href={item.path}
-                    aria-label={item.label}
+                    aria-label={known(item.label)}
                     aria-current={isActive ? 'page' : undefined}
-                    title={isCollapsed ? item.label : undefined}
+                    title={isCollapsed ? known(item.label) : undefined}
                     className={[
                       'flex w-full items-center gap-[0.65rem] rounded-[0.55rem] border-0',
                       'px-[0.68rem] py-[0.7rem] text-left text-[1rem] leading-[1.1]',
@@ -177,7 +181,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
                         isCollapsed ? 'min-[900px]:hidden' : '',
                       ].join(' ')}
                     >
-                      {item.label}
+                      {known(item.label)}
                     </span>
                     {item.badge !== undefined && item.badge !== null ? (
                       <span

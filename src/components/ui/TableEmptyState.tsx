@@ -1,3 +1,5 @@
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { SearchX, Users, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -33,6 +35,8 @@ export function TableEmptyState({
   filteredTitle,
   icon,
 }: TableEmptyStateProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   return (
     <tr>
       <td colSpan={colSpan}>
@@ -54,12 +58,12 @@ export function TableEmptyState({
           </div>
           <div className="space-y-1.5 text-center">
             <h3 className="text-lg font-semibold text-text-primary">
-              {hasFilters ? filteredTitle : emptyTitle}
+              {known(hasFilters ? filteredTitle : emptyTitle)}
             </h3>
             <p className="mx-auto max-w-xs text-sm text-text-muted leading-relaxed">
               {hasFilters
-                ? 'Try adjusting or clearing your active filters to see more results.'
-                : emptyDescription
+                ? tx('tryAdjustingOrClearingYourActiveFilters')
+                : known(emptyDescription)
               }
             </p>
           </div>
@@ -79,7 +83,7 @@ export function TableEmptyState({
               className="inline-flex items-center gap-2 rounded-xl border border-green-600 bg-white px-5 py-2.5 text-sm font-medium text-green-700 shadow-sm transition hover:bg-green-50 active:scale-95"
             >
               <X size={14} />
-              Clear Filters
+              {tx('clearFilters')}
             </button>
           )}
         </div>

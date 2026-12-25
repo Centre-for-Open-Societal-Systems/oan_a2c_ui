@@ -1,9 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { AccessDenied } from '@/components/AccessDenied';
 import { NotificationRecordTarget } from '@/components/header/NotificationRecordTarget';
 import { ConnectionError } from '@/components/ConnectionError';
-import { selectUserKind } from '@/features/auth/store/authSlice';
+import { useCan } from '@/features/auth/hooks/useCan';
 import { loanService } from '@/features/loans/api/loan.service';
 import {
   BankApplicationRow,
@@ -49,13 +50,13 @@ export default function AgentApplicationListClient() {
 }
 
 function ApplicationList() {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const queryParams = useAppSelector(selectBankQueryParams);
   const error = useAppSelector(selectBankApplicationsError);
   const isLoading = useAppSelector(selectBankApplicationsLoading);
   const totalCount = useAppSelector(selectBankTotalCount);
-  const userKind = useAppSelector(selectUserKind);
-  const isBankUser = userKind === 'bank_admin' || userKind === 'bank_agent';
+  const isBankUser = useCan('A2C Participating Bank', 'read');
   const pipelineStages = useAppSelector(selectOrderedBankPipelineStages);
 
   const [selectedRow, setSelectedRow] = useState<BankApplicationRow | null>(null);
@@ -116,7 +117,7 @@ function ApplicationList() {
   // when there is nothing already on screen — a failed background refresh keeps
   // the stale table rather than blanking it.
   if (classifyError(error) === ApiErrorCode.Forbidden) {
-    return <AccessDenied message="You don't have permission to view your bank's applications." />;
+    return <AccessDenied message={tx('youDonTHavePermissionToView')} />;
   }
 
   if (error && totalCount === 0 && !isLoading) {

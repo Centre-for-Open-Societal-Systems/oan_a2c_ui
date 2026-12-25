@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import {
   clearOnboardingErrors,
   saveOrgContacts,
@@ -43,6 +44,7 @@ interface OrganizationContactsCardProps {
 }
 
 export function OrganizationContactsCard({ profile }: OrganizationContactsCardProps = {}) {
+  const tx = useTranslations('app');
   const phoneCountries = usePhoneCountries();
   const dispatch = useAppDispatch();
   const mutationStatus = useAppSelector(selectOnboardingMutationStatus);
@@ -128,8 +130,8 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
           <UserCheck size={20} />
         </div>
         <div>
-          <h2 className="text-[16px] font-bold text-gray-900">Organization Contacts</h2>
-          <p className="text-[14px] text-gray-500">Save your GRO and Operations contact details for compliance.</p>
+          <h2 className="text-[16px] font-bold text-gray-900">{tx('organizationContacts')}</h2>
+          <p className="text-[14px] text-gray-500">{tx('saveYourGroAndOperationsContactDetails')}</p>
         </div>
       </div>
 
@@ -137,17 +139,17 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
         <div className="flex-1 space-y-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-[14px] font-bold text-gray-900">Grievance Redressal Officer (GRO)</label>
+              <label className="text-[14px] font-bold text-gray-900">{tx('grievanceRedressalOfficerGro')}</label>
               <input
                 type="text"
-                placeholder="Enter full name"
+                placeholder={tx('enterFullName')}
                 value={form.groName}
                 onChange={(event) => handleInputChange('groName', event.target.value)}
                 className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[14px] transition-all focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[14px] font-bold text-gray-900">Mobile No.</label>
+              <label className="text-[14px] font-bold text-gray-900">{tx('mobileNo')}</label>
               <div className="flex gap-3">
                 <CountryCodeSelect
                   value={form.groCode}
@@ -159,7 +161,7 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
                 <input
                   type="text"
                   inputMode="numeric"
-                  placeholder="Enter phone number"
+                  placeholder={tx('enterPhoneNumber')}
                   value={form.groMobile}
                   onChange={(event) => handleInputChange('groMobile', toLocalPhoneDigits(event.target.value, form.groCode))}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[14px] transition-all focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500"
@@ -170,17 +172,17 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-[14px] font-bold text-gray-900">Operations Contact</label>
+              <label className="text-[14px] font-bold text-gray-900">{tx('operationsContact')}</label>
               <input
                 type="text"
-                placeholder="Enter full name"
+                placeholder={tx('enterFullName')}
                 value={form.opsName}
                 onChange={(event) => handleInputChange('opsName', event.target.value)}
                 className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[14px] transition-all focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[14px] font-bold text-gray-900">Mobile No.</label>
+              <label className="text-[14px] font-bold text-gray-900">{tx('mobileNo')}</label>
               <div className="flex gap-3">
                 <CountryCodeSelect
                   value={form.opsCode}
@@ -192,7 +194,7 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
                 <input
                   type="text"
                   inputMode="numeric"
-                  placeholder="Enter phone number"
+                  placeholder={tx('enterPhoneNumber')}
                   value={form.opsMobile}
                   onChange={(event) => handleInputChange('opsMobile', toLocalPhoneDigits(event.target.value, form.opsCode))}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[14px] transition-all focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500"
@@ -211,12 +213,12 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
               className="flex items-center gap-2 rounded-lg bg-[#16A34A] px-5 py-2.5 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
             >
               {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} strokeWidth={2.5} />}
-              <span>{isSaving ? 'Saving...' : 'Save Contact and KYC'}</span>
+              <span>{isSaving ? tx('saving') : tx('saveContactAndKyc')}</span>
             </button>
             {isSaved ? (
               <div className="flex items-center gap-2 text-[14px] font-bold text-[#16A34A]">
                 <div className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                Contacts saved
+                {tx('contactsSaved')}
               </div>
             ) : null}
             {localError || mutationError ? (

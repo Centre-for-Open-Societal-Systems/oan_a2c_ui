@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 
 /**
  * The Bank Admin / Bank Agent switch above the bank sign-in form.
@@ -19,9 +20,9 @@ interface RoleTab {
   icon: LucideIcon;
   iconWrapper: string;
   iconColor: string;
-  title: string;
+  titleKey: 'adminTitle' | 'agentTitle';
   /** Split across two lines on desktop, one on mobile. */
-  description: React.ReactNode;
+  descriptionKey: 'adminDescription' | 'agentDescription';
   /** Corner rounding and overlap, which depend on where the tab sits. */
   shape: string;
   /** The highlight sits behind the tab, so it needs the same corners. */
@@ -34,13 +35,8 @@ const TABS: readonly RoleTab[] = [
     icon: Landmark,
     iconWrapper: 'bg-blue-50',
     iconColor: 'text-blue-600',
-    title: 'Bank Admin',
-    description: (
-      <>
-        Manage products, <br className="hidden sm:block" />
-        approvals &amp; KYC
-      </>
-    ),
+    titleKey: 'adminTitle',
+    descriptionKey: 'adminDescription',
     shape: 'rounded-t-xl rounded-b-none sm:rounded-none sm:rounded-l-xl',
     highlightShape: 'rounded-t-xl sm:rounded-none sm:rounded-l-xl',
   },
@@ -49,13 +45,8 @@ const TABS: readonly RoleTab[] = [
     icon: UserCog,
     iconWrapper: 'bg-green-50',
     iconColor: 'text-[#16A34A]',
-    title: 'Bank Agent',
-    description: (
-      <>
-        Create loan products <br className="hidden sm:block" />
-        for approval
-      </>
-    ),
+    titleKey: 'agentTitle',
+    descriptionKey: 'agentDescription',
     shape: 'rounded-b-xl rounded-t-none sm:rounded-none sm:rounded-r-xl -mt-[2px] sm:-mt-0 sm:-ml-[2px]',
     highlightShape: 'rounded-b-xl sm:rounded-none sm:rounded-r-xl',
   },
@@ -63,6 +54,7 @@ const TABS: readonly RoleTab[] = [
 
 export function RoleTabs() {
   const pathname = usePathname();
+  const t = useTranslations('tabs');
 
   return (
     <div className="flex w-full max-w-lg mx-auto mb-8 flex-col sm:flex-row relative">
@@ -91,10 +83,10 @@ export function RoleTabs() {
             </div>
             <div className="relative z-10 flex flex-col">
               <span className="text-[14px] sm:text-[15px] font-bold text-gray-900 leading-tight mb-1">
-                {tab.title}
+                {t(tab.titleKey)}
               </span>
               <span className="text-[12px] sm:text-[12.5px] text-gray-500 leading-snug font-medium tracking-tight">
-                {tab.description}
+                {t.rich(tab.descriptionKey, { br: () => <br className="hidden sm:block" /> })}
               </span>
             </div>
           </Link>

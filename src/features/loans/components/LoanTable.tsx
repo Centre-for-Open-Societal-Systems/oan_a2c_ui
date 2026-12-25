@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { useFitPopup } from '@/hooks/useFitPopup';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -78,6 +80,8 @@ function SortIndicator({ column, sortBy, sortOrder }: {
 }
 
 const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const rows: LoanTableRow[] = useAppSelector(selectPagedRows);
   const stages = useAppSelector(selectLoanStages);
@@ -271,13 +275,13 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
         <table className="w-full border-collapse text-left text-base text-gray-500 whitespace-nowrap">
           <thead className="bg-[#fafafa] text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
             <tr>
-              <th className="px-6 py-4 font-semibold">Application ID</th>
-              <th className="px-6 py-4 font-semibold">Phone Number</th>
+              <th className="px-6 py-4 font-semibold">{tx('applicationId')}</th>
+              <th className="px-6 py-4 font-semibold">{tx('phoneNumber')}</th>
 
               {/* Status */}
               <th className="px-6 py-4 font-semibold">
                 <div className="relative inline-flex items-center gap-2">
-                  <span>Status</span>
+                  <span>{tx('status')}</span>
                   <button
                     ref={statusRef}
                     type="button"
@@ -297,7 +301,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="px-4 py-2 font-semibold text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
-                        Status Filter
+                        {tx('statusFilter')}
                       </div>
                       <div className="max-h-62 min-h-0 overflow-y-auto py-1">
                         {/* "All" is not a stage — it is the no-filter position, so it
@@ -313,11 +317,11 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${localStatuses.length === 0 ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300'}`}>
                             {localStatuses.length === 0 && <Check size={12} strokeWidth={3} />}
                           </div>
-                          <span className="text-sm font-semibold">All</span>
+                          <span className="text-sm font-semibold">{tx('all')}</span>
                         </button>
                         {statusFilterOptions.length === 0 ? (
                           <p className="px-4 py-3 text-xs text-gray-400">
-                            No stages defined for this bank yet.
+                            {tx('noStagesDefinedForThisBankYet')}
                           </p>
                         ) : statusFilterOptions.map((opt) => {
                           const isChecked = localStatuses.includes(opt.value);
@@ -332,7 +336,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                                 {isChecked && <Check size={12} strokeWidth={3} />}
                               </div>
                               <span className={`h-2 w-2 shrink-0 rounded-full ${opt.dot ?? "bg-slate-400"}`} aria-hidden="true" />
-                              <span className="text-sm font-semibold">{opt.label}</span>
+                              <span className="text-sm font-semibold">{known(opt.label)}</span>
                             </button>
                           );
                         })}
@@ -343,14 +347,14 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           onClick={() => { setLocalStatuses([]); dispatch(setTableStatusFilters([])); setStatusFilterOpen(false); }}
                           className="text-xs font-semibold text-gray-500 hover:text-gray-700"
                         >
-                          <span className='font-semibold'>Clear</span>
+                          <span className='font-semibold'>{tx('clear')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleApplyStatus}
                           className="px-3.5 py-2 bg-[#16A34A] text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
                         >
-                          <span className='font-semibold'>Apply</span>
+                          <span className='font-semibold'>{tx('apply')}</span>
                         </button>
                       </div>
                     </div>
@@ -361,7 +365,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
               {/* Loan Type — the field this column's filter actually sends */}
               <th className="px-6 py-4 font-semibold">
                 <div className="relative inline-flex items-center gap-2">
-                  <span>Loan Type</span>
+                  <span>{tx('loanType')}</span>
                   <button
                     ref={loanTypeRef}
                     type="button"
@@ -381,7 +385,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="px-4 py-2 font-semibold text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
-                        Loan Type
+                        {tx('loanType')}
                       </div>
                       <div className="max-h-62 min-h-0 overflow-y-auto py-1">
                         {/* Built from the loan types actually seen, not a fixed list of
@@ -395,11 +399,11 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${localLoanTypes.length === 0 ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300'}`}>
                             {localLoanTypes.length === 0 && <Check size={12} strokeWidth={3} />}
                           </div>
-                          <span className="text-sm font-semibold">All</span>
+                          <span className="text-sm font-semibold">{tx('all')}</span>
                         </button>
                         {loanTypeOptions.length === 0 ? (
                           <p className="px-4 py-3 text-xs text-gray-400">
-                            No loan types seen yet — they appear as applications load.
+                            {tx('noLoanTypesSeenYetTheyAppear')}
                           </p>
                         ) : (
                           loanTypeOptions.map((opt) => {
@@ -426,7 +430,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           onClick={() => { setLocalLoanTypes([]); dispatch(setTableTypeFilters([])); setLoanTypeFilterOpen(false); }}
                           className="text-xs font-semibold text-gray-500 hover:text-gray-700"
                         >
-                          <span className='font-semibold'>Clear</span>
+                          <span className='font-semibold'>{tx('clear')}</span>
 
                         </button>
                         <button
@@ -435,7 +439,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           className="px-3.5 py-2 bg-[#16A34A] text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
                         >
 
-                          <span className='font-semibold'>Apply</span>
+                          <span className='font-semibold'>{tx('apply')}</span>
 
                         </button>
                       </div>
@@ -450,10 +454,10 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                   <button
                     type="button"
                     onClick={() => handleSort('loan_amount')}
-                    aria-label="Sort by amount"
+                    aria-label={tx('sortByAmount')}
                     className="inline-flex items-center gap-1.5 rounded transition hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1"
                   >
-                    <span>Amount (ETB)</span>
+                    <span>{tx('amountEtb')}</span>
                     <SortIndicator column="loan_amount" {...sortProps} />
                   </button>
                   <button
@@ -471,7 +475,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
-                        Loan Amount
+                        {tx('loanAmount')}
                       </div>
 
                       {/* Slider */}
@@ -537,7 +541,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                               <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${isSel ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300'}`}>
                                 {isSel && <Check size={12} strokeWidth={3} />}
                               </div>
-                              <span className="text-sm font-semibold text-gray-700">{opt.label}</span>
+                              <span className="text-sm font-semibold text-gray-700">{known(opt.label)}</span>
                             </button>
                           );
                         })}
@@ -553,10 +557,10 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                   <button
                     type="button"
                     onClick={() => handleSort('creation')}
-                    aria-label="Sort by application date"
+                    aria-label={tx('sortByApplicationDate')}
                     className="inline-flex items-center gap-1.5 rounded transition hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1"
                   >
-                    <span>Applied</span>
+                    <span>{tx('applied')}</span>
                     <SortIndicator column="creation" {...sortProps} />
                   </button>
                   <button
@@ -574,7 +578,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
-                        Date Filter
+                        {tx('dateFilter')}
                       </div>
 
                       <div className="min-h-0 overflow-y-auto">
@@ -609,17 +613,17 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                                 <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isChecked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300'}`}>
                                   {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                 </div>
-                                <span className="text-sm font-medium text-gray-700">{o.label}</span>
+                                <span className="text-sm font-medium text-gray-700">{known(o.label)}</span>
                               </button>
                             );
                           })}
                         </div>
 
                         <div className="border-t border-gray-100 pt-3 space-y-2">
-                          <span className="block text-sm font-bold text-gray-500">Default Date</span>
+                          <span className="block text-sm font-bold text-gray-500">{tx('defaultDate')}</span>
                           <div className="grid grid-cols-2 gap-2 text-sm">
                             <div>
-                              <span className="block text-[12px] text-gray-400 mb-1">From</span>
+                              <span className="block text-[12px] text-gray-400 mb-1">{tx('from')}</span>
                               <input
                                 type="date"
                                 value={tempDateFrom}
@@ -628,7 +632,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                               />
                             </div>
                             <div>
-                              <span className="block text-[12px] text-gray-400 mb-1">To</span>
+                              <span className="block text-[12px] text-gray-400 mb-1">{tx('to')}</span>
                               <input
                                 type="date"
                                 value={tempDateTo}
@@ -645,14 +649,14 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                         className="w-full shrink-0 mt-3 py-3 bg-[#16A34A] text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
                       >
 
-                        <span className='font-semibold'> Apply Search</span>
+                        <span className='font-semibold'> {tx('applySearch')}</span>
                       </button>
                     </div>
                   )}
                 </div>
               </th>
 
-              <th className="px-6 py-4 font-semibold text-center">Actions</th>
+              <th className="px-6 py-4 font-semibold text-center">{tx('actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 bg-white">
@@ -661,7 +665,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                 hasFilters={hasFilters}
                 onClearFilters={handleClearFilters}
                 colSpan={7}
-                emptyTitle="No loans yet"
+                emptyTitle={tx('noLoansYet')}
                 emptyDescription="Create your first loan to get started with the pipeline."
                 filteredTitle="No loans match your filters"
               />
@@ -731,7 +735,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95"
                         >
                           <Eye size={16} className="text-gray-600" />
-                          <span className='font-semibold'>View</span>
+                          <span className='font-semibold'>{tx('view')}</span>
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,7 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { SelectField } from '@/components/ui/SelectField';
 import { logger } from '@/lib/logger';
 import { useEffect, useState } from 'react';
@@ -22,6 +24,11 @@ interface LocationSelectsProps {
   required?: Partial<Record<Level, boolean>>;
   labels?: Partial<Record<Level, string>>;
   errors?: Partial<Record<Level, string | undefined>>;
+  onAreaIdChange?: (areaId: string) => void;
+  /** The deepest level to show; the default shows all four. */
+  maxLevel?: Level;
+  /** Show the saved values without letting anyone change them. */
+  disabled?: boolean;
 }
 
 const LEVELS: Level[] = ['region', 'zone', 'woreda', 'kebele'];
@@ -56,7 +63,18 @@ function useAreas(parentId: string | null | undefined): AdministrativeArea[] {
  * reloads into the right options without an id being persisted. Renders four fields as a
  * fragment so each form keeps its own grid.
  */
-export function LocationSelects({ value, onChange, required = {}, labels = {}, errors = {} }: LocationSelectsProps) {
+export function LocationSelects({
+  value,
+  onChange,
+  required = {},
+  labels = {},
+  errors = {},
+  onAreaIdChange,
+  maxLevel = 'kebele',
+  disabled = false,
+}: LocationSelectsProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const regions = useAreas(undefined);
   const regionId = regions.find((a) => a.area_name === value.region)?.area_id ?? null;
   const zones = useAreas(regionId);
@@ -64,6 +82,12 @@ export function LocationSelects({ value, onChange, required = {}, labels = {}, e
   const woredas = useAreas(zoneId);
   const woredaId = woredas.find((a) => a.area_name === value.woreda)?.area_id ?? null;
   const kebeles = useAreas(woredaId);
+  const kebeleId = kebeles.find((a) => a.area_name === value.kebele)?.area_id ?? null;
+  const deepestAreaId = kebeleId ?? woredaId ?? zoneId ?? regionId ?? '';
+
+  useEffect(() => {
+    onAreaIdChange?.(deepestAreaId);
+  }, [deepestAreaId, onAreaIdChange]);
 
   const areasByLevel: Record<Level, AdministrativeArea[]> = {
     region: regions,
@@ -86,23 +110,23 @@ export function LocationSelects({ value, onChange, required = {}, labels = {}, e
 
   return (
     <>
-      {LEVELS.map((level) => {
+      {LEVELS.slice(0, LEVELS.indexOf(maxLevel) + 1).map((level) => {
         const names = areasByLevel[level].map((a) => a.area_name);
         const current = value[level];
         // A saved value the tree does not know (older free-text entry) stays selectable.
         const options = current && !names.includes(current) ? [...names, current] : names;
-        const label = labels[level] ?? DEFAULT_LABELS[level];
+        const label = known(labels[level] ?? DEFAULT_LABELS[level]);
         return (
           <SelectField
             key={level}
             label={label}
-            placeholder={parentPicked[level] ? `Select ${label}` : `Select ${DEFAULT_LABELS[LEVELS[LEVELS.indexOf(level) - 1] as Level]} first`}
+            placeholder={parentPicked[level] ? tx('selectLevel', { level: label }) : tx('selectLevelFirst', { level: known(DEFAULT_LABELS[LEVELS[LEVELS.indexOf(level) - 1] as Level]) })}
             options={options}
             value={current}
             onChange={pick(level)}
             required={!!required[level]}
             error={errors[level]}
-            disabled={!parentPicked[level] && !current}
+            disabled={disabled || (!parentPicked[level] && !current)}
           />
         );
       })}

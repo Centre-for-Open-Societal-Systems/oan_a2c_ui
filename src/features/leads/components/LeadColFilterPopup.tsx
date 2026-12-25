@@ -1,3 +1,5 @@
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -19,6 +21,8 @@ interface LeadColFilterPopupProps {
 }
 
 export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApply, onClose }: LeadColFilterPopupProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [selected, setSelected] = useState<string[]>(initialSelected);
   // Only ever mounted while open, so it's always "open" from this hook's perspective.
   const popupRef = useModalA11y<HTMLDivElement>(true, onClose);
@@ -51,14 +55,14 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
       ref={popupRef}
       role="dialog"
       aria-modal="true"
-      aria-label={col === 'CALL START TIME' ? 'Filter by date' : `Filter by ${col}`}
+      aria-label={col === 'CALL START TIME' ? tx('filterByDate') : tx('filterBy', { column: known(col) })}
       tabIndex={-1}
       className="loan-filter-popup absolute top-full left-0 mt-2 z-[99] flex min-w-[240px] w-max flex-col rounded-xl border border-gray-200 bg-white shadow-xl normal-case tracking-normal text-gray-900"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4 text-sm font-bold text-gray-500 uppercase tracking-wide">
         <Filter size={16} className="text-[#16A34A]" />
-        {col === 'CALL START TIME' ? 'FILTER BY DATE' : `FILTER BY ${col}`}
+        {col === 'CALL START TIME' ? tx('filterByDateAlt') : `FILTER BY ${col}`}
       </div>
       <div className="flex min-h-0 flex-col max-h-[300px] overflow-y-auto font-medium">
         {opts.map((o, idx) => {
@@ -84,14 +88,14 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
           onClick={() => { setSelected([]); onApply([]); onClose(); }}
           className="text-[17px] font-bold text-gray-500 hover:text-gray-600"
         >
-          Clear
+          {tx('clear')}
         </button>
         <button
           type="button"
           onClick={() => { onApply(selected); onClose(); }}
           className="rounded-lg bg-[#16A34A] px-5 py-2.5 text-[17px] font-bold text-white shadow-sm transition hover:bg-[#10883c]"
         >
-          Apply
+          {tx('apply')}
         </button>
       </div>
     </div>

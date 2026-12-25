@@ -84,6 +84,17 @@ describe('/api/auth/sso/login', () => {
     expect(res.headers.get('location')).toBe('/login/development-agent?reason=sso_failed');
   });
 
+  it.each(['/login/bank-admin', '/login/bank-agent'])(
+    'redirects failures back to %s instead of development-agent',
+    async (from) => {
+      fetchMock.mockResolvedValue(json(503));
+
+      const res = await start(`key=partner&from=${from}`);
+
+      expect(res.headers.get('location')).toBe(`${from}?reason=sso_down`);
+    }
+  );
+
   it('never starts the local option or a malformed key', async () => {
     expect((await start('key=local')).headers.get('location')).toContain('reason=sso_unavailable');
     expect((await start('key=../x')).headers.get('location')).toContain('reason=sso_unavailable');

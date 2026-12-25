@@ -110,30 +110,13 @@ export const { logout, clearAuthError, hydrate, setUserImage } = authSlice.actio
 
 export const selectUser = (state: RootState) => state.auth.user;
 export const selectOfficerName = (state: RootState) => state.auth.user?.name ?? null;
-export const selectBankCode = (state: RootState) => {
-  const user = state.auth.user;
-  if (user?.kind === 'bank_admin' || user?.kind === 'bank_agent') return user.bankCode;
-  return null;
-};
-export const selectBankId = (state: RootState) => {
-  const user = state.auth.user;
-  if (user?.kind === 'bank_admin' || user?.kind === 'bank_agent') return user.bankId;
-  return null;
-};
-export const selectBankName = (state: RootState) => {
-  const user = state.auth.user;
-  if (user?.kind === 'bank_admin' || user?.kind === 'bank_agent') return user.bankName;
-  return null;
-};
-export const selectBankStatus = (state: RootState) => {
-  const user = state.auth.user;
-  if (user?.kind === 'bank_admin' || user?.kind === 'bank_agent') return user.bankStatus;
-  return null;
-};
+export const selectBankCode = (state: RootState) => state.auth.user?.bankCode ?? null;
+export const selectBankId = (state: RootState) => state.auth.user?.bankId ?? null;
+export const selectBankName = (state: RootState) => state.auth.user?.bankName ?? null;
+export const selectBankStatus = (state: RootState) => state.auth.user?.bankStatus ?? null;
 export const selectUserEmail = (state: RootState) => state.auth.user?.email ?? null;
 export const selectUserImage = (state: RootState) => state.auth.user?.userImage ?? null;
 export const selectPermissions = (state: RootState) => state.auth.user?.permissions ?? [];
-export const selectUserKind = (state: RootState) => state.auth.user?.kind ?? null;
 export const selectAuthStatus = (state: RootState) => state.auth.status;
 export const selectAuthError = (state: RootState) => state.auth.error;
 export const selectIsAuthenticated = (state: RootState) => state.auth.user !== null;

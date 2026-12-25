@@ -53,22 +53,13 @@ function renderCard({
 }
 
 describe('LeadAssignmentCard permissions', () => {
-  it('allows platform admin (marketplace) to assign unassigned leads and reassign assigned leads', () => {
+  it('shows Assign Owner and Change Assignee when user has A2C Lead:write', () => {
     const { unmount } = renderCard({ kind: 'marketplace', permissions: ['A2C Lead:write'] });
     expect(screen.getByRole('button', { name: 'Assign Owner' })).toBeTruthy();
     unmount();
 
     renderCard({ kind: 'marketplace', permissions: ['A2C Lead:write'], assigneeName: 'Agent One' });
     expect(screen.getByRole('button', { name: 'Change Assignee' })).toBeTruthy();
-  });
-
-  it('allows dev_agent to self-assign unassigned leads but hides Change Assignee when already assigned', () => {
-    const { unmount } = renderCard({ kind: 'dev_agent', permissions: ['A2C Lead:write'] });
-    expect(screen.getByRole('button', { name: 'Assign Owner' })).toBeTruthy();
-    unmount();
-
-    renderCard({ kind: 'dev_agent', permissions: ['A2C Lead:write'], assigneeName: 'Agent One' });
-    expect(screen.queryByRole('button', { name: 'Change Assignee' })).toBeNull();
   });
 
   it('hides assignment button when user lacks A2C Lead:write permission', () => {

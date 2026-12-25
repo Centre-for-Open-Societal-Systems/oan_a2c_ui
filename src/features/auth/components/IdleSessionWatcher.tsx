@@ -1,8 +1,9 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useIdleSession } from '@/features/auth/hooks/useIdleSession';
 import { performGlobalLogout } from '@/features/auth/logout';
-import { selectIsAuthenticated, selectUserKind } from '@/features/auth/store/authSlice';
+import { selectIsAuthenticated } from '@/features/auth/store/authSlice';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Clock } from 'lucide-react';
@@ -18,11 +19,13 @@ import { useCallback, useRef } from 'react';
  * on the multi-step loan form where a silent expiry discards the draft.
  */
 export function IdleSessionWatcher() {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  // Development Agents sign in through SSO, whose idle timeout is Keycloak's.
-  // Signing them out here would end their SSO session in every OpenG2P app.
-  const isIdleManaged = useAppSelector(selectUserKind) !== 'dev_agent';
+  // SSO sessions are idle-managed by Keycloak/eSignet, and local sessions are
+  // enforced server-side by proxy.ts; avoid client-side sign-out that would
+  // end an active SSO session across OpenG2P apps.
+  const isIdleManaged = false;
 
   // The shared sign-out path — same revoke, same reset, same `/login`
   // destination as the menu item and the 401 middleware. It carries its own
@@ -69,12 +72,10 @@ export function IdleSessionWatcher() {
           </span>
           <div className="min-w-0">
             <h2 id="idle-warning-title" className="text-[17px] font-bold text-[#111827]">
-              Still there?
+              {tx('stillThere')}
             </h2>
             <p id="idle-warning-body" className="mt-1.5 text-[14px] leading-relaxed text-[#4B5563]">
-              You have been inactive for a while. For your security you will be signed out in{' '}
-              <span className="font-bold tabular-nums text-[#111827]">{secondsRemaining}</span>{' '}
-              second{secondsRemaining === 1 ? '' : 's'}. Any unsaved work will be lost.
+              {tx.rich('idleCountdown', { seconds: secondsRemaining, b: (chunks) => <span className="font-bold tabular-nums text-[#111827]">{chunks}</span> })}
             </p>
           </div>
         </div>
@@ -85,7 +86,7 @@ export function IdleSessionWatcher() {
             onClick={() => void handleExpire()}
             className="rounded-lg border border-[#D1D5DB] px-4 py-2.5 text-[14px] font-semibold text-[#4B5563] transition-colors hover:bg-gray-50"
           >
-            <span className='font-semibold'>Sign out now</span>
+            <span className='font-semibold'>{tx('signOutNow')}</span>
           </button>
           <button
             type="button"
@@ -93,7 +94,7 @@ export function IdleSessionWatcher() {
             onClick={staySignedIn}
             className="rounded-lg bg-[#16A34A] px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d]"
           >
-            <span className='font-semibold'>Stay signed in</span>
+            <span className='font-semibold'>{tx('staySignedIn')}</span>
           </button>
         </div>
       </div>

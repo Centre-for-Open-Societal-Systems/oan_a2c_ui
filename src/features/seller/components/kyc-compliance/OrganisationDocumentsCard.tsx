@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import {
   clearOnboardingErrors,
   selectBankProfile,
@@ -46,6 +47,7 @@ interface OrganisationDocumentsCardProps {
 }
 
 export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCardProps = {}) {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -154,14 +156,14 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
             <FileText size={20} />
           </div>
           <div>
-            <h2 className="text-[16px] font-bold text-gray-900">Organisation Documents</h2>
-            <p className="text-[14px] text-gray-500">Upload the required tax registration certificate as a PDF.</p>
+            <h2 className="text-[16px] font-bold text-gray-900">{tx('organisationDocuments')}</h2>
+            <p className="text-[14px] text-gray-500">{tx('uploadTheRequiredTaxRegistrationCertificateAs')}</p>
           </div>
         </div>
 
         <div className="flex flex-1 flex-col p-6">
           <label className="mb-3 block text-[14px] font-bold text-gray-700">
-            Tax Registration Certificate <span className="text-red-500">*</span>
+            {tx('taxRegistrationCertificate')} <span className="text-red-500">*</span>
           </label>
 
           <input
@@ -181,8 +183,8 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:scale-110 hover:border-green-200 hover:shadow-md">
                 <Upload size={20} className="text-gray-500 transition-all duration-300 hover:-translate-y-1 hover:text-green-500" />
               </div>
-              <span className="mb-1 text-[14px] font-bold text-gray-900 transition-colors duration-300 hover:text-green-700">Click to upload</span>
-              <span className="text-[12px] text-gray-500">PDF only, max {MAX_PDF_MB} MB</span>
+              <span className="mb-1 text-[14px] font-bold text-gray-900 transition-colors duration-300 hover:text-green-700">{tx('clickToUpload')}</span>
+              <span className="text-[12px] text-gray-500">{tx('pdfOnlyMax', { size: MAX_PDF_MB })}</span>
             </button>
           ) : (
             <div className="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-4">
@@ -198,11 +200,11 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                     <div className="mt-1 flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                       <span className="text-[14px] font-medium text-[#16A34A]">
-                        {uploadedFile && !hasExistingDoc ? 'Ready to upload' : 'Uploaded to backend'}
+                        {uploadedFile && !hasExistingDoc ? tx('readyToUpload') : tx('uploadedToBackend')}
                       </span>
                     </div>
                     {existingDocumentUrl && !isStreamedKycDoc ? (
-                      <span className="mt-1 break-all text-[12px] text-gray-500">File: {existingDocumentUrl}</span>
+                      <span className="mt-1 break-all text-[12px] text-gray-500">{tx('fileName', { name: existingDocumentUrl })}</span>
                     ) : null}
                   </div>
                 </div>
@@ -211,7 +213,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                     type="button"
                     onClick={() => setIsViewModalOpen(true)}
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-500 transition-colors hover:bg-blue-100"
-                    aria-label="Preview uploaded document"
+                    aria-label={tx('previewUploadedDocument')}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                   </button>
@@ -220,7 +222,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                       type="button"
                       onClick={() => setIsDeleteModalOpen(true)}
                       className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 transition-colors hover:bg-red-100"
-                      aria-label="Remove selected document"
+                      aria-label={tx('removeSelectedDocument')}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
                     </button>
@@ -231,7 +233,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
               {uploadedFile ? (
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <p className="text-[13px] text-gray-600">
-                    You can preview the selected file before uploading it to the backend.
+                    {tx('youCanPreviewTheSelectedFileBefore')}
                   </p>
                   <button
                     type="button"
@@ -240,13 +242,13 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                     className="inline-flex items-center gap-2 rounded-lg bg-[#16A34A] px-4 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
                   >
                     {isUploading ? <Loader2 size={18} className="animate-spin" /> : null}
-                    <span>{isUploading ? 'Uploading...' : 'Upload PDF'}</span>
+                    <span>{isUploading ? tx('uploading') : tx('uploadPdf')}</span>
                   </button>
                 </div>
               ) : (
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-green-200/60 pt-3">
                   <p className="text-[13px] text-gray-600">
-                    KYC document is verified on the backend.
+                    {tx('kycDocumentIsVerifiedOnTheBackend')}
                   </p>
                   <button
                     type="button"
@@ -254,7 +256,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#16A34A] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#16A34A] transition-colors hover:bg-green-50"
                   >
                     <Upload size={14} />
-                    <span>Replace PDF</span>
+                    <span>{tx('replacePdf')}</span>
                   </button>
                 </div>
               )}

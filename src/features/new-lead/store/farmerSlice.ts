@@ -224,6 +224,8 @@ const farmerSlice = createSlice({
           phoneNumber: action.payload.phoneNumber || state.farmerDetails.phoneNumber,
           email: action.payload.email || state.farmerDetails.email,
           location: action.payload.location || state.farmerDetails.location,
+          place: action.payload.place,
+          statusLabel: action.payload.statusLabel,
           gender: action.payload.gender || state.farmerDetails.gender,
           websub_delivered_at: action.payload.websub_delivered_at,
           consent_type: action.payload.consent_type,

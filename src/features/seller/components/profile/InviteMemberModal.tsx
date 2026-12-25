@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { CountryCodeSelect } from '@/components/ui/CountryCodeSelect';
 import { SelectField } from '@/components/ui/SelectField';
 import { teamService } from '@/features/seller/api/team.service';
 import { inviteMemberErrors, inviteMemberFormSchema } from '@/features/seller/schemas/inviteMember.schema';
-import { generateTemporaryPassword } from '@/features/seller/utils/team.utils';
+import { LocationSelects, type LocationValue } from '@/components/ui/LocationSelects';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { usePhoneCountries } from '@/hooks/usePhoneCountries';
 import { extractFieldErrors } from '@/lib/api/fetchApi';
@@ -12,8 +14,8 @@ import { GENDER_OPTIONS, LANGUAGE_OPTIONS } from '@/lib/profileOptions';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { toLocalPhoneDigits } from '@/lib/validation/phone';
-import { RefreshCw, X } from 'lucide-react';
-import { useState } from 'react';
+import { X } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 interface InviteMemberModalProps {
@@ -47,26 +49,33 @@ const inputClass = (invalid: boolean) =>
 const labelClass = 'block text-sm font-medium text-gray-900 mb-1.5';
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {
+  const known = useKnownText();
   if (!message) return null;
   return (
     <p id={id} role="alert" className="mt-1 text-xs text-red-500 dark:text-red-400">
-      {message}
+      {known(message)}
     </p>
   );
 }
 
 /** Mounted only while open, so every field starts empty each time. */
 export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const phoneCountries = usePhoneCountries();
   const [form, setForm] = useState(() => ({
     full_name: '',
+    middle_name: '',
+    last_name: '',
     email: '',
     gender: '',
     language: '',
-    // The temporary password is minted here rather than typed: it is the credential
-    // that gets emailed to the invitee, and the field below is read-only.
-    password: generateTemporaryPassword(),
+    role: 'A2C Bank Agent',
   }));
+  // The woreda a Bank Agent serves; the registry finds an agent for a lead by it.
+  const [place, setPlace] = useState<LocationValue>({ region: '', zone: '', woreda: '', kebele: '' });
+  const [areaId, setAreaId] = useState('');
+  const handleAreaId = useCallback((id: string) => setAreaId(id), []);
   const [phone, setPhone] = useState({ countryCode: '+251', localDigits: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [inviting, setInviting] = useState(false);
@@ -84,7 +93,11 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = inviteMemberFormSchema.safeParse({ ...form, phone, role: 'A2C Bank Agent' });
+    const parsed = inviteMemberFormSchema.safeParse({
+      ...form,
+      phone,
+      woreda: place.woreda ? areaId : '',
+    });
     if (!parsed.success) {
       setErrors(inviteMemberErrors(parsed.error));
       return;
@@ -93,13 +106,14 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
     setInviting(true);
     setErrors({});
     try {
-      const res = await teamService.inviteTeamMember(parsed.data);
-      toast.success(extractMessage(res) || 'Team member invited successfully');
+      const { woreda, ...rest } = parsed.data;
+      const res = await teamService.inviteTeamMember({ ...rest, ...(woreda ? { woreda } : {}) });
+      toast.success(known(extractMessage(res) || 'Team member invited successfully'));
       onInvited();
       onClose();
     } catch (err) {
       setErrors(extractFieldErrors(err));
-      toast.error((err instanceof Error && err.message) || 'Failed to invite team member');
+      toast.error(known((err instanceof Error && err.message) || 'Failed to invite team member'));
     } finally {
       setInviting(false);
     }
@@ -122,34 +136,40 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
         className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-gray-50/50 px-6 py-4">
-          <h3 id="invite-member-title" className="font-bold text-gray-900">Invite Team Member</h3>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 transition-colors">
+          <h3 id="invite-member-title" className="font-bold text-gray-900">{tx('inviteTeamMember')}</h3>
+          <button onClick={onClose} aria-label={tx('close')} className="text-gray-400 hover:text-gray-600 transition-colors">
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-6">
-          <div>
-            <label htmlFor="invite-full-name" className={labelClass}>
-              Full Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="invite-full-name"
-              type="text"
-              required
-              value={form.full_name}
-              onChange={(e) => update('full_name', e.target.value)}
-              placeholder="e.g. John Doe"
-              aria-invalid={errors.full_name ? true : undefined}
-              aria-describedby={describedBy('full_name', 'invite-full-name-error')}
-              className={inputClass(!!errors.full_name)}
-            />
-            <FieldError id="invite-full-name-error" message={errors.full_name} />
-          </div>
+          {([
+            ['full_name', 'First Name', 'e.g. Hanna'],
+            ['middle_name', "Father's Name", 'e.g. Girma'],
+            ['last_name', "Grandfather's Name", 'e.g. Tesfaye'],
+          ] as const).map(([field, label, placeholder]) => (
+            <div key={field}>
+              <label htmlFor={`invite-${field}`} className={labelClass}>
+                {known(label)} <span className="text-red-500">*</span>
+              </label>
+              <input
+                id={`invite-${field}`}
+                type="text"
+                required
+                value={form[field]}
+                onChange={(e) => update(field, e.target.value)}
+                placeholder={known(placeholder)}
+                aria-invalid={errors[field] ? true : undefined}
+                aria-describedby={describedBy(field, `invite-${field}-error`)}
+                className={inputClass(!!errors[field])}
+              />
+              <FieldError id={`invite-${field}-error`} message={errors[field]} />
+            </div>
+          ))}
 
           <div>
             <label htmlFor="invite-email" className={labelClass}>
-              Email Address <span className="text-red-500">*</span>
+              {tx('emailAddress')} <span className="text-red-500">*</span>
             </label>
             <input
               id="invite-email"
@@ -167,7 +187,7 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
 
           <div>
             <label htmlFor="invite-phone" className={labelClass}>
-              Phone Number <span className="text-red-500">*</span>
+              {tx('phoneNumber')} <span className="text-red-500">*</span>
             </label>
             <div className="flex gap-2">
               <CountryCodeSelect
@@ -194,7 +214,7 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
                   setPhone((prev) => ({ ...prev, localDigits: toLocalPhoneDigits(value, prev.countryCode) }));
                   clearError('phone_number');
                 }}
-                placeholder="Enter phone number"
+                placeholder={tx('enterPhoneNumber')}
                 aria-invalid={errors.phone_number ? true : undefined}
                 aria-describedby={describedBy('phone_number', 'invite-phone-error')}
                 className={inputClass(!!errors.phone_number)}
@@ -205,7 +225,7 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
 
           <div>
             <label htmlFor="invite-gender" className={labelClass}>
-              Gender <span className="text-red-500">*</span>
+              {tx('gender')} <span className="text-red-500">*</span>
             </label>
             <SelectField
               id="invite-gender"
@@ -213,13 +233,13 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
               error={errors.gender || undefined}
               onChange={(value) => update('gender', value)}
               options={GENDER_OPTIONS}
-              placeholder="Select Gender"
+              placeholder={tx('selectGender')}
             />
           </div>
 
           <div>
             <label htmlFor="invite-language" className={labelClass}>
-              Language <span className="text-red-500">*</span>
+              {tx('language')} <span className="text-red-500">*</span>
             </label>
             <SelectField
               id="invite-language"
@@ -227,55 +247,41 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
               error={errors.language || undefined}
               onChange={(value) => update('language', value)}
               options={LANGUAGE_OPTIONS}
-              placeholder="Select Language"
+              placeholder={tx('selectLanguage')}
             />
           </div>
 
           <div>
-            <label htmlFor="invite-role" className={labelClass}>Role</label>
-            <select
+            <label htmlFor="invite-role" className={labelClass}>
+              {tx('role')} <span className="text-red-500">*</span>
+            </label>
+            <SelectField
               id="invite-role"
-              value="A2C Bank Agent"
-              disabled
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-500 cursor-not-allowed focus:outline-none"
-            >
-              <option value="A2C Bank Agent">A2C Bank Agent</option>
-            </select>
-            <p className="mt-1 text-xs text-gray-500">Currently only Bank Agent invitations are supported.</p>
+              value={form.role === 'A2C Bank Agent' ? 'Bank Agent' : 'Bank Helpdesk'}
+              onChange={(value) => update('role', value === 'Bank Agent' ? 'A2C Bank Agent' : 'A2C Bank Helpdesk')}
+              options={['Bank Agent', 'Bank Helpdesk']}
+              placeholder={tx('selectRole')}
+            />
           </div>
 
-          {/* Generated once when the dialog opens and not editable: the value is
-              emailed to the new member, so an admin-typed password would only
-              create a credential nobody delivered. A member who never receives
-              it goes through the reset action instead of a retyped invite. */}
-          <div>
-            <label htmlFor="invite-temp-password" className={labelClass}>Temporary Password</label>
-            <div className="flex gap-2">
-              <input
-                id="invite-temp-password"
-                type="text"
-                readOnly
-                value={form.password}
-                aria-invalid={errors.password ? true : undefined}
-                aria-describedby={cn('invite-temp-password-hint', describedBy('password', 'invite-temp-password-error'))}
-                className={cn(inputClass(!!errors.password), 'cursor-default bg-gray-50 font-mono text-gray-700')}
-              />
-              <button
-                type="button"
-                onClick={() => update('password', generateTemporaryPassword())}
-                className="flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-600 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500/20"
-                title="Regenerate password"
-                aria-label="Regenerate temporary password"
-              >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-            <p id="invite-temp-password-hint" className="mt-1 text-xs text-gray-500">
-              Generated automatically and emailed to the member. They must set their own password
-              the first time they sign in.
-            </p>
-            <FieldError id="invite-temp-password-error" message={errors.password} />
+          {/* A Bank Agent is found for a lead by the farmer's woreda. */}
+          <div className="space-y-4">
+            <LocationSelects
+              value={place}
+              onChange={(next) => {
+                setPlace((prev) => ({ ...prev, ...next }));
+                clearError('woreda');
+              }}
+              onAreaIdChange={handleAreaId}
+              maxLevel="woreda"
+              required={form.role === 'A2C Bank Agent' ? { region: true, zone: true, woreda: true } : {}}
+              errors={{ woreda: errors.woreda }}
+            />
           </div>
+
+          <p className="text-xs text-gray-500">
+            {tx('theRegistryEmailsTheMemberALink')}
+          </p>
 
           <div className="-mx-6 px-6 pt-4 flex justify-end gap-3 border-t border-gray-200">
             <button
@@ -283,14 +289,14 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
               onClick={onClose}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <span className="font-semibold">Cancel</span>
+              <span className="font-semibold">{tx('cancel')}</span>
             </button>
             <button
               type="submit"
               disabled={inviting}
               className="px-4 py-2 text-sm font-medium text-white bg-[#16A34A] hover:bg-[#15803d] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
             >
-              <span className="font-semibold">{inviting ? 'Sending Invite...' : 'Send Invite'}</span>
+              <span className="font-semibold">{inviting ? tx('sendingInvite') : tx('sendInvite')}</span>
             </button>
           </div>
         </form>

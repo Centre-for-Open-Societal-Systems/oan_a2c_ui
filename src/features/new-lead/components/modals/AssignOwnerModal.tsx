@@ -1,19 +1,27 @@
+import { useTranslations } from 'next-intl';
 import { Portal } from '@/components/Portal';
 import { logger } from '@/lib/logger';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Loader2, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { newLeadService } from '../../api/newLead.service';
+import { AgentSource, newLeadService } from '../../api/newLead.service';
 
 export interface AssignableUser {
   id: string;
   name: string;
   email: string;
   region: string;
+  kind: AgentSource;
 }
+
+const SOURCE_LABELS: Record<AgentSource, string> = {
+  bank_agent: 'Bank agents',
+  da: 'DA agents',
+};
 
 interface AssignOwnerModalProps {
   isOpen: boolean;
+  leadId: string;
   onClose: () => void;
   currentOwnerName: string;
   onAssign: (user: AssignableUser) => void;
@@ -21,14 +29,19 @@ interface AssignOwnerModalProps {
 
 export default function AssignOwnerModal({
   isOpen,
+  leadId,
   onClose,
   currentOwnerName,
   onAssign,
 }: AssignOwnerModalProps) {
+  const tx = useTranslations('app');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUser, setSelectedUser] = useState<AssignableUser | null>(null);
   const [users, setUsers] = useState<AssignableUser[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  // A bank login picks between its own agents and DA agents; any other login sees DA agents only.
+  const [sources, setSources] = useState<AgentSource[]>([]);
+  const [source, setSource] = useState<AgentSource | undefined>(undefined);
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
 
   // Body scroll lock is handled by useModalA11y (ref-counted so a stacked
@@ -44,13 +57,15 @@ export default function AssignOwnerModal({
     const fetchUsers = async () => {
       setIsLoading(true);
       try {
-        const results = await newLeadService.getAssignableUsers(searchQuery);
+        const result = await newLeadService.getAssignableAgents(leadId, source, searchQuery);
         if (active) {
-          setUsers(results.map((u) => ({
+          setSources(result.sources);
+          setUsers(result.agents.map((u) => ({
             id: u.agent_id,
             name: u.full_name,
             email: u.email,
-            region: u.region
+            region: u.region,
+            kind: u.kind
           })));
         }
       } catch (err) {
@@ -69,7 +84,7 @@ export default function AssignOwnerModal({
       active = false;
       clearTimeout(delay);
     };
-  }, [searchQuery, isOpen]);
+  }, [searchQuery, isOpen, leadId, source]);
 
   if (!isOpen) return null;
 
@@ -100,7 +115,7 @@ export default function AssignOwnerModal({
           {/* Header */}
           <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-[#E5E7EB]">
             <h2 id="assign-owner-modal-title" className="w-full font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-[#0A0A0A]">
-              Assign Owner
+              {tx('assignOwner')}
             </h2>
             <button
               onClick={onClose}
@@ -116,7 +131,7 @@ export default function AssignOwnerModal({
             {/* Current Owner Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-auto">
               <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
-                Current Owner
+                {tx('currentOwner')}
               </label>
               <div className="flex flex-row items-center p-[4px_16px] w-full h-[36px] bg-[#F3F4F6] rounded-[8px]">
                 <span className="font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]">
@@ -125,10 +140,36 @@ export default function AssignOwnerModal({
               </div>
             </div>
 
+            {/* Source toggle: only a bank login has two kinds of agent to pick from */}
+            {sources.length > 1 && (
+              <div role="tablist" className="flex flex-row gap-[8px] w-full">
+                {sources.map((s) => {
+                  const active = (source ?? sources[0]) === s;
+                  return (
+                    <button
+                      key={s}
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setSource(s);
+                        setSelectedUser(null);
+                      }}
+                      className={`flex-1 h-[36px] rounded-[8px] font-inter font-medium text-[14px] border transition-colors ${active
+                        ? 'bg-[#16A34A]/5 border-[#16A34A] text-[#16A34A]'
+                        : 'bg-white border-[#E5E7EB] text-[#364153] hover:bg-gray-50'
+                        }`}
+                    >
+                      {SOURCE_LABELS[s]}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Search Input Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-auto">
               <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
-                Search Users
+                {tx('searchUsers')}
               </label>
               <div className="relative w-full h-[42px]">
                 <div className="absolute left-[12px] top-[13px] w-[16px] h-[16px]">
@@ -136,7 +177,7 @@ export default function AssignOwnerModal({
                 </div>
                 <input
                   type="text"
-                  placeholder="Search by name or role..."
+                  placeholder={tx('searchByNameOrRole')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="box-border flex flex-row items-center p-[8px_12px_8px_40px] absolute w-full h-[42px] left-0 top-0 border border-[#D1D5DC] rounded-[10px] outline-none focus:border-[#2B7FFF] font-inter font-normal text-[16px] leading-[19px] tracking-[-0.3125px] text-[#0A0A0A] placeholder:text-[rgba(10,10,10,0.5)]"
@@ -147,17 +188,17 @@ export default function AssignOwnerModal({
             {/* Users List Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-[284px]">
               <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
-                Change Assignment to
+                {tx('changeAssignmentTo')}
               </label>
               <div className="flex flex-col items-start gap-[8px] w-full h-[256px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {isLoading ? (
                   <div className="flex flex-row items-center justify-center w-full py-12 gap-2 text-[#4B5563]">
                     <Loader2 className="animate-spin" size={18} />
-                    <span className="font-inter font-normal text-sm">Searching users...</span>
+                    <span className="font-inter font-normal text-sm">{tx('searchingUsers')}</span>
                   </div>
                 ) : users.length === 0 ? (
                   <div className="flex flex-row items-center justify-center w-full py-12 text-[#4B5563]">
-                    <span className="font-inter font-normal text-sm">No users found.</span>
+                    <span className="font-inter font-normal text-sm">{tx('noUsersFound')}</span>
                   </div>
                 ) : (
                   users.map((user) => {
@@ -194,7 +235,7 @@ export default function AssignOwnerModal({
                 className="box-border flex flex-col justify-center items-center p-[8px_16px] w-[76.86px] h-[40px] bg-[rgba(255,255,255,0.002)] border border-[#D4D4D4] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-[8px] hover:bg-gray-50 transition-colors"
               >
                 <span className="w-[42.86px] h-[20px] font-roboto font-medium text-[14px] leading-[20px] flex items-center text-center text-[#111827]">
-                  Cancel
+                  {tx('cancel')}
                 </span>
               </button>
 
@@ -205,7 +246,7 @@ export default function AssignOwnerModal({
               >
                 <div className="absolute left-0 right-[0.17px] top-0 bottom-0 bg-[rgba(255,255,255,0.002)] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),_0px_2px_4px_-2px_rgba(0,0,0,0.1)] rounded-[8px] z-0" />
                 <span className="w-[88px] h-[20px] font-roboto font-semibold text-[14px] leading-[20px] flex items-center justify-center text-center text-white z-10">
-                  Assign Owner
+                  {tx('assignOwner')}
                 </span>
               </button>
             </div>

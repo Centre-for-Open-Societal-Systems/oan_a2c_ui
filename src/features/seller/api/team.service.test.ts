@@ -21,7 +21,8 @@ describe('teamService.inviteTeamMember', () => {
       email: 'agent@bank.com',
       full_name: 'New Agent',
       role: 'A2C Bank Agent',
-      password: 'TempIssued1',
+      middle_name: 'Girma',
+      last_name: 'Tesfaye',
       phone_number: '+251911000000',
       gender: 'Female',
       language: 'English',
@@ -43,52 +44,12 @@ describe('teamService.inviteTeamMember', () => {
         email: 'agent@bank.com',
         full_name: 'New Agent',
         role: 'A2C Bank Agent',
-        password: 'TempIssued1',
+        middle_name: 'Girma',
+        last_name: 'Tesfaye',
         phone_number: '+251911000000',
         gender: 'Female',
         language: 'English',
       })
     ).rejects.toThrow('Invalid role.');
-  });
-});
-
-describe('teamService.resetMemberPassword', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
-  it('posts the new temporary password for the target member', async () => {
-    vi.mocked(fetchApi).mockResolvedValue({ status: 'success', data: null });
-
-    const payload = { email: 'agent@bank.com', password: 'ReIssued99' };
-    await teamService.resetMemberPassword(payload);
-
-    expect(fetchApi).toHaveBeenCalledWith(
-      'v1/banks/me/team/agent%40bank.com/password-reset',
-      { method: 'POST', body: JSON.stringify({ password: payload.password }) }
-    );
-  });
-
-  it('propagates a permission failure to the caller', async () => {
-    vi.mocked(fetchApi).mockRejectedValue(
-      new Error('Not permitted to manage a user from another bank.')
-    );
-
-    await expect(
-      teamService.resetMemberPassword({ email: 'other@bank.com', password: 'ReIssued99' })
-    ).rejects.toThrow('Not permitted to manage a user from another bank.');
-  });
-
-  it('forwards the abort signal so the thunk can cancel on unmount', async () => {
-    vi.mocked(fetchApi).mockResolvedValue({ status: 'success', data: null });
-
-    const controller = new AbortController();
-    const payload = { email: 'agent@bank.com', password: 'ReIssued99' };
-    await teamService.resetMemberPassword(payload, controller.signal);
-
-    expect(fetchApi).toHaveBeenCalledWith(
-      'v1/banks/me/team/agent%40bank.com/password-reset',
-      { method: 'POST', body: JSON.stringify({ password: payload.password }), signal: controller.signal }
-    );
   });
 });

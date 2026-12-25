@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,8 +30,9 @@ interface BackLinkProps {
  * nothing to go back to. There the `href` stands, which is why it is still the
  * element's real destination rather than a `#`.
  */
-export function BackLink({ href, label = 'Back' }: BackLinkProps) {
+export function BackLink({ href, label }: BackLinkProps) {
   const router = useRouter();
+  const t = useTranslations('shell');
 
   return (
     <Link
@@ -46,7 +48,7 @@ export function BackLink({ href, label = 'Back' }: BackLinkProps) {
       className="inline-flex items-center space-x-2 text-[#4B5563] hover:text-[#111827] font-medium text-sm transition-colors"
     >
       <ArrowLeft size={16} strokeWidth={2.5} />
-      <span>{label}</span>
+      <span>{label ?? t('back')}</span>
     </Link>
   );
 }

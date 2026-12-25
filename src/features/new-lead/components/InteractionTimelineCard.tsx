@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useAppSelector } from '@/store/hooks';
 import { Calendar, CheckCircle, FileText, History, Phone, UserCheck, UserPlus } from 'lucide-react';
 import { selectActivities } from '../store/newLeadSlice';
@@ -23,6 +24,7 @@ function getIconForEventType(eventType: string) {
 }
 
 export function InteractionTimelineCard() {
+  const tx = useTranslations('app');
   const activities = useAppSelector(selectActivities);
   const auditActivities = activities.filter((activity) => activity.type !== 'Commented');
 
@@ -32,7 +34,7 @@ export function InteractionTimelineCard() {
         <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
           <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
             <History size={16} className="text-[#16335A]" />
-            Audit History
+            {tx('auditHistory')}
           </h2>
         </div>
 
@@ -42,7 +44,7 @@ export function InteractionTimelineCard() {
           <div className="bg-[#EFF6FF] rounded-full p-4 mb-3 border border-[#DBEAFE] shadow-sm">
             <History size={32} className="text-[#3b82f6] animate-bounce" />
           </div>
-          <h3 className="text-[#64748B] font-medium text-[15px]">No history logs available yet.</h3>
+          <h3 className="text-[#64748B] font-medium text-[15px]">{tx('noHistoryLogsAvailableYet')}</h3>
         </div>
       </section>
     );
@@ -54,7 +56,7 @@ export function InteractionTimelineCard() {
       <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <History size={16} className="text-[#16335A]" />
-          Audit History
+          {tx('auditHistory')}
         </h2>
       </div>
 

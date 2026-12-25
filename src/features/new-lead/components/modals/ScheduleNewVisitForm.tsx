@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from 'next-intl';
 import { logger } from '@/lib/logger';
 
 import { Portal } from '@/components/Portal';
@@ -14,6 +15,7 @@ import { normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useParams, useRouter } from 'next/navigation';
 import { scheduleVisitThunk, selectVisitState } from '../..';
+import { selectFarmerState } from '../../store/farmerSlice';
 
 export interface VisitScheduleDetails {
   date: string;
@@ -24,6 +26,7 @@ export interface VisitScheduleDetails {
   zone: string;
   woreda: string;
   kebele: string;
+  administrativeArea?: string;
 }
 
 interface ScheduleNewVisitFormProps {
@@ -79,7 +82,9 @@ export const ScheduleNewVisitForm = ({
   onClose,
   onSave
 }: ScheduleNewVisitFormProps) => {
+  const tx = useTranslations('app');
   const { visitSchedule } = useAppSelector(selectVisitState);
+  const farmerPlace = useAppSelector(selectFarmerState).farmerDetails.place;
   const dispatch = useAppDispatch();
   const params = useParams();
   const router = useRouter();
@@ -109,10 +114,11 @@ export const ScheduleNewVisitForm = ({
   // display string into meeting_location on every reschedule.
   const [location, setLocation] = useState(seed?.meetingLocation || '');
   const [agenda, setAgenda] = useState('');
-  const [region, setRegion] = useState(seed?.region || '');
-  const [zone, setZone] = useState(seed?.zone || '');
-  const [woreda, setWoreda] = useState(seed?.woreda || '');
-  const [kebele, setKebele] = useState(seed?.kebele || '');
+  const [region, setRegion] = useState(seed?.region || farmerPlace?.region || '');
+  const [zone, setZone] = useState(seed?.zone || farmerPlace?.zone || '');
+  const [woreda, setWoreda] = useState(seed?.woreda || farmerPlace?.woreda || '');
+  const [kebele, setKebele] = useState(seed?.kebele || farmerPlace?.kebele || '');
+  const [administrativeArea, setAdministrativeArea] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [errorFeedback, setErrorFeedback] = useState<string | null>(null);
   // Set by the agent's first edit. Anything typed after that outranks a schedule
@@ -145,6 +151,22 @@ export const ScheduleNewVisitForm = ({
       setZone(seed?.zone || '');
       setWoreda(seed?.woreda || '');
       setKebele(seed?.kebele || '');
+    }
+  }
+
+  // The lead's details can answer after the modal mounts. With no visit to reopen, an
+  // untouched form takes the farmer's place once it arrives.
+  const placeKey = farmerPlace
+    ? `${farmerPlace.region}|${farmerPlace.zone}|${farmerPlace.woreda}|${farmerPlace.kebele}`
+    : '';
+  const [seededPlaceKey, setSeededPlaceKey] = useState(placeKey);
+  if (placeKey !== seededPlaceKey) {
+    setSeededPlaceKey(placeKey);
+    if (!isDirty && !seed && farmerPlace) {
+      setRegion(farmerPlace.region);
+      setZone(farmerPlace.zone);
+      setWoreda(farmerPlace.woreda);
+      setKebele(farmerPlace.kebele);
     }
   }
 
@@ -181,7 +203,7 @@ export const ScheduleNewVisitForm = ({
       return;
     }
 
-    const payload = { date, time, location, agenda, region, zone, woreda, kebele };
+    const payload = { date, time, location, agenda, region, zone, woreda, kebele, administrativeArea };
 
     setIsSaving(true);
     try {
@@ -214,7 +236,7 @@ export const ScheduleNewVisitForm = ({
     <>
       <div className={`flex flex-row items-center w-full px-6 py-[19.5px] border-b border-[#E5E7EB] ${asModal ? 'justify-between' : ''}`}>
         <h2 id={asModal ? dialogTitleId : undefined} className="font-roboto font-semibold text-lg leading-6 text-[#111827]">
-          {asModal ? 'Schedule Visit' : 'Schedule New Visit'}
+          {asModal ? tx('scheduleVisit') : tx('scheduleNewVisit')}
         </h2>
         {asModal && onClose && (
           <button
@@ -233,7 +255,7 @@ export const ScheduleNewVisitForm = ({
           <div className="flex flex-col sm:flex-row items-start gap-4 w-full">
             <div className="flex-1 w-full">
               <DatePickerField
-                label="Visit Date"
+                label={tx('visitDate')}
                 value={date}
                 onChange={edited(setDate)}
                 minDate={new Date(new Date().setHours(0, 0, 0, 0))}
@@ -242,7 +264,7 @@ export const ScheduleNewVisitForm = ({
             </div>
             <div className="flex-1 w-full">
               <TimePickerField
-                label="Visit Time"
+                label={tx('visitTime')}
                 value={time}
                 onChange={edited(setTime)}
                 {...(isPastTimeError ? { error: 'Visit time cannot be in the past' } : {})}
@@ -253,9 +275,9 @@ export const ScheduleNewVisitForm = ({
 
           {/* Agenda / Notes */}
           <div className="flex flex-col gap-1 w-full">
-            <label className="font-inter font-medium text-sm text-[#374151]">Agenda / Notes</label>
+            <label className="font-inter font-medium text-sm text-[#374151]">{tx('agendaNotes')}</label>
             <textarea
-              placeholder="What is the purpose of this visit?"
+              placeholder={tx('whatIsThePurposeOfThisVisit')}
               rows={4}
               value={agenda}
               onChange={(e) => edited(setAgenda)(e.target.value)}
@@ -268,6 +290,7 @@ export const ScheduleNewVisitForm = ({
             <LocationSelects
               value={{ region, zone, woreda, kebele }}
               onChange={applyLocation}
+              onAreaIdChange={setAdministrativeArea}
               required={{ region: true, zone: true, woreda: true, kebele: true }}
             />
           </div>
@@ -280,14 +303,14 @@ export const ScheduleNewVisitForm = ({
             onClick={asModal && onClose ? onClose : undefined}
             className="flex justify-center items-center px-4 py-3 bg-white border border-[#D1D5DC] rounded-md text-[#374151] font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-gray-50 transition-colors"
           >
-            Cancel
+            {tx('cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving || isPastTimeError}
             className="flex justify-center items-center px-4 py-3 bg-[#16A34A] rounded-md text-white font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#15803d] transition-colors disabled:opacity-50"
           >
-            {isSaving ? 'Saving...' : 'Save Schedule'}
+            {isSaving ? tx('saving') : tx('saveSchedule')}
           </button>
         </div>
       </div>

@@ -1,12 +1,12 @@
+import { useTranslations } from 'next-intl';
 // eslint-disable-next-line boundaries/dependencies -- same cross-feature import BankCatalogCard already has; useCan denies by default
 import { useCan } from '@/features/auth/hooks/useCan';
-import { selectUserKind } from '@/store';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Edit } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { assignLeadThunk, selectAssignmentState, selectIsLeadFinalized } from '..';
+import { assignLeadThunk, fetchLeadProfileThunk, selectAssignmentState, selectIsLeadFinalized } from '..';
 import type { AssignableUser } from './modals/AssignOwnerModal';
 
 const AssignOwnerModal = dynamic(() => import('./modals/AssignOwnerModal'), {
@@ -16,9 +16,9 @@ const FeedbackModal = dynamic(() => import('@/components/ui/FeedbackModal').then
   ssr: false,
 });
 export function LeadAssignmentCard() {
+  const tx = useTranslations('app');
   const { assignment } = useAppSelector(selectAssignmentState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
-  const userKind = useAppSelector(selectUserKind);
   const canWrite = useCan('A2C Lead', 'write');
   const dispatch = useAppDispatch();
   const params = useParams();
@@ -36,7 +36,8 @@ export function LeadAssignmentCard() {
       assigneeName: user.name,
       assigneeId: user.id,
       email: user.email,
-      region: user.region
+      region: user.region,
+      agentKind: user.kind
     }));
     if (assignLeadThunk.rejected.match(result)) {
       setIsModalOpen(false);
@@ -51,24 +52,25 @@ export function LeadAssignmentCard() {
       return;
     }
     setIsModalOpen(false);
+    // Assigning moves the lead's status on the backend; reload it so the page shows the new one.
+    dispatch(fetchLeadProfileThunk(activeLeadId));
   };
   const hasAssignment = !!assignment?.assigneeName;
-  const isPlatformAdmin = userKind === 'marketplace';
-  const canAssignOrReassign = canWrite && (!hasAssignment || isPlatformAdmin);
+  const canAssignOrReassign = canWrite;
 
   return (
     <section className="flex flex-col items-start pb-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
       <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <Edit size={18} className="text-[#16335A]" />
-          Lead Assignment
+          {tx('leadAssignment')}
         </h2>
       </div>
 
       <div className="flex flex-col items-start px-6 pt-6 gap-6 w-full">
         <div className="flex flex-row items-center pb-1 w-full border-b border-[#F1F3F4]">
           <h4 className="font-roboto font-bold text-[16px] leading-8 text-[#16335A]">
-            {assignment?.assigneeName || 'Unassigned'}
+            {assignment?.assigneeName || tx('unassigned')}
           </h4>
         </div>
 
@@ -77,7 +79,7 @@ export function LeadAssignmentCard() {
             {assignment.agentId && (
               <div className="flex flex-row justify-between items-start gap-4 w-full">
                 <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
-                  Agent ID
+                  {tx('agentId')}
                 </span>
                 <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
                   {assignment.agentId}
@@ -87,7 +89,7 @@ export function LeadAssignmentCard() {
             {assignment.region && (
               <div className="flex flex-row justify-between items-start gap-4 w-full">
                 <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
-                  Region
+                  {tx('region')}
                 </span>
                 <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
                   {assignment.region}
@@ -108,7 +110,7 @@ export function LeadAssignmentCard() {
               : 'bg-[#16A34A] text-white hover:bg-[#15803d]'
               }`}
           >
-            {hasAssignment ? 'Change Assignee' : 'Assign Owner'}
+            {hasAssignment ? tx('changeAssignee') : tx('assignOwner')}
           </button>
         )}
       </div>
@@ -117,6 +119,7 @@ export function LeadAssignmentCard() {
         <AssignOwnerModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
+          leadId={params?.id as string}
           currentOwnerName={assignment?.assigneeName || ''}
           onAssign={handleAssign}
         />

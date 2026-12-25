@@ -6,6 +6,8 @@ import { setInitialPassword } from '@/features/auth/api/authApi';
 import { strongPasswordSchema } from '@/lib/api/api.schemas';
 import { logger } from '@/lib/logger';
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 interface SetInitialPasswordFormProps {
@@ -39,6 +41,8 @@ export function SetInitialPasswordForm({
   onDone,
   onCancel,
 }: SetInitialPasswordFormProps) {
+  const t = useTranslations('setPassword');
+  const known = useKnownText();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -95,30 +99,29 @@ export function SetInitialPasswordForm({
       <div className="w-full mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <KeyRound className="mt-0.5 shrink-0 text-amber-600" size={18} strokeWidth={2.5} />
         <div>
-          <p className="text-sm font-bold text-amber-900">One more step before you can sign in</p>
+          <p className="text-sm font-bold text-amber-900">{t('bannerTitle')}</p>
           <p className="mt-0.5 text-sm font-medium leading-relaxed text-amber-800">
-            You signed in with a temporary password created by your bank admin. It can&apos;t be used
-            to access the portal, so choose a password of your own now.
+            {t('bannerBody')}
           </p>
         </div>
       </div>
 
       <div className="w-full flex flex-col items-center text-center mb-8">
         <h2 className="text-[28px] sm:text-[32px] font-bold text-gray-800 mb-2 tracking-tight">
-          Set your password
+          {t('title')}
         </h2>
         <p className="text-gray-500 text-[15px] font-medium">
-          Finish setting up <span className="font-bold text-gray-700">{usr}</span>.
+          {t.rich('finishFor', { usr, b: (chunks) => <span className="font-bold text-gray-700">{chunks}</span> })}
         </p>
       </div>
 
-      {errorMessage && <ErrorAlert className="mb-6">{errorMessage}</ErrorAlert>}
+      {errorMessage && <ErrorAlert className="mb-6">{known(errorMessage)}</ErrorAlert>}
 
       <form onSubmit={handleSubmit} className="w-full space-y-6">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="new-password" className="text-sm font-semibold text-gray-700">
-              New Password
+              {t('newPassword')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -138,7 +141,7 @@ export function SetInitialPasswordForm({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? t('hide') : t('show')}
                 className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -148,7 +151,7 @@ export function SetInitialPasswordForm({
 
           <div className="space-y-1.5">
             <label htmlFor="confirm-password" className="text-sm font-semibold text-gray-700">
-              Confirm New Password
+              {t('confirmPassword')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -176,7 +179,7 @@ export function SetInitialPasswordForm({
           disabled={isLoading}
           className="w-full bg-brand-green hover:bg-brand-green-hover text-white py-4 rounded-xl font-bold text-sm flex items-center justify-center transition-all active:scale-[0.98] shadow-sm disabled:opacity-70"
         >
-          {isLoading ? 'Saving…' : 'Set password and continue'}
+          {isLoading ? t('saving') : t('submit')}
         </button>
 
         <button
@@ -184,14 +187,14 @@ export function SetInitialPasswordForm({
           onClick={onCancel}
           className="w-full text-sm font-bold text-gray-500 hover:text-gray-800 transition-colors bg-transparent border-none p-0 cursor-pointer"
         >
-          Back to sign in
+          {t('back')}
         </button>
       </form>
 
       <div className="mt-6 w-full bg-brand-green-surface border border-brand-green-border rounded-xl p-3 flex items-start space-x-3">
         <ShieldCheck className="text-brand-green mt-0.5 shrink-0" size={18} strokeWidth={2.5} />
         <p className="text-sm font-medium text-panel-soft leading-relaxed">
-          Your bank admin knows the temporary password. Once you set your own, only you will know it.
+          {t('footnote')}
         </p>
       </div>
     </div>

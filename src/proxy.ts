@@ -1,6 +1,14 @@
-import { canAccess, homeRouteFor, isProtectedRoute, readIamRoutingSession, readRoutingSession } from '@/features/auth/rbac';
+import {
+  canAccess,
+  canAccessFromRoutes,
+  homeRouteFor,
+  isProtectedRoute,
+  readIamRoutingSession,
+  readRoutingSession,
+} from '@/features/auth/rbac';
 import { readAppIamSession } from '@/lib/activeSession';
 import { buildCsp } from '@/lib/csp';
+import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 import { canRefreshIamSession } from '@/lib/iamSession';
 import {
     AUTH_TOKEN_COOKIE,
@@ -46,14 +54,16 @@ export function proxy(request: NextRequest) {
   // session wins when a browser somehow holds both — it is the one this app
   // issued. The proxy route makes the same choice.
   const iam = localSession.state === 'none' && !hasRefreshToken ? readAppIamSession(request) : null;
-  const session = iam ? readIamRoutingSession(iam.option.kind, iam.exp) : localSession;
+  const sessionState = iam
+    ? readIamRoutingSession(iam.option.home, iam.option.routes, iam.exp)
+    : localSession.state;
   const canRenew = iam ? canRefreshIamSession(iam) : hasRefreshToken;
 
   // 0. Idle timeout. The activity cookie outlives its own max-age only while
   //    someone is actually using the app, so its absence alongside a session
   //    cookie means the screen has been unattended past the policy window.
   //    Handled before anything else so an idle session cannot be routed as live.
-  if (session.state !== 'none' && isIdleExpired(request)) {
+  if (sessionState !== 'none' && isIdleExpired(request)) {
     const response = redirectToLogin('idle');
     clearSessionCookies(response);
     return response;
@@ -70,7 +80,7 @@ export function proxy(request: NextRequest) {
   //    This replaces a bare "is the cookie non-empty" test, which accepted any
   //    string at all as proof of a session.
   const isAuthenticated =
-    session.state === 'active' || (session.state === 'expired' && canRenew);
+    sessionState === 'active' || (sessionState === 'expired' && canRenew);
 
   if (isProtectedRoute(pathname) && !isAuthenticated) {
     const response = redirectToLogin(hasRefreshToken ? 'session' : undefined);
@@ -95,17 +105,31 @@ export function proxy(request: NextRequest) {
 
   // 2. Role-based routing (routing/UX only — the backend authorizes every API
   //    call). Bounce role mismatches to where they belong.
-  const kind = isAuthenticated ? session.kind : null;
+  const kind = isAuthenticated && !iam ? localSession.kind : null;
+  const rawHome = iam?.option.home ?? (kind ? homeRouteFor(kind) : '/login');
+  const home =
+    isBankCatalogHidden() && isLoanRoutePath(rawHome)
+      ? iam?.option.routes?.includes('/leads')
+        ? '/leads'
+        : iam?.option.routes?.includes('/farmer-dashboard')
+          ? '/farmer-dashboard'
+          : '/profile'
+      : rawHome;
+  const canVisit = iam?.option.routes
+    ? canAccessFromRoutes(iam.option.routes, pathname)
+    : kind
+      ? canAccess(kind, pathname)
+      : true;
 
   // Prevent signed-in visitors from sitting on any login page — send them to the
   // home route for their actual role, not a hardcoded one.
-  if ((pathname === '/login' || pathname.startsWith('/login/')) && kind) {
-    return withCsp(NextResponse.redirect(new URL(homeRouteFor(kind), request.url)));
+  if ((pathname === '/login' || pathname.startsWith('/login/')) && isAuthenticated) {
+    return withCsp(NextResponse.redirect(new URL(home, request.url)));
   }
 
   // Block navigation to routes the role may not access.
-  if (kind && !canAccess(kind, pathname)) {
-    return withCsp(NextResponse.redirect(new URL(homeRouteFor(kind), request.url)));
+  if (isAuthenticated && !canVisit) {
+    return withCsp(NextResponse.redirect(new URL(home, request.url)));
   }
 
   const response = withCsp(NextResponse.next({ request: { headers: requestHeaders } }));

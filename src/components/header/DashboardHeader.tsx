@@ -1,9 +1,10 @@
 'use client';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { LanguageSelector } from '@/app/(portal-account)/components/LanguageSelector';
 import { getUserProfile } from '@/features/auth/api/authApi';
 import { performGlobalLogout } from '@/features/auth/logout';
-import { selectBankName, selectOfficerName, selectUserImage, selectUserKind, setUserImage } from '@/features/auth/store/authSlice';
-import type { UserKind } from '@/features/auth/rbac';
+import { selectBankName, selectOfficerName, selectUserImage, setUserImage } from '@/features/auth/store/authSlice';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Bell, Building2, ChevronDown, LogOut, Menu, UserRound, UsersRound } from 'lucide-react';
@@ -15,27 +16,6 @@ import { fetchNotifications } from '@/features/notifications/store/notificationS
 import { NotificationDropdown } from './NotificationDropdown';
 import { ProfileModal } from './ProfileModal';
 import { toProxiedFileUrl } from '@/lib/utils';
-
-interface RoleConfig {
-  /** Fallback display name when the store has none. */
-  fallbackName: string;
-}
-
-// Keyed by the authoritative UserKind (backend user_type) — the single source
-// of truth for roles. No presentational role vocabulary is kept in parallel.
-//
-// This used to carry a per-role `loginPath` that sign-out redirected to. It no
-// longer does: sign-out goes through `performGlobalLogout`, which always lands on
-// the `/login` role chooser. See the note on `LOGIN_ROUTE` in `auth/rbac.ts`.
-const ROLE_CONFIG: Record<UserKind, RoleConfig> = {
-  bank_admin: { fallbackName: 'Bank Admin' },
-  bank_agent: { fallbackName: 'Bank Agent' },
-  dev_agent: { fallbackName: 'Development Agent' },
-  marketplace: { fallbackName: 'Marketplace' },
-  farmer: { fallbackName: 'Farmer' },
-};
-
-const FALLBACK_CONFIG: RoleConfig = { fallbackName: 'User' };
 
 interface DashboardHeaderProps {
   onMenuClick?: () => void;
@@ -49,6 +29,8 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: DashboardHeaderProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const dispatch = useAppDispatch();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -57,13 +39,32 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   const officerName = useAppSelector(selectOfficerName);
   const bankName = useAppSelector(selectBankName);
   const userImage = useAppSelector(selectUserImage);
-  const userKind = useAppSelector(selectUserKind);
   const unreadCount = useAppSelector((state) => state.notifications.unreadCount);
 
-  // Organization Settings & Team Management are admin-only surfaces.
+  // Organization Settings is for anyone who can read the bank; Team Management needs write on it.
   const canManageOrganization = useCan('A2C Participating Bank', 'write');
+  const canDeleteBank = useCan('A2C Participating Bank', 'delete');
+  const canReadBank = useCan('A2C Participating Bank', 'read');
+  const canReadApps = useCan('A2C Loan Application', 'read');
+  const canReadLead = useCan('A2C Lead', 'read');
+  const canReadFarmer = useCan('A2C Farmer Profile', 'read');
 
-  const config = (userKind && ROLE_CONFIG[userKind]) || FALLBACK_CONFIG;
+  const fallbackName = canDeleteBank
+    ? 'Marketplace'
+    : canManageOrganization
+      ? 'Bank Admin'
+      : canReadBank && canReadApps
+        ? 'Bank Agent'
+        : canReadBank
+          ? 'Bank Helpdesk'
+          : canReadLead && canReadApps
+            ? 'Development Agent'
+            : canReadLead
+              ? 'ATI Helpdesk'
+              : canReadFarmer
+                ? 'Farmer'
+                : 'User';
+  const config = { fallbackName };
 
   // Initial fetch of unread count on header mount. userImage is intentionally
   // checked only at mount, not re-run whenever it changes — this fetches the
@@ -107,8 +108,8 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   // layout does not (unaddressed — same class of hydration flash bug as the
   // one this component was fixed for elsewhere), so this component still
   // can't assume auth has resolved on every render path.
-  const userName = officerName ?? config.fallbackName;
-  const institutionName = subtitle ?? bankName ?? `${config.fallbackName} Portal`;
+  const userName = officerName ?? known(config.fallbackName);
+  const institutionName = subtitle ?? bankName ?? known(`${config.fallbackName} Portal`);
 
   return (
     <>
@@ -122,7 +123,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
               <Menu className="w-6 h-6 group-hover:scale-110 group-hover:-rotate-90 group-hover:text-green-600 transition-all duration-300 ease-in-out" />
             </button>
           )}
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight hidden sm:block">{title}</h1>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight hidden sm:block">{known(title)}</h1>
         </div>
 
         <div className="flex items-center gap-4 min-w-0">
@@ -145,7 +146,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
             />
           </div>
 
-          <div className="hidden sm:block">
+          <div>
             <LanguageSelector />
           </div>
 
@@ -161,7 +162,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                 {userImage ? (
                   <Image
                     src={toProxiedFileUrl(userImage)!}
-                    alt="Profile"
+                    alt={tf('profile')}
                     fill
                     sizes="36px"
                     className="object-cover"
@@ -196,29 +197,29 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                 >
                   <UserRound className="w-5 h-5 text-[#16A34A] shrink-0" />
-                  <span className='font-medium'>My Profile</span>
+                  <span className='font-medium'>{tf('myProfile')}</span>
                 </button>
 
-                {canManageOrganization && (
-                  <>
-                    <Link
-                      href="/profile?tab=organization"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
-                    >
-                      <Building2 className="w-5 h-5 text-[#16A34A] shrink-0" />
-                      <span className='font-medium text-base'>Organization Settings</span>
-                    </Link>
+                {canReadBank && (
+                  <Link
+                    href="/profile?tab=organization"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
+                  >
+                    <Building2 className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <span className='font-medium text-base'>{tf('organizationSettings')}</span>
+                  </Link>
+                )}
 
-                    <Link
-                      href="/profile?tab=team"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
-                    >
-                      <UsersRound className="w-5 h-5 text-[#16A34A] shrink-0" />
-                      <span className='font-medium  text-base'>Team Management</span>
-                    </Link>
-                  </>
+                {canManageOrganization && (
+                  <Link
+                    href="/profile?tab=team"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
+                  >
+                    <UsersRound className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <span className='font-medium  text-base'>{tf('teamManagement')}</span>
+                  </Link>
                 )}
 
                 <button
@@ -227,7 +228,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-bold text-[#FF4D4D] hover:bg-red-50/60 transition-colors text-left whitespace-nowrap"
                 >
                   <LogOut className="w-5 h-5 text-[#FF4D4D] shrink-0" />
-                  <span className='font-medium'>Logout</span>
+                  <span className='font-medium'>{tf('logout')}</span>
                 </button>
               </div>
             )}

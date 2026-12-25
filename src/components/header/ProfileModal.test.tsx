@@ -42,20 +42,18 @@ const PROFILE: UserProfileResponse = {
   },
 };
 
-const FARMER: User = { kind: 'farmer', email: EMAIL, name: NAME, permissions: [] };
+const FARMER: User = { email: EMAIL, name: NAME, permissions: ['A2C Farmer Profile:read'] };
 
 const BANK_ADMIN: User = {
-  kind: 'bank_admin',
   email: EMAIL,
   name: NAME,
   bankId: 'BANK-1',
   bankCode: 'B1',
   bankName: 'Bank One',
   bankStatus: 'Active',
-  permissions: [],
+  permissions: ['A2C Participating Bank:write'],
 };
 const BANK_AGENT: User = {
-  kind: 'bank_agent',
   email: EMAIL,
   name: NAME,
   bankId: 'BANK-1',
@@ -64,12 +62,16 @@ const BANK_AGENT: User = {
   bankStatus: 'Active',
   permissions: [],
 };
-const DEV_AGENT: User = { kind: 'dev_agent', email: EMAIL, name: NAME, permissions: [] };
-const MARKETPLACE: User = { kind: 'marketplace', email: EMAIL, name: NAME, permissions: [] };
+const DEV_AGENT: User = { email: EMAIL, name: NAME, permissions: [] };
+const MARKETPLACE: User = { email: EMAIL, name: NAME, permissions: [] };
 
-/** Every role other than the farmer. */
-const STAFF_USERS: readonly User[] = [BANK_ADMIN, BANK_AGENT, DEV_AGENT, MARKETPLACE];
-const ALL_USERS: readonly User[] = [FARMER, ...STAFF_USERS];
+const USER_CASES: ReadonlyArray<readonly [string, User]> = [
+  ['farmer', FARMER],
+  ['bank_admin', BANK_ADMIN],
+  ['bank_agent', BANK_AGENT],
+  ['dev_agent', DEV_AGENT],
+  ['marketplace', MARKETPLACE],
+];
 
 function renderModal(user: User) {
   const store = configureStore({
@@ -92,18 +94,20 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
   });
 
-  it.each(ALL_USERS.map((user) => [user.kind, user] as const))('locks every personal field for %s', async (_kind, user) => {
+  it.each(USER_CASES)('locks every personal field for %s', async (_kind, user) => {
     // The API refuses a profile edit from every role (403 PROFILE_NOT_EDITABLE), so
     // nothing here may look like something that can be changed.
     renderModal(user);
     await loaded();
 
-    expect(screen.getByLabelText(/full name/i)).toBeDisabled();
+    // Full Name wraps long values instead of clipping them, so it's a
+    // read-only div (labelled text, not a widget) rather than a disabled <input>.
+    expect(screen.getByLabelText(/full name/i).tagName).toBe('DIV');
     expect(screen.getByLabelText(/phone number/i)).toBeDisabled();
     expect(screen.getByLabelText(/language/i)).toBeDisabled();
   });
 
-  it.each(ALL_USERS.map((user) => [user.kind, user] as const))('offers no Save button and no photo upload for %s', async (_kind, user) => {
+  it.each(USER_CASES)('offers no Save button and no photo upload for %s', async (_kind, user) => {
     renderModal(user);
     await loaded();
 
@@ -111,7 +115,7 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     expect(screen.queryByRole('button', { name: /upload new photo/i })).not.toBeInTheDocument();
   });
 
-  it.each(ALL_USERS.map((user) => [user.kind, user] as const))('renders no required markers for %s', async (_kind, user) => {
+  it.each(USER_CASES)('renders no required markers for %s', async (_kind, user) => {
     renderModal(user);
     await loaded();
 
@@ -122,9 +126,30 @@ describe('ProfileModal — My Profile is read-only for every role (A2C-598)', ()
     renderModal(BANK_AGENT);
     await loaded();
 
-    expect(screen.getByLabelText(/full name/i)).toHaveValue(NAME);
+    expect(screen.getByLabelText(/full name/i)).toHaveTextContent(NAME);
     expect(screen.getByLabelText(/gender/i)).toHaveValue('Male');
     expect(screen.getByLabelText(/language/i)).toHaveValue('Amharic');
+  });
+
+  it('shows a long, unbroken name and organization in full instead of clipping them', async () => {
+    const longName = 'Abebe' + 'a'.repeat(120);
+    const longOrg = 'Addis' + 'b'.repeat(120);
+    vi.mocked(getUserProfile).mockReset().mockResolvedValue({
+      ...PROFILE,
+      personal_information: { ...PROFILE.personal_information, full_name: longName },
+      account_information: { ...PROFILE.account_information, organization: longOrg },
+    });
+    renderModal(BANK_AGENT);
+    await loaded();
+
+    const fullNameField = screen.getByLabelText(/full name/i);
+    const organizationField = screen.getByLabelText(/organization/i);
+    expect(fullNameField).toHaveTextContent(longName);
+    expect(organizationField).toHaveTextContent(longOrg);
+    // Wraps rather than relying on an ellipsis + hover-only title, so the
+    // unbroken string above can't balloon the layout the way it used to.
+    expect(fullNameField.className).toMatch(/break-words/);
+    expect(organizationField.className).toMatch(/break-words/);
   });
 
   it('says where a farmer\'s details come from', async () => {
@@ -185,7 +210,7 @@ describe('ProfileModal — Email ID (A2C-598)', () => {
     renderModal(BANK_ADMIN);
     await loaded();
 
-    expect(screen.getByLabelText('Email ID')).toHaveValue(EMAIL);
+    expect(screen.getByLabelText('Email ID')).toHaveTextContent(EMAIL);
     expect(screen.queryByText('Employee Email Address')).not.toBeInTheDocument();
   });
 
@@ -197,7 +222,7 @@ describe('ProfileModal — Email ID (A2C-598)', () => {
     renderModal(BANK_ADMIN);
     await loaded();
 
-    expect(screen.getByLabelText('Email ID')).toHaveValue('—');
+    expect(screen.getByLabelText('Email ID')).toHaveTextContent('—');
   });
 });
 

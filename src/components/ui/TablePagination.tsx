@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -52,6 +53,7 @@ export function TablePagination({
   onPageChange,
   onPageSizeChange,
 }: TablePaginationProps) {
+  const tx = useTranslations('app');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -111,8 +113,12 @@ export function TablePagination({
           )}
         </div>
         <span className="whitespace-nowrap">
-          Showing <span className="font-semibold text-gray-700">{visibleCount}</span> of{' '}
-          <span className="font-semibold text-gray-700">{totalCount.toLocaleString()}</span> records
+          {tx('showing')}{' '}
+          {tx.rich('shownOfRecords', {
+            shown: visibleCount,
+            total: totalCount.toLocaleString(),
+            b: (chunks) => <span className="font-semibold text-gray-700">{chunks}</span>,
+          })}
         </span>
       </div>
 
@@ -125,7 +131,7 @@ export function TablePagination({
           className="inline-flex h-10 items-center justify-center rounded-md bg-white px-3 text-base font-semibold text-gray-400 transition-colors hover:bg-gray-50 disabled:opacity-40"
         >
           <ChevronLeft size={18} className="mr-1" />
-          Prev
+          {tx('prev')}
         </button>
 
         {pages.map((pg, index) => (
@@ -153,7 +159,7 @@ export function TablePagination({
           onClick={() => onPageChange(Math.min(lastPage, currentPage + 1))}
           className="inline-flex h-10 items-center justify-center rounded-md bg-white px-3 text-base font-semibold text-gray-400 transition-colors hover:bg-gray-50 disabled:opacity-40"
         >
-          Next
+          {tx('next')}
           <ChevronRight size={18} className="ml-1" />
         </button>
       </div>

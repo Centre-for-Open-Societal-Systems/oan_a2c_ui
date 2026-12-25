@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { useCan } from '@/features/auth/hooks/useCan';
@@ -59,6 +61,8 @@ interface BankCatalogCardProps {
 }
 
 export function BankCatalogCard({ product }: BankCatalogCardProps) {
+  const tx = useTranslations('app');
+  const known = useKnownText();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -91,10 +95,10 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-bold ${status.badgeClasses}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${status.dotClasses}`} />
-            {status.label}
+            {known(status.label)}
           </span>
         }
-        meta={`${applicantsCount} ${applicantsCount === 1 ? 'applicant' : 'applicants'}`}
+        meta={tx('applicantSingularOrPlural', { count: applicantsCount })}
         actions={
           <div className="flex items-center justify-end gap-2">
             {canEdit ? (
@@ -102,7 +106,7 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
                 className={`${iconButton} bg-blue-50 text-blue-500 hover:bg-blue-100`}
-                aria-label={`Edit ${product.product_name}`}
+                aria-label={tx('editName', { name: String(product.product_name) })}
               >
                 <Pencil size={15} />
               </button>
@@ -111,7 +115,7 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
                 type="button"
                 onClick={() => setIsViewModalOpen(true)}
                 className={`${iconButton} bg-gray-100 text-gray-600 hover:bg-gray-200`}
-                aria-label={`View ${product.product_name}`}
+                aria-label={tx('viewName', { name: String(product.product_name) })}
               >
                 <Eye size={15} />
               </button>
@@ -121,7 +125,7 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
                 type="button"
                 onClick={() => setIsDeleteModalOpen(true)}
                 className={`${iconButton} bg-red-50 text-red-500 hover:bg-red-100`}
-                aria-label={`Archive ${product.product_name}`}
+                aria-label={tx('archiveName', { name: String(product.product_name) })}
               >
                 <Trash2 size={15} />
               </button>

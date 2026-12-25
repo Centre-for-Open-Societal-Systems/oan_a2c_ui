@@ -21,12 +21,20 @@ import { PERSON_NAME_MAX_LENGTH } from '@/lib/validation/personName';
 import { toast } from '@/lib/toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ArrowRight, Eye, EyeOff, Info, Lock, Mail, User } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export function CreateAccountForm() {
   const phoneCountries = usePhoneCountries();
   const router = useRouter();
+  const t = useTranslations('bankSignup');
+  const tShell = useTranslations('shell');
+  const tLogin = useTranslations('login');
+  const tFarmer = useTranslations('farmerSignup');
+  const tSet = useTranslations('setPassword');
+  const known = useKnownText();
   const dispatch = useAppDispatch();
   const registrationStatus = useAppSelector(selectOnboardingRegistrationStatus);
   const registrationError = useAppSelector(selectOnboardingRegistrationError);
@@ -91,7 +99,7 @@ export function CreateAccountForm() {
       const successMsg =
         (result.payload as { message?: string } | undefined)?.message ??
         'Account registered successfully. You may now login.';
-      toast.success(successMsg);
+      toast.success(known(successMsg));
       router.push('/login/bank-admin');
     }
   };
@@ -110,15 +118,15 @@ export function CreateAccountForm() {
   return (
     <div className="max-w-[420px] mx-auto w-full flex-grow flex flex-col justify-center">
       <div className="text-center mb-8">
-        <h2 className="text-[32px] font-extrabold text-gray-900 mb-3 tracking-tight">Create Account</h2>
+        <h2 className="text-[32px] font-extrabold text-gray-900 mb-3 tracking-tight">{tShell('createAccount')}</h2>
         <p className="text-gray-500 text-[15px] font-medium leading-relaxed px-4">
-          Register as a seller bank administrator on the agricultural credit system network.
+          {t('intro')}
         </p>
       </div>
 
       {displayError && (
         <ErrorAlert id="create-account-error" className="mb-4">
-          {displayError}
+          {known(displayError)}
         </ErrorAlert>
       )}
 
@@ -127,7 +135,7 @@ export function CreateAccountForm() {
         {/* Full name */}
         <div>
           <label className="block text-[14px] font-bold text-gray-700 mb-1.5">
-            Full name <span className="text-red-500">*</span>
+            {t('fullName')} <span className="text-red-500">*</span>
           </label>
           <div className="relative flex items-center">
             <div className="absolute left-3 text-gray-400">
@@ -144,20 +152,20 @@ export function CreateAccountForm() {
               maxLength={PERSON_NAME_MAX_LENGTH}
               aria-invalid={!!fullNameError}
               aria-describedby={fullNameError ? 'create-account-full-name-error' : undefined}
-              placeholder="First and last name"
+              placeholder={t('namePlaceholder')}
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
           </div>
           {fullNameError && (
-            <p id="create-account-full-name-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{fullNameError}</p>
+            <p id="create-account-full-name-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{known(fullNameError)}</p>
           )}
         </div>
 
         {/* Mobile number */}
         <div>
           <label className="block text-[14px] font-bold text-gray-700 mb-1.5">
-            Mobile number <span className="text-red-500">*</span>
+            {t('mobile')} <span className="text-red-500">*</span>
           </label>
           <div className="flex gap-2">
             <CountryCodeSelect
@@ -173,7 +181,7 @@ export function CreateAccountForm() {
               autoComplete="off"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(toLocalPhoneDigits(e.target.value, countryCode))}
-              placeholder="Enter phone number"
+              placeholder={tFarmer('phonePlaceholder')}
               className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
@@ -183,7 +191,7 @@ export function CreateAccountForm() {
         {/* Email ID */}
         <div>
           <label className="block text-[14px] font-bold text-gray-700 mb-1.5">
-            Email ID <span className="text-red-500">*</span>
+            {t('emailId')} <span className="text-red-500">*</span>
           </label>
           <div className="relative flex items-center">
             <div className="absolute left-3 text-gray-400">
@@ -200,20 +208,20 @@ export function CreateAccountForm() {
               maxLength={EMAIL_MAX_LENGTH}
               aria-invalid={!!emailError}
               aria-describedby={emailError ? 'create-account-email-error' : undefined}
-              placeholder="Enter email id"
+              placeholder={t('emailPlaceholder')}
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
               required
             />
           </div>
           {emailError && (
-            <p id="create-account-email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{emailError}</p>
+            <p id="create-account-email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{known(emailError)}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
           <label htmlFor="create-account-password" className="block text-[14px] font-bold text-gray-700 mb-1.5">
-            Password <span className="text-red-500">*</span>
+            {tLogin('password')} <span className="text-red-500">*</span>
           </label>
           <div className="relative flex items-center mb-1.5">
             <div className="absolute left-3 text-gray-400">
@@ -232,7 +240,7 @@ export function CreateAccountForm() {
             <button
               type="button"
               onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-              aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+              aria-label={isPasswordVisible ? tSet('hide') : tSet('show')}
               className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
             >
               {isPasswordVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -240,14 +248,14 @@ export function CreateAccountForm() {
           </div>
           <div className="flex items-center gap-1.5 text-[12px] text-gray-500 font-medium">
             <Info className="w-3.5 h-3.5 text-teal-600" />
-            Min 8 chars, with at least 1 letter, 1 number, and 1 special char.
+            {t('passwordHint')}
           </div>
         </div>
 
         {/* Confirm Password */}
         <div>
           <label htmlFor="create-account-confirm-password" className="block text-[14px] font-bold text-gray-700 mb-1.5">
-            Confirm Password <span className="text-red-500">*</span>
+            {tFarmer('confirmPassword')} <span className="text-red-500">*</span>
           </label>
           <div className="relative flex items-center">
             <div className="absolute left-3 text-gray-400">
@@ -276,7 +284,7 @@ export function CreateAccountForm() {
             <button
               type="button"
               onClick={() => setIsConfirmVisible(!isConfirmVisible)}
-              aria-label={isConfirmVisible ? 'Hide confirm password' : 'Show confirm password'}
+              aria-label={isConfirmVisible ? t('hideConfirm') : t('showConfirm')}
               className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
             >
               {isConfirmVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -289,7 +297,7 @@ export function CreateAccountForm() {
           disabled={isLoading}
           className="w-full bg-[#16A34A] hover:bg-[#158e41] text-white text-base font-bold py-3.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 group shadow-sm disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer mt-6"
         >
-          {isLoading ? 'Registering...' : 'Register Account'}
+          {isLoading ? t('registering') : t('submit')}
           {!isLoading && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
         </button>
       </form>

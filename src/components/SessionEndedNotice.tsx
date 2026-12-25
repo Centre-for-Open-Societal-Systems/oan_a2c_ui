@@ -1,6 +1,7 @@
 'use client';
 
 import { Clock, ShieldAlert } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -15,16 +16,8 @@ import { useEffect, useState } from 'react';
  */
 
 const NOTICES = {
-  idle: {
-    icon: Clock,
-    title: 'Signed out for inactivity',
-    body: 'Your session ended because it was left idle. Please sign in again to continue.',
-  },
-  session: {
-    icon: ShieldAlert,
-    title: 'Your session has ended',
-    body: 'For your security we signed you out. Please sign in again to pick up where you left off.',
-  },
+  idle: { icon: Clock, title: 'idleTitle', body: 'idleBody' },
+  session: { icon: ShieldAlert, title: 'sessionTitle', body: 'sessionBody' },
 } as const;
 
 interface SessionEndedNoticeProps {
@@ -39,6 +32,7 @@ interface SessionEndedNoticeProps {
 
 export function SessionEndedNotice({ suppressed = false, className }: SessionEndedNoticeProps) {
   const searchParams = useSearchParams();
+  const t = useTranslations('sessionEnded');
   const reason = searchParams.get('reason');
 
   // Capture the reason on the first render so the banner shows, then strip the
@@ -69,8 +63,8 @@ export function SessionEndedNotice({ suppressed = false, className }: SessionEnd
     >
       <Icon className="mt-0.5 shrink-0 text-amber-600" size={18} strokeWidth={2.5} aria-hidden="true" />
       <div>
-        <p className="text-sm font-bold text-amber-900">{notice.title}</p>
-        <p className="mt-0.5 text-sm font-medium text-amber-900/90">{notice.body}</p>
+        <p className="text-sm font-bold text-amber-900">{t(notice.title)}</p>
+        <p className="mt-0.5 text-sm font-medium text-amber-900/90">{t(notice.body)}</p>
       </div>
     </div>
   );

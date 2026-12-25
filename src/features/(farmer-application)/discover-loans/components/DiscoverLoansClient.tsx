@@ -1,7 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { AccessDenied } from '@/components/AccessDenied';
 import CatalogBrowser, { type CatalogCardControls } from '@/components/loan-catalog/CatalogBrowser';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import type { CatalogProduct } from '@/types/loan-catalog';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -30,6 +33,7 @@ export function applyHrefFor(
 }
 
 export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: DiscoverLoansPortal }) {
+  const tf = useTranslations('farmer');
   const searchParams = useSearchParams();
   const leadId = searchParams?.get('leadId') ?? null;
   const creditInfoId = searchParams?.get('creditInfoId') ?? null;
@@ -47,9 +51,11 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
     []
   );
 
+  const hideCatalog = isBankCatalogHidden();
+
   const renderCard = useCallback(
     (product: CatalogProduct, controls: CatalogCardControls) => {
-      const showApply = portal !== 'development-agent' || !!leadId;
+      const showApply = !hideCatalog && (portal !== 'development-agent' || !!leadId);
       return (
         <CatalogCard
           key={product.name}
@@ -61,15 +67,19 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
                 href={applyHrefFor(portal, product, { leadId, creditInfoId })}
                 className="w-full bg-[#16A34A] hover:bg-green-700 !text-white font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
               >
-                Apply Now <ArrowRight className="w-4 h-4" />
+                {tf('applyNowAlt')} <ArrowRight className="w-4 h-4" />
               </Link>
             ) : null
           }
         />
       );
     },
-    [portal, leadId, creditInfoId]
+    [hideCatalog, portal, leadId, creditInfoId, tf]
   );
+
+  if (hideCatalog) {
+    return <AccessDenied />;
+  }
 
   return (
     <CatalogBrowser

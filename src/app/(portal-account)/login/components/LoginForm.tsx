@@ -7,6 +7,7 @@ import { MotionEffects } from '@/components/motion/MotionEffect';
 import { ArrowRight, CheckCircle, Landmark, Users, Tractor } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -27,8 +28,8 @@ interface RoleChoice {
   icon: LucideIcon;
   iconWrapper: string;
   iconColor: string;
-  title: string;
-  description: string;
+  titleKey: 'farmerTitle' | 'bankTitle' | 'devAgentTitle';
+  descriptionKey: 'farmerDescription' | 'bankDescription' | 'devAgentDescription';
   /** IAM login option keys that sign this role in; the first one offered wins. */
   iamKeys?: readonly string[] | undefined;
 }
@@ -40,8 +41,8 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     icon: Tractor,
     iconWrapper: 'bg-[#E8F8EE]',
     iconColor: 'text-[#16A34A]',
-    title: 'Farmer Applicant',
-    description: 'Ethiopia OAN Farmer Portal',
+    titleKey: 'farmerTitle',
+    descriptionKey: 'farmerDescription',
     iamKeys: PORTALS.farmer.iamKeys,
   },
   {
@@ -50,8 +51,9 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     icon: Landmark,
     iconWrapper: 'bg-blue-50',
     iconColor: 'text-blue-600',
-    title: 'Bank',
-    description: 'Manage system setting and user access',
+    titleKey: 'bankTitle',
+    descriptionKey: 'bankDescription',
+    iamKeys: PORTALS['bank-admin'].iamKeys,
   },
   {
     id: 'dev-agent',
@@ -59,8 +61,8 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     icon: Users,
     iconWrapper: 'bg-[#FFF4E5]',
     iconColor: 'text-orange-500',
-    title: 'Development Agent',
-    description: 'Support farmer outreach and data collection',
+    titleKey: 'devAgentTitle',
+    descriptionKey: 'devAgentDescription',
     iamKeys: PORTALS['development-agent'].iamKeys,
   },
   // TODO: Restore this option with the Settings icon when a dedicated
@@ -79,6 +81,7 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
 
 export function LoginForm({ providers = null }: { providers?: LoginProvider[] | null }) {
   const router = useRouter();
+  const t = useTranslations('chooser');
   const [role, setRole] = useState(ROLE_CHOICES[0]!.id);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
@@ -108,8 +111,8 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
       <SessionEndedNotice />
 
       <div className="w-full flex flex-col items-center text-center mb-8">
-        <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">Welcome to the Portal</h2>
-        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal mx-auto">Select your role to access the agricultural credit system network.</p>
+        <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">{t('title')}</h2>
+        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal mx-auto">{t('subtitle')}</p>
       </div>
 
       {/* Role Selectors */}
@@ -128,8 +131,8 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
                   <Icon className={`w-6 h-6 ${choice.iconColor}`} aria-hidden="true" />
                 </div>
                 <div className="flex-grow">
-                  <div className="font-bold text-gray-900 text-[15px]">{choice.title}</div>
-                  <div className="text-[14px] text-gray-500 font-medium mt-0.5">{choice.description}</div>
+                  <div className="font-bold text-gray-900 text-[15px]">{t(choice.titleKey)}</div>
+                  <div className="text-[14px] text-gray-500 font-medium mt-0.5">{t(choice.descriptionKey)}</div>
                 </div>
                 <input
                   type="radio"
@@ -160,7 +163,7 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
 
       <form className="w-full mb-10" onSubmit={handleSignInSubmit}>
         <Button type="submit" size="none" isLoading={isRedirecting} className="w-full py-4 text-[14px] space-x-2 active:scale-[0.98]">
-          <span className="font-semibold">{isRedirecting ? 'Redirecting…' : 'Next Step'}</span>
+          <span className="font-semibold">{isRedirecting ? t('redirecting') : t('next')}</span>
           {!isRedirecting && <ArrowRight size={18} strokeWidth={2.5} />}
         </Button>
       </form>

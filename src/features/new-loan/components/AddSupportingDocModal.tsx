@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { uploadDocumentAPI } from '@/features/new-loan/store/newLoanFormSlice';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Portal } from '@/components/Portal';
@@ -22,6 +24,8 @@ export function AddSupportingDocModal({
   applicationId,
   onSuccess,
 }: AddSupportingDocModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useDispatch<AppDispatch>();
   const [isUploading, setIsUploading] = useState(false);
   const [newDocType, setNewDocType] = useState('');
@@ -82,7 +86,7 @@ export function AddSupportingDocModal({
           className="w-full max-w-lg rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[95vh]"
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-4 sm:px-6 py-4 shrink-0">
-            <h3 id="supporting-doc-modal-title" className="text-lg font-bold text-gray-900">Supporting Documents</h3>
+            <h3 id="supporting-doc-modal-title" className="text-lg font-bold text-gray-900">{tx('supportingDocuments')}</h3>
             <button
               type="button"
               onClick={onClose}
@@ -97,20 +101,20 @@ export function AddSupportingDocModal({
                 <div className="mb-2 rounded-md bg-red-50 p-3 border border-red-200 flex items-start gap-3">
                   <AlertTriangle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-sm font-medium text-red-800">Upload Failed</h3>
-                    <p className="mt-1 text-sm text-red-700">{uploadError}</p>
+                    <h3 className="text-sm font-medium text-red-800">{tx('uploadFailed')}</h3>
+                    <p className="mt-1 text-sm text-red-700">{known(uploadError)}</p>
                   </div>
                 </div>
               )}
               <div className="relative">
                 <label className="mb-2 block text-[15px] font-medium text-gray-900">
-                  Type <span className="text-red-500">*</span>
+                  {tx('type')} <span className="text-red-500">*</span>
                 </label>
                 <div
                   onClick={() => setIsTypeDropdownOpen(!isTypeDropdownOpen)}
                   className="flex w-full cursor-pointer items-center justify-between rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-500 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
                 >
-                  <span>{newDocType || 'Select Document'}</span>
+                  <span>{newDocType || tx('selectDocument')}</span>
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 ${isTypeDropdownOpen ? 'rotate-180' : ''
                       }`}
@@ -135,12 +139,12 @@ export function AddSupportingDocModal({
               </div>
               <div>
                 <label className="mb-2 block text-[15px] font-medium text-gray-900">
-                  Description <span className="text-red-500">*</span>
+                  {tx('description')} <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={newDocDesc}
                   onChange={(e) => setNewDocDesc(e.target.value)}
-                  placeholder="Enter Description"
+                  placeholder={tx('enterDescription')}
                   rows={4}
                   className="w-full rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-500 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500 resize-none"
                   required
@@ -148,7 +152,7 @@ export function AddSupportingDocModal({
               </div>
               <div>
                 <label className="mb-2 block text-[15px] font-medium text-gray-900">
-                  Document <span className="text-red-500">*</span>
+                  {tx('document')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="file"
@@ -165,7 +169,7 @@ export function AddSupportingDocModal({
                 >
                   <FolderOpen className="h-5 w-5 text-gray-400 fill-gray-400 shrink-0" />
                   <span className="text-[15px] text-gray-400 truncate">
-                    {newDocFile ? newDocFile.name : 'Browse Files'}
+                    {newDocFile ? newDocFile.name : tx('browseFiles')}
                   </span>
                 </div>
               </div>
@@ -176,7 +180,7 @@ export function AddSupportingDocModal({
                   onClick={onClose}
                   className="rounded-md border border-gray-300 bg-white px-5 py-2.5 text-[15px] font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
-                  <span className='font-semibold'>Cancel</span>
+                  <span className='font-semibold'>{tx('cancel')}</span>
                 </button>
                 <button
                   type="submit"
@@ -184,7 +188,7 @@ export function AddSupportingDocModal({
                   className="flex items-center justify-center gap-2 rounded-md bg-[#16a34a] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span className='font-semibold'>{isUploading ? 'Uploading...' : 'Submit'}</span>
+                  <span className='font-semibold'>{isUploading ? tx('uploading') : tx('submit')}</span>
                 </button>
               </div>
             </form>

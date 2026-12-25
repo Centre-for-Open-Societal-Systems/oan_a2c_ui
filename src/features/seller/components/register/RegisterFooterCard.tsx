@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { FormCard } from './FormCard';
 
@@ -8,6 +9,7 @@ interface RegisterFooterCardProps {
 }
 
 export function RegisterFooterCard({ isLoading, isAgreed, onBack }: RegisterFooterCardProps) {
+  const tx = useTranslations('app');
   return (
     <FormCard bodyClassName="flex items-center justify-between">
       <button
@@ -16,7 +18,7 @@ export function RegisterFooterCard({ isLoading, isAgreed, onBack }: RegisterFoot
         className="px-6 py-2.5 border border-[#D1D5DB] text-[#374151] rounded-lg font-bold text-[14px] hover:bg-gray-50 transition-colors flex items-center space-x-2"
       >
         <ArrowLeft size={16} />
-        <span>Back</span>
+        <span>{tx('back')}</span>
       </button>
 
       <button
@@ -27,11 +29,11 @@ export function RegisterFooterCard({ isLoading, isAgreed, onBack }: RegisterFoot
         {isLoading ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            <span>Registering...</span>
+            <span>{tx('registering')}</span>
           </>
         ) : (
           <>
-            <span>Register Organization</span>
+            <span>{tx('registerOrganization')}</span>
             <ArrowRight size={16} />
           </>
         )}

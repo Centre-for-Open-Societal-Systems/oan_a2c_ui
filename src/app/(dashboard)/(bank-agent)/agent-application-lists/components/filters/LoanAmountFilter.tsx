@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useFitPopup } from '@/hooks/useFitPopup';
 import { LOAN_AMOUNT_BUCKET_LABELS, loanAmountCeilingLabel } from '@/features/loans/constants/loans.constants';
@@ -19,6 +21,8 @@ interface LoanAmountFilterProps {
 const rangeOptions = LOAN_AMOUNT_BUCKET_LABELS;
 
 export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmountFilterProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [tempSelected, setTempSelected] = useState<string[]>(selectedValues);
   const { isOpen, setIsOpen, dropdownRef, menuRef, triggerRef, dropdownPos, toggleDropdown: handleClick } = useColumnFilterDropdown({
     menuWidth: 340, // 340px for LoanAmountFilter based on w-[340px] in portal
@@ -89,7 +93,7 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
     <div ref={dropdownRef} className="inline-block">
       <FilterTrigger
         ref={triggerRef}
-        label="LOAN AMOUNT (ETB)"
+        label={tx('loanAmountEtb')}
         isOpen={isOpen}
         isActive={selectedValues.length > 0}
         onClick={handleClick}
@@ -104,7 +108,7 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
           >
             {/* Header */}
             <div className="px-6 py-4">
-              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">Loan Amount</span>
+              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">{tx('loanAmount')}</span>
             </div>
 
             {/* Slider Section */}
@@ -144,24 +148,24 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
                   className={`px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap ${tempSelected.length === rangeOptions.length || tempSelected.length === 0 ? 'bg-emerald-50 text-[#16A34A]' : 'bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-[#16A34A]'
                     }`}
                 >
-                  All Amounts
+                  {tx('allAmounts')}
                 </button>
 
                 <div className="flex flex-col items-end min-w-[50px]">
                   <span className="text-[10px] font-bold text-gray-400">ETB</span>
-                  <span className="text-[13px] font-bold text-gray-600">{maxLabel}</span>
+                  <span className="text-[13px] font-bold text-gray-600">{known(maxLabel)}</span>
                 </div>
               </div>
             </div>
 
             {/* Range Options */}
-            <div role="group" aria-label="Loan amount" className="flex min-h-0 flex-col py-2 max-h-[250px] overflow-y-auto">
+            <div role="group" aria-label={tx('loanAmountAlt')} className="flex min-h-0 flex-col py-2 max-h-[250px] overflow-y-auto">
               <FilterCheckboxRow
                 checked={tempSelected.length === rangeOptions.length}
                 onToggle={() => toggleOption('All')}
                 padding="px-6 py-3"
               >
-                All
+                {tx('all')}
               </FilterCheckboxRow>
 
               {rangeOptions.map(option => (
@@ -182,13 +186,13 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
                 onClick={handleClear}
                 className="text-[14px] font-semibold text-gray-500 hover:text-gray-700 transition-colors"
               >
-                <span className='font-semibold'>Clear</span>
+                <span className='font-semibold'>{tx('clear')}</span>
               </button>
               <button
                 onClick={handleApply}
                 className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
               >
-                <span className='font-semibold'>Apply</span>
+                <span className='font-semibold'>{tx('apply')}</span>
               </button>
             </div>
           </div>

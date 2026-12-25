@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import {
     clearMutationError,
     clearProductComment,
@@ -66,6 +68,8 @@ function getProductId(product: EditableProduct): string {
 }
 
 export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProductModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const mutationStatus = useAppSelector(selectProductsMutationStatus);
   const mutationError = useAppSelector(selectProductsMutationError);
@@ -237,7 +241,7 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
       const errMsg =
         (result.payload as { message?: string } | undefined)?.message ??
         'Failed to update loan product.';
-      toast.error(errMsg);
+      toast.error(known(errMsg));
     }
   };
 
@@ -255,7 +259,7 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
         disabled={isSubmitting}
         className="rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 text-[14px] font-bold text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
       >
-        Cancel
+        {tx('cancel')}
       </button>
       <button
         type="button"
@@ -264,7 +268,7 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
         className="flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
       >
         {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-        <span>{isSubmitting ? 'Saving...' : 'Save Changes'}</span>
+        <span>{isSubmitting ? tx('saving') : tx('saveChanges')}</span>
       </button>
     </div>
   );

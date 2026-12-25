@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { LoanProductCreatedSuccess } from '@/features/seller/components/dashboard/LoanProductCreatedSuccess';
 import { LoanTypeDropdown } from '@/features/seller/components/dashboard/LoanTypeDropdown';
@@ -89,6 +91,8 @@ export function BaseLoanProductModal({
   footerActions,
   isSuccess = false, onSuccessDone = () => { },
 }: BaseLoanProductModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dialogRef = useModalA11y<HTMLDivElement>(isOpen, onClose);
   const titleId = useId();
   const loanTypeLabelId = useId();
@@ -134,15 +138,15 @@ export function BaseLoanProductModal({
                     <Package className="h-6 w-6 text-[#00C48C]" />
                   </div>
                   <div className="pt-0.5 sm:pt-0">
-                    <h2 id={titleId} className="text-[18px] font-bold text-[#1F2937] leading-tight">{resolvedTitle}</h2>
-                    <p className="text-[14px] text-[#6B7280] mt-1 pr-2">{resolvedSubtitle}</p>
+                    <h2 id={titleId} className="text-[18px] font-bold text-[#1F2937] leading-tight">{known(resolvedTitle)}</h2>
+                    <p className="text-[14px] text-[#6B7280] mt-1 pr-2">{known(resolvedSubtitle)}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
                   className="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 shrink-0 -mr-2 sm:mr-0"
-                  aria-label="Close modal"
+                  aria-label={tx('closeModal')}
                 >
                   <X size={24} />
                 </button>
@@ -155,7 +159,7 @@ export function BaseLoanProductModal({
               ) : detailError ? (
                 <div className="p-6">
                   <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
-                    {detailError}
+                    {known(detailError)}
                   </div>
                 </div>
               ) : (
@@ -164,7 +168,7 @@ export function BaseLoanProductModal({
                     <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
                       <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-500" />
                       <div>
-                        <p className="text-[13px] font-bold text-red-700">Rejection reason</p>
+                        <p className="text-[13px] font-bold text-red-700">{tx('rejectionReasonAlt')}</p>
                         <p className="mt-0.5 whitespace-pre-line text-[14px] text-red-700">{rejectionComment}</p>
                       </div>
                     </div>
@@ -184,11 +188,11 @@ export function BaseLoanProductModal({
 
                   <ProductTextField
                     mode={mode}
-                    label="Product Name"
+                    label={tx('productName')}
                     required={!readOnly}
                     value={form.productName}
                     onChange={(v) => { onClearFieldError('product_name'); onFormChange({ productName: v }); }}
-                    placeholder="Enter Product Name"
+                    placeholder={tx('enterProductName')}
                     error={fieldErrors.product_name}
                     disabled={readOnly}
                   />
@@ -196,12 +200,12 @@ export function BaseLoanProductModal({
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="space-y-1.5">
                       <label id={loanTypeLabelId} className={`block font-bold mb-1.5 ${labelClass}`}>
-                        Loan Type {!readOnly && <span className="text-red-500">*</span>}
+                        {tx('loanType')} {!readOnly && <span className="text-red-500">*</span>}
                       </label>
                       <LoanTypeDropdown
                         selectedTypes={selectedCategoryTermIds}
                         options={categoryOptions}
-                        placeholder="Select Loan Type"
+                        placeholder={tx('selectLoanType')}
                         singleSelect={true}
                         hideCheckbox={true}
                         onChange={handleChangeCategories}
@@ -212,18 +216,18 @@ export function BaseLoanProductModal({
                       />
                       {loanTypeError && (
                         <p id={loanTypeErrorId} role="alert" className={mode === 'add' ? 'mt-1 text-[11px] text-red-600' : 'mt-1 text-[12px] text-red-600'}>
-                          {loanTypeError}
+                          {known(loanTypeError)}
                         </p>
                       )}
                     </div>
                     <div className="space-y-1.5">
                       <label className={`block font-bold mb-1.5 ${labelClass}`}>
-                        Loan Tags
+                        {tx('loanTags')}
                       </label>
                       <LoanTypeDropdown
                         selectedTypes={selectedTagTermIds}
                         options={tagOptions}
-                        placeholder="Select Loan Tags"
+                        placeholder={tx('selectLoanTags')}
                         onChange={onChangeTags}
                         disabled={readOnly}
                       />
@@ -233,7 +237,7 @@ export function BaseLoanProductModal({
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <ProductTextField
                       mode={mode}
-                      label="Min Interest rate (% p.a.)"
+                      label={tx('minInterestRatePA')}
                       required={!readOnly}
                       type="number"
                       min="0"
@@ -243,13 +247,13 @@ export function BaseLoanProductModal({
                       maxDecimalDigits={2}
                       value={form.minInterestRate}
                       onChange={(v) => { onClearFieldError('min_interest_rate'); onFormChange({ minInterestRate: v }); }}
-                      placeholder="Enter minimum interest rate"
+                      placeholder={tx('enterMinimumInterestRate')}
                       error={fieldErrors.min_interest_rate}
                       disabled={readOnly}
                     />
                     <ProductTextField
                       mode={mode}
-                      label="Max interest rate (% p.a.)"
+                      label={tx('maxInterestRatePA')}
                       type="number"
                       min="0"
                       max="99.99"
@@ -258,7 +262,7 @@ export function BaseLoanProductModal({
                       maxDecimalDigits={2}
                       value={form.maxInterestRate}
                       onChange={(v) => { onClearFieldError('max_interest_rate'); onFormChange({ maxInterestRate: v }); }}
-                      placeholder="Optional"
+                      placeholder={tx('optional')}
                       error={fieldErrors.max_interest_rate}
                       disabled={readOnly}
                     />
@@ -267,7 +271,7 @@ export function BaseLoanProductModal({
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <ProductTextField
                       mode={mode}
-                      label="Min amount (ETB)"
+                      label={tx('minAmountEtb')}
                       type="number"
                       min="0"
                       max="999999"
@@ -275,13 +279,13 @@ export function BaseLoanProductModal({
                       maxDigits={6}
                       value={form.minAmount}
                       onChange={(v) => { onClearFieldError('min_amount'); onFormChange({ minAmount: v }); }}
-                      placeholder="Optional"
+                      placeholder={tx('optional')}
                       error={fieldErrors.min_amount}
                       disabled={readOnly}
                     />
                     <ProductTextField
                       mode={mode}
-                      label="Max amount (ETB)"
+                      label={tx('maxAmountEtb')}
                       required={!readOnly}
                       type="number"
                       min="0"
@@ -290,7 +294,7 @@ export function BaseLoanProductModal({
                       maxDigits={6}
                       value={form.maxAmount}
                       onChange={(v) => { onClearFieldError('max_amount'); onFormChange({ maxAmount: v }); }}
-                      placeholder="Enter maximum amount"
+                      placeholder={tx('enterMaximumAmount')}
                       error={fieldErrors.max_amount}
                       disabled={readOnly}
                     />
@@ -298,7 +302,7 @@ export function BaseLoanProductModal({
 
                   <ProductTextField
                     mode={mode}
-                    label="Tenure (months)"
+                    label={tx('tenureMonths')}
                     required={!readOnly}
                     type="number"
                     min="1"
@@ -307,27 +311,27 @@ export function BaseLoanProductModal({
                     maxDigits={4}
                     value={form.tenureMonths}
                     onChange={(v) => { onClearFieldError('tenure_months'); onFormChange({ tenureMonths: v }); }}
-                    placeholder="Enter tenure in months"
+                    placeholder={tx('enterTenureInMonths')}
                     error={fieldErrors.tenure_months}
                     disabled={readOnly}
                   />
 
                   <ProductAttributesGrid
                     mode={mode}
-                    heading="Eligibility Attributes"
+                    heading={tx('eligibilityAttributes')}
                     attributes={realAttributes}
                     selectedAttributeTermIds={selectedAttributeTermIds}
                     onToggle={onToggleAttribute}
-                    emptyMessage="No eligibility attributes configured."
+                    emptyMessage={tx('noEligibilityAttributesConfigured')}
                     disabled={readOnly}
                   />
 
                   <div className="space-y-1.5">
-                    <label className={`block font-bold mb-1.5 ${labelClass}`}>Description</label>
+                    <label className={`block font-bold mb-1.5 ${labelClass}`}>{tx('description')}</label>
                     <textarea
                       value={form.description}
                       onChange={(event) => onFormChange({ description: event.target.value })}
-                      placeholder={readOnly ? "No description provided." : "Optional product description"}
+                      placeholder={readOnly ? tx('noDescriptionProvided') : tx('optionalProductDescription')}
                       rows={3}
                       disabled={readOnly}
                       className={`w-full rounded-lg border focus:outline-none focus:ring-1 ${textareaClass} ${readOnly ? 'bg-gray-50 opacity-70 cursor-not-allowed' : ''}`}
@@ -336,7 +340,7 @@ export function BaseLoanProductModal({
 
                   {globalError ? (
                     <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
-                      {globalError}
+                      {known(globalError)}
                     </div>
                   ) : null}
                 </div>

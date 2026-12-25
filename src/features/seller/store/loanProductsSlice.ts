@@ -167,7 +167,7 @@ async function autoApproveIfBankAdmin(
   dispatch: AppDispatch,
   getState: () => RootState,
 ): Promise<boolean> {
-  if (getState().auth.user?.kind !== 'bank_admin') return false;
+  if (!getState().auth.user?.permissions?.includes('A2C Participating Bank:write')) return false;
 
   // `refetchParams` is spread rather than assigned: the project runs with
   // `exactOptionalPropertyTypes`, so an explicit `undefined` is not a valid

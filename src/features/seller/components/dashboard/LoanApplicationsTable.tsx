@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import LoanTable, { LoanTableRow } from '@/features/loans/components/LoanTable';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -30,6 +32,8 @@ import { useCallback, useEffect, useState } from 'react';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import LoanAdvancedFilters from '@/features/loans/components/LoanAdvancedFilters';
 export function LoanApplicationsTable() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const rows = useAppSelector(selectPagedRows);
   const isLoading = useAppSelector(selectIsLoansLoading);
@@ -144,9 +148,9 @@ export function LoanApplicationsTable() {
       <div className="p-4 md:p-6 border-b border-[#E5E7EB]">
         <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
           <div>
-            <h3 className="text-[18px] font-bold text-[#1F2937] mb-1">Loan Applications</h3>
+            <h3 className="text-[18px] font-bold text-[#1F2937] mb-1">{tx('loanApplications')}</h3>
             <p className="text-[14px] text-[#6B7280]">
-              Farmers who applied against your published loan products – via OAN Farmer Profiling System
+              {tx('farmersWhoAppliedAgainstYourPublishedLoan')}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row sm:justify-start lg:justify-end items-stretch sm:items-center gap-2 sm:gap-3 w-full lg:w-auto mt-3 lg:mt-0 shrink-0">
@@ -159,10 +163,10 @@ export function LoanApplicationsTable() {
                   ? 'bg-gray-100 border-gray-300 text-gray-800'
                   : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-gray-50'
                   }`}
-                title="Toggle Search"
+                title={tx('toggleSearch')}
               >
                 <Search className="w-5 h-5" />
-                <span className="sm:hidden text-sm font-semibold">Search</span>
+                <span className="sm:hidden text-sm font-semibold">{tx('search')}</span>
               </button>
 
               {/* Export CSV */}
@@ -172,8 +176,8 @@ export function LoanApplicationsTable() {
                 className="flex-1 sm:flex-none justify-center px-4 py-2.5 text-sm font-semibold text-[#4B5563] bg-white border border-[#E5E7EB] rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-2xs"
               >
                 <FileOutput className="w-4 h-4 text-[#6B7280]" />
-                <span className='font-semibold hidden sm:inline'>Export CSV</span>
-                <span className="sm:hidden font-semibold">Export</span>
+                <span className='font-semibold hidden sm:inline'>{tx('exportCsv')}</span>
+                <span className="sm:hidden font-semibold">{tx('export')}</span>
               </button>
             </div>
 
@@ -184,7 +188,7 @@ export function LoanApplicationsTable() {
               className="w-full sm:w-auto justify-center px-4 py-2.5 text-sm font-semibold text-[#4B5563] bg-white border border-[#E5E7EB] rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-2xs"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#6B7280]" />
-              <span className='font-semibold'>Advanced Filters</span>
+              <span className='font-semibold'>{tx('advancedFilters')}</span>
             </button>
           </div>
         </div>
@@ -200,7 +204,7 @@ export function LoanApplicationsTable() {
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search by applicant name / ID / product..."
+                placeholder={tx('searchByApplicantNameIdProduct')}
                 className="w-full pl-12 pr-4 py-3 text-sm bg-[#F8FAFC] border border-gray-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-gray-800 placeholder-gray-400 transition-all"
               />
             </div>
@@ -208,7 +212,7 @@ export function LoanApplicationsTable() {
               type="submit"
               className="bg-[#16A34A] hover:bg-[#15803d] text-white px-7 py-3 rounded-xl text-sm font-bold transition-all shadow-sm shrink-0 w-full sm:w-auto"
             >
-              Search
+              {tx('search')}
             </button>
           </form>
         </div>
@@ -219,22 +223,22 @@ export function LoanApplicationsTable() {
         {isLoading && rows.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-12 space-y-4">
             <Loader2 className="w-8 h-8 text-[#00C48C] animate-spin" />
-            <p className="text-sm font-medium text-gray-500">Loading loan applications...</p>
+            <p className="text-sm font-medium text-gray-500">{tx('loadingLoanApplications')}</p>
           </div>
         ) : error && rows.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
             <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mb-4 text-red-500">
               <AlertCircle size={24} />
             </div>
-            <h4 className="text-base font-bold text-gray-900 mb-1">Failed to load applications</h4>
-            <p className="text-sm text-gray-500 mb-4 max-w-md">{error}</p>
+            <h4 className="text-base font-bold text-gray-900 mb-1">{tx('failedToLoadApplications')}</h4>
+            <p className="text-sm text-gray-500 mb-4 max-w-md">{known(error)}</p>
             <button
               type="button"
               onClick={handleRetry}
               className="inline-flex items-center gap-2 px-4 py-2 bg-[#16A34A] text-white text-sm font-semibold rounded-lg hover:bg-[#10883c] transition-colors"
             >
               <RefreshCw size={16} />
-              Retry
+              {tx('retry')}
             </button>
           </div>
         ) : rows.length === 0 && !hasActiveFilters ? (
@@ -249,9 +253,9 @@ export function LoanApplicationsTable() {
                 <Inbox className="w-8 h-8 text-[#00C48C] animate-bounce" style={{ animationDuration: '2s' }} />
               </div>
             </div>
-            <h3 className="text-[#1F2937] text-[18px] font-bold mb-2">No applications yet</h3>
+            <h3 className="text-[#1F2937] text-[18px] font-bold mb-2">{tx('noApplicationsYet')}</h3>
             <p className="text-[#6B7280] text-[14px] max-w-[380px] text-center leading-relaxed">
-              Farmer loan applications routed through the OAN Farmer Profiling System will appear here once your loan products are active and published.
+              {tx('farmerLoanApplicationsRoutedThroughTheOan')}
             </p>
           </div>
         ) : (

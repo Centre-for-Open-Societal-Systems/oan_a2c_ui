@@ -10,7 +10,7 @@ import {
 } from '../api/newLead.service';
 import { createLeadSchema } from '../schemas/lead.schema';
 import { clearForm, initializeLead } from './actions';
-import { fetchAssignmentInfoThunk } from './assignmentSlice';
+import { fetchAssignmentInfoThunk, setHeldAssignment } from './assignmentSlice';
 import { fetchLeadDetailsThunk } from './farmerSlice';
 import { formatTiming } from './helpers';
 import { scheduleVisitThunk } from './visitSlice';
@@ -36,6 +36,7 @@ export interface CallDetail {
   id: string;
   status: string;
   timing: string;
+  voiceNoteUrl?: string | undefined;
 }
 
 export interface Activity {
@@ -45,6 +46,23 @@ export interface Activity {
   title?: string;
   content: string;
   timestamp: string;
+}
+
+export interface LoanApplicationAuditEvent {
+  id: string;
+  loanApplication: string;
+  externalId: string | null;
+  applicationIdMismatch: boolean;
+  leadApplicationIds: string[];
+  leadExternalIds: string[];
+  bankCode: string;
+  bankName: string;
+  statusLabel: string;
+  eventType: string;
+  eventTitle: string;
+  description: string;
+  creation: string;
+  owner: string | null;
 }
 
 export interface NewLeadDraft {
@@ -65,6 +83,7 @@ interface NewLeadState {
   creditInfo: CreditInfo[];
   callDetails: CallDetail[];
   activities: Activity[];
+  loanApplicationAudit: LoanApplicationAuditEvent[];
   isSubmitting: boolean;
   draft: NewLeadDraft;
   leadPhoneNumber: string;
@@ -91,6 +110,7 @@ const getInitialState = (): NewLeadState => ({
   creditInfo: [],
   callDetails: [],
   activities: [],
+  loanApplicationAudit: [],
   isSubmitting: false,
   draft: getInitialDraft(),
   leadPhoneNumber: '',
@@ -187,7 +207,9 @@ export const fetchLeadProfileThunk = createAsyncThunk<SpecificLeadAPI[], string>
       if (leads.length > 0) {
         const lead = leads[0];
         if (lead && lead.assigned_to) {
-          dispatch(fetchAssignmentInfoThunk(lead.assigned_to));
+          dispatch(fetchAssignmentInfoThunk({ id: lead.assigned_to, name: lead.assignee_name }));
+        } else if (lead?.assignee_name) {
+          dispatch(setHeldAssignment(lead.assignee_name));
         }
       }
       return leads;
@@ -376,6 +398,7 @@ const newLeadSlice = createSlice({
           state.creditInfo = [];
           state.callDetails = [];
           state.activities = [];
+          state.loanApplicationAudit = [];
           state.leadPhoneNumber = '';
           state.leadFirstName = '';
           state.leadLastName = '';
@@ -398,7 +421,11 @@ const newLeadSlice = createSlice({
         state.callDetails = logsArray.map((log, index: number) => ({
           id: log.ref_id ? `${log.ref_id}-${index}` : `call-${index}`,
           status: log.source || 'Unknown',
-          timing: formatTiming(log.received || '', ' • ', true)
+          timing: formatTiming(log.received || '', ' • ', true),
+          // The file is private: it plays through the API, not from its stored path.
+          voiceNoteUrl: log.voice_note
+            ? `/api/proxy/v1/leads/${encodeURIComponent(action.payload.lead_id)}/voice-notes/${encodeURIComponent(log.voice_note.split('/').pop() ?? '')}`
+            : undefined
         }));
       })
       .addCase(fetchActivitiesThunk.fulfilled, (state, action) => {
@@ -410,6 +437,23 @@ const newLeadSlice = createSlice({
           title: item.event_title || 'unknown',
           content: item.event_description || 'unknown',
           timestamp: formatTiming(item.creation || '', ' - ', false)
+        }));
+        const auditEvents = action.payload.loan_application_audit || [];
+        state.loanApplicationAudit = auditEvents.map((item, index: number) => ({
+          id: item.name || `loan-audit-${index}`,
+          loanApplication: item.loan_application || '',
+          externalId: item.external_id ?? null,
+          applicationIdMismatch: Boolean(item.application_id_mismatch),
+          leadApplicationIds: Array.isArray(item.lead_application_ids) ? item.lead_application_ids : [],
+          leadExternalIds: Array.isArray(item.lead_external_ids) ? item.lead_external_ids : [],
+          bankCode: item.bank_code || item.bank || '—',
+          bankName: item.bank_name || item.bank_code || item.bank || '—',
+          statusLabel: item.status_label || item.event_title || item.event_type || '—',
+          eventType: item.event_type || '',
+          eventTitle: item.event_title || '',
+          description: item.event_description || '',
+          creation: item.creation || '',
+          owner: item.owner ?? null,
         }));
       })
       .addCase(fetchCreditInfoThunk.fulfilled, (state, action) => {
@@ -497,21 +541,26 @@ export const selectCreditInfo = (state: RootState) => state.newLead.creditInfo;
 export const selectVerificationBlocked = (state: RootState) => state.newLead.verificationBlocked;
 export const selectCallDetails = (state: RootState) => state.newLead.callDetails;
 export const selectActivities = (state: RootState) => state.newLead.activities;
+export const selectLoanApplicationAudit = (state: RootState) => state.newLead.loanApplicationAudit;
 export const selectIsSubmitting = (state: RootState) => state.newLead.isSubmitting;
 export const selectNewLeadDraft = (state: RootState) => state.newLead.draft;
 export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPhoneNumber;
 export const selectLeadFirstName = (state: RootState) => state.newLead.leadFirstName;
 export const selectLeadLastName = (state: RootState) => state.newLead.leadLastName;
 
+// Lead is frozen only once rejected or its loan application reaches a terminal state
+// (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
 export const selectIsLeadFinalized = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'processed', 'granted'].includes(status);
+  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
 };
 
 // From Verified onward the backend refuses a new credit entry (A2C-561).
 export const selectIsLeadVerifiedOrLater = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['verified', 'rejected', 'processed', 'granted'].includes(status);
+  return (
+    status === 'verified' || status === 'rejected' || status.startsWith('assigned to ') || status.startsWith('loan ')
+  );
 };
 
 export const newLeadReducer =newLeadSlice.reducer;

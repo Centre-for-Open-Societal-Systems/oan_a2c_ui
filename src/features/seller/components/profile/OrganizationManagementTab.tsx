@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { onboardingService, type BankProfile } from '@/features/seller/api/onboarding.service';
 import { ORG_TEXT_MAX_LENGTH, POSTAL_CODE_MAX_LENGTH } from '@/features/seller/constants/field-limits';
 import {
@@ -36,6 +38,8 @@ const NOT_PROVIDED = 'Not provided';
 const formatRegisteredPhone = (value: string | null | undefined): string => formatPhoneForDisplay(value) || NOT_PROVIDED;
 
 export default function OrganizationManagementTab({ readOnly = false }: { readOnly?: boolean }) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [profile, setProfile] = useState<BankProfile | null>(null);
   const [originalBankCode, setOriginalBankCode] = useState('');
   const [bankCodeError, setBankCodeError] = useState<string | null>(null);
@@ -64,10 +68,10 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       })
       .catch((error) => {
         logger.error('getBankProfile failed', { error });
-        toast.error('Failed to load organization profile');
+        toast.error(known('Failed to load organization profile'));
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [known]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!readOnly && profile) {
@@ -116,7 +120,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
     setBankCodeError(taxNumberError);
     setFieldErrors(rulesErrors);
     if (taxNumberError || Object.keys(rulesErrors).length > 0) {
-      toast.error(CORRECT_FIELDS_MESSAGE);
+      toast.error(known(CORRECT_FIELDS_MESSAGE));
       return;
     }
     setSaving(true);
@@ -138,7 +142,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       setOriginalBankCode(profile.bank_code);
       setBankCodeError(null);
       setFieldErrors({});
-      toast.success('Organization profile updated successfully');
+      toast.success(known('Organization profile updated successfully'));
     } catch (err) {
       // A message the API sends for one of these fields goes under that field, in
       // the API's own plain wording. Anything else (a registration number already
@@ -153,7 +157,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       setBankCodeError(apiTaxNumberError);
       setFieldErrors(apiFieldErrors);
       const hasFieldErrors = apiTaxNumberError !== null || Object.keys(apiFieldErrors).length > 0;
-      toast.error(hasFieldErrors ? CORRECT_FIELDS_MESSAGE : (err instanceof Error && err.message) || 'Failed to update profile');
+      toast.error(known(hasFieldErrors ? CORRECT_FIELDS_MESSAGE : (err instanceof Error && err.message) || 'Failed to update profile'));
     } finally {
       setSaving(false);
     }
@@ -175,14 +179,14 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
           setLogoPreview(res.data.file_url); // replace preview with the real URL
         }
       } catch (err) {
-        toast.error((err instanceof Error && err.message) || 'Failed to upload logo');
+        toast.error(known((err instanceof Error && err.message) || 'Failed to upload logo'));
         setLogoPreview(null);
       }
     };
     reader.readAsDataURL(file);
   };
 
-  if (loading) return <div className="py-12 text-center text-gray-500 font-medium bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">Loading organization details...</div>;
+  if (loading) return <div className="py-12 text-center text-gray-500 font-medium bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">{tx('loadingOrganizationDetails')}</div>;
   if (!profile) return null;
 
   return (
@@ -191,14 +195,14 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       {/* SECTION 1: Organization Details */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex justify-between items-center border-b border-gray-200 px-6 py-4">
-          <h2 className="text-lg font-bold text-gray-900">Organization Details</h2>
+          <h2 className="text-lg font-bold text-gray-900">{tx('organizationDetails')}</h2>
           {!readOnly && (
             <button
               onClick={handleSave}
               disabled={saving}
               className="bg-[#fff] border border-[#16A34A] hover:bg-[#16A34A] text-[#16A34A] hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
             >
-              <span className='font-semibold'>{saving ? 'Saving...' : 'Save Change'}</span>
+              <span className='font-semibold'>{saving ? tx('saving') : tx('saveChange')}</span>
             </button>
           )}
         </div>
@@ -214,7 +218,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
           ].map(({ label, name, placeholder, required, type, maxLength, inputMode, error }) => (
             <div key={name}>
               <label htmlFor={`org-${name}`} className="block text-xs font-bold text-gray-900 mb-1.5">
-                {label} {required && <span className="text-red-500">*</span>}
+                {known(label)} {required && <span className="text-red-500">*</span>}
               </label>
               <input
                 id={`org-${name}`}
@@ -223,7 +227,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                 value={(profile as unknown as Record<string, string>)[name] || ''}
                 onChange={handleChange}
                 disabled={readOnly}
-                placeholder={placeholder}
+                placeholder={known(placeholder)}
                 maxLength={maxLength}
                 inputMode={inputMode}
                 aria-invalid={error ? true : undefined}
@@ -232,7 +236,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
               />
               {error && (
                 <p id={`${name}-error`} role="alert" className="mt-1 text-xs text-red-500">
-                  {error}
+                  {known(error)}
                 </p>
               )}
             </div>
@@ -244,7 +248,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
           ].map(({ label, name, value }) => (
             <div key={name}>
               <label htmlFor={`org-${name}`} className="block text-xs font-bold text-gray-900 mb-1.5">
-                {label}
+                {known(label)}
               </label>
               <input id={`org-${name}`} type="text" value={value} disabled readOnly className={inputClass(true)} />
             </div>
@@ -257,6 +261,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
               kebele: profile.registered_kebele_village || '',
             }}
             onChange={handleLocationChange}
+            disabled={readOnly}
             labels={{ woreda: 'Woreda / District', kebele: 'Kebele / Village' }}
             required={{ region: true, zone: true }}
             errors={{ region: fieldErrors.registered_region, zone: fieldErrors.registered_zone }}
@@ -267,7 +272,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
       {/* SECTION 2: Branding */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm">
         <div className="border-b border-gray-200 px-6 py-4">
-          <h2 className="text-lg font-bold text-gray-900">Branding</h2>
+          <h2 className="text-lg font-bold text-gray-900">{tx('branding')}</h2>
         </div>
 
         <div className="p-6">
@@ -279,7 +284,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                 <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center overflow-hidden">
                   {logoPreview || profile.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element -- logoPreview can be a data: URL (fresh selection, needs `unoptimized` on next/image, unverified without a browser here)
-                    <img src={toProxiedFileUrl(logoPreview || profile.logo)} alt="Logo" className="w-full h-full object-cover" />
+                    <img src={toProxiedFileUrl(logoPreview || profile.logo)} alt={tx('logo')} className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-[#16A34A] font-bold text-lg">oan</span>
                   )}
@@ -300,7 +305,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                 <p className="font-bold text-gray-900 text-sm">{profile.brand_name || profile.bank_name || 'Ethiopia OpenAgriNet'}</p>
                 {!readOnly && (
                   <button onClick={() => logoInputRef.current?.click()} className="text-[#16A34A] text-xs font-semibold hover:underline mt-0.5">
-                    Upload new photo
+                    {tx('uploadNewPhoto')}
                   </button>
                 )}
               </div>
@@ -310,7 +315,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 w-full">
               <div className="flex-1 w-full">
                 <label htmlFor="org-brand_name" className="block text-xs font-bold text-gray-900 mb-1.5">
-                  Display Name
+                  {tx('displayName')}
                 </label>
                 <input
                   id="org-brand_name"
@@ -337,7 +342,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                   disabled={saving}
                   className="w-full sm:w-auto bg-[#fff] border border-[#16A34A] hover:bg-[#16A34A] text-[#16A34A] hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 shrink-0"
                 >
-                  <span className='font-semibold'>Save Change</span>
+                  <span className='font-semibold'>{tx('saveChange')}</span>
                 </button>
               )}
             </div>
@@ -356,7 +361,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             disabled={saving}
             className="bg-[#16A34A] hover:bg-[#15803d] text-white px-6 py-3 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm"
           >
-            <span className='font-semibold'>Update Organization Details</span>
+            <span className='font-semibold'>{tx('updateOrganizationDetails')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

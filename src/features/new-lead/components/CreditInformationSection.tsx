@@ -1,27 +1,30 @@
+import { useTranslations } from 'next-intl';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 // eslint-disable-next-line boundaries/dependencies -- Credit information shows the product and bank names, which only the marketplace catalog has
 import { getCatalog } from '@/features/(farmer-application)/api/farmerApi';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { AlertCircle, CreditCard, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectIsLeadVerifiedOrLater, selectVerificationBlocked } from '../store/newLeadSlice';
+import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectVerificationBlocked } from '../store/newLeadSlice';
 
-export function CreditInformationSection() {
+export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?: boolean }) {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const creditInfo = useAppSelector(selectCreditInfo);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
   const leadId = params?.id as string;
-  const isVerifiedOrLater = useAppSelector(selectIsLeadVerifiedOrLater);
   // Product id → "Name — Bank". The credit entry carries only the product id.
   const [productLabels, setProductLabels] = useState<Record<string, string>>({});
 
-  // A lead has one credit entry (A2C-561): add only while there is none and the lead
-  // is not yet verified; edit until the lead is finalized.
-  const canAdd = creditInfo.length === 0 && !isVerifiedOrLater;
-  const canEdit = !isFinalized;
+  // A lead has one credit entry: add and edit remain allowed until the lead is rejected
+  // or its loan application is Disbursed/Rejected.
+  const hideLoanCatalog = isBankCatalogHidden();
+  const canAdd = creditInfo.length === 0 && !isFinalized && canWorkLead;
+  const canEdit = !isFinalized && canWorkLead;
 
   // Highlight as a verification blocker only if a verify attempt failed and no credit info exists yet.
   const isMissingForVerification = verificationBlocked && creditInfo.length === 0;
@@ -33,6 +36,7 @@ export function CreditInformationSection() {
   }, [dispatch, leadId]);
 
   useEffect(() => {
+    if (hideLoanCatalog) return;
     let cancelled = false;
     getCatalog({ limit: 100 })
       .then((res) => {
@@ -49,20 +53,22 @@ export function CreditInformationSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hideLoanCatalog]);
 
   const addHref = leadId ? `/loan-discovery?leadId=${encodeURIComponent(leadId)}` : '/loan-discovery';
+
+  if (hideLoanCatalog) return null;
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-6 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>
       <div className="flex flex-row justify-between items-center p-5 pt-4 pb-4 w-full border-b border-[#F1F3F4] font-semibold">
         <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
           <CreditCard size={20} className="text-[#6B7280]" />
-          Credit Information
+          {tx('creditInformation')}
           {isMissingForVerification && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FEF2F2] border border-[#FECACA] rounded-md text-[#DC2626] text-xs font-medium">
               <AlertCircle size={12} />
-              Required for verification
+              {tx('requiredForVerification')}
             </span>
           )}
         </h2>
@@ -71,7 +77,7 @@ export function CreditInformationSection() {
             href={addHref}
             className="flex flex-row justify-center items-center px-4 py-5 gap-2 h-8 bg-white border border-[#16A34A] rounded-lg text-[#16A34A] font-roboto font-bold text-base leading-6 hover:bg-[#F0FDFA] transition-colors"
           >
-            + Add
+            {tx('add')}
           </Link>
         )}
       </div>
@@ -81,13 +87,13 @@ export function CreditInformationSection() {
           <div className="w-full min-w-max sm:min-w-0">
             <div className="w-full bg-[#EEF4FB]/50 border-b border-[#D4D4D4] flex flex-row">
               <div className="p-3 px-4 w-[140px] sm:w-[177px] shrink-0">
-                <span className="font-inter font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">Loan Product</span>
+                <span className="font-inter font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">{tx('loanProduct')}</span>
               </div>
               <div className="p-3 px-4 w-[140px] sm:w-[177px] shrink-0">
-                <span className="font-roboto font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">Loan Amount</span>
+                <span className="font-roboto font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">{tx('loanAmount')}</span>
               </div>
               <div className="p-3 px-4 flex-1 min-w-[150px]">
-                <span className="font-roboto font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">Purpose Message</span>
+                <span className="font-roboto font-semibold text-sm leading-4 tracking-wide text-[#4F4F58]">{tx('purposeMessage')}</span>
               </div>
               {canEdit && creditInfo.length > 0 && <div className="p-3 px-4 w-[72px] shrink-0" aria-hidden="true" />}
             </div>
@@ -120,8 +126,8 @@ export function CreditInformationSection() {
                             ? `/loan-discovery?leadId=${encodeURIComponent(leadId)}&creditInfoId=${encodeURIComponent(info.id)}`
                             : '/loan-discovery'
                         }
-                        aria-label="Edit credit information"
-                        title="Edit"
+                        aria-label={tx('editCreditInformation')}
+                        title={tx('edit')}
                         className="p-1.5 rounded-md text-[#6B7280] hover:text-[#16A34A] hover:bg-[#F0FDFA] transition-colors"
                       >
                         <Pencil size={16} />
@@ -135,8 +141,8 @@ export function CreditInformationSection() {
                   <div className="bg-[#F0FDFA] rounded-full p-4 mb-3 border border-[#CCFBF1] shadow-sm">
                     <CreditCard size={32} className="text-[#16A34A] animate-pulse" />
                   </div>
-                  <h3 className="text-[#232F34] font-semibold text-[15px]">No credit information added yet</h3>
-                  {canAdd && <p className="text-[#6B7280] text-[13px] mt-1">Click the + Add button to record the credit details.</p>}
+                  <h3 className="text-[#232F34] font-semibold text-[15px]">{tx('noCreditInformationAddedYet')}</h3>
+                  {canAdd && <p className="text-[#6B7280] text-[13px] mt-1">{tx('clickTheAddButtonToRecordThe')}</p>}
                 </div>
               )}
             </div>

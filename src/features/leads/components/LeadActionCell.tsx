@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Lead } from '@/features/leads/types/leads.types';
 import { Calendar, CheckCircle, Eye, XCircle } from 'lucide-react';
 import { memo } from 'react';
@@ -43,6 +44,7 @@ export function getLeadRoute(lead: Lead): string {
 
 // 2.  to prevent unnecessary parent-driven row re-renders
 const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
+  const tx = useTranslations('app');
   const status = lead.status?.toLowerCase();
 
   if (needsVisitSchedule(lead)) {
@@ -53,11 +55,11 @@ const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
           className={`${BADGE_CLASS} cursor-pointer hover:bg-slate-50 transition-all`}
         >
           <Calendar {...ICON_PROPS} />
-          <span className='text-[14px]'>Schedule Visit</span>
+          <span className='text-[14px]'>{tx('scheduleVisit')}</span>
         </button>
         {lead.visitDate && (
           <span className="inline-flex items-center justify-center gap-1 text-[10px] text-text-muted mt-0.5 w-full">
-            <span className="text-[12px] font-normal text-red-500 text-center">Missed: {lead.visitDate.split(' ')[0]}</span>
+            <span className="text-[12px] font-normal text-red-500 text-center">{tx('missedOn', { date: String(lead.visitDate.split(' ')[0]) })}</span>
           </span>
         )}
       </div>
@@ -72,7 +74,7 @@ const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
           className={`${BADGE_CLASS} cursor-pointer hover:bg-slate-50 transition-all`}
         >
           <Eye {...ICON_PROPS} />
-          <span className='text-[14px] font-semibold'>View</span>
+          <span className='text-[14px] font-semibold'>{tx('view')}</span>
         </button>
         {lead.visitDate && (
           <span className="inline-flex items-center justify-center gap-1 text-[10px] text-text-muted mt-0.5 w-full">
@@ -94,7 +96,7 @@ const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
           className={`${BADGE_CLASS} cursor-pointer hover:bg-slate-50 transition-all`}
         >
           <XCircle {...ICON_PROPS} />
-          <span className='text-[14px] font-semibold'>Rejected</span>
+          <span className='text-[14px] font-semibold'>{tx('rejected')}</span>
         </button>
       );
 
@@ -106,7 +108,7 @@ const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
           className={`${BADGE_CLASS} cursor-pointer hover:bg-slate-50 transition-all`}
         >
           <CheckCircle {...ICON_PROPS} className="text-[#10B981] shrink-0" />
-          <span className='text-[14px] font-semibold'>Granted</span>
+          <span className='text-[14px] font-semibold'>{tx('granted')}</span>
         </button>
       );
 
@@ -119,7 +121,7 @@ const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
           className={`${BADGE_CLASS} cursor-pointer hover:bg-slate-50 transition-all`}
         >
           <Eye {...ICON_PROPS} />
-          <span className='text-[14px] font-semibold'>View</span>
+          <span className='text-[14px] font-semibold'>{tx('view')}</span>
         </button >
       );
   }

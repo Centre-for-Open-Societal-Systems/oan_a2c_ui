@@ -1,3 +1,4 @@
+import { useKnownText } from '@/i18n/useKnownText';
 import { useAppSelector } from '@/store/hooks';
 import { LucideIcon } from 'lucide-react';
 import React from 'react';
@@ -38,6 +39,7 @@ interface KpiCardProps {
  * per-stage card and an archetype-bucket card render identically.
  */
 export const KpiCard = React.memo(({ label, value, icon: Icon, tone, index = 0 }: KpiCardProps) => {
+  const known = useKnownText();
   return (
     <article 
       className="group relative flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-card-rise"
@@ -46,7 +48,7 @@ export const KpiCard = React.memo(({ label, value, icon: Icon, tone, index = 0 }
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="truncate mb-1 text-base font-medium text-gray-500 transition-colors group-hover:text-gray-700">
-            {label}
+            {known(label)}
           </span>
           <strong className="truncate text-[36px] leading-none font-bold text-gray-900 mt-2">
             {value}

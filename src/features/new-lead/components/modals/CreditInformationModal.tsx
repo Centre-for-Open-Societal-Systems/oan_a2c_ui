@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { SelectField } from '@/components/ui/SelectField';
@@ -59,6 +61,8 @@ export function readSubmitError(err: unknown): { message: string; details?: Reco
 }
 
 export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: CreditInformationModalProps) {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [products, setProducts] = useState<FarmerLoanProduct[]>([]);
 
   // null = the field is untouched, so it shows the saved value when editing
@@ -186,7 +190,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
           {/* Header */}
           <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-[#E5E7EB]">
             <h2 className="font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-[#0A0A0A]">
-              {initial ? 'Edit Credit Information' : 'Credit Information'}
+              {initial ? tx('editCreditInformationAlt') : tx('creditInformation')}
             </h2>
             <button
               onClick={onClose}
@@ -210,7 +214,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
             {/* Body */}
             <div className="flex flex-col items-start p-[24px_24px_0px] gap-[16px] w-full">
               {/* General Error Banner */}
-              {error && <ErrorAlert>{error}</ErrorAlert>}
+              {error && <ErrorAlert>{known(error)}</ErrorAlert>}
 
               {/* Form Fields Container */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-[24px] w-full">
@@ -218,7 +222,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                 {/* Loan Product Row */}
                 <div className="flex flex-col items-start p-0 gap-[6px] w-full">
                   <label className="font-roboto font-medium text-[14px] leading-[20px] text-[#111827]">
-                    Loan Product <span className="text-red-500">*</span>
+                    {tx('loanProduct')} <span className="text-red-500">*</span>
                   </label>
                   <div className="w-full relative z-50">
                     <SelectField
@@ -229,7 +233,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                         clearFieldError('loan_type', 'loanType');
                       }}
                       error={typeError}
-                      placeholder="Select Loan Product"
+                      placeholder={tx('selectLoanProduct')}
                     />
                   </div>
                 </div>
@@ -237,10 +241,10 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                 {/* Loan Amount Row */}
                 <div className="flex flex-col items-start p-0 gap-[6px] w-full">
                   <label className="font-roboto font-medium text-[14px] leading-[20px] text-[#111827]">
-                    Loan Amount <span className="text-red-500">*</span>
+                    {tx('loanAmount')} <span className="text-red-500">*</span>
                   </label>
                   <NumericInput
-                    placeholder="Enter Loan Amount"
+                    placeholder={tx('enterLoanAmount')}
                     value={loanAmount}
                     onChange={(e) => {
                       setLoanAmount(e.target.value);
@@ -253,7 +257,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                   />
                   {amountError && (
                     <span className="text-red-500 font-roboto text-xs mt-1">
-                      {amountError}
+                      {known(amountError)}
                     </span>
                   )}
                 </div>
@@ -264,7 +268,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-[#166534] font-semibold text-xs">
                       <Building2 size={15} className="text-[#16A34A] shrink-0" />
-                      <span>{selectedProduct.bank_name || selectedProduct.bank || 'Lending Institution'}</span>
+                      <span>{selectedProduct.bank_name || selectedProduct.bank || tx('lendingInstitution')}</span>
                     </div>
                     {selectedCategory && (
                       <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#DCFCE7] text-[#15803D] capitalize">
@@ -275,27 +279,27 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-[#BBF7D0]/60 text-xs">
                     <div>
-                      <span className="text-[#4B5563] text-[11px] block font-medium">Allowable Amount</span>
+                      <span className="text-[#4B5563] text-[11px] block font-medium">{tx('allowableAmount')}</span>
                       <span className="font-semibold text-[#111827]">
                         {selectedProduct.min_amount != null && selectedProduct.max_amount != null
                           ? `${formatAmount(selectedProduct.min_amount)} – ${formatAmount(selectedProduct.max_amount)}`
                           : selectedProduct.max_amount != null
-                            ? `Up to ${formatAmount(selectedProduct.max_amount)}`
+                            ? tx('upTo', { amount: formatAmount(selectedProduct.max_amount) })
                             : selectedProduct.min_amount != null
-                              ? `From ${formatAmount(selectedProduct.min_amount)}`
+                              ? tx('fromAmount', { amount: formatAmount(selectedProduct.min_amount) })
                               : '—'}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#4B5563] text-[11px] block font-medium">Interest Rate</span>
+                      <span className="text-[#4B5563] text-[11px] block font-medium">{tx('interestRate')}</span>
                       <span className="font-semibold text-[#111827]">
                         {formatRateRange(selectedProduct.min_interest_rate, selectedProduct.max_interest_rate)}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#4B5563] text-[11px] block font-medium">Tenure</span>
+                      <span className="text-[#4B5563] text-[11px] block font-medium">{tx('tenure')}</span>
                       <span className="font-semibold text-[#111827]">
                         {formatTenure(selectedProduct.tenure_months)}
                       </span>
@@ -307,10 +311,10 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                 {/* Purpose Message Row */}
                 <div className="flex flex-col items-start p-0 gap-[6px] w-full sm:col-span-2">
                   <label className="font-roboto font-medium text-[14px] leading-[20px] text-[#111827]">
-                    Purpose Message <span className="text-red-500">*</span>
+                    {tx('purposeMessage')} <span className="text-red-500">*</span>
                   </label>
                   <textarea
-                    placeholder="Enter purpose message"
+                    placeholder={tx('enterPurposeMessage')}
                     value={purposeMessage}
                     onChange={(e) => {
                       setPurposeMessage(e.target.value);
@@ -324,7 +328,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                   />
                   {purposeError && (
                     <span className="text-red-500 font-roboto text-xs mt-1">
-                      {purposeError}
+                      {known(purposeError)}
                     </span>
                   )}
                 </div>
@@ -340,7 +344,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                 className="box-border flex flex-col justify-center items-center p-[8px_16px] w-[76.86px] h-[40px] bg-white border border-[#D4D4D4] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-[8px] hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="font-roboto font-medium text-[14px] leading-[20px] text-center text-[#111827]">
-                  Cancel
+                  {tx('cancel')}
                 </span>
               </button>
 
@@ -358,10 +362,10 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                       </svg>
-                      Submitting...
+                      {tx('submitting')}
                     </>
                   ) : (
-                    'Submit'
+                    tx('submit')
                   )}
                 </span>
               </button>

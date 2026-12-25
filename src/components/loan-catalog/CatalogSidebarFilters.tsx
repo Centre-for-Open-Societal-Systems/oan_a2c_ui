@@ -1,5 +1,7 @@
 'use client';
 
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import { Bookmark, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
@@ -39,6 +41,7 @@ function Section({
   children: React.ReactNode;
   defaultOpen?: boolean;
 }) {
+  const known = useKnownText();
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div>
@@ -47,7 +50,7 @@ function Section({
         aria-expanded={open}
         className={`flex items-center justify-between w-full group ${open ? 'mb-4' : ''}`}
       >
-        <h3 className="text-md font-medium text-gray-900">{title}</h3>
+        <h3 className="text-md font-medium text-gray-900">{known(title)}</h3>
         <div className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center transition-colors group-hover:border-gray-300">
           {open ? (
             <ChevronUp className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
@@ -69,6 +72,7 @@ function CustomRangeSlider({ min, max, step, value, onChange, ariaLabel }: {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   ariaLabel: string;
 }) {
+  const known = useKnownText();
   const percentage = max > min ? ((value - min) / (max - min)) * 100 : 0;
 
   return (
@@ -79,7 +83,7 @@ function CustomRangeSlider({ min, max, step, value, onChange, ariaLabel }: {
       step={step}
       value={value}
       onChange={onChange}
-      aria-label={ariaLabel}
+      aria-label={known(ariaLabel)}
       className="w-full h-[6px] rounded-full appearance-none outline-none focus:outline-none transition-all cursor-pointer bg-gray-100
         [&::-webkit-slider-thumb]:appearance-none 
         [&::-webkit-slider-thumb]:w-5 
@@ -110,6 +114,8 @@ const formatETB = (value: number) =>
   new Intl.NumberFormat('en-ET', { maximumFractionDigits: 0 }).format(value);
 
 export default function CatalogSidebarFilters({ facets, hasFailed = false, onRetry, filters, onApply, onReset, showBookmarkFilter = false, statusOptions = [] }: CatalogSidebarFiltersProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   // Draft state: the sidebar is an "apply" form, so nothing refetches until the
   // farmer commits. Seeded from the applied filters so reopening shows the truth.
   const [draft, setDraft] = useState<CatalogFilters>(filters);
@@ -147,7 +153,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
   return (
     <div className="h-fit bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-5 border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all text-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{tf('filters')}</h2>
         <button
           onClick={() => {
             setDraft({});
@@ -155,7 +161,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
           }}
           className="text-sm font-bold text-[#16A34A] hover:text-[#10883c] transition-colors"
         >
-          <span className='font-semibold'>Reset All</span>
+          <span className='font-semibold'>{tf('resetAll')}</span>
         </button>
       </div>
 
@@ -171,7 +177,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
           the shape of the catalog, so a facets outage must not be what hides the
           bookmarks the farmer opened this panel to find. */}
       {showBookmarkFilter && (
-        <Section title="Bookmarks">
+        <Section title={tf('bookmarks')}>
           <label className="flex items-center gap-2.5 text-sm font-medium text-gray-700 cursor-pointer">
             <input
               type="checkbox"
@@ -192,7 +198,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
               className="w-4 h-4 rounded accent-[#16A34A]"
             />
             <Bookmark className="w-4 h-4 text-[#16A34A] shrink-0" fill="currentColor" />
-            <span className="flex-1">Bookmarked only</span>
+            <span className="flex-1">{tf('bookmarkedOnly')}</span>
           </label>
         </Section>
       )}
@@ -203,7 +209,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
           outage has no bearing on whether a bank can find its own archived
           products. */}
       {statusOptions.length > 0 && (
-        <Section title="Status">
+        <Section title={tf('status')}>
           <div className="flex flex-wrap gap-2">
             {statusOptions.map((option) => {
               const selected = draft.status === option.value;
@@ -233,7 +239,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
                     : 'bg-white text-gray-700 border-gray-200 hover:border-[#16A34A]'
                     }`}
                 >
-                  <span className='font-semibold'> {option.label}</span>
+                  <span className='font-semibold'> {known(option.label)}</span>
                 </button>
               );
             })}
@@ -242,7 +248,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
               Archived. Without saying so, a bank that archived a product has no
               way to tell it from one that was deleted. */}
           <p className="mt-2.5 text-xs font-medium leading-relaxed text-gray-500">
-            Archived products are kept out of the default list. Select Archived to see them.
+            {tf('archivedProductsAreKeptOutOfThe')}
           </p>
         </Section>
       )}
@@ -255,19 +261,19 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
       {hasFailed ? (
         <div className="flex flex-col gap-3">
           <p className="text-sm font-medium text-gray-500">
-            We could not load the rest of the filter options. The loans themselves are still listed.
+            {tf('weCouldNotLoadTheRestOf')}
           </p>
           {onRetry && (
             <button
               onClick={onRetry}
               className="self-start text-sm font-bold text-[#16A34A] hover:text-[#10883c] transition-colors"
             >
-              Try again
+              {tf('tryAgain')}
             </button>
           )}
         </div>
       ) : !facets ? (
-        <p className="text-sm font-medium text-gray-500">Loading filters…</p>
+        <p className="text-sm font-medium text-gray-500">{tf('loadingFilters')}</p>
       ) : !hasAnyFacet ? (
         // "The catalog is empty" is a statement about the catalog, so it is only
         // honest while nothing else in the panel contradicts it. The status chips
@@ -276,26 +282,26 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
         // no filters directly beneath them would be describing a different panel.
         !(showBookmarkFilter || statusOptions.length > 0) ? (
           <p className="text-sm font-medium text-gray-500">
-            No catalog filters available — the catalog is empty.
+            {tf('noCatalogFiltersAvailableTheCatalogIs')}
           </p>
         ) : (
           <p className="text-sm font-medium text-gray-500">
-            No loan products to filter by amount, rate or type yet.
+            {tf('noLoanProductsToFilterByAmount')}
           </p>
         )
       ) : null}
 
       {hasAmountRange && (
-        <Section title="Loan Amount">
+        <Section title={tf('loanAmount')}>
           <div>
             <div className="flex justify-between text-xs font-bold text-gray-500 mb-2">
               <span>
-                ETB
+                {tf('etb')}
                 <br />
                 {formatETB(amountMin)}
               </span>
               <span className="text-right">
-                ETB
+                {tf('etb')}
                 <br />
                 {formatETB(amountMax)}
               </span>
@@ -306,17 +312,17 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
               step={Math.max(1, Math.round((amountMax - amountMin) / 100))}
               value={draft.max_amount ?? amountMax}
               onChange={(e) => setDraft({ ...draft, max_amount: Number(e.target.value) })}
-              ariaLabel="Maximum loan amount"
+              ariaLabel={known('Maximum loan amount')}
             />
             <div className="text-sm font-bold text-gray-700 mt-1">
-              Up to ETB {formatETB(draft.max_amount ?? amountMax)}
+              {tf('upToEtb')} {formatETB(draft.max_amount ?? amountMax)}
             </div>
           </div>
         </Section>
       )}
 
       {rateCeiling !== null && rateCeiling > 0 && (
-        <Section title="Interest Rate">
+        <Section title={tf('interestRate')}>
           <div>
             <CustomRangeSlider
               min={0}
@@ -324,17 +330,17 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
               step={0.5}
               value={draft.max_interest_rate ?? rateCeiling}
               onChange={(e) => setDraft({ ...draft, max_interest_rate: Number(e.target.value) })}
-              ariaLabel="Maximum interest rate"
+              ariaLabel={known('Maximum interest rate')}
             />
             <div className="text-sm font-bold text-gray-700 mt-1">
-              Up to {draft.max_interest_rate ?? rateCeiling}%
+              {tf('upTo')} {draft.max_interest_rate ?? rateCeiling}%
             </div>
           </div>
         </Section>
       )}
 
       {tenures.length > 0 && (
-        <Section title="Tenure">
+        <Section title={tf('tenure')}>
           <div className="flex flex-wrap gap-2">
             {tenures.map((months) => {
               const selected = draft.tenure_months === months;
@@ -362,7 +368,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
                     : 'bg-white text-gray-700 border-gray-200 hover:border-[#16A34A]'
                     }`}
                 >
-                  <span className='font-medium'>{months} Mon</span>
+                  <span className='font-medium'>{months} {tf('mon')}</span>
                 </button>
               );
             })}
@@ -371,7 +377,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
       )}
 
       {categories.length > 0 && (
-        <Section title="Loan Types">
+        <Section title={tf('loanTypes')}>
           <div className="flex flex-col gap-2">
             {categories.map((cat) => {
               const selected = draft.categories?.includes(cat.id) ?? false;
@@ -428,7 +434,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
           products must stay applicable. */}
       {(hasAnyFacet || showBookmarkFilter || statusOptions.length > 0) && (
         <Button onClick={() => onApply(draft)} className="w-full rounded-lg">
-          <span className='font-semibold'>Apply Filters</span>
+          <span className='font-semibold'>{tf('applyFilters')}</span>
         </Button>
       )}
     </div>

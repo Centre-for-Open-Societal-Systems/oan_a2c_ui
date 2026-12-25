@@ -1,4 +1,6 @@
 "use client";
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
 import { formatAmount, formatRateRange, formatTenure } from '../../format';
 import type { DetailedLoanProduct, BankDetails } from '../../types';
 import { Landmark, Globe, MapPin, Building2, Tag } from 'lucide-react';
@@ -9,6 +11,8 @@ interface ApplicationHeaderProps {
 }
 
 export default function ApplicationHeader({ loan, bankDetails }: ApplicationHeaderProps) {
+  const known = useKnownText();
+  const tf = useTranslations('farmer');
   const bankDisplayName = bankDetails?.brand_name || bankDetails?.bank_name || loan.bank;
   const logoSrc = bankDetails?.logo_url || loan.image;
 
@@ -38,7 +42,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
             <h2 className="text-xl font-bold text-gray-900 truncate">{loan.product_name}</h2>
             {loan.status && (
               <span className="bg-[#F0FDF4] text-[#16A34A] text-xs font-semibold px-2.5 py-1 rounded-md border border-[#DCFCE7]">
-                {loan.status}
+                {known(loan.status)}
               </span>
             )}
           </div>
@@ -70,7 +74,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
                 className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
               >
                 <Globe className="w-3.5 h-3.5" />
-                Website
+                {tf('website')}
               </a>
             )}
           </div>
@@ -103,7 +107,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
       {/* Description */}
       {loan.description && (
         <p className="text-sm text-gray-600 mb-5 leading-relaxed bg-gray-50/70 p-3.5 rounded-xl border border-gray-100">
-          {loan.description}
+          {known(loan.description)}
         </p>
       )}
 
@@ -111,21 +115,21 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
       <div className="bg-[#F0FDF4] border border-[#DCFCE7] rounded-xl flex items-center justify-between p-6 w-full flex-wrap gap-4">
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
           <div className="text-xl font-bold text-[#16A34A]">{formatAmount(loan.max_amount)}</div>
-          <div className="text-sm text-gray-500 font-medium mt-1">Max Amount</div>
+          <div className="text-sm text-gray-500 font-medium mt-1">{tf('maxAmount')}</div>
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
           <div className="text-xl font-bold text-[#16A34A]">
             {formatRateRange(loan.min_interest_rate, loan.max_interest_rate)}
           </div>
-          <div className="text-sm text-gray-500 font-medium mt-1">Interest p.a</div>
+          <div className="text-sm text-gray-500 font-medium mt-1">{tf('interestPA')}</div>
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
           <div className="text-xl font-bold text-[#16A34A]">{formatTenure(loan.tenure_months)}</div>
-          <div className="text-sm text-gray-500 font-medium mt-1">Tenure</div>
+          <div className="text-sm text-gray-500 font-medium mt-1">{tf('tenure')}</div>
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
-          <div className="text-xl font-bold text-[#16A34A]">{loan.min_amount ? `ETB ${loan.min_amount.toLocaleString()}` : 'None'}</div>
-          <div className="text-sm text-gray-500 font-medium mt-1">Min Amount</div>
+          <div className="text-xl font-bold text-[#16A34A]">{loan.min_amount ? `${tf('etb')} ${loan.min_amount.toLocaleString()}` : tf('none')}</div>
+          <div className="text-sm text-gray-500 font-medium mt-1">{tf('minAmount')}</div>
         </div>
       </div>
 
