@@ -146,8 +146,15 @@ export interface TimelineItemAPI {
 }
 
 export interface LoanDetailsAPI {
-  requested_amount?: number | null;
-  product: {
+  /** What the bank sent through the loan status webhook for this update. */
+  reported?: {
+    amount?: number | null;
+    amount_approved?: boolean;
+    tenure?: number | null;
+    interest?: number | null;
+    purpose?: string | null;
+  } | null;
+  product?: {
     min_amount?: number | null;
     max_amount?: number | null;
     min_interest_rate?: number | null;
