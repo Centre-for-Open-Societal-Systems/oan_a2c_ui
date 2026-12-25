@@ -574,6 +574,7 @@
     "noCreditInformationAddedYet": "No credit information added yet",
     "clickTheAddButtonToRecordThe": "Click the + Add button to record the credit details.",
     "farmerDetailsAlt": "Farmer Details",
+    "farmerDetailsNotShared": "Farmer details are not shown: there is no valid consent, or you are not permitted to view them.",
     "firstName": "First Name",
     "enterFirstName": "Enter First Name",
     "lastName": "Last Name",
