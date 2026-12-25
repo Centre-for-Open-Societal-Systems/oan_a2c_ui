@@ -154,7 +154,7 @@ export interface LoanDetailsAPI {
     max_interest_rate?: number | null;
     tenure_months?: number | null;
     terms?: { meta_key: string; meta_value: string }[];
-  };
+  } | null;
 }
 
 export interface LoanApplicationAuditEventAPI {

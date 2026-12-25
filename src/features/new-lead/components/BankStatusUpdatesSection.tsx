@@ -34,6 +34,8 @@ function LoanDetails({ details }: { details: LoanDetailsAPI }) {
   const tx = useTranslations('app');
   const { product } = details;
   const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
+  // Terms come from the linked product only.
+  if (!product) return null;
 
   const fields: [string, string | null | undefined][] = [
     [tx('amountRequested'), amount(details.requested_amount)],
