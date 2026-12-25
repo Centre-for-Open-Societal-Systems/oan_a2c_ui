@@ -912,9 +912,7 @@
     "amountRequested": "Amount requested",
     "amountApproved": "Amount approved",
     "loanPurpose": "Loan Purpose",
-    "productInterestRate": "Product interest rate",
-    "productTenure": "Product tenure",
-    "productMinimumAmount": "Product minimum amount",
-    "productMaximumAmount": "Product maximum amount"
+    "changed": "Changed",
+    "changedFrom": "Changed from {value}"
   }
 }

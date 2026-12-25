@@ -2006,9 +2006,7 @@
     "amountRequested": "የተጠየቀ መጠን",
     "amountApproved": "የጸደቀ መጠን",
     "loanPurpose": "የብድር ዓላማ",
-    "productInterestRate": "የምርቱ የወለድ መጠን",
-    "productTenure": "የምርቱ የመክፈያ ጊዜ",
-    "productMinimumAmount": "የምርቱ ዝቅተኛ መጠን",
-    "productMaximumAmount": "የምርቱ ከፍተኛ መጠን"
+    "changed": "ተቀይሯል",
+    "changedFrom": "ከ{value} ተቀይሯል"
   }
 }

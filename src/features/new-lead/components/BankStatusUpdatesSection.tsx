@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
-import { formatAmount, formatRate, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
+import { formatAmount, formatRate, formatTenure } from '@/lib/format/loanTerms';
 import { useAppSelector } from '@/store/hooks';
 import { AlertTriangle, Landmark, X } from 'lucide-react';
 import { useState } from 'react';
-import type { LoanDetailsAPI } from '../api/newLead.service';
+import type { LoanDetailsAPI, LoanFieldsAPI } from '../api/newLead.service';
 import { type LoanApplicationAuditEvent, selectLoanApplicationAudit } from '../store/newLeadSlice';
 
 function formatAuditTimestamp(value: string): string {
@@ -29,39 +29,35 @@ function formatAuditTimestamp(value: string): string {
   return `${datePart}, ${timePart}`;
 }
 
-/** What the bank reported in this update, then the linked product's terms. Missing values are left out. */
+/** The application's loan fields, marking those this update changed. Empty ones are left out. */
 function LoanDetails({ details }: { details: LoanDetailsAPI }) {
   const tx = useTranslations('app');
-  const { reported, product } = details;
-  const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
 
-  const fields: [string, string | null | undefined][] = [
-    [tx(reported?.amount_approved ? 'amountApproved' : 'amountRequested'), amount(reported?.amount)],
-    [tx('interestRate'), reported?.interest == null ? null : formatRate(reported.interest)],
-    [tx('tenure'), reported?.tenure == null ? null : formatTenure(reported.tenure)],
-    [tx('loanPurpose'), reported?.purpose],
-    [
-      tx('productInterestRate'),
-      product?.min_interest_rate == null && product?.max_interest_rate == null
-        ? null
-        : formatRateRange(product?.min_interest_rate, product?.max_interest_rate),
-    ],
-    [tx('productTenure'), product?.tenure_months == null ? null : formatTenure(product.tenure_months)],
-    [tx('productMinimumAmount'), amount(product?.min_amount)],
-    [tx('productMaximumAmount'), amount(product?.max_amount)],
-    ...(product?.terms ?? []).map(
-      (term): [string, string] => [term.meta_key.replace(/_/g, ' '), term.meta_value]
-    ),
+  const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
+  const format = (values: LoanFieldsAPI): [keyof LoanFieldsAPI, string, string | null | undefined][] => [
+    ['requested_amount', tx('amountRequested'), amount(values.requested_amount)],
+    ['approved_amount', tx('amountApproved'), amount(values.approved_amount)],
+    ['interest_rate', tx('interestRate'), values.interest_rate == null ? null : formatRate(values.interest_rate)],
+    ['tenure_months', tx('tenure'), values.tenure_months == null ? null : formatTenure(values.tenure_months)],
+    ['loan_reason', tx('loanPurpose'), values.loan_reason],
   ];
-  const filled = fields.filter(([, value]) => value);
+  const before = new Map(format(details.previous ?? {}).map(([field, , value]) => [field, value]));
+  const filled = format(details).filter(([, , value]) => value);
   if (filled.length === 0) return null;
 
   return (
     <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F1F3F4]">
-      {filled.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-xs font-medium text-[#6B7280] first-letter:uppercase">{label}</dt>
-          <dd className="font-medium text-[#232F34] break-words">{value}</dd>
+      {filled.map(([field, label, value]) => (
+        <div key={field}>
+          <dt className="text-xs font-medium text-[#6B7280]">{label}</dt>
+          <dd className="font-medium text-[#232F34] break-words">
+            {value}
+            {details.previous && field in details.previous && (
+              <span className="block text-xs font-normal text-amber-700">
+                {before.get(field) ? tx('changedFrom', { value: before.get(field) ?? '' }) : tx('changed')}
+              </span>
+            )}
+          </dd>
         </div>
       ))}
     </dl>

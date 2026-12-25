@@ -2006,9 +2006,7 @@
     "amountRequested": "Hanga gaafatame",
     "amountApproved": "Hanga mirkanaa’e",
     "loanPurpose": "Kaayyoo Liqii",
-    "productInterestRate": "Hanga dhala oomishaa",
-    "productTenure": "Yeroo kaffaltii oomishaa",
-    "productMinimumAmount": "Hanga xiqqaa oomishaa",
-    "productMaximumAmount": "Hanga guddaa oomishaa"
+    "changed": "Jijjiirameera",
+    "changedFrom": "{value} irraa jijjiirame"
   }
 }

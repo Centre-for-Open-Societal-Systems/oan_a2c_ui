@@ -145,23 +145,17 @@ export interface TimelineItemAPI {
   owner: string | null;
 }
 
-export interface LoanDetailsAPI {
-  /** What the bank sent through the loan status webhook for this update. */
-  reported?: {
-    amount?: number | null;
-    amount_approved?: boolean;
-    tenure?: number | null;
-    interest?: number | null;
-    purpose?: string | null;
-  } | null;
-  product?: {
-    min_amount?: number | null;
-    max_amount?: number | null;
-    min_interest_rate?: number | null;
-    max_interest_rate?: number | null;
-    tenure_months?: number | null;
-    terms?: { meta_key: string; meta_value: string }[];
-  } | null;
+export interface LoanFieldsAPI {
+  requested_amount?: number | null;
+  approved_amount?: number | null;
+  interest_rate?: number | null;
+  tenure_months?: number | null;
+  loan_reason?: string | null;
+}
+
+/** The application's loan fields; `previous` has the old value of each one this update changed. */
+export interface LoanDetailsAPI extends LoanFieldsAPI {
+  previous?: LoanFieldsAPI;
 }
 
 export interface LoanApplicationAuditEventAPI {
