@@ -219,7 +219,8 @@ const ROUTE_ACCESS: ReadonlyArray<readonly [string, ReadonlyArray<UserKind>]> = 
   ['/kyc-compliance', ['bank_admin', 'marketplace']],
 
   // --- Dev agent & Helpdesk (leads pipeline) ---
-  ['/leads', ['dev_agent', 'bank_helpdesk', 'ati_helpdesk', 'bank_agent']],
+  // Bank admins (and marketplace) read leads too; it is their home while the bank catalogue is hidden.
+  ['/leads', ['dev_agent', 'bank_helpdesk', 'ati_helpdesk', 'bank_agent', 'bank_admin', 'marketplace']],
   ['/loan-application-dashboard', ['dev_agent']],
   ['/dev-application-lists', ['dev_agent']],
   ['/update-loan-application-status', ['dev_agent']],
