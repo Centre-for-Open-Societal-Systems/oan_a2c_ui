@@ -29,6 +29,8 @@ ui:
     API_BASE_URL: https://a2c-service.qa.oanstaging.com
     # Origin of the presigned farmer photo links (src/lib/csp.ts img-src).
     IMG_SRC_ORIGINS: https://garage.qa.oanstaging.com
+    # Hides the loan application and loan product screens (src/lib/featureFlags.ts).
+    NEXT_PUBLIC_HIDE_BANK_CATALOG: "true"
 
   ingress:
     enabled: true

@@ -7,6 +7,7 @@ import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppSelector } from '@/store/hooks';
 import { AlertTriangle, Landmark, X } from 'lucide-react';
 import { useState } from 'react';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { type LoanApplicationAuditEvent, selectLoanApplicationAudit } from '../store/newLeadSlice';
 
 function formatAuditTimestamp(value: string): string {
@@ -33,7 +34,8 @@ export function BankStatusUpdatesSection() {
   const [selectedEvent, setSelectedEvent] = useState<LoanApplicationAuditEvent | null>(null);
   const dialogRef = useModalA11y<HTMLDivElement>(Boolean(selectedEvent), () => setSelectedEvent(null));
 
-  if (auditEvents.length === 0) {
+  // Loan application statuses reported by banks.
+  if (isBankCatalogHidden() || auditEvents.length === 0) {
     return null;
   }
 
