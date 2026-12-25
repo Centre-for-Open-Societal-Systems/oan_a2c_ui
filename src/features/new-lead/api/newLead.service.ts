@@ -146,8 +146,6 @@ export interface TimelineItemAPI {
 }
 
 export interface LoanDetailsAPI {
-  loan_product_name?: string | null;
-  loan_type?: string | null;
   loan_reason?: string | null;
   requested_amount?: number | null;
   approved_amount?: number | null;

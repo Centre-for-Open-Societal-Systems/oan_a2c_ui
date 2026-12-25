@@ -31,14 +31,11 @@ function formatAuditTimestamp(value: string): string {
 
 /** The application's own terms, then what its product publishes. Missing values are left out. */
 function LoanDetails({ details }: { details: LoanDetailsAPI }) {
-  const known = useKnownText();
   const tx = useTranslations('app');
   const { product } = details;
   const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
 
   const fields: [string, string | null | undefined][] = [
-    [tx('loanProduct'), details.loan_product_name],
-    [tx('loanType'), details.loan_type && known(details.loan_type)],
     [tx('amountRequested'), amount(details.requested_amount ?? details.loan_amount)],
     [tx('amountApproved'), amount(details.approved_amount)],
     [tx('interestRate'), details.interest_rate == null ? null : formatRate(details.interest_rate)],
