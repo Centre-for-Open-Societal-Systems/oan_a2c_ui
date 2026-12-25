@@ -489,6 +489,21 @@ export const newLeadService = {
     return response.data;
   },
 
+  // Move a Scheduled visit; the schedule keeps its id
+  async rescheduleVisit(scheduleId: string, data: {
+    visit_date: string;
+    visit_time: string;
+    administrative_area: string;
+    meeting_location: string;
+    notes?: string;
+  }): Promise<ScheduleVisitResponse> {
+    const response = await fetchApi(`v1/visit-schedules/${encodeURIComponent(scheduleId)}/reschedule`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }) as ApiResponse<ScheduleVisitResponse>;
+    return response.data;
+  },
+
   // Fetch visit schedules for a lead
   async getVisitSchedules(leadId: string): Promise<VisitScheduleAPI[]> {
     const cleanLeadId = cleanId(leadId);
