@@ -238,6 +238,7 @@ const farmerSlice = createSlice({
           consent_request_otp_verified: action.payload.consent_request_otp_verified,
           consent_request_data_fetched: action.payload.consent_request_data_fetched,
           consent_request_name: action.payload.consent_request_name,
+          dataAccess: action.payload.dataAccess,
         };
         state.detailsError = null;
       })
@@ -256,6 +257,8 @@ const farmerSlice = createSlice({
         state.searchedFarmer = null;
         state.isSearchingFarmer = false;
         state.searchError = null;
+        // The last lead's 403 says nothing about this one.
+        state.detailsError = null;
       })
       .addCase(clearForm, () => {
         return initialState;

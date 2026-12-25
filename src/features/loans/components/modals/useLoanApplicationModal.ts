@@ -66,6 +66,7 @@ export const PINNED_OR_META_KEYS = new Set([
   'phone_number',
 
   // Pinned identifiers
+  'external_id',
   'farmer_id',
   'loan_officer',
   'loan_officer_name',

@@ -87,7 +87,7 @@ function createPdfContent(data: LoanApplicationPdfData): string {
     // Application reference cards.
     '0.94 0.98 0.95 rg 64 474 219 48 re f',
     '0.78 0.9 0.81 RG 0.8 w 64 474 219 48 re S',
-    text('APPLICATION ID', 78, 504, 8, { bold: true, color: '0.086 0.639 0.29' }),
+    text('APPLICATION ID (PENDING BANK REFERENCE)', 78, 504, 8, { bold: true, color: '0.086 0.639 0.29' }),
     text(fitText(data.applicationId), 78, 485, 12, { bold: true }),
     '0.94 0.98 0.95 rg 312 474 219 48 re f',
     '0.78 0.9 0.81 RG 0.8 w 312 474 219 48 re S',

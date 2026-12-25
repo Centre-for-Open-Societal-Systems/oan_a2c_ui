@@ -1,3 +1,4 @@
+import type { LoanDetailsAPI } from '../api/newLead.service';
 import type { AddCreditInfoResponse, CreditInfoAPI } from '@/lib/api/api.schemas';
 import { ApiError, extractFieldErrors } from '@/lib/api/fetchApi';
 import { normalizeLeadId } from '@/lib/utils';
@@ -50,6 +51,7 @@ export interface Activity {
 
 export interface LoanApplicationAuditEvent {
   id: string;
+  loanDetails: LoanDetailsAPI | null;
   loanApplication: string;
   externalId: string | null;
   applicationIdMismatch: boolean;
@@ -441,6 +443,7 @@ const newLeadSlice = createSlice({
         const auditEvents = action.payload.loan_application_audit || [];
         state.loanApplicationAudit = auditEvents.map((item, index: number) => ({
           id: item.name || `loan-audit-${index}`,
+          loanDetails: item.loan_details ?? null,
           loanApplication: item.loan_application || '',
           externalId: item.external_id ?? null,
           applicationIdMismatch: Boolean(item.application_id_mismatch),

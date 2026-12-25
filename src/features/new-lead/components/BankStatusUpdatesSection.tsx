@@ -1,12 +1,15 @@
 'use client';
 
+import { ApplicationIdValue } from '@/components/ApplicationIdValue';
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
+import { formatAmount, formatRate, formatTenure } from '@/lib/format/loanTerms';
 import { useAppSelector } from '@/store/hooks';
 import { AlertTriangle, Landmark, X } from 'lucide-react';
 import { useState } from 'react';
+import type { LoanDetailsAPI, LoanFieldsAPI } from '../api/newLead.service';
 import { type LoanApplicationAuditEvent, selectLoanApplicationAudit } from '../store/newLeadSlice';
 
 function formatAuditTimestamp(value: string): string {
@@ -24,6 +27,41 @@ function formatAuditTimestamp(value: string): string {
     hour12: true,
   });
   return `${datePart}, ${timePart}`;
+}
+
+/** The application's loan fields, marking those this update changed. Empty ones are left out. */
+function LoanDetails({ details }: { details: LoanDetailsAPI }) {
+  const tx = useTranslations('app');
+
+  const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
+  const format = (values: LoanFieldsAPI): [keyof LoanFieldsAPI, string, string | null | undefined][] => [
+    ['requested_amount', tx('amountRequested'), amount(values.requested_amount)],
+    ['approved_amount', tx('amountApproved'), amount(values.approved_amount)],
+    ['interest_rate', tx('interestRate'), values.interest_rate == null ? null : formatRate(values.interest_rate)],
+    ['tenure_months', tx('tenure'), values.tenure_months == null ? null : formatTenure(values.tenure_months)],
+    ['loan_reason', tx('loanPurpose'), values.loan_reason],
+  ];
+  const before = new Map(format(details.previous ?? {}).map(([field, , value]) => [field, value]));
+  const filled = format(details).filter(([, , value]) => value);
+  if (filled.length === 0) return null;
+
+  return (
+    <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F1F3F4]">
+      {filled.map(([field, label, value]) => (
+        <div key={field}>
+          <dt className="text-xs font-medium text-[#6B7280]">{label}</dt>
+          <dd className="font-medium text-[#232F34] break-words">
+            {value}
+            {details.previous && field in details.previous && (
+              <span className="block text-xs font-normal text-amber-700">
+                {before.get(field) ? tx('changedFrom', { value: before.get(field) ?? '' }) : tx('changed')}
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function BankStatusUpdatesSection() {
@@ -64,7 +102,7 @@ export function BankStatusUpdatesSection() {
                     {formatAuditTimestamp(event.creation)}
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34] whitespace-nowrap">
-                    {event.bankCode}
+                    {event.bankName}
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34]">
                     <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +140,7 @@ export function BankStatusUpdatesSection() {
               aria-modal="true"
               aria-labelledby="bank-status-detail-title"
               tabIndex={-1}
-              className="flex flex-col bg-white border border-[#EDEFF1] shadow-xl rounded-xl w-full max-w-[520px] overflow-hidden"
+              className="flex flex-col bg-white border border-[#EDEFF1] shadow-xl rounded-xl w-full max-w-[520px] max-h-[90vh] overflow-hidden"
             >
               <div className="flex flex-row justify-between items-center px-6 py-4 border-b border-[#F1F3F4]">
                 <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-[#232F34] m-0">
@@ -118,7 +156,7 @@ export function BankStatusUpdatesSection() {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-[#374151]">
+              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-[#374151] overflow-y-auto">
                 {selectedEvent.applicationIdMismatch && (
                   <div
                     role="alert"
@@ -161,14 +199,13 @@ export function BankStatusUpdatesSection() {
                   </div>
                   {selectedEvent.loanApplication && (
                     <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">{tx('loanApplication')}</span>
-                      <span className="font-medium text-[#232F34]">{selectedEvent.loanApplication}</span>
-                    </div>
-                  )}
-                  {selectedEvent.externalId && (
-                    <div>
-                      <span className="text-xs font-medium text-[#6B7280] block">{tx('externalApplicationId')}</span>
-                      <span className="font-medium text-[#232F34] break-all">{selectedEvent.externalId}</span>
+                      <span className="text-xs font-medium text-[#6B7280] block">{tx('applicationId')}</span>
+                      <span className="font-medium text-[#232F34]">
+                        <ApplicationIdValue
+                          internalId={selectedEvent.loanApplication}
+                          externalId={selectedEvent.externalId}
+                        />
+                      </span>
                     </div>
                   )}
                   {selectedEvent.owner && (
@@ -178,6 +215,8 @@ export function BankStatusUpdatesSection() {
                     </div>
                   )}
                 </div>
+
+                {selectedEvent.loanDetails && <LoanDetails details={selectedEvent.loanDetails} />}
 
                 {selectedEvent.description && (
                   <div className="mt-1">

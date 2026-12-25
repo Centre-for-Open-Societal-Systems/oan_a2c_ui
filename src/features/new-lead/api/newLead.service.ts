@@ -44,6 +44,8 @@ export interface FarmerDetails {
   consent_request_name?: string | undefined;
   faydaId?: string | undefined;
   registryView?: RegistryView | null | undefined;
+  /** Set for bank users only: 'none' when no valid consent shares the farmer's data with them. */
+  dataAccess?: 'consent' | 'none' | undefined;
 }
 
 export interface ConsentReason {
@@ -145,7 +147,21 @@ export interface TimelineItemAPI {
   owner: string | null;
 }
 
+export interface LoanFieldsAPI {
+  requested_amount?: number | null;
+  approved_amount?: number | null;
+  interest_rate?: number | null;
+  tenure_months?: number | null;
+  loan_reason?: string | null;
+}
+
+/** The application's loan fields; `previous` has the old value of each one this update changed. */
+export interface LoanDetailsAPI extends LoanFieldsAPI {
+  previous?: LoanFieldsAPI;
+}
+
 export interface LoanApplicationAuditEventAPI {
+  loan_details?: LoanDetailsAPI | null;
   name: string;
   loan_application: string;
   external_id?: string | null;
@@ -264,6 +280,7 @@ export interface BasicProfileBackendData {
   };
   fayda_id?: string;
   registry_view?: RegistryView | null;
+  farmer_data_access?: 'consent' | 'none';
 }
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
@@ -356,7 +373,8 @@ export const newLeadService = {
       consent_request_data_fetched: lead.consent_request?.data_fetched,
       consent_request_name: lead.consent_request?.name,
       faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? '',
-      registryView: lead.registry_view ?? undefined
+      registryView: lead.registry_view ?? undefined,
+      dataAccess: lead.farmer_data_access
     };
   },
 
