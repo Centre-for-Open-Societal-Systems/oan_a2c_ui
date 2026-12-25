@@ -1,5 +1,6 @@
 'use client';
 
+import { ApplicationIdValue } from '@/components/ApplicationIdValue';
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -142,7 +143,9 @@ export function Step4Success() {
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{tx('applicationId')}</p>
-                  <p className="text-sm font-bold text-gray-900">{applicationId || '—'}</p>
+                  <p className="text-sm font-bold text-gray-900">
+                    {applicationId ? <ApplicationIdValue internalId={applicationId} /> : '—'}
+                  </p>
                 </div>
               </div>
 

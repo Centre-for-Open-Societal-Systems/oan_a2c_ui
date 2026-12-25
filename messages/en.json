@@ -556,8 +556,8 @@
     "details": "Details",
     "closeDetails": "Close details",
     "multipleLoanApplicationIdsHaveBeenRecorded": "Multiple loan application IDs have been recorded for this lead.",
-    "a2cIds": "A2C IDs:",
-    "externalBankIds": "External Bank IDs:",
+    "a2cIds": "Internal references:",
+    "externalBankIds": "Application IDs:",
     "loanApplication": "Loan Application",
     "externalApplicationId": "External Application ID",
     "updatedBy": "Updated By",
@@ -907,6 +907,13 @@
     "revealField": "Reveal {field}",
     "routedApplications": "Farmer loan applications routed through the OAN Farmer Profiling System will appear here once your loan products are active and published.",
     "shownOfRecords": "<b>{shown}</b> of <b>{total}</b> records",
-    "applicantSingularOrPlural": "{count, plural, one {# applicant} other {# applicants}}"
+    "applicantSingularOrPlural": "{count, plural, one {# applicant} other {# applicants}}",
+    "internalReference": "Internal reference: {id}",
+    "pendingBankReference": "Pending bank reference",
+    "amountRequested": "Amount requested",
+    "amountApproved": "Amount approved",
+    "loanPurpose": "Loan Purpose",
+    "changed": "Changed",
+    "changedFrom": "Changed from {value}"
   }
 }

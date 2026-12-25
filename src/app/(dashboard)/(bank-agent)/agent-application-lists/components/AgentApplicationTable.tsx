@@ -1,5 +1,6 @@
 'use client';
 
+import { ApplicationIdValue } from '@/components/ApplicationIdValue';
 import { useTranslations } from 'next-intl';
 import {
   BankApplicationRow,
@@ -310,7 +311,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleSelectRow(row.id)}
-                        aria-label={tx('selectApplication', { id: String(row.id) })}
+                        aria-label={tx('selectApplication', { id: String(row.external_id || row.id) })}
                         className="h-6 w-6 rounded-md border-2 border-gray-300 text-emerald-600 focus:ring-emerald-600 focus:ring-offset-1 cursor-pointer transition-all duration-200 hover:border-emerald-500 hover:shadow-sm hover:scale-110 active:scale-95"
                       />
                     </td>
@@ -320,7 +321,9 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                           {row.initials}
                         </div>
                         <div className="flex flex-col">
-                          <strong className="block text-[16px] font-semibold text-[#16A34A]">{row.id}</strong>
+                          <strong className="block text-[16px] font-semibold text-[#16A34A]">
+                            <ApplicationIdValue internalId={row.id} externalId={row.external_id} />
+                          </strong>
                           <span className="mt-1 block text-sm font-medium text-gray-700">{row.applicant}</span>
                           <span className="mt-0.5 block text-[13px] text-gray-400">{row.location}</span>
                         </div>
@@ -357,7 +360,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                         <button
                           type="button"
                           onClick={() => onView(row)}
-                          aria-label={tx('viewApplication', { id: String(row.id) })}
+                          aria-label={tx('viewApplication', { id: String(row.external_id || row.id) })}
                           className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95 whitespace-nowrap"
                         >
                           <Eye size={16} className="text-gray-600" />

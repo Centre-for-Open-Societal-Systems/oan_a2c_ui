@@ -147,7 +147,21 @@ export interface TimelineItemAPI {
   owner: string | null;
 }
 
+export interface LoanFieldsAPI {
+  requested_amount?: number | null;
+  approved_amount?: number | null;
+  interest_rate?: number | null;
+  tenure_months?: number | null;
+  loan_reason?: string | null;
+}
+
+/** The application's loan fields; `previous` has the old value of each one this update changed. */
+export interface LoanDetailsAPI extends LoanFieldsAPI {
+  previous?: LoanFieldsAPI;
+}
+
 export interface LoanApplicationAuditEventAPI {
+  loan_details?: LoanDetailsAPI | null;
   name: string;
   loan_application: string;
   external_id?: string | null;

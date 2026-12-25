@@ -1650,8 +1650,8 @@
     "details": "Bal’ina",
     "closeDetails": "Bal’ina cufi",
     "multipleLoanApplicationIdsHaveBeenRecorded": "Lead kanaaf ID iyyannoo liqii hedduun galmaa’eera.",
-    "a2cIds": "ID A2C:",
-    "externalBankIds": "ID Baankii Alaa:",
+    "a2cIds": "Wabiiwwan keessoo:",
+    "externalBankIds": "ID Iyyannoo:",
     "loanApplication": "Iyyannoo Liqii",
     "externalApplicationId": "ID Iyyannoo Alaa",
     "updatedBy": "Kan Haaromse",
@@ -2001,6 +2001,13 @@
     "revealField": "{field} agarsiisi",
     "routedApplications": "Iyyannoowwan liqii qonnaan bultootaa karaa OAN Farmer Profiling System dhufan oomishaaleen liqii keessan erga hojiirra oolanii maxxanfamanii asitti mul’atu.",
     "shownOfRecords": "galmee <b>{total}</b> keessaa <b>{shown}</b>",
-    "applicantSingularOrPlural": "{count, plural, one {# iyyataa} other {# iyyattoota}}"
+    "applicantSingularOrPlural": "{count, plural, one {# iyyataa} other {# iyyattoota}}",
+    "internalReference": "Wabii keessoo: {id}",
+    "pendingBankReference": "Wabiin baankii eegamaa jira",
+    "amountRequested": "Hanga gaafatame",
+    "amountApproved": "Hanga mirkanaa’e",
+    "loanPurpose": "Kaayyoo Liqii",
+    "changed": "Jijjiirameera",
+    "changedFrom": "{value} irraa jijjiirame"
   }
 }
