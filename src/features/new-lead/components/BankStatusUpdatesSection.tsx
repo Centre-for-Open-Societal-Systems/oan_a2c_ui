@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { useModalA11y } from '@/hooks/useModalA11y';
-import { formatAmount, formatRate, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
+import { formatAmount, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
 import { useAppSelector } from '@/store/hooks';
 import { AlertTriangle, Landmark, X } from 'lucide-react';
 import { useState } from 'react';
@@ -29,28 +29,24 @@ function formatAuditTimestamp(value: string): string {
   return `${datePart}, ${timePart}`;
 }
 
-/** The application's own terms, then what its product publishes. Missing values are left out. */
+/** Amount requested and the linked product's terms. Missing values are left out. */
 function LoanDetails({ details }: { details: LoanDetailsAPI }) {
   const tx = useTranslations('app');
   const { product } = details;
   const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
 
   const fields: [string, string | null | undefined][] = [
-    [tx('amountRequested'), amount(details.requested_amount ?? details.loan_amount)],
-    [tx('amountApproved'), amount(details.approved_amount)],
-    [tx('interestRate'), details.interest_rate == null ? null : formatRate(details.interest_rate)],
-    [tx('tenure'), details.tenure_months == null ? null : formatTenure(details.tenure_months)],
-    [tx('loanPurpose'), details.loan_reason],
+    [tx('amountRequested'), amount(details.requested_amount)],
     [
       tx('productInterestRate'),
-      product?.min_interest_rate == null && product?.max_interest_rate == null
+      product.min_interest_rate == null && product.max_interest_rate == null
         ? null
-        : formatRateRange(product?.min_interest_rate, product?.max_interest_rate),
+        : formatRateRange(product.min_interest_rate, product.max_interest_rate),
     ],
-    [tx('productTenure'), product?.tenure_months == null ? null : formatTenure(product.tenure_months)],
-    [tx('productMinimumAmount'), amount(product?.min_amount)],
-    [tx('productMaximumAmount'), amount(product?.max_amount)],
-    ...(product?.terms ?? []).map(
+    [tx('productTenure'), product.tenure_months == null ? null : formatTenure(product.tenure_months)],
+    [tx('productMinimumAmount'), amount(product.min_amount)],
+    [tx('productMaximumAmount'), amount(product.max_amount)],
+    ...(product.terms ?? []).map(
       (term): [string, string] => [term.meta_key.replace(/_/g, ' '), term.meta_value]
     ),
   ];

@@ -146,20 +146,15 @@ export interface TimelineItemAPI {
 }
 
 export interface LoanDetailsAPI {
-  loan_reason?: string | null;
   requested_amount?: number | null;
-  approved_amount?: number | null;
-  loan_amount?: number | null;
-  interest_rate?: number | null;
-  tenure_months?: number | null;
-  product?: {
+  product: {
     min_amount?: number | null;
     max_amount?: number | null;
     min_interest_rate?: number | null;
     max_interest_rate?: number | null;
     tenure_months?: number | null;
     terms?: { meta_key: string; meta_value: string }[];
-  } | null;
+  };
 }
 
 export interface LoanApplicationAuditEventAPI {

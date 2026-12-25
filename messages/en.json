@@ -910,7 +910,6 @@
     "internalReference": "Internal reference: {id}",
     "pendingBankReference": "Pending bank reference",
     "amountRequested": "Amount requested",
-    "amountApproved": "Amount approved",
     "loanPurpose": "Loan Purpose",
     "productInterestRate": "Product interest rate",
     "productTenure": "Product tenure",
