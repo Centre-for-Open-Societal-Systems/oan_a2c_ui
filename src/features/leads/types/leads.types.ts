@@ -49,8 +49,11 @@ export interface Lead {
   location: string;
   loanType: string;
   loanAmount: string;
+  /** The latest loan application's amount, else the requested amount. */
+  currentLoanAmount?: number | null | undefined;
   source: string;
   assignedTo?: string | undefined;
+  assigneeName?: string | null | undefined;
   owner?: string | undefined;
   creation: string;
   statusChangedAt?: string | null | undefined;
@@ -105,8 +108,10 @@ export interface RawLead {
   location?: string;
   loan_type?: string;
   loan_amount?: string;
+  current_loan_amount?: number | null;
   lead_source?: string;
   assigned_to?: string;
+  assignee_name?: string | null;
   creation?: string;
   status_changed_at?: string | null;
   external_id?: string | null;

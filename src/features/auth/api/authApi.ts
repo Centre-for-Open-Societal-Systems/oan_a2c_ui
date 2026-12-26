@@ -271,10 +271,3 @@ export async function resetPassword(
     throw error;
   }
 }
-
-export async function changePassword(current_password: string, new_password: string): Promise<void> {
-  await fetchApi('v1/me/password', {
-    method: 'PATCH',
-    body: JSON.stringify({ current_password, new_password }),
-  });
-}

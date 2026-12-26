@@ -34,6 +34,7 @@ import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/ne
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
@@ -228,7 +229,13 @@ export function LeadsDashboardClient() {
 
     if (source.length === 0) return;
 
-    const headers = ['ID', 'Farmer Name', 'Phone', 'Status', 'Location', 'Loan Type', 'Loan Amount', 'Source', 'Assigned To', 'Visit Date'];
+    const hideLoanCatalog = isBankCatalogHidden();
+    const headers = [
+      'ID', 'Farmer Name', 'Phone', 'Status', 'Location',
+      ...(hideLoanCatalog ? [] : ['Loan Type']),
+      'Loan Amount',
+      'Source', 'Assigned To', 'Visit Date',
+    ];
     const escape = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const csv = [
       headers.join(','),
@@ -238,10 +245,10 @@ export function LeadsDashboardClient() {
         lead.phone,
         lead.status,
         lead.location,
-        lead.loanType,
-        lead.loanAmount,
+        ...(hideLoanCatalog ? [] : [lead.loanType]),
+        lead.currentLoanAmount ?? '',
         lead.source,
-        lead.assignedTo || '',
+        lead.assigneeName || lead.assignedTo || '',
         lead.visitDate || ''
       ].map(escape).join(','))
     ].join('\n');

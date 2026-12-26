@@ -34,9 +34,20 @@ function LoanDetails({ details }: { details: LoanDetailsAPI }) {
   const tx = useTranslations('app');
 
   const amount = (value?: number | null) => (value == null ? null : formatAmount(value));
+  // On a bank update the amount is the bank's: the approved one, else the one it reported.
+  // The farmer's request is shown only when the bank sent neither.
+  const amounts = (values: LoanFieldsAPI): [keyof LoanFieldsAPI, string, string | null][] => {
+    const approved: [keyof LoanFieldsAPI, string, string | null] =
+      ['approved_amount', tx('amountApproved'), amount(values.approved_amount)];
+    if (details.reported_amount == null) {
+      return [['requested_amount', tx('amountRequested'), amount(values.requested_amount)], approved];
+    }
+    return details.approved_amount == null
+      ? [['reported_amount', tx('amountReportedByBank'), amount(values.reported_amount)]]
+      : [approved];
+  };
   const format = (values: LoanFieldsAPI): [keyof LoanFieldsAPI, string, string | null | undefined][] => [
-    ['requested_amount', tx('amountRequested'), amount(values.requested_amount)],
-    ['approved_amount', tx('amountApproved'), amount(values.approved_amount)],
+    ...amounts(values),
     ['interest_rate', tx('interestRate'), values.interest_rate == null ? null : formatRate(values.interest_rate)],
     ['tenure_months', tx('tenure'), values.tenure_months == null ? null : formatTenure(values.tenure_months)],
     ['loan_reason', tx('loanPurpose'), values.loan_reason],

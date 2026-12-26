@@ -2006,6 +2006,7 @@
     "pendingBankReference": "Wabiin baankii eegamaa jira",
     "amountRequested": "Hanga gaafatame",
     "amountApproved": "Hanga mirkanaa’e",
+    "amountReportedByBank": "Hanga baankiin gabaafame",
     "loanPurpose": "Kaayyoo Liqii",
     "changed": "Jijjiirameera",
     "changedFrom": "{value} irraa jijjiirame"

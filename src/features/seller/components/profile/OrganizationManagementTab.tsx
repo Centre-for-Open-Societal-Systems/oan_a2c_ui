@@ -279,8 +279,8 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 items-start md:items-end w-full">
 
             {/* Left half: Logo and Upload */}
-            <div className="flex items-center gap-4">
-              <div className="relative">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="relative shrink-0">
                 <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center overflow-hidden">
                   {logoPreview || profile.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element -- logoPreview can be a data: URL (fresh selection, needs `unoptimized` on next/image, unverified without a browser here)
@@ -301,8 +301,8 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                   </>
                 )}
               </div>
-              <div className="pb-2">
-                <p className="font-bold text-gray-900 text-sm">{profile.brand_name || profile.bank_name || 'Ethiopia OpenAgriNet'}</p>
+              <div className="pb-2 min-w-0">
+                <p className="font-bold text-gray-900 text-sm [overflow-wrap:anywhere]">{profile.brand_name || profile.bank_name || 'Ethiopia OpenAgriNet'}</p>
                 {!readOnly && (
                   <button onClick={() => logoInputRef.current?.click()} className="text-[#16A34A] text-xs font-semibold hover:underline mt-0.5">
                     {tx('uploadNewPhoto')}
@@ -312,8 +312,8 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             </div>
 
             {/* Right half: Display Name and Save Button */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 w-full">
-              <div className="flex-1 w-full">
+            <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 w-full min-w-0">
+              <div className="flex-1 w-full min-w-0">
                 <label htmlFor="org-brand_name" className="block text-xs font-bold text-gray-900 mb-1.5">
                   {tx('displayName')}
                 </label>
