@@ -15,6 +15,7 @@ import {
     clearAuthTokenCookie,
     clearSessionCookies,
     isIdleExpired,
+    readSessionAccess,
     REFRESH_TOKEN_COOKIE,
     touchActivityCookie,
 } from '@/lib/session';
@@ -96,7 +97,7 @@ export function proxy(request: NextRequest) {
     // `/api/auth/refresh` mint a new access token on the next API call.
     //
     // The request is still bounced rather than let through: a token that does
-    // not decode carries no `user_type`, so role-based routing below has nothing
+    // not decode says nothing about who this is, so route guarding below has nothing
     // to enforce with, and rendering an authenticated shell without it would be
     // worse than asking for a sign-in.
     if (token) clearAuthTokenCookie(response);
@@ -105,18 +106,20 @@ export function proxy(request: NextRequest) {
 
   // 2. Role-based routing (routing/UX only — the backend authorizes every API
   //    call). Bounce role mismatches to where they belong.
+  const access = iam ? iam.option : readSessionAccess(request);
+  // Fallback for a backend that still sends `user_type` on a session with no stored access.
   const kind = isAuthenticated && !iam ? localSession.kind : null;
-  const rawHome = iam?.option.home ?? (kind ? homeRouteFor(kind) : '/login');
+  const rawHome = access?.home ?? (kind ? homeRouteFor(kind) : '/profile');
   const home =
     isBankCatalogHidden() && isLoanRoutePath(rawHome)
-      ? iam?.option.routes?.includes('/leads')
+      ? access?.routes?.includes('/leads')
         ? '/leads'
-        : iam?.option.routes?.includes('/farmer-dashboard')
+        : access?.routes?.includes('/farmer-dashboard')
           ? '/farmer-dashboard'
           : '/profile'
       : rawHome;
-  const canVisit = iam?.option.routes
-    ? canAccessFromRoutes(iam.option.routes, pathname)
+  const canVisit = access?.routes
+    ? canAccessFromRoutes(access.routes, pathname)
     : kind
       ? canAccess(kind, pathname)
       : true;
