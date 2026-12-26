@@ -2,6 +2,8 @@ import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectUser } from '@/features/auth/store/authSlice';
+// eslint-disable-next-line boundaries/dependencies -- same auth coupling as selectUser above
+import { useCan } from '@/features/auth/hooks/useCan';
 import { logger } from '@/lib/logger';
 import { maskSensitiveId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -51,6 +53,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   // ID it is pre-filled and cannot be changed. Before their first lookup there is
   // none, so the field stays editable and the backend records the one it finds.
   const user = useAppSelector(selectUser);
+  // Whoever manages leads (the helpdesks) redoing consent has to see it through:
+  // there is no way back to the old one (A2C-645).
+  const canKeepConsent = !useCan('A2C Lead', 'write');
   const ownFaydaId = isFarmer ? user?.faydaId?.trim() || null : null;
   // The apply page clears the farmer slice in an effect that runs after this one,
   // which blanked the stored ID and hid the OTP request. Read the farmer's own ID
@@ -237,13 +242,15 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
             {isRedoingConsent && isApproved && (
               <div className="flex items-center justify-between p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 mb-1">
                 <span>{tc('reauthorizing')}</span>
-                <button
-                  type="button"
-                  onClick={() => setIsRedoingConsent(false)}
-                  className="font-bold underline text-blue-900 hover:text-blue-700"
-                >
-                  {tc('cancelKeep')}
-                </button>
+                {canKeepConsent && (
+                  <button
+                    type="button"
+                    onClick={() => setIsRedoingConsent(false)}
+                    className="font-bold underline text-blue-900 hover:text-blue-700"
+                  >
+                    {tc('cancelKeep')}
+                  </button>
+                )}
               </div>
             )}
             <div className="flex flex-col gap-3 w-full max-w-2xl">
@@ -326,7 +333,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         isOpen={isOtpModalOpen}
         onClose={() => {
           setIsOtpModalOpen(false);
-          setIsRedoingConsent(false);
+          if (canKeepConsent) setIsRedoingConsent(false);
         }}
         farmerId={farmerId}
         maskedPhone={maskedPhone}
@@ -334,7 +341,10 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         leadId={leadId}
         audience={audience}
         evidence={activeEvidence}
-        onVerified={() => setEvidenceState(undefined)}
+        onVerified={() => {
+          setEvidenceState(undefined);
+          setIsRedoingConsent(false);
+        }}
       />
 
       <ConsentDetailsModal
