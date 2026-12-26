@@ -166,8 +166,7 @@ export default function TeamManagementTab() {
                     {formatLastActive(user.last_active)}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    {/* A Bank Admin's record is changed in the registry only. */}
-                    {user.role !== 'BANK_ADMIN' && user.role !== 'A2C Bank Admin' && (
+                    {user.editable !== false && (
                       <div className="inline-flex items-center gap-1">
                         {user.registry_managed && user.name && (
                           <button

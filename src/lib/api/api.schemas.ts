@@ -264,19 +264,8 @@ export type AddCreditInfoResponse = z.infer<typeof addCreditInfoResponseSchema>;
 export const rawUserResponseSchema = z.object({
   email: z.string(),
   full_name: z.string(),
-  roles: z.array(z.string()),
-  user_type: z
-    .enum([
-      'bank_admin',
-      'bank_agent',
-      'bank_helpdesk',
-      'ati_helpdesk',
-      'dev_agent',
-      'marketplace',
-      'farmer',
-      'unknown',
-    ])
-    .nullish(),
+  /** The portal of the login card sent as `?portal=`; null when it names none. */
+  user_type: z.string().nullish(),
   permissions: z.array(z.string()).nullish(),
   bank: z.string().nullish(),
   bank_id: z.string().nullish(),
@@ -395,6 +384,8 @@ export const taxonomyAttributeSchema = z.object({
 export type TaxonomyAttribute = z.infer<typeof taxonomyAttributeSchema>;
 
 export const teamUserSchema = z.object({
+  /** False where the backend refuses changes to this member. */
+  editable: z.boolean().optional(),
   name: z.string(),
   email: z.string(),
   first_name: z.string().nullable().optional(),

@@ -7,12 +7,14 @@ import { checkCsrf } from '@/lib/csrf';
 import { applyIamCookies, clearLoginOptionCookie, refreshIamSession, type IamSession } from '@/lib/iamSession';
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
-import { flattenMe } from '@/lib/meMapper';
+import { flattenMe, portalQuery } from '@/lib/meMapper';
+import { resolveUserType } from '@/features/auth/permissions';
 import { checkRateLimit, rateLimitedResponse } from '@/lib/rateLimit';
 import { RATE_LIMITS } from '@/lib/securityConfig';
 import {
     clearSessionCookies,
     isIdleExpired,
+    PORTAL_COOKIE,
     readRememberMe,
     readSessionAccess,
     REFRESH_TOKEN_COOKIE,
@@ -45,14 +47,16 @@ async function renewIamSession(iam: IamSession, clientIp: string): Promise<NextR
 }
 
 /** The session's routing access from its current grants, or null when `/me` cannot be read. */
-async function loadSessionAccess(token: string, clientIp: string): Promise<SessionAccess | null> {
+async function loadSessionAccess(token: string, portal: string | undefined, clientIp: string): Promise<SessionAccess | null> {
   try {
-    const response = await fetch(`${env.API_BASE_URL}/v1/auth/me`, {
+    const response = await fetch(`${env.API_BASE_URL}/v1/auth/me${portalQuery(portal)}`, {
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'X-Forwarded-For': clientIp },
     });
     if (!response.ok) return null;
     const me = flattenMe((await response.json())?.data);
-    return me ? sessionAccessFromPermissions((me.permissions as string[] | undefined) ?? []) : null;
+    if (!me) return null;
+    const permissions = (me.permissions as string[] | undefined) ?? [];
+    return sessionAccessFromPermissions(permissions, resolveUserType(me.user_type, permissions));
   } catch (error) {
     logger.error('Could not reload session access:', error);
     return null;
@@ -149,7 +153,7 @@ export async function POST(request: NextRequest) {
       refreshToken: newRefreshToken,
       rememberMe: readRememberMe(request),
       // A role change takes effect here. If `/me` fails, keep what was stored.
-      access: (await loadSessionAccess(token, clientIp)) ?? readSessionAccess(request) ?? undefined,
+      access: (await loadSessionAccess(token, request.cookies.get(PORTAL_COOKIE)?.value, clientIp)) ?? readSessionAccess(request) ?? undefined,
     });
 
     return nextResponse;

@@ -1,4 +1,4 @@
-import { permissionsFromMe } from '@/lib/meMapper';
+import { permissionsFromMe, portalQuery } from '@/lib/meMapper';
 import { env } from '@/lib/env';
 import { decodeTokenExp } from '@/lib/iamClaims';
 import { logger } from '@/lib/logger';
@@ -374,19 +374,20 @@ function isAllowedRedirect(value: string): boolean {
  */
 export async function fetchIamUser(
   accessToken: string,
+  portal: string,
   clientIp: string
-): Promise<{ permissions: string[] } | null> {
+): Promise<{ permissions: string[]; userType: string | null } | null> {
   const response = await callAuth(
-    '/me',
+    `/me${portalQuery(portal)}`,
     { method: 'GET', headers: { Authorization: `Bearer ${accessToken}` } },
     clientIp
   );
   if (response.status === 401 || response.status === 403) return null;
   const body = (await response.json().catch(() => null)) as {
-    data?: Parameters<typeof permissionsFromMe>[0];
+    data?: Parameters<typeof permissionsFromMe>[0] & { user_type?: string | null };
   } | null;
   if (!response.ok) throw new Error(`/v1/auth/me answered ${response.status}`);
-  return { permissions: permissionsFromMe(body?.data ?? {}) };
+  return { permissions: permissionsFromMe(body?.data ?? {}), userType: body?.data?.user_type ?? null };
 }
 
 export type IamRefreshResult =

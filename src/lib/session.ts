@@ -42,6 +42,9 @@ export const SESSION_ACTIVITY_COOKIE = 'session_activity';
  */
 export const SESSION_ACCESS_COOKIE = 'session_access';
 
+/** The login card of a password session; an SSO session's is its `login_option` key. */
+export const PORTAL_COOKIE = 'portal';
+
 export interface SessionAccess {
   home: string;
   routes: string[];
@@ -202,4 +205,5 @@ export function clearSessionCookies(response: NextResponse): void {
   response.cookies.set(SESSION_REMEMBER_COOKIE, '', expired);
   response.cookies.set(SESSION_ACTIVITY_COOKIE, '', expired);
   response.cookies.set(SESSION_ACCESS_COOKIE, '', expired);
+  response.cookies.set(PORTAL_COOKIE, '', expired);
 }
