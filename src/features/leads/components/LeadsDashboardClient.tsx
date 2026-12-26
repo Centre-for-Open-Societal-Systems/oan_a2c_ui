@@ -246,7 +246,7 @@ export function LeadsDashboardClient() {
         lead.status,
         lead.location,
         ...(hideLoanCatalog ? [] : [lead.loanType]),
-        lead.approvedAmount ?? lead.reportedAmount ?? '',
+        lead.currentLoanAmount ?? '',
         lead.source,
         lead.assigneeName || lead.assignedTo || '',
         lead.visitDate || ''

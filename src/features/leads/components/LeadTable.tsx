@@ -215,17 +215,14 @@ function LeadTable({
         );
       case 'LOAN TYPE':
         return <span className="inline-block max-w-[200px] truncate align-middle" title={l.loanType}>{l.loanType}</span>;
-      case 'LOAN AMOUNT': {
-        // Only show the amount reported/approved by the bank, never the requested loan_amount.
-        const bankAmount = l.approvedAmount ?? l.reportedAmount;
-        return bankAmount != null && bankAmount !== '' ? (
+      case 'LOAN AMOUNT':
+        return l.currentLoanAmount != null ? (
           <span className="tracking-[-0.150391px]">
-            {formatCurrency(bankAmount)}
+            {formatCurrency(l.currentLoanAmount)}
           </span>
         ) : (
           <span className="text-sm text-gray-400">—</span>
         );
-      }
       case 'STATUS CHANGE DATE':
         return <StatusDate value={l.statusChangedAt || l.creation} />;
       case 'ACTIONS':
