@@ -176,12 +176,13 @@ export function LeadsDashboardClient() {
             statuses: LEAD_STATUS_MAP[card.id] || [],
           }));
 
+    const assignerOnlyStatuses = ['Active', ...ASSIGNED_LEAD_STATUSES];
     const visibleCards = canAssignLead
       ? cards
       : cards.filter(
           (card) =>
             !card.statuses.some((status) =>
-              ASSIGNED_LEAD_STATUSES.some((s) => s.toLowerCase() === status.toLowerCase()),
+              assignerOnlyStatuses.some((s) => s.toLowerCase() === status.toLowerCase()),
             ),
         );
 
