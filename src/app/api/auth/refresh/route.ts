@@ -1,3 +1,4 @@
+import { sessionAccessFromPermissions } from '@/features/auth/rbac';
 import { authEnvelopeLogMessage } from '@/lib/api/authEnvelope';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { getClientIp } from '@/lib/clientIp';
@@ -6,14 +7,17 @@ import { checkCsrf } from '@/lib/csrf';
 import { applyIamCookies, clearLoginOptionCookie, refreshIamSession, type IamSession } from '@/lib/iamSession';
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
+import { flattenMe } from '@/lib/meMapper';
 import { checkRateLimit, rateLimitedResponse } from '@/lib/rateLimit';
 import { RATE_LIMITS } from '@/lib/securityConfig';
 import {
     clearSessionCookies,
     isIdleExpired,
     readRememberMe,
+    readSessionAccess,
     REFRESH_TOKEN_COOKIE,
     setSessionCookies,
+    type SessionAccess,
 } from '@/lib/session';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -38,6 +42,21 @@ async function renewIamSession(iam: IamSession, clientIp: string): Promise<NextR
   const response = NextResponse.json({ success: true, message: 'Token refreshed successfully' });
   applyIamCookies(response, renewed.setCookies);
   return response;
+}
+
+/** The session's routing access from its current grants, or null when `/me` cannot be read. */
+async function loadSessionAccess(token: string, clientIp: string): Promise<SessionAccess | null> {
+  try {
+    const response = await fetch(`${env.API_BASE_URL}/v1/auth/me`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'X-Forwarded-For': clientIp },
+    });
+    if (!response.ok) return null;
+    const me = flattenMe((await response.json())?.data);
+    return me ? sessionAccessFromPermissions((me.permissions as string[] | undefined) ?? []) : null;
+  } catch (error) {
+    logger.error('Could not reload session access:', error);
+    return null;
+  }
 }
 
 /** Ends the session in the browser and tells the client to sign in again. */
@@ -129,6 +148,8 @@ export async function POST(request: NextRequest) {
       token,
       refreshToken: newRefreshToken,
       rememberMe: readRememberMe(request),
+      // A role change takes effect here. If `/me` fails, keep what was stored.
+      access: (await loadSessionAccess(token, clientIp)) ?? readSessionAccess(request) ?? undefined,
     });
 
     return nextResponse;

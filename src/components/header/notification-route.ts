@@ -1,3 +1,4 @@
+import { can } from '@/features/auth/permissions';
 import type { NotificationItem } from '@/features/notifications/api/notification.service';
 import { isBankCatalogHidden } from '@/lib/featureFlags';
 
@@ -7,31 +8,26 @@ export function notificationRoute(item: NotificationItem, permissions: ReadonlyA
   if (!id?.trim() || permissions.length === 0) return null;
 
   const has = (grant: string) => permissions.includes(grant);
-  const isAdmin =
-    has('A2C Participating Bank:write') ||
-    has('A2C Participating Bank:create') ||
-    has('A2C Participating Bank:delete');
-  const isBankUser = has('A2C Participating Bank:read');
 
   switch (item.document_type) {
     case 'A2C Lead':
       return has('A2C Lead:read') ? `/leads/${encodeURIComponent(id)}` : null;
     case 'A2C Loan Product': {
       if (isBankCatalogHidden()) return null;
-      const path = isAdmin
+      const path = can(permissions, 'bank.admin')
         ? '/loan-products'
-        : isBankUser && has('A2C Loan Product:read')
+        : can(permissions, 'bank_products.view')
           ? '/agent-loan-products'
           : null;
       return path ? `${path}?${new URLSearchParams({ product: id })}` : null;
     }
     case 'A2C Loan Application': {
       if (isBankCatalogHidden()) return null;
-      const path = isAdmin
+      const path = can(permissions, 'bank.admin')
         ? '/application-lists'
-        : isBankUser && has('A2C Loan Application:read')
+        : can(permissions, 'bank_staff.portal')
           ? '/agent-application-lists'
-          : has('A2C Loan Application:read') && !has('A2C Farmer Profile:read')
+          : can(permissions, 'field_applications.view')
             ? '/dev-application-lists'
             : null;
       return path ? `${path}?${new URLSearchParams({ application: id })}` : null;
