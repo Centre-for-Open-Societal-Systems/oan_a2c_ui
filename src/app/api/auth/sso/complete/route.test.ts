@@ -47,7 +47,7 @@ describe('/api/auth/sso/complete', () => {
 
     const res = await complete({ login_option: AGENT, 'agent-X-Access-Token': TOKEN, auth_token: 'old' });
 
-    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.internal/v1/auth/me');
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.internal/v1/auth/me?portal=agent');
     expect(new Headers(fetchMock.mock.calls[0]![1].headers).get('authorization')).toBe(`Bearer ${TOKEN}`);
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('url=/leads');

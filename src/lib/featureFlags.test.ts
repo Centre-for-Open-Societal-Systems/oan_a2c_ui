@@ -53,7 +53,7 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
       expect(canOpen('bank_agent', '/agent-application-lists')).toBe(true);
       expect(canOpen('bank_admin', '/loan-products')).toBe(true);
       expect(
-        openPages(allowedRoutesFromPermissions(ROLE_GRANTS.farmer, 'beneficiary'))
+        openPages(allowedRoutesFromPermissions(ROLE_GRANTS.farmer, 'farmer'))
       ).toEqual(['/farmer-dashboard', '/my-applications', '/discover-loans']);
       expect(
         notificationRoute(
@@ -120,12 +120,12 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
       expect(homeRouteFromPermissions(ROLE_GRANTS.bank_agent)).toBe('/leads');
 
       expect(
-        openPages(allowedRoutesFromPermissions(ROLE_GRANTS.farmer, 'beneficiary'))
+        openPages(allowedRoutesFromPermissions(ROLE_GRANTS.farmer, 'farmer'))
       ).toEqual(['/farmer-dashboard', '/my-applications']);
       expect(
         openPages(allowedRoutesFromPermissions(
           ['A2C Lead:read', 'A2C Loan Product:read', 'A2C Loan Application:read'],
-          'agent'
+          'field'
         ))
       ).toEqual(['/leads']);
       expect(
@@ -136,22 +136,22 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
             'A2C Loan Product:read',
             'A2C Loan Application:read',
           ],
-          'partner'
+          'bank'
         ))
       ).toEqual(['/kyc-compliance', '/leads']);
       expect(
         homeRouteFromPermissions(
           ['A2C Participating Bank:write', 'A2C Lead:read'],
-          'partner'
+          'bank'
         )
       ).toBe('/leads');
       expect(
-        homeRouteFromPermissions(['A2C Participating Bank:write'], 'partner')
+        homeRouteFromPermissions(['A2C Participating Bank:write'], 'bank')
       ).toBe('/profile');
       expect(
         homeRouteFromPermissions(
           ['A2C Participating Bank:read', 'A2C Loan Application:read', 'A2C Lead:read'],
-          'partner'
+          'bank'
         )
       ).toBe('/leads');
     });

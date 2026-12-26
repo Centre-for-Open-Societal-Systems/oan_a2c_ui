@@ -135,31 +135,31 @@ describe('SSO (IAM) sessions', () => {
 });
 
 describe('DocPerm routing helpers', () => {
-  it('derives home routes per realm and keeps empty/unmatched grants as null', () => {
-    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'beneficiary')).toBe('/farmer-dashboard');
-    expect(homeRouteFromPermissions(['A2C Lead:read'], 'beneficiary')).toBeNull();
-    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'agent')).toBeNull();
-    expect(homeRouteFromPermissions(['A2C Lead:read'], 'agent')).toBe('/leads');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'agent')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:write'], 'partner')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:create'], 'partner')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'partner')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:read', 'A2C Loan Application:read'], 'partner')).toBe(
+  it('derives home routes per user type and keeps empty/unmatched grants as null', () => {
+    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'farmer')).toBe('/farmer-dashboard');
+    expect(homeRouteFromPermissions(['A2C Lead:read'], 'farmer')).toBeNull();
+    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'field')).toBeNull();
+    expect(homeRouteFromPermissions(['A2C Lead:read'], 'field')).toBe('/leads');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'field')).toBeNull();
+    expect(homeRouteFromPermissions(['A2C Participating Bank:write'], 'bank')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:create'], 'bank')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'bank')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:read', 'A2C Loan Application:read'], 'bank')).toBe(
       '/agent-dashboard'
     );
-    expect(homeRouteFromPermissions(['A2C Lead:read'], 'partner')).toBe('/leads');
+    expect(homeRouteFromPermissions(['A2C Lead:read'], 'bank')).toBe('/leads');
   });
 
   it('keeps homeRouteFromPermissions and allowedRoutesFromPermissions aligned for create-only admins', () => {
     const perms = ['A2C Participating Bank:create'];
     expect(homeRouteFromPermissions(perms)).toBe('/dashboard');
     expect(allowedRoutesFromPermissions(perms)).toContain('/dashboard');
-    expect(allowedRoutesFromPermissions(perms, 'partner')).toContain('/dashboard');
+    expect(allowedRoutesFromPermissions(perms, 'bank')).toContain('/dashboard');
   });
 
-  it('returns no routes when grants do not match the realm', () => {
-    expect(openPages(allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'agent'))).toEqual([]);
-    expect(openPages(allowedRoutesFromPermissions(['A2C Lead:read'], 'beneficiary'))).toEqual([]);
+  it('returns no routes when grants do not match the user type', () => {
+    expect(openPages(allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'field'))).toEqual([]);
+    expect(openPages(allowedRoutesFromPermissions(['A2C Lead:read'], 'farmer'))).toEqual([]);
   });
 
   it('denies protected routes when allowed routes are empty and allows neutral routes', () => {
