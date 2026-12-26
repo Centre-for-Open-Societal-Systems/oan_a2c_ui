@@ -52,7 +52,8 @@ function showList(kind: 'bank_admin' | 'bank_agent' | 'dev_agent') {
       kind,
       email: 'user@bank.test',
       name: 'User',
-      permissions: kind === 'dev_agent' ? [] : ['A2C Participating Bank:read'],
+      permissions:
+        kind === 'dev_agent' ? [] : ['A2C Participating Bank:read', 'A2C Loan Application:report'],
     },
   });
   return render(

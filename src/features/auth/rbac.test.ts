@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   allowedRoutesFromPermissions,
-  canAccess,
   canAccessFromRoutes,
   homeRouteFromPermissions,
   isProtectedRoute,
   readIamRoutingSession,
   readRoutingSession,
 } from './rbac';
+import { canOpen, openPages } from './roleGrants.fixture';
 
 /** Builds an unsigned JWT-shaped token. Signature is never checked here. */
 function tokenWith(claims: Record<string, unknown>): string {
@@ -20,47 +20,33 @@ const inFuture = Math.floor(Date.now() / 1000) + 900;
 const inPast = Math.floor(Date.now() / 1000) - 60;
 
 describe('readRoutingSession', () => {
-  it('reports an unexpired token with a known role as active', () => {
-    const session = readRoutingSession(tokenWith({ user_type: 'dev_agent', exp: inFuture }));
-
-    expect(session).toEqual({ state: 'active', kind: 'dev_agent' });
+  it('reports an unexpired token as active', () => {
+    expect(readRoutingSession(tokenWith({ exp: inFuture }))).toBe('active');
   });
 
-  it('reports an expired token as expired but still yields the role', () => {
+  it('reports an expired token as expired', () => {
     // Not the same as signed out: the access token lives 15 minutes while the
     // session lives for days behind the refresh token.
-    const session = readRoutingSession(tokenWith({ user_type: 'bank_admin', exp: inPast }));
-
-    expect(session).toEqual({ state: 'expired', kind: 'bank_admin' });
+    expect(readRoutingSession(tokenWith({ exp: inPast }))).toBe('expired');
   });
 
   it('rejects an arbitrary non-empty cookie value', () => {
     // The guard used to accept any non-empty string, so typing a cookie into
     // devtools handed you the authenticated shell.
-    expect(readRoutingSession('x')).toEqual({ state: 'none', kind: null });
-    expect(readRoutingSession('not.a.jwt')).toEqual({ state: 'none', kind: null });
+    expect(readRoutingSession('x')).toBe('none');
+    expect(readRoutingSession('not.a.jwt')).toBe('none');
   });
 
   it('rejects a token with the wrong number of segments', () => {
-    expect(readRoutingSession('aaa.bbb')).toEqual({ state: 'none', kind: null });
+    expect(readRoutingSession('aaa.bbb')).toBe('none');
   });
 
   it('rejects a well-formed token that carries no expiry', () => {
-    expect(readRoutingSession(tokenWith({ user_type: 'farmer' }))).toEqual({
-      state: 'none',
-      kind: null,
-    });
-  });
-
-  it('rejects a well-formed token whose role is not one of ours', () => {
-    expect(readRoutingSession(tokenWith({ user_type: 'root', exp: inFuture }))).toEqual({
-      state: 'none',
-      kind: null,
-    });
+    expect(readRoutingSession(tokenWith({ sub: 'u1' }))).toBe('none');
   });
 
   it('treats a missing cookie as no session', () => {
-    expect(readRoutingSession(undefined)).toEqual({ state: 'none', kind: null });
+    expect(readRoutingSession(undefined)).toBe('none');
   });
 });
 
@@ -93,41 +79,41 @@ describe('isProtectedRoute', () => {
   );
 });
 
-describe('canAccess: application lists', () => {
+describe('application lists by role', () => {
   // The three lists render the same component against the same endpoint, and
   // the endpoint answers differently per role — a bank role sees only its own
   // bank's non-Draft applications, a Development Agent sees the pipeline across
   // banks. Each portal owns its own route, so none may wander into another's.
   it('lets a bank agent reach its own applications list', () => {
-    expect(canAccess('bank_agent', '/agent-application-lists')).toBe(true);
+    expect(canOpen('bank_agent', '/agent-application-lists')).toBe(true);
   });
 
   it('keeps every other role out of the bank applications list', () => {
-    expect(canAccess('dev_agent', '/agent-application-lists')).toBe(false);
-    expect(canAccess('bank_admin', '/agent-application-lists')).toBe(false);
-    expect(canAccess('farmer', '/agent-application-lists')).toBe(false);
-    expect(canAccess('marketplace', '/agent-application-lists')).toBe(false);
+    expect(canOpen('dev_agent', '/agent-application-lists')).toBe(false);
+    expect(canOpen('bank_admin', '/agent-application-lists')).toBe(false);
+    expect(canOpen('farmer', '/agent-application-lists')).toBe(false);
+    expect(canOpen('platform_admin', '/agent-application-lists')).toBe(false);
   });
 
   it('lets a dev agent reach its own applications list', () => {
-    expect(canAccess('dev_agent', '/dev-application-lists')).toBe(true);
+    expect(canOpen('dev_agent', '/dev-application-lists')).toBe(true);
   });
 
   it('keeps bank roles out of the dev agent applications list', () => {
-    expect(canAccess('bank_agent', '/dev-application-lists')).toBe(false);
-    expect(canAccess('bank_admin', '/dev-application-lists')).toBe(false);
-    expect(canAccess('farmer', '/dev-application-lists')).toBe(false);
+    expect(canOpen('bank_agent', '/dev-application-lists')).toBe(false);
+    expect(canOpen('bank_admin', '/dev-application-lists')).toBe(false);
+    expect(canOpen('farmer', '/dev-application-lists')).toBe(false);
   });
 
   it('lets a bank admin reach its own applications list', () => {
-    expect(canAccess('bank_admin', '/application-lists')).toBe(true);
-    expect(canAccess('marketplace', '/application-lists')).toBe(true);
+    expect(canOpen('bank_admin', '/application-lists')).toBe(true);
+    expect(canOpen('platform_admin', '/application-lists')).toBe(true);
   });
 
   it('keeps non-admin roles out of the bank admin applications list', () => {
-    expect(canAccess('bank_agent', '/application-lists')).toBe(false);
-    expect(canAccess('dev_agent', '/application-lists')).toBe(false);
-    expect(canAccess('farmer', '/application-lists')).toBe(false);
+    expect(canOpen('bank_agent', '/application-lists')).toBe(false);
+    expect(canOpen('dev_agent', '/application-lists')).toBe(false);
+    expect(canOpen('farmer', '/application-lists')).toBe(false);
   });
 });
 
@@ -149,29 +135,31 @@ describe('SSO (IAM) sessions', () => {
 });
 
 describe('DocPerm routing helpers', () => {
-  it('derives home routes per realm and keeps empty/unmatched grants as null', () => {
-    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'beneficiary')).toBe('/farmer-dashboard');
-    expect(homeRouteFromPermissions(['A2C Lead:read'], 'beneficiary')).toBeNull();
-    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'agent')).toBeNull();
-    expect(homeRouteFromPermissions(['A2C Lead:read'], 'agent')).toBe('/leads');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'agent')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:write'], 'partner')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:create'], 'partner')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'partner')).toBe('/dashboard');
-    expect(homeRouteFromPermissions(['A2C Loan Application:read'], 'partner')).toBe('/agent-dashboard');
-    expect(homeRouteFromPermissions(['A2C Lead:read'], 'partner')).toBe('/leads');
+  it('derives home routes per user type and keeps empty/unmatched grants as null', () => {
+    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'farmer')).toBe('/farmer-dashboard');
+    expect(homeRouteFromPermissions(['A2C Lead:read'], 'farmer')).toBeNull();
+    expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'field')).toBeNull();
+    expect(homeRouteFromPermissions(['A2C Lead:read'], 'field')).toBe('/leads');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'field')).toBeNull();
+    expect(homeRouteFromPermissions(['A2C Participating Bank:write'], 'bank')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:create'], 'bank')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'bank')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:read', 'A2C Loan Application:read'], 'bank')).toBe(
+      '/agent-dashboard'
+    );
+    expect(homeRouteFromPermissions(['A2C Lead:read'], 'bank')).toBe('/leads');
   });
 
   it('keeps homeRouteFromPermissions and allowedRoutesFromPermissions aligned for create-only admins', () => {
     const perms = ['A2C Participating Bank:create'];
     expect(homeRouteFromPermissions(perms)).toBe('/dashboard');
     expect(allowedRoutesFromPermissions(perms)).toContain('/dashboard');
-    expect(allowedRoutesFromPermissions(perms, 'partner')).toContain('/dashboard');
+    expect(allowedRoutesFromPermissions(perms, 'bank')).toContain('/dashboard');
   });
 
-  it('returns no routes when grants do not match the realm', () => {
-    expect(allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'agent')).toEqual([]);
-    expect(allowedRoutesFromPermissions(['A2C Lead:read'], 'beneficiary')).toEqual([]);
+  it('returns no routes when grants do not match the user type', () => {
+    expect(openPages(allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'field'))).toEqual([]);
+    expect(openPages(allowedRoutesFromPermissions(['A2C Lead:read'], 'farmer'))).toEqual([]);
   });
 
   it('denies protected routes when allowed routes are empty and allows neutral routes', () => {

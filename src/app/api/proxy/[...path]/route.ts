@@ -11,7 +11,7 @@ import {
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
 import { buildClientResponse, buildUpstreamHeaders } from '@/lib/proxyHeaders';
-import { AUTH_TOKEN_COOKIE, idleSessionResponse, isIdleExpired, REFRESH_TOKEN_COOKIE } from '@/lib/session';
+import { AUTH_TOKEN_COOKIE, idleSessionResponse, isIdleExpired, REFRESH_TOKEN_COOKIE, PORTAL_COOKIE } from '@/lib/session';
 import { NextRequest, NextResponse } from 'next/server';
 
 type RouteContext = { params: Promise<{ path: string[] }> };
@@ -50,8 +50,7 @@ async function handleProxy(request: NextRequest, pathArray: string[]) {
 
   // Construct the target URL
   const targetPath = pathArray.join('/');
-  const search = request.nextUrl.search;
-  const targetUrl = `${env.API_BASE_URL}/${targetPath}${search}`;
+  let search = request.nextUrl.search;
 
   let authToken = request.cookies.get(AUTH_TOKEN_COOKIE)?.value;
 
@@ -82,6 +81,15 @@ async function handleProxy(request: NextRequest, pathArray: string[]) {
       authToken = renewed.accessToken;
     }
   }
+
+  // `/me` answers the user type of the login card that was pressed.
+  const portal = iam ? iam.option.key : request.cookies.get(PORTAL_COOKIE)?.value;
+  if (portal && targetPath === 'v1/auth/me') {
+    const params = new URLSearchParams(search);
+    params.set('portal', portal);
+    search = `?${params}`;
+  }
+  const targetUrl = `${env.API_BASE_URL}/${targetPath}${search}`;
 
   try {
     // Read once: a retry after a refresh sends the same body again.

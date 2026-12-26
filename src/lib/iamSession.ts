@@ -1,3 +1,4 @@
+import { permissionsFromMe, portalQuery } from '@/lib/meMapper';
 import { env } from '@/lib/env';
 import { decodeTokenExp } from '@/lib/iamClaims';
 import { logger } from '@/lib/logger';
@@ -78,7 +79,7 @@ export function readLoginOption(request: CookieReader): LoginOption | null {
     if (typeof value.cookie_prefix !== 'string' || !/^[A-Za-z0-9_-]*$/.test(value.cookie_prefix)) return null;
     const home = typeof value.home === 'string' && value.home.startsWith('/') ? value.home : undefined;
     const routes = Array.isArray(value.routes)
-      ? value.routes.filter((r): r is string => typeof r === 'string' && r.startsWith('/'))
+      ? value.routes.filter((r): r is string => typeof r === 'string' && /^!?\//.test(r))
       : undefined;
     return {
       key: value.key,
@@ -373,28 +374,20 @@ function isAllowedRedirect(value: string): boolean {
  */
 export async function fetchIamUser(
   accessToken: string,
+  portal: string,
   clientIp: string
-): Promise<{ userType: string | undefined; permissions: string[] } | null> {
+): Promise<{ permissions: string[]; userType: string | null } | null> {
   const response = await callAuth(
-    '/me',
+    `/me${portalQuery(portal)}`,
     { method: 'GET', headers: { Authorization: `Bearer ${accessToken}` } },
     clientIp
   );
   if (response.status === 401 || response.status === 403) return null;
   const body = (await response.json().catch(() => null)) as {
-    data?: { profiles?: { a2c?: { user_type?: unknown; permissions?: unknown } } };
+    data?: Parameters<typeof permissionsFromMe>[0] & { user_type?: string | null };
   } | null;
   if (!response.ok) throw new Error(`/v1/auth/me answered ${response.status}`);
-  // The backend classifies the user from what its roles grant; the UI holds no role names.
-  const a2c = body?.data?.profiles?.a2c;
-  const userType = a2c?.user_type;
-  const permissions = Array.isArray(a2c?.permissions)
-    ? a2c.permissions.filter((p): p is string => typeof p === 'string')
-    : [];
-  return {
-    userType: typeof userType === 'string' ? userType : undefined,
-    permissions,
-  };
+  return { permissions: permissionsFromMe(body?.data ?? {}), userType: body?.data?.user_type ?? null };
 }
 
 export type IamRefreshResult =

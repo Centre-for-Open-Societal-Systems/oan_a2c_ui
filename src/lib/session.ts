@@ -34,6 +34,21 @@ export const SESSION_REMEMBER_COOKIE = 'session_remember';
  * `/api/auth/heartbeat` and the page-navigation touch in the middleware.
  */
 export const SESSION_ACTIVITY_COOKIE = 'session_activity';
+/**
+ * Where a password session may go: the home route and allowed route prefixes,
+ * derived from the DocPerm grants of `/v1/auth/me` at sign-in and on every
+ * refresh. An SSO session keeps the same pair in its `login_option` cookie.
+ * Routing only: the backend authorizes every API call.
+ */
+export const SESSION_ACCESS_COOKIE = 'session_access';
+
+/** The login card of a password session; an SSO session's is its `login_option` key. */
+export const PORTAL_COOKIE = 'portal';
+
+export interface SessionAccess {
+  home: string;
+  routes: string[];
+}
 
 /** Long-lived session ("Remember me" ticked). Mirrors the backend refresh-token expiry. */
 export const REMEMBERED_SESSION_MAX_AGE = SESSION_POLICY.rememberMeMaxAgeSeconds;
@@ -60,6 +75,7 @@ interface SessionCookies {
   token?: string | undefined;
   refreshToken?: string | undefined;
   rememberMe: boolean;
+  access?: SessionAccess | undefined;
 }
 
 /**
@@ -73,7 +89,7 @@ interface SessionCookies {
  */
 export function setSessionCookies(
   response: NextResponse,
-  { token, refreshToken, rememberMe }: SessionCookies
+  { token, refreshToken, rememberMe, access }: SessionCookies
 ): void {
   const maxAge = sessionMaxAge(rememberMe);
 
@@ -82,6 +98,9 @@ export function setSessionCookies(
   }
   if (refreshToken) {
     response.cookies.set(REFRESH_TOKEN_COOKIE, refreshToken, { ...sessionCookieOptions, maxAge });
+  }
+  if (access) {
+    response.cookies.set(SESSION_ACCESS_COOKIE, JSON.stringify(access), { ...sessionCookieOptions, maxAge });
   }
   response.cookies.set(SESSION_REMEMBER_COOKIE, rememberMe ? '1' : '0', {
     ...sessionCookieOptions,
@@ -100,6 +119,23 @@ export function touchActivityCookie(response: NextResponse): void {
 
 interface CookieReader {
   cookies: { get(name: string): { value: string } | undefined };
+}
+
+/** The routing access stored at sign-in, or null when absent or unreadable. */
+export function readSessionAccess(request: CookieReader): SessionAccess | null {
+  const raw = request.cookies.get(SESSION_ACCESS_COOKIE)?.value;
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as { home?: unknown; routes?: unknown };
+    if (typeof value.home !== 'string' || !value.home.startsWith('/')) return null;
+    if (!Array.isArray(value.routes)) return null;
+    return {
+      home: value.home,
+      routes: value.routes.filter((r): r is string => typeof r === 'string' && /^!?\//.test(r)),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Reads back the remember-me choice made at login. Defaults to the short session. */
@@ -168,4 +204,6 @@ export function clearSessionCookies(response: NextResponse): void {
   response.cookies.set(REFRESH_TOKEN_COOKIE, '', expired);
   response.cookies.set(SESSION_REMEMBER_COOKIE, '', expired);
   response.cookies.set(SESSION_ACTIVITY_COOKIE, '', expired);
+  response.cookies.set(SESSION_ACCESS_COOKIE, '', expired);
+  response.cookies.set(PORTAL_COOKIE, '', expired);
 }

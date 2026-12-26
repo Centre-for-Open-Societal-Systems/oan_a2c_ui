@@ -23,6 +23,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 export interface PortalLoginFormProps {
   /** Heading above the subtitle */
   heading?: string;
+  /** The login card this form belongs to: the key of its login option. */
+  portal?: string;
   /** Title shown below the heading */
   subtitle: string;
   /** Label for the identifier field. Portals that accept only one kind of
@@ -51,6 +53,7 @@ export interface PortalLoginFormProps {
 
 export function PortalLoginForm({
   heading = 'Welcome to the Portal',
+  portal,
   subtitle,
   usernameLabel = 'Phone Number or Email',
   usernameType = 'text',
@@ -124,7 +127,7 @@ export function PortalLoginForm({
     dispatch(clearAuthError());
 
     try {
-      const result = await dispatch(loginThunk({ usr: toCanonicalLoginIdentifier(username), pwd: password, rememberMe }));
+      const result = await dispatch(loginThunk({ usr: toCanonicalLoginIdentifier(username), pwd: password, rememberMe, ...(portal ? { portal } : {}) }));
       if (loginThunk.fulfilled.match(result)) {
         if (result.payload.outcome === 'password_change_required') {
           setPendingPasswordChange({ usr: result.payload.usr, temporaryPassword: password });
