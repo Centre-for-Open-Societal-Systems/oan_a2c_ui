@@ -5,7 +5,7 @@ import {
 import { getClientIp } from '@/lib/clientIp';
 import { fetchIamUser, isAccessTokenDropped, readIamSession, setLoginOptionCookie } from '@/lib/iamSession';
 import { logger } from '@/lib/logger';
-import { clearSessionCookies } from '@/lib/session';
+import { clearSessionCookies, touchActivityCookie } from '@/lib/session';
 import { backToSsoLogin, ssoLoginPath } from '@/lib/ssoRedirect';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -65,6 +65,7 @@ export async function GET(request: NextRequest) {
     }
   );
   clearSessionCookies(response);
+  touchActivityCookie(response);
   setLoginOptionCookie(response, {
     ...session.option,
     home: href,

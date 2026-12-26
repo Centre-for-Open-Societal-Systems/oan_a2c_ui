@@ -94,6 +94,10 @@ export function setSessionCookies(
 export function touchActivityCookie(response: NextResponse): void {
   response.cookies.set(SESSION_ACTIVITY_COOKIE, String(Date.now()), {
     ...sessionCookieOptions,
+    // `lax`, like the SSO cookies it times: a `strict` one stays behind on a visit
+    // from an external link, which would read as idle and end the SSO session. It
+    // is a timestamp and grants nothing.
+    sameSite: 'lax',
     maxAge: SESSION_POLICY.idleTimeoutSeconds,
   });
 }

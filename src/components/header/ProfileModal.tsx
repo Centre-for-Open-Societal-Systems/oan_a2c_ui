@@ -39,7 +39,10 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
   const fallbackOfficerName = useAppSelector(selectOfficerName) || 'User';
   const fallbackOrganization = useAppSelector(selectBankName) || 'Organization';
-  const isFarmer = useCan('A2C Farmer Profile', 'read');
+  // Staff read farmer profiles too; a farmer is who reads theirs and no leads.
+  const canReadFarmerProfile = useCan('A2C Farmer Profile', 'read');
+  const canReadLeads = useCan('A2C Lead', 'read');
+  const isFarmer = canReadFarmerProfile && !canReadLeads;
   // A Bank Admin account stands for an organisation, not a person: no Gender.
   const isBankAdmin = useCan('A2C Participating Bank', 'write');
   const phoneCountryFlagUrl = phoneCountries.find((c) => c.code === formData.phoneCountryCode)?.flagUrl;

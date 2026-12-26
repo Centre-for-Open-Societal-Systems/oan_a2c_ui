@@ -26,14 +26,15 @@ import { ConnectionError } from '@/components/ConnectionError';
 import { selectOfficerName } from '@/features/auth/store/authSlice';
 import {
     fetchLeads,
-    fetchLeadSummary, resetFilters, selectActiveTab, selectAdvFilters, selectColStatusFilter, selectDateFilter, selectHasActiveLeadFilters, selectIsLeadsLoading, selectLeads, selectLeadsError, selectLeadSummary,
-    selectSearch, selectTotalCount, setActiveTab, setColStatusFilter, setSearch, setSort
+    fetchLeadSummary, resetFilters, selectActiveTab, selectAdvFilters, selectColCallTimeFilter, selectColStatusFilter, selectDateFilter, selectHasActiveLeadFilters, selectIsLeadsLoading, selectLeads, selectLeadsError, selectLeadSummary,
+    selectSearch, selectTotalCount, setActiveTab, setColCallTimeFilter, setColStatusFilter, setSearch, setSort
 } from '@/features/leads/store/leadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
@@ -57,6 +58,7 @@ export function LeadsDashboardClient() {
   const activeTab = useAppSelector(selectActiveTab);
   const dateFilter = useAppSelector(selectDateFilter);
   const colStatusFilter = useAppSelector(selectColStatusFilter);
+  const colCallTimeFilter = useAppSelector(selectColCallTimeFilter);
   const advFilters = useAppSelector(selectAdvFilters);
   const hasActiveFilters = useAppSelector(selectHasActiveLeadFilters);
 
@@ -227,7 +229,12 @@ export function LeadsDashboardClient() {
 
     if (source.length === 0) return;
 
-    const headers = ['ID', 'Farmer Name', 'Phone', 'Status', 'Location', 'Source', 'Assigned To', 'Visit Date'];
+    const hideLoanCatalog = isBankCatalogHidden();
+    const headers = [
+      'ID', 'Farmer Name', 'Phone', 'Status', 'Location',
+      ...(hideLoanCatalog ? [] : ['Loan Type', 'Loan Amount']),
+      'Source', 'Assigned To', 'Visit Date',
+    ];
     const escape = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const csv = [
       headers.join(','),
@@ -237,6 +244,7 @@ export function LeadsDashboardClient() {
         lead.phone,
         lead.status,
         lead.location,
+        ...(hideLoanCatalog ? [] : [lead.loanType, lead.loanAmount]),
         lead.source,
         lead.assigneeName || lead.assignedTo || '',
         lead.visitDate || ''
@@ -360,6 +368,7 @@ export function LeadsDashboardClient() {
           allChecked={allChecked}
           openColFilter={openColFilter}
           colStatusFilter={colStatusFilter}
+          colCallTimeFilter={colCallTimeFilter}
           navigate={router.push}
           // Every filter surface, not just search + the two column filters: a date
           // range, an amount bucket, a lead source or a region left this false, so a
@@ -370,6 +379,7 @@ export function LeadsDashboardClient() {
           onToggleRow={toggleRow}
           onSetOpenColFilter={setOpenColFilter}
           onApplyStatusFilter={(v: string[]) => { dispatch(setColStatusFilter(v)); setCurrentPage(1); }}
+          onApplyCallTimeFilter={(v: string[]) => { dispatch(setColCallTimeFilter(v)); setCurrentPage(1); }}
           onClearFilters={clearAllFilters}
           isLoading={isLoading}
           sortBy={advFilters.sortBy}

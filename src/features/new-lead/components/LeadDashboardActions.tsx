@@ -37,6 +37,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     const [checkingExisting, setCheckingExisting] = useState(false);
     const canCreateApp = useCan('A2C Loan Application', 'create');
     const canReadApp = useCan('A2C Loan Application', 'read');
+    const canReject = useCan('A2C Lead', 'reject');
     const dispatch = useAppDispatch();
     const router = useRouter();
 
@@ -128,7 +129,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
             size: 'default' as const,
             disabled: isFinalized,
             onClick: () => setModalAction('reject'),
-            visible: !isFinalized,
+            visible: canReject && !isFinalized,
         },
         {
             key: 'application',

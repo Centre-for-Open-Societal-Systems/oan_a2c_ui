@@ -7,6 +7,7 @@ import LeadActionCell, { getLeadRoute } from './LeadActionCell';
 import { LeadColFilterPopup } from './LeadColFilterPopup';
 import { TableEmptyState } from '@/components/ui/TableEmptyState';
 import { LeadStatusBadge } from './LeadStatusBadge';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -19,12 +20,14 @@ interface ColumnDef {
   minWidth?: string;
 }
 
+const LOAN_COL_IDS = new Set(['LOAN TYPE', 'LOAN AMOUNT']);
+
 const TABLE_COLS: ColumnDef[] = [
   { id: 'LEAD ID', label: 'LEAD ID', align: 'left' },
   { id: 'PHONE NUMBER', label: 'PHONE NUMBER', align: 'center' },
   { id: 'STATUS', label: 'STATUS', align: 'center', isFilterable: true },
-  // A lead has no loan until it has an application, so no loan columns here.
-  { id: 'ASSIGNED TO', label: 'Assigned To', align: 'center' },
+  { id: 'LOAN TYPE', label: 'LOAN TYPE', align: 'center', isFilterable: true },
+  { id: 'LOAN AMOUNT', label: 'LOAN AMOUNT', align: 'center', isSortable: true },
   { id: 'STATUS CHANGE DATE', label: 'STATUS CHANGE DATE', align: 'center', isSortable: true },
   { id: 'ACTIONS', label: 'ACTIONS', align: 'center' }
 ];
@@ -38,12 +41,14 @@ interface LeadTableProps {
   allChecked: boolean;
   openColFilter: string | null;
   colStatusFilter: string[];
+  colCallTimeFilter: string[];
   navigate: (path: string) => void;
   hasFilters: boolean;
   onToggleAll: () => void;
   onToggleRow: (key: string) => void;
   onSetOpenColFilter: React.Dispatch<React.SetStateAction<string | null>>;
   onApplyStatusFilter: (selected: string[]) => void;
+  onApplyCallTimeFilter: (selected: string[]) => void;
   onClearFilters: () => void;
   isLoading: boolean;
   sortBy?: 'loan_amount' | 'creation' | undefined;
@@ -78,18 +83,37 @@ function StatusDate({ value }: { readonly value?: string }) {
   );
 }
 
+// Utility to format currency to: ETB 1,50,000 (Indian grouping style)
+const formatCurrency = (amt?: number | string): string => {
+  if (amt === undefined || amt === null || amt === '') return '';
+  const num = typeof amt === 'string' ? parseFloat(amt.replace(/[^\d.]/g, '')) : amt;
+  if (isNaN(num)) return amt.toString();
+
+  const parts = num.toString().split('.');
+  const firstPart = parts[0] ?? '';
+  let lastThree = firstPart.substring(firstPart.length - 3);
+  const otherParts = firstPart.substring(0, firstPart.length - 3);
+  if (otherParts !== '') {
+    lastThree = ',' + lastThree;
+  }
+  const res = otherParts.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+  return `ETB ${res}`;
+};
+
 function LeadTable({
   visible,
   selectedRows,
   allChecked,
   openColFilter,
   colStatusFilter,
+  colCallTimeFilter,
   navigate,
   hasFilters,
   onToggleAll,
   onToggleRow,
   onSetOpenColFilter,
   onApplyStatusFilter,
+  onApplyCallTimeFilter,
   onClearFilters,
   isLoading,
   sortBy,
@@ -98,6 +122,7 @@ function LeadTable({
 }: LeadTableProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
+  const cols = isBankCatalogHidden() ? TABLE_COLS.filter((c) => !LOAN_COL_IDS.has(c.id)) : TABLE_COLS;
   const anchorRefs = useRef<Record<string, { current: HTMLButtonElement | null }>>({});
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -146,6 +171,7 @@ function LeadTable({
 
   const colFilterCfg: Record<string, { value: string[]; onApply: (selected: string[]) => void }> = {
     'STATUS': { value: colStatusFilter, onApply: onApplyStatusFilter },
+    'LOAN TYPE': { value: colCallTimeFilter, onApply: onApplyCallTimeFilter },
   };
 
   const getCellClassName = (align: Align, isHeader = false) => {
@@ -167,7 +193,7 @@ function LeadTable({
               <span className='font-semibold'>{l.id}</span>
             </button>
             {l.location && (
-              <span className="mt-1 block font-normal text-sm text-[#6B7280] text-left">
+              <span className="mt-1 block max-w-[200px] truncate font-normal text-sm text-[#6B7280] text-left" title={l.location}>
                 {l.location}
               </span>
             )}
@@ -189,12 +215,14 @@ function LeadTable({
             <LeadStatusBadge status={l.status} />
           </div>
         );
-      case 'ASSIGNED TO': {
-        const assignee = l.assigneeName || l.assignedTo;
-        return assignee
-          ? <span className="text-sm break-words">{assignee}</span>
-          : <span className="text-sm text-gray-400">{known('Unassigned')}</span>;
-      }
+      case 'LOAN TYPE':
+        return <span className="inline-block max-w-[200px] truncate align-middle" title={l.loanType}>{l.loanType}</span>;
+      case 'LOAN AMOUNT':
+        return (
+          <span className="tracking-[-0.150391px]">
+            {!!l.loanAmount ? formatCurrency(l.loanAmount) : ''}
+          </span>
+        );
       case 'STATUS CHANGE DATE':
         return <StatusDate value={l.statusChangedAt || l.creation} />;
       case 'ACTIONS':
@@ -233,7 +261,7 @@ function LeadTable({
                 ref in an earlier commit, so this is safe in practice even though
                 it technically reads a ref's value during render. */}
               {/* eslint-disable-next-line react-hooks/refs */}
-              {TABLE_COLS.map(col => {
+              {cols.map(col => {
                 const isActive = col.isFilterable && ((colFilterCfg[col.id]?.value?.length ?? 0) > 0);
 
                 return (
@@ -270,7 +298,7 @@ function LeadTable({
                         />
                       )}
                       {col.isSortable && (() => {
-                        const targetSortBy = 'creation';
+                        const targetSortBy = col.id === 'LOAN AMOUNT' ? 'loan_amount' : 'creation';
                         const isSortActive = sortBy === targetSortBy;
                         return (
                           <button
@@ -312,7 +340,7 @@ function LeadTable({
                   <td className="w-[56px] p-0 text-center align-middle">
                     <div className="h-[13px] w-[13px] rounded-[2.5px] bg-slate-200 mx-auto" />
                   </td>
-                  {TABLE_COLS.map((col) => (
+                  {cols.map((col) => (
                     <td key={col.id} className={getCellClassName(col.align)}>
                       <div className={`h-4 rounded bg-slate-200 ${col.id === 'LEAD ID' || col.id === 'STATUS CHANGE DATE' ? 'w-24' : 'w-20'} ${col.align === 'center' ? 'mx-auto' : col.align === 'right' ? 'ml-auto' : ''}`} />
                     </td>
@@ -355,7 +383,7 @@ function LeadTable({
                       </div>
                     </td>
 
-                    {TABLE_COLS.map((col) => (
+                    {cols.map((col) => (
                       <td
                         key={col.id}
                         className={getCellClassName(col.align)}
@@ -371,7 +399,7 @@ function LeadTable({
               <TableEmptyState
                 hasFilters={hasFilters}
                 onClearFilters={onClearFilters}
-                colSpan={TABLE_COLS.length + 1}
+                colSpan={cols.length + 1}
                 emptyTitle={tx('noLeadsYet')}
                 emptyDescription="Create your first lead to get started with the pipeline."
                 filteredTitle="No leads match your filters"

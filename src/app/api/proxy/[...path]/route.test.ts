@@ -24,7 +24,7 @@ function cookieHeader(cookies: Record<string, string>) {
 }
 
 function get(cookies: Record<string, string>) {
-  return GET(new NextRequest('http://localhost:3000/api/proxy/v1/leads', { headers: { cookie: cookieHeader(cookies) } }), {
+  return GET(new NextRequest('http://localhost:3000/api/proxy/v1/leads', { headers: { cookie: cookieHeader({ session_activity: '1', ...cookies }) } }), {
     params: Promise.resolve({ path: ['v1', 'leads'] }),
   });
 }

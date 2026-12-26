@@ -107,7 +107,7 @@ export function ActivitySection() {
                 </div>
                 <div className="flex flex-col items-start flex-1 min-w-0">
                   <div className="flex flex-row justify-between items-center w-full gap-2">
-                    <div className="flex flex-row flex-wrap items-center gap-2.5">
+                    <div className="flex flex-row flex-wrap items-center gap-2.5 min-w-0">
                       <span className="font-roboto font-semibold text-[14px] text-[#111827] break-all">
                         {activity.author}
                       </span>
@@ -124,7 +124,7 @@ export function ActivitySection() {
                       {activity.timestamp}
                     </span>
                   </div>
-                  <p className="font-roboto font-normal text-[14px] leading-6 text-[#374151] w-full whitespace-pre-line break-words mt-1.5">
+                  <p className="font-roboto font-normal text-[14px] leading-6 text-[#374151] w-full whitespace-pre-line break-words [overflow-wrap:anywhere] mt-1.5">
                     {activity.content}
                   </p>
                 </div>

@@ -269,11 +269,11 @@ export function EditMemberModal({ email, memberId, onClose, onSaved }: EditMembe
             <h3 id="edit-member-title" className="font-bold text-gray-900">
               {tx('teamMember')}
             </h3>
-            <p className="truncate text-xs text-gray-500">
+            <p className="truncate text-xs text-gray-500" title={[email, member?.staff_id].filter(Boolean).join(' · ')}>
               {[email, member?.staff_id].filter(Boolean).join(' · ')}
             </p>
           </div>
-          <button onClick={onClose} aria-label={tx('close')} className="text-gray-400 hover:text-gray-600 transition-colors">
+          <button onClick={onClose} aria-label={tx('close')} className="shrink-0 text-gray-400 hover:text-gray-600 transition-colors">
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
