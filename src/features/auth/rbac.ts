@@ -167,6 +167,17 @@ export function allowedRoutesFromPermissions(
   return hideCatalog ? routes.filter((r) => !isLoanRoutePath(r)) : routes;
 }
 
+/** The home and allowed routes of a password session, from its `/me` grants. */
+export function sessionAccessFromPermissions(permissions: ReadonlyArray<string>): {
+  home: string;
+  routes: string[];
+} {
+  return {
+    home: homeRouteFromPermissions(permissions) ?? '/profile',
+    routes: allowedRoutesFromPermissions(permissions),
+  };
+}
+
 export function canAccessFromRoutes(allowedPrefixes: ReadonlyArray<string>, pathname: string): boolean {
   if (isBankCatalogHidden() && isLoanRoutePath(pathname)) return false;
   const match = ROUTE_ACCESS.find(([prefix]) => pathname.startsWith(prefix));
@@ -346,9 +357,12 @@ export function readRoutingSession(token: string | undefined): RoutingSession {
 
   const kind = toUserKind(claims.user_type);
 
-  // Tokens this app issues always carry both claims. Missing either means the
-  // value did not come from our backend, whatever else it may decode to.
-  if (!kind || typeof claims.exp !== 'number') return NO_SESSION;
+  // Every token our backend issues expires. `user_type` is optional: the backend
+  // no longer sends it, and where a session may go comes from its DocPerm grants
+  // (`readSessionAccess`). One that is sent but unknown is still refused.
+  if (typeof claims.exp !== 'number' || (claims.user_type !== undefined && !kind)) {
+    return NO_SESSION;
+  }
 
   const isExpired = claims.exp * 1000 <= Date.now();
   return { state: isExpired ? 'expired' : 'active', kind };
