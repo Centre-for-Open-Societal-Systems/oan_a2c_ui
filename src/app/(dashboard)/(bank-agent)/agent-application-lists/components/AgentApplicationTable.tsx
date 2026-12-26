@@ -46,9 +46,9 @@ function StatusBadge({ status, label }: { status: string; label: string }) {
   const stages = useAppSelector(selectBankStages);
   const style = getStageStyle(label || status, stages);
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold select-none ${style.badge}`}>
+    <span className={`inline-flex max-w-[200px] items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold select-none ${style.badge}`} title={label || style.label}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} aria-hidden="true" />
-      {label || style.label}
+      <span className="truncate">{label || style.label}</span>
     </span>
   );
 }
@@ -320,26 +320,26 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                         <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm ${row.initialsColor}`}>
                           {row.initials}
                         </div>
-                        <div className="flex flex-col">
+                        <div className="flex flex-col min-w-0">
                           <strong className="block text-[16px] font-semibold text-[#16A34A]">
                             <ApplicationIdValue internalId={row.id} externalId={row.external_id} />
                           </strong>
-                          <span className="mt-1 block text-sm font-medium text-gray-700">{row.applicant}</span>
-                          <span className="mt-0.5 block text-[13px] text-gray-400">{row.location}</span>
+                          <span className="mt-1 block max-w-[220px] truncate text-sm font-medium text-gray-700" title={row.applicant}>{row.applicant}</span>
+                          <span className="mt-0.5 block max-w-[220px] truncate text-[13px] text-gray-400" title={row.location}>{row.location}</span>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-5 font-medium text-gray-700">
                       <div className="flex items-center gap-2.5 text-sm">
-                        <Phone size={14} className="text-gray-400" />
+                        <Phone size={14} className="text-gray-400 shrink-0" />
                         {row.phone}
                       </div>
                     </td>
                     <td className="px-6 py-5 font-medium text-gray-700 text-sm">
                       <div className="flex flex-col">
-                        <span>{row.type}</span>
+                        <span className="max-w-[220px] truncate" title={row.type}>{row.type}</span>
                         {row.productName && (
-                          <span className="mt-0.5 text-[13px] font-normal text-gray-400">{row.productName}</span>
+                          <span className="mt-0.5 max-w-[220px] truncate text-[13px] font-normal text-gray-400" title={row.productName}>{row.productName}</span>
                         )}
                       </div>
                     </td>

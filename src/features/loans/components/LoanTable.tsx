@@ -696,7 +696,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                         <ApplicationIdValue internalId={row.application_id || row.id} externalId={row.external_id} />
                       </strong>
                       {row.applicant !== 'Unknown Applicant' && (
-                        <span className="mt-1 block text-sm text-gray-400">{row.applicant}</span>
+                        <span className="mt-1 block max-w-[220px] truncate text-sm text-gray-400" title={row.applicant}>{row.applicant}</span>
                       )}
                     </td>
                     <td className="px-6 py-5 font-medium text-gray-700">
@@ -711,18 +711,18 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                           .replace(/Verified|Approved/, 'Granted').replace(/Active/,
                           'Processing') — inventing words for states, and showing
                           "Processing" for an application nobody had touched. */}
-                      <span className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${badgeColor}`}>
+                      <span className={`inline-flex max-w-[200px] items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${badgeColor}`} title={row.statusLabel || row.status}>
                         <span className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`} aria-hidden="true" />
-                        {row.statusLabel || row.status}
+                        <span className="truncate">{row.statusLabel || row.status}</span>
                       </span>
                     </td>
                     <td className="px-6 py-5 font-medium text-gray-700">
                       {/* `type` is the `loan_type` this column's filter sends. Showing
                           productName first meant the cell and its filter described
                           different fields, so a visible value could not be filtered on. */}
-                      <span className="block">{row.type}</span>
+                      <span className="block max-w-[220px] truncate" title={row.type}>{row.type}</span>
                       {row.productName && (
-                        <span className="mt-0.5 block text-xs font-normal text-gray-400">{row.productName}</span>
+                        <span className="mt-0.5 block max-w-[220px] truncate text-xs font-normal text-gray-400" title={row.productName}>{row.productName}</span>
                       )}
                     </td>
                     <td className="px-6 py-5 font-medium text-gray-700">{row.loanAmount}</td>

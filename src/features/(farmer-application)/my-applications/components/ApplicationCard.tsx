@@ -110,31 +110,31 @@ export default function ApplicationCard({
             <Icon className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-gray-900 text-sm">{known(title)}</h3>
-            <p className={`text-xs font-medium ${theme.subtitle}`}>{known(subtitle)}</p>
+            <h3 className="font-bold text-gray-900 text-sm break-words [overflow-wrap:anywhere]">{known(title)}</h3>
+            <p className={`text-xs font-medium break-words [overflow-wrap:anywhere] ${theme.subtitle}`}>{known(subtitle)}</p>
           </div>
           {/* The bank's own wording for where this stands — shown as sent, since
               no client-side mapping could be right for every bank. */}
-          <span className={`ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`}>
+          <span className={`ml-auto shrink-0 max-w-[120px] truncate text-[11px] font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`} title={known(isDraft ? 'Draft' : statusLabel)}>
             {known(isDraft ? 'Draft' : statusLabel)}
           </span>
         </div>
 
         <div className="grid grid-cols-4 gap-2 mb-6">
-          <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
-            <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{maxAmount}</h4>
+          <div className="min-w-0 bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
+            <h4 className={`text-md font-bold mb-0.5 truncate ${theme.statValue}`} title={maxAmount}>{maxAmount}</h4>
             <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('maxAmount')}</p>
           </div>
-          <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
-            <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{interest}</h4>
+          <div className="min-w-0 bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
+            <h4 className={`text-md font-bold mb-0.5 truncate ${theme.statValue}`} title={interest}>{interest}</h4>
             <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('interestPA')}</p>
           </div>
-          <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
-            <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{tenure}</h4>
+          <div className="min-w-0 bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
+            <h4 className={`text-md font-bold mb-0.5 truncate ${theme.statValue}`} title={tenure}>{tenure}</h4>
             <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('tenure')}</p>
           </div>
-          <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
-            <h4 className={`text-md font-bold mb-0.5 ${theme.statValue}`}>{repayment}</h4>
+          <div className="min-w-0 bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
+            <h4 className={`text-md font-bold mb-0.5 truncate ${theme.statValue}`} title={repayment}>{repayment}</h4>
             <p className="text-[12px] text-gray-500 font-medium leading-tight">{tf('repaymentSchedule')}</p>
           </div>
         </div>

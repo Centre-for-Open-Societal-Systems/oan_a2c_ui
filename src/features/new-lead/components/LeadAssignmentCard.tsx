@@ -68,8 +68,8 @@ export function LeadAssignmentCard() {
       </div>
 
       <div className="flex flex-col items-start px-6 pt-6 gap-6 w-full">
-        <div className="flex flex-row items-center pb-1 w-full border-b border-[#F1F3F4]">
-          <h4 className="font-roboto font-bold text-[16px] leading-8 text-[#16335A]">
+        <div className="flex flex-row items-center pb-1 w-full min-w-0 border-b border-[#F1F3F4]">
+          <h4 className="font-roboto font-bold text-[16px] leading-8 text-[#16335A] min-w-0 w-full break-words [overflow-wrap:anywhere]">
             {assignment?.assigneeName || tx('unassigned')}
           </h4>
         </div>
@@ -81,7 +81,7 @@ export function LeadAssignmentCard() {
                 <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
                   {tx('agentId')}
                 </span>
-                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
+                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words [overflow-wrap:anywhere]">
                   {assignment.agentId}
                 </span>
               </div>
@@ -91,7 +91,7 @@ export function LeadAssignmentCard() {
                 <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
                   {tx('region')}
                 </span>
-                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words">
+                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words [overflow-wrap:anywhere]">
                   {assignment.region}
                 </span>
               </div>

@@ -48,9 +48,9 @@ function LoanDetails({ details }: { details: LoanDetailsAPI }) {
   return (
     <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F1F3F4]">
       {filled.map(([field, label, value]) => (
-        <div key={field}>
+        <div key={field} className="min-w-0">
           <dt className="text-xs font-medium text-[#6B7280]">{label}</dt>
-          <dd className="font-medium text-[#232F34] break-words">
+          <dd className="font-medium text-[#232F34] break-words [overflow-wrap:anywhere]">
             {value}
             {details.previous && field in details.previous && (
               <span className="block text-xs font-normal text-amber-700">
@@ -101,7 +101,7 @@ export function BankStatusUpdatesSection() {
                   <td className="py-3.5 px-4 text-sm text-[#232F34] whitespace-nowrap">
                     {formatAuditTimestamp(event.creation)}
                   </td>
-                  <td className="py-3.5 px-4 text-sm text-[#232F34] whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-sm text-[#232F34] max-w-[220px] truncate" title={event.bankName}>
                     {event.bankName}
                   </td>
                   <td className="py-3.5 px-4 text-sm text-[#232F34]">
@@ -142,15 +142,15 @@ export function BankStatusUpdatesSection() {
               tabIndex={-1}
               className="flex flex-col bg-white border border-[#EDEFF1] shadow-xl rounded-xl w-full max-w-[520px] max-h-[90vh] overflow-hidden"
             >
-              <div className="flex flex-row justify-between items-center px-6 py-4 border-b border-[#F1F3F4]">
-                <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-[#232F34] m-0">
+              <div className="flex flex-row justify-between items-center gap-3 px-6 py-4 border-b border-[#F1F3F4]">
+                <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-[#232F34] m-0 min-w-0 break-words [overflow-wrap:anywhere]">
                   {known(selectedEvent.statusLabel)}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(null)}
                   aria-label={tx('closeDetails')}
-                  className="flex items-center justify-center w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E2E8F0] transition-colors"
+                  className="flex items-center justify-center shrink-0 w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E2E8F0] transition-colors"
                 >
                   <X size={18} className="text-[#64748B]" />
                 </button>
@@ -163,7 +163,7 @@ export function BankStatusUpdatesSection() {
                     className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"
                   >
                     <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
-                    <div className="flex flex-col gap-1 text-xs">
+                    <div className="flex flex-col gap-1 text-xs min-w-0">
                       <span className="font-semibold">{tx('applicationIdMismatch')}</span>
                       <span>
                         {tx('multipleLoanApplicationIdsHaveBeenRecorded')}
@@ -189,18 +189,18 @@ export function BankStatusUpdatesSection() {
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-medium text-[#6B7280] block">{tx('bank')}</span>
-                    <span className="font-semibold text-[#232F34]">{selectedEvent.bankName}</span>
+                    <span className="font-semibold text-[#232F34] break-words [overflow-wrap:anywhere]">{selectedEvent.bankName}</span>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-medium text-[#6B7280] block">{tx('timestamp')}</span>
-                    <span className="font-medium text-[#232F34]">{formatAuditTimestamp(selectedEvent.creation)}</span>
+                    <span className="font-medium text-[#232F34] break-words [overflow-wrap:anywhere]">{formatAuditTimestamp(selectedEvent.creation)}</span>
                   </div>
                   {selectedEvent.loanApplication && (
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-xs font-medium text-[#6B7280] block">{tx('applicationId')}</span>
-                      <span className="font-medium text-[#232F34]">
+                      <span className="font-medium text-[#232F34] break-words [overflow-wrap:anywhere]">
                         <ApplicationIdValue
                           internalId={selectedEvent.loanApplication}
                           externalId={selectedEvent.externalId}
@@ -209,7 +209,7 @@ export function BankStatusUpdatesSection() {
                     </div>
                   )}
                   {selectedEvent.owner && (
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-xs font-medium text-[#6B7280] block">{tx('updatedBy')}</span>
                       <span className="font-medium text-[#232F34] break-all">{selectedEvent.owner}</span>
                     </div>
@@ -221,7 +221,7 @@ export function BankStatusUpdatesSection() {
                 {selectedEvent.description && (
                   <div className="mt-1">
                     <span className="text-xs font-medium text-[#6B7280] block mb-1">{tx('details')}</span>
-                    <div className="p-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] whitespace-pre-line text-[#232F34]">
+                    <div className="p-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] whitespace-pre-line break-words [overflow-wrap:anywhere] text-[#232F34]">
                       {known(selectedEvent.description)}
                     </div>
                   </div>

@@ -67,20 +67,20 @@ export default function FarmerProfileCard({
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col w-full">
+      <div className="flex-1 min-w-0 flex flex-col w-full">
 
         {/* Name and status badge. The badge tracks whether a profile is actually
             bound: "Verified" over an empty profile is the card asserting the one
             thing the farmer has not done yet. */}
-        <div className="flex items-center gap-3 mb-1.5">
-          <h2 className="text-[22px] font-bold text-[#111827]">{fullName}</h2>
+        <div className="flex flex-wrap items-center gap-3 mb-1.5 min-w-0">
+          <h2 className="text-[22px] font-bold text-[#111827] min-w-0 break-words [overflow-wrap:anywhere]">{fullName}</h2>
           {hasProfile ? (
-            <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#16A34A] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-md">
+            <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-bold text-[#16A34A] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-md">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {tf('verified')}
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 rounded-md">
+            <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-bold text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 rounded-md">
               <AlertCircle className="w-3.5 h-3.5" />
               {tf('profileIncomplete')}
             </span>
@@ -90,14 +90,14 @@ export default function FarmerProfileCard({
         {/* ID and Location. Every value below is a stored A2C Farmer Profile field;
             a pill is omitted when the field is empty rather than defaulted, so the
             card never asserts something the profile does not say. */}
-        <div className="flex flex-wrap items-center gap-4 text-[14px] text-[#6B7280] font-medium mb-4">
+        <div className="flex flex-wrap items-center gap-4 text-[14px] text-[#6B7280] font-medium mb-4 min-w-0">
           {profile?.farmer_id && (
-            <span>{tf.rich('farmerId', { id: profile.farmer_id, b: (chunks) => <span className="font-bold text-[#4B5563]">{chunks}</span> })}</span>
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{tf.rich('farmerId', { id: profile.farmer_id, b: (chunks) => <span className="font-bold text-[#4B5563]">{chunks}</span> })}</span>
           )}
           {location && (
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#16A34A]" />
-              {location}
+            <span className="flex items-center gap-1.5 min-w-0">
+              <MapPin className="w-4 h-4 shrink-0 text-[#16A34A]" />
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{location}</span>
             </span>
           )}
           {!hasProfile && (
@@ -106,25 +106,25 @@ export default function FarmerProfileCard({
         </div>
 
         {/* Feature Pills */}
-        <div className="flex flex-wrap gap-4 mt-4">
+        <div className="flex flex-wrap gap-4 mt-4 min-w-0">
           {profile?.farmland_size_hectares != null && (
-            <div className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
-              <MapPin className="w-5 h-5" />
-              <span>{tf('landSize', { size: String(profile.farmland_size_hectares) })}</span>
+            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
+              <MapPin className="w-5 h-5 shrink-0" />
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{tf('landSize', { size: String(profile.farmland_size_hectares) })}</span>
             </div>
           )}
 
           {profile?.land_ownership_status && (
-            <div className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
-              <Leaf className="w-5 h-5" />
-              <span>{known(profile.land_ownership_status)}</span>
+            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
+              <Leaf className="w-5 h-5 shrink-0" />
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{known(profile.land_ownership_status)}</span>
             </div>
           )}
 
           {profile?.source_of_income && (
-            <div className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
-              <Activity className="w-5 h-5" />
-              <span>{profile.source_of_income}</span>
+            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
+              <Activity className="w-5 h-5 shrink-0" />
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{profile.source_of_income}</span>
             </div>
           )}
         </div>

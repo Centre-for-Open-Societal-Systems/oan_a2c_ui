@@ -59,7 +59,7 @@ export function ConsentDetailsModal({
               <span className="font-semibold text-gray-500 uppercase tracking-wider block text-[10px] mb-0.5">
                 {tc('purpose')}
               </span>
-              <span>{purpose}</span>
+              <span className="break-words [overflow-wrap:anywhere]">{purpose}</span>
             </div>
           )}
 
@@ -74,7 +74,7 @@ export function ConsentDetailsModal({
                 className="flex items-center p-4 gap-3 min-w-0 bg-[#F0FDFA] border border-[#A7F3D0] rounded-lg"
               >
                 <CheckCircle2 size={24} className="text-[#10B981] shrink-0" fill="#10B981" color="white" />
-                <span className="min-w-0 break-words font-inter font-medium text-[15px] text-[#374151]">
+                <span className="min-w-0 break-words [overflow-wrap:anywhere] font-inter font-medium text-[15px] text-[#374151]">
                   {item.field_name}
                 </span>
               </div>

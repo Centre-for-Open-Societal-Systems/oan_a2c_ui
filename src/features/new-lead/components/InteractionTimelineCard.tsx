@@ -80,7 +80,7 @@ export function InteractionTimelineCard() {
 
               <div className="flex flex-col items-start flex-1 min-w-0 pt-0.5 pb-8">
                 <div className="flex flex-col items-start w-full gap-0.5">
-                  <h4 className="font-roboto font-semibold text-[16px] text-[#111827]">
+                  <h4 className="font-roboto font-semibold text-[16px] text-[#111827] max-w-full break-words [overflow-wrap:anywhere]">
                     {activity.title || activity.type}
                   </h4>
                   <span className="font-roboto font-normal text-[14px] text-[#6B7280]">
@@ -94,7 +94,7 @@ export function InteractionTimelineCard() {
                     return (
                       <div key={i} className="flex flex-row items-start gap-2.5 w-full">
                         <span className="w-1.5 h-1.5 bg-[#9CA3AF] rounded-full mt-[9px] shrink-0" />
-                        <span className="font-roboto font-normal text-[14px] leading-6 text-[#4B5563] min-w-0 break-words">
+                        <span className="font-roboto font-normal text-[14px] leading-6 text-[#4B5563] min-w-0 break-words [overflow-wrap:anywhere]">
                           {trimmedLine}
                         </span>
                       </div>

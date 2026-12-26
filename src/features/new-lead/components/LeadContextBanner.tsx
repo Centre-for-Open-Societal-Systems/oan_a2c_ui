@@ -34,7 +34,7 @@ export default function LeadContextBanner({
 
   return (
     <div className="box-border flex flex-col md:flex-row items-start md:items-center justify-between p-4 md:p-5 w-full min-h-[90px] gap-4 md:gap-0 bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
-      <div className="flex flex-row items-center gap-3 md:gap-4 w-full md:w-auto">
+      <div className="flex flex-row items-center gap-3 md:gap-4 w-full md:w-auto min-w-0">
         {/* Avatar Background */}
         {isVisitScheduled ? (
           <div className="flex flex-row justify-center items-center shrink-0 w-12 h-12 bg-[#DCFCE7] rounded-full">
@@ -55,8 +55,8 @@ export default function LeadContextBanner({
         {/* Text Container */}
         <div className="flex flex-col items-start flex-1 min-w-0">
           {/* Header Row */}
-          <div className="flex flex-row items-center gap-3 flex-wrap">
-            <h2 className="font-inter font-bold text-lg md:text-xl leading-7 text-[#111827] truncate">
+          <div className="flex flex-row items-center gap-3 flex-wrap min-w-0 w-full">
+            <h2 className="font-inter font-bold text-lg md:text-xl leading-7 text-[#111827] max-w-full truncate" title={isVisitScheduled ? farmerName : leadId}>
               {isVisitScheduled ? farmerName : leadId}
             </h2>
             {!isVisitScheduled && status && <LeadStatusBadge status={status} label={statusLabel} />}

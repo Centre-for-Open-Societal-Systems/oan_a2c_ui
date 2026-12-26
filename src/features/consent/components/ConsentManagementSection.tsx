@@ -287,7 +287,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               {!isFarmer && searchedFarmer?.locationWarning && (
                 <div
                   role="alert"
-                  className="text-[13px] text-amber-800 font-medium bg-amber-50 border border-amber-200 rounded px-3 py-1.5 w-full"
+                  className="text-[13px] text-amber-800 font-medium bg-amber-50 border border-amber-200 rounded px-3 py-1.5 w-full break-words [overflow-wrap:anywhere]"
                 >
                   {known(searchedFarmer.locationWarning.message)}
                   <div className="font-normal">

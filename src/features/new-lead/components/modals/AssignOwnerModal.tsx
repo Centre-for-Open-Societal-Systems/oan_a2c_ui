@@ -133,8 +133,8 @@ export default function AssignOwnerModal({
               <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
                 {tx('currentOwner')}
               </label>
-              <div className="flex flex-row items-center p-[4px_16px] w-full h-[36px] bg-[#F3F4F6] rounded-[8px]">
-                <span className="font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]">
+              <div className="flex flex-row items-center p-[4px_16px] w-full h-[36px] min-w-0 bg-[#F3F4F6] rounded-[8px]">
+                <span className="min-w-0 truncate font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]" title={currentOwnerName}>
                   {currentOwnerName}
                 </span>
               </div>
@@ -213,8 +213,8 @@ export default function AssignOwnerModal({
                           : 'bg-white border border-[#E5E7EB] hover:bg-gray-50'
                           }`}
                       >
-                        <div className="flex flex-row items-center p-0 w-full h-[28px]">
-                          <span className="font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]">
+                        <div className="flex flex-row items-center p-0 w-full min-w-0 h-[28px]">
+                          <span className="min-w-0 truncate font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]" title={user.name}>
                             {user.name}
                           </span>
                         </div>

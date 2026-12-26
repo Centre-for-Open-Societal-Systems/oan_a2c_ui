@@ -39,29 +39,29 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-gray-900 truncate">{loan.product_name}</h2>
+            <h2 className="text-xl font-bold text-gray-900 truncate max-w-full" title={loan.product_name}>{loan.product_name}</h2>
             {loan.status && (
-              <span className="bg-[#F0FDF4] text-[#16A34A] text-xs font-semibold px-2.5 py-1 rounded-md border border-[#DCFCE7]">
+              <span className="shrink-0 bg-[#F0FDF4] text-[#16A34A] text-xs font-semibold px-2.5 py-1 rounded-md border border-[#DCFCE7]">
                 {known(loan.status)}
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 font-medium mt-1 mb-2">
-            <span className="flex items-center gap-1">
-              <Building2 className="w-4 h-4 text-gray-400" />
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 font-medium mt-1 mb-2 min-w-0">
+            <span className="flex items-center gap-1 min-w-0 break-words [overflow-wrap:anywhere]">
+              <Building2 className="w-4 h-4 shrink-0 text-gray-400" />
               {bankDisplayName}
             </span>
 
             {bankDetails?.entity_type && (
-              <span className="text-xs text-gray-400 font-normal">
+              <span className="text-xs text-gray-400 font-normal break-words [overflow-wrap:anywhere]">
                 • {bankDetails.entity_type}
               </span>
             )}
 
             {(bankDetails?.region || bankDetails?.country) && (
-              <span className="flex items-center gap-1 text-xs text-gray-500">
-                <MapPin className="w-3.5 h-3.5 text-gray-400" />
+              <span className="flex items-center gap-1 text-xs text-gray-500 min-w-0 break-words [overflow-wrap:anywhere]">
+                <MapPin className="w-3.5 h-3.5 shrink-0 text-gray-400" />
                 {[bankDetails.region, bankDetails.country].filter(Boolean).join(', ')}
               </span>
             )}
@@ -106,7 +106,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
 
       {/* Description */}
       {loan.description && (
-        <p className="text-sm text-gray-600 mb-5 leading-relaxed bg-gray-50/70 p-3.5 rounded-xl border border-gray-100">
+        <p className="text-sm text-gray-600 mb-5 leading-relaxed break-words [overflow-wrap:anywhere] bg-gray-50/70 p-3.5 rounded-xl border border-gray-100">
           {known(loan.description)}
         </p>
       )}
@@ -137,21 +137,21 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
       {((loan.product_meta && loan.product_meta.length > 0) || (loan.attributes && Object.keys(loan.attributes).length > 0)) && (
         <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs text-gray-600">
           {loan.product_meta?.map((m) => (
-            <div key={m.meta_key} className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+            <div key={m.meta_key} className="min-w-0 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
               <span className="text-gray-400 block font-medium capitalize">
                 {m.meta_key.replace(/_/g, ' ')}
               </span>
-              <span className="text-gray-800 font-semibold mt-0.5 block">
+              <span className="text-gray-800 font-semibold mt-0.5 block break-words [overflow-wrap:anywhere]">
                 {m.meta_value}
               </span>
             </div>
           ))}
           {loan.attributes && Object.entries(loan.attributes).map(([k, v]) => (
-            <div key={k} className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+            <div key={k} className="min-w-0 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
               <span className="text-gray-400 block font-medium capitalize">
                 {k.replace(/_/g, ' ')}
               </span>
-              <span className="text-gray-800 font-semibold mt-0.5 block">
+              <span className="text-gray-800 font-semibold mt-0.5 block break-words [overflow-wrap:anywhere]">
                 {Array.isArray(v) ? v.join(', ') : String(v)}
               </span>
             </div>

@@ -81,11 +81,11 @@ export default function LeadStatusModal({
       >
         {/* Modal Header */}
         <div className="flex flex-row justify-between items-start sm:items-center px-6 py-5 border-b border-[#F1F3F4] min-h-[93px] gap-4 shrink-0">
-          <div className="flex flex-col gap-1 flex-1">
+          <div className="flex flex-col gap-1 flex-1 min-w-0">
             <h2 id="lead-status-modal-title" className="font-inter font-bold text-2xl leading-8 text-[#232F34] m-0">
               {tx('rejectLead')}
             </h2>
-            <p className="font-inter font-normal text-base leading-6 text-[#414141] m-0 break-words">
+            <p className="font-inter font-normal text-base leading-6 text-[#414141] m-0 break-words [overflow-wrap:anywhere]">
               {tx('leadIdCurrent', { leadId: String(leadId) })} {isFinalize && tx('currentStatus', { status: known(currentStatus).toUpperCase() })}
             </p>
           </div>
