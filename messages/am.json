@@ -746,6 +746,7 @@
     "searchByNameOrRole": "በስም ወይም በሚና ይፈልጉ...",
     "changeAssignmentTo": "ምደባውን ቀይር ወደ",
     "searchingUsers": "ተጠቃሚዎችን በመፈለግ ላይ...",
+    "loadMoreAgents": "ተጨማሪ ጫን",
     "noUsersFound": "ምንም ተጠቃሚ አልተገኘም።",
     "failedToAddCreditInformation": "የብድር መረጃ መጨመር አልተቻለም",
     "pleaseCorrectTheValidationErrorsBelow": "እባክዎ ከታች ያሉትን የማረጋገጫ ስህተቶች ያስተካክሉ።",
