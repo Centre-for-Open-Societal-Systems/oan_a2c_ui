@@ -92,6 +92,8 @@ export interface AssignableAgents {
   agents: AssignableAgentAPI[];
   sources: AgentSource[];
   source: AgentSource;
+  /** `start` of the next page; null on the last one. */
+  nextStart: number | null;
 }
 
 export interface AssignLeadBackendData {
@@ -287,6 +289,12 @@ const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
 
 const formatArea = (area: string | AreaNames | null | undefined): string =>
   typeof area === 'string' ? area : Object.values(area ?? {}).filter(Boolean).join(', ');
+
+/** This endpoint pages by `start` and `page_length`, not by page number. */
+function nextStartFrom(pagination: unknown): number | null {
+  const page = pagination as { start?: number; page_length?: number; has_next?: boolean } | null | undefined;
+  return page?.has_next ? (page.start ?? 0) + (page.page_length ?? 0) : null;
+}
 
 export const newLeadService = {
   async searchFarmer(faydaId: string): Promise<FarmerDetails> {
@@ -527,8 +535,10 @@ export const newLeadService = {
   },
 
   // Registry agents a lead can go to: DA registry agents, plus a bank's own agents for a bank login
-  async getAssignableAgents(leadId: string, source: AgentSource | undefined, searchQuery: string): Promise<AssignableAgents> {
+  async getAssignableAgents(leadId: string, source: AgentSource | undefined, searchQuery: string, start = 0): Promise<AssignableAgents> {
     const params = new URLSearchParams({ lead_id: cleanId(leadId), search_query: searchQuery });
+    // The server sizes the page; `start` asks for the ones after it.
+    if (start) params.set('start', String(start));
     if (source) params.set('source', source);
     const response = await fetchApi(`v1/leads/assignable-agents?${params.toString()}`) as ApiResponse<AssignableAgentAPI[]>;
     const meta = (response.meta ?? {}) as { sources?: AgentSource[]; source?: AgentSource };
@@ -536,6 +546,7 @@ export const newLeadService = {
       agents: response.data || [],
       sources: meta.sources ?? ['da'],
       source: meta.source ?? 'da',
+      nextStart: nextStartFrom(response.pagination),
     };
   },
 

@@ -3,8 +3,8 @@ import { Portal } from '@/components/Portal';
 import { logger } from '@/lib/logger';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import { Loader2, Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { AgentSource, newLeadService } from '../../api/newLead.service';
+import { useEffect, useRef, useState } from 'react';
+import { AgentSource, AssignableAgentAPI, newLeadService } from '../../api/newLead.service';
 
 export interface AssignableUser {
   id: string;
@@ -18,6 +18,10 @@ const SOURCE_LABELS: Record<AgentSource, string> = {
   bank_agent: 'Bank agents',
   da: 'DA agents',
 };
+
+function toAssignableUser(u: AssignableAgentAPI): AssignableUser {
+  return { id: u.agent_id, name: u.full_name, email: u.email, region: u.region, kind: u.kind };
+}
 
 interface AssignOwnerModalProps {
   isOpen: boolean;
@@ -39,6 +43,10 @@ export default function AssignOwnerModal({
   const [selectedUser, setSelectedUser] = useState<AssignableUser | null>(null);
   const [users, setUsers] = useState<AssignableUser[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [nextStart, setNextStart] = useState<number | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // Bumped by every new search, so a late "load more" cannot append to another list.
+  const listVersion = useRef(0);
   // A bank login picks between its own agents and DA agents; any other login sees DA agents only.
   const [sources, setSources] = useState<AgentSource[]>([]);
   const [source, setSource] = useState<AgentSource | undefined>(undefined);
@@ -53,6 +61,7 @@ export default function AssignOwnerModal({
     if (!isOpen) return;
 
     let active = true;
+    listVersion.current += 1;
 
     const fetchUsers = async () => {
       setIsLoading(true);
@@ -60,13 +69,9 @@ export default function AssignOwnerModal({
         const result = await newLeadService.getAssignableAgents(leadId, source, searchQuery);
         if (active) {
           setSources(result.sources);
-          setUsers(result.agents.map((u) => ({
-            id: u.agent_id,
-            name: u.full_name,
-            email: u.email,
-            region: u.region,
-            kind: u.kind
-          })));
+          setUsers(result.agents.map(toAssignableUser));
+          setNextStart(result.nextStart);
+          setIsLoadingMore(false);
         }
       } catch (err) {
         logger.error('Failed to fetch assignable users', err);
@@ -87,6 +92,22 @@ export default function AssignOwnerModal({
   }, [searchQuery, isOpen, leadId, source]);
 
   if (!isOpen) return null;
+
+  const loadMore = async () => {
+    if (nextStart === null || isLoadingMore) return;
+    const version = listVersion.current;
+    setIsLoadingMore(true);
+    try {
+      const result = await newLeadService.getAssignableAgents(leadId, source, searchQuery, nextStart);
+      if (version !== listVersion.current) return;
+      setUsers((current) => [...current, ...result.agents.map(toAssignableUser)]);
+      setNextStart(result.nextStart);
+    } catch (err) {
+      logger.error('Failed to fetch assignable users', err);
+    } finally {
+      if (version === listVersion.current) setIsLoadingMore(false);
+    }
+  };
 
   const handleAssign = () => {
     if (selectedUser) {
@@ -196,12 +217,13 @@ export default function AssignOwnerModal({
                     <Loader2 className="animate-spin" size={18} />
                     <span className="font-inter font-normal text-sm">{tx('searchingUsers')}</span>
                   </div>
-                ) : users.length === 0 ? (
+                ) : users.length === 0 && nextStart === null ? (
                   <div className="flex flex-row items-center justify-center w-full py-12 text-[#4B5563]">
                     <span className="font-inter font-normal text-sm">{tx('noUsersFound')}</span>
                   </div>
                 ) : (
-                  users.map((user) => {
+                  <>
+                  {users.map((user) => {
                     const isSelected = selectedUser?.id === user.id;
 
                     return (
@@ -220,7 +242,19 @@ export default function AssignOwnerModal({
                         </div>
                       </button>
                     );
-                  })
+                  })}
+                  {nextStart !== null && (
+                    <button
+                      type="button"
+                      onClick={loadMore}
+                      disabled={isLoadingMore}
+                      className="flex flex-row items-center justify-center gap-2 w-full py-2 shrink-0 rounded-[10px] text-[14px] font-medium text-[#16A34A] hover:bg-gray-50 disabled:opacity-50"
+                    >
+                      {isLoadingMore && <Loader2 className="animate-spin" size={16} />}
+                      {tx('loadMoreAgents')}
+                    </button>
+                  )}
+                  </>
                 )}
               </div>
             </div>
