@@ -1,7 +1,8 @@
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
 import { buildClientResponse, buildUpstreamHeaders } from '@/lib/proxyHeaders';
-import { AUTH_TOKEN_COOKIE, idleSessionResponse, isIdleExpired } from '@/lib/session';
+import { isSessionIdle } from '@/lib/activeSession';
+import { AUTH_TOKEN_COOKIE, idleSessionResponse } from '@/lib/session';
 import { NextRequest, NextResponse } from 'next/server';
 
 type RouteContext = { params: Promise<{ path: string[] }> };
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
   // Same idle enforcement as /api/proxy — the middleware never sees /api, so a
   // route that reaches the backend has to check the timeout itself.
-  if (isIdleExpired(request)) {
+  if (isSessionIdle(request)) {
     logger.security('Rejected a file request from an idle session');
     return idleSessionResponse();
   }

@@ -1,7 +1,7 @@
 import { authEnvelopeLogMessage } from '@/lib/api/authEnvelope';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { getClientIp } from '@/lib/clientIp';
-import { readAppIamSession } from '@/lib/activeSession';
+import { isSessionIdle, readAppIamSession } from '@/lib/activeSession';
 import { checkCsrf } from '@/lib/csrf';
 import { applyIamCookies, clearLoginOptionCookie, refreshIamSession, type IamSession } from '@/lib/iamSession';
 import { env } from '@/lib/env';
@@ -70,7 +70,9 @@ export async function POST(request: NextRequest) {
 
     if (!refreshToken) {
       const iam = readAppIamSession(request);
-      if (iam) return renewIamSession(iam, clientIp);
+      if (iam && !isSessionIdle(request)) return renewIamSession(iam, clientIp);
+      // Idle: `login_option` stays, so the sign-out the client does next can
+      // still end the session at IAM.
       return endSession(AUTH_MESSAGES.sessionExpired);
     }
 

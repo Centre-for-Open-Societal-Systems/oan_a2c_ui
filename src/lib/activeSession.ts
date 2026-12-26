@@ -1,4 +1,5 @@
 import { readIamSession, type IamSession } from '@/lib/iamSession';
+import { isIdleExpired, SESSION_ACTIVITY_COOKIE } from '@/lib/session';
 
 // An SSO (IAM) session as this app sees it. Local sessions keep their own
 // cookies and code paths (lib/session.ts); this only answers "does the request
@@ -10,9 +11,9 @@ import { readIamSession, type IamSession } from '@/lib/iamSession';
 // counts as signed in here; anyone else is a guest, and their session is left
 // alone for the apps it is for.
 //
-// An IAM session is not idle-managed here: its idle and maximum lifetime are
-// the identity provider's, and ending it would sign the person out of every
-// OpenG2P app.
+// The idle timeout applies to it as to a local session, and ends it at the
+// identity provider too (A2C-642). Otherwise the next sign-in on the same browser
+// goes straight back in without credentials.
 
 interface CookieReader {
   cookies: { get(name: string): { value: string } | undefined };
@@ -22,4 +23,12 @@ interface CookieReader {
 export function readAppIamSession(request: CookieReader): IamSession | null {
   const iam = readIamSession(request);
   return iam?.option.home && iam.option.routes?.length ? iam : null;
+}
+
+/** True when a session of either kind has gone quiet for longer than the idle policy. */
+export function isSessionIdle(request: CookieReader): boolean {
+  return (
+    isIdleExpired(request) ||
+    (!!readAppIamSession(request) && !request.cookies.get(SESSION_ACTIVITY_COOKIE)?.value)
+  );
 }
