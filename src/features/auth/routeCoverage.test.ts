@@ -2,7 +2,8 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { canAccess, isProtectedRoute, type UserKind } from './rbac';
+import { isProtectedRoute } from './rbac';
+import { canOpen, ROLE_GRANTS, type Role } from './roleGrants.fixture';
 
 /**
  * Every dashboard route must appear in the access policy.
@@ -38,13 +39,7 @@ function collectRoutes(dir: string, segments: string[] = []): string[] {
   return routes;
 }
 
-const ALL_KINDS: ReadonlyArray<UserKind> = [
-  'bank_admin',
-  'bank_agent',
-  'dev_agent',
-  'marketplace',
-  'farmer',
-];
+const ALL_ROLES = Object.keys(ROLE_GRANTS) as Role[];
 
 const dashboardRoutes = collectRoutes(DASHBOARD_DIR);
 
@@ -63,6 +58,6 @@ describe('dashboard route coverage', () => {
     // `/profile` is deliberately shared by every signed-in role; everything else
     // belongs to a portal and must turn at least one role away.
     if (route.startsWith('/profile')) return;
-    expect(ALL_KINDS.filter((kind) => canAccess(kind, route))).not.toHaveLength(ALL_KINDS.length);
+    expect(ALL_ROLES.filter((role) => canOpen(role, route))).not.toHaveLength(ALL_ROLES.length);
   });
 });
