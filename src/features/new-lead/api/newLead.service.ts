@@ -296,7 +296,7 @@ export const newLeadService = {
 
     const payload = response.data;
     if (!payload) {
-      throw new Error(`Farmer with Fayda ID '${faydaId}' not found.`);
+      throw new Error(`Farmer with ID '${faydaId}' not found.`);
     }
 
     const statusVal = payload.status;
@@ -321,7 +321,7 @@ export const newLeadService = {
         profileImageUrl: farmerObj.profile_image_url ?? ''
       };
     }
-    throw new Error(`Farmer with Fayda ID '${faydaId}' not found.`);
+    throw new Error(`Farmer with ID '${faydaId}' not found.`);
   },
 
 
