@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { flattenMe } from './meMapper';
 
 describe('flattenMe', () => {
-  it('lifts the bank binding out of profiles.a2c and takes user_type from the top level', () => {
+  it('lifts the bank binding out of profiles.a2c and keeps the login key', () => {
     expect(
       flattenMe({
         user: 'agent@bank.com',
         full_name: 'Haile G',
         login_email: null,
-        user_type: 'bank',
+        login_key: 'partner',
         profiles: {
           a2c: {
             bank: 'Example Bank',
@@ -23,7 +23,7 @@ describe('flattenMe', () => {
     ).toEqual({
       email: 'agent@bank.com',
       full_name: 'Haile G',
-      user_type: 'bank',
+      login_key: 'partner',
       bank: 'Example Bank',
       bank_id: 'BANK-1',
       bank_code: 'BNK001',
