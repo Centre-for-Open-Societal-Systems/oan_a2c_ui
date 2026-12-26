@@ -1,7 +1,5 @@
 import {
-  canAccess,
   canAccessFromRoutes,
-  homeRouteFor,
   isProtectedRoute,
   readIamRoutingSession,
   readRoutingSession,
@@ -47,17 +45,17 @@ export function proxy(request: NextRequest) {
   };
 
   const token = request.cookies.get(AUTH_TOKEN_COOKIE)?.value;
-  const localSession = readRoutingSession(token);
+  const localState = readRoutingSession(token);
   const hasRefreshToken = !!request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
 
   // Development Agents and farmers can sign in through an IAM login option: the
   // session is then that IAM's cookies, not ours (lib/iamSession.ts). A local
   // session wins when a browser somehow holds both — it is the one this app
   // issued. The proxy route makes the same choice.
-  const iam = localSession.state === 'none' && !hasRefreshToken ? readAppIamSession(request) : null;
+  const iam = localState === 'none' && !hasRefreshToken ? readAppIamSession(request) : null;
   const sessionState = iam
     ? readIamRoutingSession(iam.option.home, iam.option.routes, iam.exp)
-    : localSession.state;
+    : localState;
   const canRenew = iam ? canRefreshIamSession(iam) : hasRefreshToken;
 
   // 0. Idle timeout. The activity cookie outlives its own max-age only while
@@ -104,12 +102,10 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  // 2. Role-based routing (routing/UX only — the backend authorizes every API
-  //    call). Bounce role mismatches to where they belong.
+  // 2. Permission-based routing (routing/UX only — the backend authorizes every
+  //    API call). Send a user from a page they may not open to where they belong.
   const access = iam ? iam.option : readSessionAccess(request);
-  // Fallback for a backend that still sends `user_type` on a session with no stored access.
-  const kind = isAuthenticated && !iam ? localSession.kind : null;
-  const rawHome = access?.home ?? (kind ? homeRouteFor(kind) : '/profile');
+  const rawHome = access?.home ?? '/profile';
   const home =
     isBankCatalogHidden() && isLoanRoutePath(rawHome)
       ? access?.routes?.includes('/leads')
@@ -118,11 +114,7 @@ export function proxy(request: NextRequest) {
           ? '/farmer-dashboard'
           : '/profile'
       : rawHome;
-  const canVisit = access?.routes
-    ? canAccessFromRoutes(access.routes, pathname)
-    : kind
-      ? canAccess(kind, pathname)
-      : true;
+  const canVisit = access?.routes ? canAccessFromRoutes(access.routes, pathname) : true;
 
   // Prevent signed-in visitors from sitting on any login page — send them to the
   // home route for their actual role, not a hardcoded one.
@@ -130,7 +122,7 @@ export function proxy(request: NextRequest) {
     return withCsp(NextResponse.redirect(new URL(home, request.url)));
   }
 
-  // Block navigation to routes the role may not access.
+  // Block navigation to routes the user may not open.
   if (isAuthenticated && !canVisit) {
     return withCsp(NextResponse.redirect(new URL(home, request.url)));
   }

@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   if (isAccessTokenDropped(session)) return backToSsoLogin('sso_token_too_large', from);
   if (!session.accessToken) return backToSsoLogin('sso_failed', from);
 
-  let user: { userType: string | undefined; permissions: string[] } | null;
+  let user: { permissions: string[] } | null;
   try {
     user = await fetchIamUser(session.accessToken, getClientIp(request));
   } catch (error) {

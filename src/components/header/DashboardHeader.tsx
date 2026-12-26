@@ -5,7 +5,7 @@ import { LanguageSelector } from '@/app/(portal-account)/components/LanguageSele
 import { getUserProfile } from '@/features/auth/api/authApi';
 import { performGlobalLogout } from '@/features/auth/logout';
 import { selectBankName, selectOfficerName, selectUserImage, setUserImage } from '@/features/auth/store/authSlice';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Bell, Building2, ChevronDown, LogOut, Menu, UserRound, UsersRound } from 'lucide-react';
 import Image from 'next/image';
@@ -42,12 +42,12 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
   const unreadCount = useAppSelector((state) => state.notifications.unreadCount);
 
   // Organization Settings is for anyone who can read the bank; Team Management needs write on it.
-  const canManageOrganization = useCan('A2C Participating Bank', 'write');
-  const canDeleteBank = useCan('A2C Participating Bank', 'delete');
-  const canReadBank = useCan('A2C Participating Bank', 'read');
-  const canReadApps = useCan('A2C Loan Application', 'read');
-  const canReadLead = useCan('A2C Lead', 'read');
-  const canReadFarmer = useCan('A2C Farmer Profile', 'read');
+  const canManageOrganization = usePermission('bank.manage');
+  const canDeleteBank = usePermission('bank.delete');
+  const canReadBank = usePermission('bank.view');
+  const canReadApps = usePermission('loan_applications.view');
+  const canReadLead = usePermission('leads.view');
+  const canReadFarmer = usePermission('farmer.portal');
 
   const fallbackName = canDeleteBank
     ? 'Marketplace'

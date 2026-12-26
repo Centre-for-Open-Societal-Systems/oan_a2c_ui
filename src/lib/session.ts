@@ -128,7 +128,7 @@ export function readSessionAccess(request: CookieReader): SessionAccess | null {
     if (!Array.isArray(value.routes)) return null;
     return {
       home: value.home,
-      routes: value.routes.filter((r): r is string => typeof r === 'string' && r.startsWith('/')),
+      routes: value.routes.filter((r): r is string => typeof r === 'string' && /^!?\//.test(r)),
     };
   } catch {
     return null;

@@ -11,7 +11,7 @@ import LeadStatusModal, { LeadStatusOutcome } from '@/features/new-lead/componen
 import { updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { createAndVerifyLoanApplicationThunk, setApplicationId } from '@/features/new-loan/store/newLoanFormSlice';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { ApiError } from '@/lib/api/fetchApi';
 import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
@@ -35,8 +35,8 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     const [statusError, setStatusError] = useState<string | null>(null);
     const [existingAppId, setExistingAppId] = useState<string | null>(null);
     const [checkingExisting, setCheckingExisting] = useState(false);
-    const canCreateApp = useCan('A2C Loan Application', 'create');
-    const canReadApp = useCan('A2C Loan Application', 'read');
+    const canCreateApp = usePermission('loan_applications.create');
+    const canReadApp = usePermission('loan_applications.view');
     const dispatch = useAppDispatch();
     const router = useRouter();
 

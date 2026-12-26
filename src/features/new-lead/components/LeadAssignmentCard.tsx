@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 // eslint-disable-next-line boundaries/dependencies -- same cross-feature import BankCatalogCard already has; useCan denies by default
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Edit } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -19,7 +19,7 @@ export function LeadAssignmentCard() {
   const tx = useTranslations('app');
   const { assignment } = useAppSelector(selectAssignmentState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
-  const canWrite = useCan('A2C Lead', 'write');
+  const canWrite = usePermission('leads.assign');
   const dispatch = useAppDispatch();
   const params = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
