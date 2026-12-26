@@ -63,6 +63,7 @@ export const leadService = {
         loanAmount: item.loan_amount || '',
         source: item.lead_source || '',
         assignedTo: item.assigned_to,
+        assigneeName: item.assignee_name || null,
         owner: item.assigned_to === 'me' ? 'me' : item.assigned_to ? 'other' : 'unassigned',
         creation: item.creation || '',
         statusChangedAt: item.status_changed_at || null,
