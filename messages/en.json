@@ -912,6 +912,7 @@
     "pendingBankReference": "Pending bank reference",
     "amountRequested": "Amount requested",
     "amountApproved": "Amount approved",
+    "amountReportedByBank": "Amount reported by bank",
     "loanPurpose": "Loan Purpose",
     "changed": "Changed",
     "changedFrom": "Changed from {value}"

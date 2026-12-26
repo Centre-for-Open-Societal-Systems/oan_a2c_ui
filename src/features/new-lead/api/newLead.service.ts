@@ -150,6 +150,8 @@ export interface TimelineItemAPI {
 export interface LoanFieldsAPI {
   requested_amount?: number | null;
   approved_amount?: number | null;
+  /** Set on a bank update only: the amount the bank reported. */
+  reported_amount?: number | null;
   interest_rate?: number | null;
   tenure_months?: number | null;
   loan_reason?: string | null;

@@ -4,13 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useCan } from '@/features/auth/hooks/useCan';
 import { selectBankName, selectOfficerName, setUserImage } from '@/features/auth/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { Eye, EyeOff, X, Loader2 } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { getUserProfile, changePassword, type UserProfileResponse } from '@/features/auth/api/authApi';
+import { getUserProfile, type UserProfileResponse } from '@/features/auth/api/authApi';
 import { toast } from '@/lib/toast';
-import { blockPasteProps } from '@/lib/blockPaste';
 import { logger } from '@/lib/logger';
 import { toProxiedFileUrl } from '@/lib/utils';
 import { splitPhoneNumber } from '@/lib/validation/phone';
@@ -27,15 +26,6 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
   const tf = useTranslations('farmer');
   const phoneCountries = usePhoneCountries();
   const dispatch = useAppDispatch();
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isEditingPassword, setIsEditingPassword] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-
   const [profile, setProfile] = useState<UserProfileResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -50,8 +40,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
   const fallbackOfficerName = useAppSelector(selectOfficerName) || 'User';
   const fallbackOrganization = useAppSelector(selectBankName) || 'Organization';
   const isFarmer = useCan('A2C Farmer Profile', 'read');
-  // A Bank Admin account stands for an organisation, not a person: no Gender, and
-  // the password is changed only through Forgot Password on the login page.
+  // A Bank Admin account stands for an organisation, not a person: no Gender.
   const isBankAdmin = useCan('A2C Participating Bank', 'write');
   const phoneCountryFlagUrl = phoneCountries.find((c) => c.code === formData.phoneCountryCode)?.flagUrl;
 
@@ -102,35 +91,6 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
       loadProfile();
     }
   }, [isOpen, loadProfile]);
-
-  const handleChangePassword = async () => {
-    if (newPassword !== confirmPassword) {
-      toast.error(known('New passwords do not match'));
-      return;
-    }
-    if (newPassword === currentPassword) {
-      toast.error(known('New password must be different from the current password'));
-      return;
-    }
-    if (newPassword.length < 8) {
-      toast.error(known('Password must be at least 8 characters long'));
-      return;
-    }
-
-    try {
-      setIsChangingPassword(true);
-      await changePassword(currentPassword, newPassword);
-      toast.success(known('Password updated successfully'));
-      setIsEditingPassword(false);
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-    } catch (error) {
-      toast.error(known((error instanceof Error && error.message) || 'Failed to update password'));
-    } finally {
-      setIsChangingPassword(false);
-    }
-  };
 
   const initials = officerName.trim().split(/\s+/).filter(Boolean)
     .map(p => p[0]?.toUpperCase())
@@ -327,102 +287,6 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                   </div>
                 </div>
               </section>
-
-              {/* Security Section. Not for a Bank Admin: their password is reset through
-                  Forgot Password on the login page. */}
-              {!isBankAdmin && (
-              <section className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-0">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-800">{tf('security')}</h3>
-                    {!isEditingPassword && <p className="text-sm text-gray-500 mt-1">{tf('manageYourPasswordAndSecuritySettings')}</p>}
-                  </div>
-                  <button
-                    onClick={() => setIsEditingPassword(!isEditingPassword)}
-                    className={`w-full sm:w-auto justify-center ${isEditingPassword ? 'bg-gray-100 text-gray-700 hover:bg-gray-200' : 'bg-[#16A34A] hover:bg-[#15803d] text-white'} px-4 py-2 rounded-lg text-sm font-medium transition-colors shrink-0`}
-                  >
-                    <span className='font-semibold'>{known(isEditingPassword ? 'Cancel' : 'Update Password')}</span>
-
-                  </button>
-                </div>
-
-                {isEditingPassword && (
-                  <div className="space-y-6 pt-6 border-t border-gray-100 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1.5">{tf('currentPassword')}</label>
-                        <div className="relative">
-                          <input
-                            type={showCurrentPassword ? "text" : "password"}
-                            placeholder="••••••••••••"
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors font-mono tracking-widest text-gray-600"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                          >
-                            {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1.5">{tf('newPassword')}</label>
-                        <div className="relative">
-                          <input
-                            type={showNewPassword ? "text" : "password"}
-                            placeholder={tf('newPasswordAlt')}
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors font-mono tracking-widest text-gray-600"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowNewPassword(!showNewPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                          >
-                            {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1.5">{tf('confirmNewPassword')}</label>
-                        <div className="relative">
-                          <input
-                            type={showConfirmPassword ? "text" : "password"}
-                            placeholder={tf('confirmPassword')}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            {...blockPasteProps}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-colors font-mono tracking-widest text-gray-600"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                          >
-                            {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end">
-                      <button
-                        onClick={handleChangePassword}
-                        disabled={isChangingPassword || !currentPassword || !newPassword || !confirmPassword}
-                        className="bg-[#16A34A] hover:bg-[#15803d] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-70 flex items-center"
-                      >
-                        {isChangingPassword && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                        {tf('savePassword')}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </section>
-              )}
             </>
           )}
 

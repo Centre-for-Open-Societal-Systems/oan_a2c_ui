@@ -51,6 +51,7 @@ export interface Lead {
   loanAmount: string;
   source: string;
   assignedTo?: string | undefined;
+  assigneeName?: string | null | undefined;
   owner?: string | undefined;
   creation: string;
   statusChangedAt?: string | null | undefined;
@@ -107,6 +108,7 @@ export interface RawLead {
   loan_amount?: string;
   lead_source?: string;
   assigned_to?: string;
+  assignee_name?: string | null;
   creation?: string;
   status_changed_at?: string | null;
   external_id?: string | null;

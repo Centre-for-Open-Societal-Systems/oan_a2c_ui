@@ -23,8 +23,8 @@ const TABLE_COLS: ColumnDef[] = [
   { id: 'LEAD ID', label: 'LEAD ID', align: 'left' },
   { id: 'PHONE NUMBER', label: 'PHONE NUMBER', align: 'center' },
   { id: 'STATUS', label: 'STATUS', align: 'center', isFilterable: true },
-  { id: 'LOAN TYPE', label: 'LOAN TYPE', align: 'center', isFilterable: true },
-  { id: 'LOAN AMOUNT', label: 'LOAN AMOUNT', align: 'center', isSortable: true },
+  // A lead has no loan until it has an application, so no loan columns here.
+  { id: 'ASSIGNED TO', label: 'Assigned To', align: 'center' },
   { id: 'STATUS CHANGE DATE', label: 'STATUS CHANGE DATE', align: 'center', isSortable: true },
   { id: 'ACTIONS', label: 'ACTIONS', align: 'center' }
 ];
@@ -38,14 +38,12 @@ interface LeadTableProps {
   allChecked: boolean;
   openColFilter: string | null;
   colStatusFilter: string[];
-  colCallTimeFilter: string[];
   navigate: (path: string) => void;
   hasFilters: boolean;
   onToggleAll: () => void;
   onToggleRow: (key: string) => void;
   onSetOpenColFilter: React.Dispatch<React.SetStateAction<string | null>>;
   onApplyStatusFilter: (selected: string[]) => void;
-  onApplyCallTimeFilter: (selected: string[]) => void;
   onClearFilters: () => void;
   isLoading: boolean;
   sortBy?: 'loan_amount' | 'creation' | undefined;
@@ -80,37 +78,18 @@ function StatusDate({ value }: { readonly value?: string }) {
   );
 }
 
-// Utility to format currency to: ETB 1,50,000 (Indian grouping style)
-const formatCurrency = (amt?: number | string): string => {
-  if (amt === undefined || amt === null || amt === '') return '';
-  const num = typeof amt === 'string' ? parseFloat(amt.replace(/[^\d.]/g, '')) : amt;
-  if (isNaN(num)) return amt.toString();
-
-  const parts = num.toString().split('.');
-  const firstPart = parts[0] ?? '';
-  let lastThree = firstPart.substring(firstPart.length - 3);
-  const otherParts = firstPart.substring(0, firstPart.length - 3);
-  if (otherParts !== '') {
-    lastThree = ',' + lastThree;
-  }
-  const res = otherParts.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
-  return `ETB ${res}`;
-};
-
 function LeadTable({
   visible,
   selectedRows,
   allChecked,
   openColFilter,
   colStatusFilter,
-  colCallTimeFilter,
   navigate,
   hasFilters,
   onToggleAll,
   onToggleRow,
   onSetOpenColFilter,
   onApplyStatusFilter,
-  onApplyCallTimeFilter,
   onClearFilters,
   isLoading,
   sortBy,
@@ -167,7 +146,6 @@ function LeadTable({
 
   const colFilterCfg: Record<string, { value: string[]; onApply: (selected: string[]) => void }> = {
     'STATUS': { value: colStatusFilter, onApply: onApplyStatusFilter },
-    'LOAN TYPE': { value: colCallTimeFilter, onApply: onApplyCallTimeFilter },
   };
 
   const getCellClassName = (align: Align, isHeader = false) => {
@@ -211,14 +189,12 @@ function LeadTable({
             <LeadStatusBadge status={l.status} />
           </div>
         );
-      case 'LOAN TYPE':
-        return <>{l.loanType}</>;
-      case 'LOAN AMOUNT':
-        return (
-          <span className="tracking-[-0.150391px]">
-            {!!l.loanAmount ? formatCurrency(l.loanAmount) : ''}
-          </span>
-        );
+      case 'ASSIGNED TO': {
+        const assignee = l.assigneeName || l.assignedTo;
+        return assignee
+          ? <span className="text-sm break-words">{assignee}</span>
+          : <span className="text-sm text-gray-400">{known('Unassigned')}</span>;
+      }
       case 'STATUS CHANGE DATE':
         return <StatusDate value={l.statusChangedAt || l.creation} />;
       case 'ACTIONS':
@@ -294,7 +270,7 @@ function LeadTable({
                         />
                       )}
                       {col.isSortable && (() => {
-                        const targetSortBy = col.id === 'LOAN AMOUNT' ? 'loan_amount' : 'creation';
+                        const targetSortBy = 'creation';
                         const isSortActive = sortBy === targetSortBy;
                         return (
                           <button
@@ -395,7 +371,7 @@ function LeadTable({
               <TableEmptyState
                 hasFilters={hasFilters}
                 onClearFilters={onClearFilters}
-                colSpan={8}
+                colSpan={TABLE_COLS.length + 1}
                 emptyTitle={tx('noLeadsYet')}
                 emptyDescription="Create your first lead to get started with the pipeline."
                 filteredTitle="No leads match your filters"
