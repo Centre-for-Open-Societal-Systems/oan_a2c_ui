@@ -232,7 +232,8 @@ export function LeadsDashboardClient() {
     const hideLoanCatalog = isBankCatalogHidden();
     const headers = [
       'ID', 'Farmer Name', 'Phone', 'Status', 'Location',
-      ...(hideLoanCatalog ? [] : ['Loan Type', 'Loan Amount']),
+      ...(hideLoanCatalog ? [] : ['Loan Type']),
+      'Loan Amount',
       'Source', 'Assigned To', 'Visit Date',
     ];
     const escape = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
@@ -244,7 +245,8 @@ export function LeadsDashboardClient() {
         lead.phone,
         lead.status,
         lead.location,
-        ...(hideLoanCatalog ? [] : [lead.loanType, lead.loanAmount]),
+        ...(hideLoanCatalog ? [] : [lead.loanType]),
+        lead.approvedAmount ?? lead.reportedAmount ?? '',
         lead.source,
         lead.assigneeName || lead.assignedTo || '',
         lead.visitDate || ''

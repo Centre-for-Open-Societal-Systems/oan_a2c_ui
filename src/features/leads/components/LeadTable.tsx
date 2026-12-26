@@ -20,8 +20,6 @@ interface ColumnDef {
   minWidth?: string;
 }
 
-const LOAN_COL_IDS = new Set(['LOAN TYPE', 'LOAN AMOUNT']);
-
 const TABLE_COLS: ColumnDef[] = [
   { id: 'LEAD ID', label: 'LEAD ID', align: 'left' },
   { id: 'PHONE NUMBER', label: 'PHONE NUMBER', align: 'center' },
@@ -122,7 +120,7 @@ function LeadTable({
 }: LeadTableProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
-  const cols = isBankCatalogHidden() ? TABLE_COLS.filter((c) => !LOAN_COL_IDS.has(c.id)) : TABLE_COLS;
+  const cols = isBankCatalogHidden() ? TABLE_COLS.filter((c) => c.id !== 'LOAN TYPE') : TABLE_COLS;
   const anchorRefs = useRef<Record<string, { current: HTMLButtonElement | null }>>({});
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -217,12 +215,17 @@ function LeadTable({
         );
       case 'LOAN TYPE':
         return <span className="inline-block max-w-[200px] truncate align-middle" title={l.loanType}>{l.loanType}</span>;
-      case 'LOAN AMOUNT':
-        return (
+      case 'LOAN AMOUNT': {
+        // Only show the amount reported/approved by the bank, never the requested loan_amount.
+        const bankAmount = l.approvedAmount ?? l.reportedAmount;
+        return bankAmount != null && bankAmount !== '' ? (
           <span className="tracking-[-0.150391px]">
-            {!!l.loanAmount ? formatCurrency(l.loanAmount) : ''}
+            {formatCurrency(bankAmount)}
           </span>
+        ) : (
+          <span className="text-sm text-gray-400">—</span>
         );
+      }
       case 'STATUS CHANGE DATE':
         return <StatusDate value={l.statusChangedAt || l.creation} />;
       case 'ACTIONS':

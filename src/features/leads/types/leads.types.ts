@@ -49,6 +49,10 @@ export interface Lead {
   location: string;
   loanType: string;
   loanAmount: string;
+  /** Bank-reported amount from GET /v1/leads (not returned by the backend yet). */
+  reportedAmount?: number | string | null | undefined;
+  /** Bank-approved amount from GET /v1/leads (not returned by the backend yet). */
+  approvedAmount?: number | string | null | undefined;
   source: string;
   assignedTo?: string | undefined;
   assigneeName?: string | null | undefined;
@@ -106,6 +110,8 @@ export interface RawLead {
   location?: string;
   loan_type?: string;
   loan_amount?: string;
+  reported_amount?: number | string | null;
+  approved_amount?: number | string | null;
   lead_source?: string;
   assigned_to?: string;
   assignee_name?: string | null;
