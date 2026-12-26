@@ -106,7 +106,7 @@ const submitWithTaxNumber = (value: string) => {
   render(<RegisterPage />);
   fillOrganisation();
   fireEvent.click(screen.getByRole('button', { name: 'Fill address' }));
-  fireEvent.change(screen.getByPlaceholderText('Enter Tax registration number'), { target: { value } });
+  fireEvent.change(screen.getByPlaceholderText('Enter TIN'), { target: { value } });
   fireEvent.click(screen.getByRole('button', { name: 'Complete contact details' }));
   const submit = screen.getByRole('button', { name: /Register Organization/ });
   fireEvent.submit(submit.closest('form')!);
@@ -165,7 +165,7 @@ describe('RegisterPage contact details from the account (A2C-596)', () => {
     await waitFor(() => expect(contact().isPhoneLocked).toBe(true));
     fillOrganisation();
     fireEvent.click(screen.getByRole('button', { name: 'Fill address' }));
-    fireEvent.change(screen.getByPlaceholderText('Enter Tax registration number'), { target: { value: '0012345678' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter TIN'), { target: { value: '0012345678' } });
     fireEvent.click(screen.getByRole('button', { name: 'Complete contact details' }));
     submitForm();
 
@@ -203,7 +203,7 @@ describe('RegisterPage postal code and website (A2C-596)', () => {
     await waitFor(() => expect(contact().isLoading).toBe(false));
     fillOrganisation();
     fireEvent.click(screen.getByRole('button', { name: fillButton }));
-    fireEvent.change(screen.getByPlaceholderText('Enter Tax registration number'), { target: { value: '0012345678' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter TIN'), { target: { value: '0012345678' } });
     fireEvent.click(screen.getByRole('button', { name: 'Complete contact details' }));
     submitForm();
   };
@@ -241,7 +241,7 @@ describe('RegisterPage field lengths (A2C-595)', () => {
   });
 
   const completeAndSubmit = () => {
-    fireEvent.change(screen.getByPlaceholderText('Enter Tax registration number'), { target: { value: '0012345678' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter TIN'), { target: { value: '0012345678' } });
     fireEvent.click(screen.getByRole('button', { name: 'Complete contact details' }));
     submitForm();
   };

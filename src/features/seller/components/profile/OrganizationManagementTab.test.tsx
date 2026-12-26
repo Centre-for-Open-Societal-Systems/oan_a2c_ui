@@ -302,7 +302,7 @@ describe('OrganizationManagementTab messages under the fields (A2C-601)', () => 
     save();
 
     expect(await screen.findByText('Postal code must be 4–6 digits.')).toBeInTheDocument();
-    expect(screen.getByText('Tax registration number must be 9–10 digits, with no spaces or special characters.')).toBeInTheDocument();
+    expect(screen.getByText('TIN must be 9–10 digits, with no spaces or special characters.')).toBeInTheDocument();
     expect(toast.error).toHaveBeenCalledTimes(1);
   });
 
@@ -380,7 +380,7 @@ describe('OrganizationManagementTab registration number digits (A2C-597)', () =>
     fireEvent.change(input, { target: { value: '12345678' } });
     fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tax registration number must be 9–10 digits, with no spaces or special characters.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('TIN must be 9–10 digits, with no spaces or special characters.');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(toast.error).toHaveBeenCalledWith('Please correct the highlighted fields.');
     expect(updateBankProfile).not.toHaveBeenCalled();
@@ -388,13 +388,13 @@ describe('OrganizationManagementTab registration number digits (A2C-597)', () =>
 
   it('shows the API field error under the field, and clears it on edit', async () => {
     updateBankProfile.mockRejectedValue(
-      Object.assign(new Error('failed'), { responseData: { details: { bank_code: 'Tax registration number must be 9–10 digits, with no spaces or special characters.' } } }),
+      Object.assign(new Error('failed'), { responseData: { details: { bank_code: 'TIN must be 9–10 digits, with no spaces or special characters.' } } }),
     );
     const input = await renderTab();
     fireEvent.change(input, { target: { value: '9876543210' } });
     fireEvent.click(screen.getAllByRole('button', { name: /Save Change/ })[0]!);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tax registration number must be 9–10 digits, with no spaces or special characters.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('TIN must be 9–10 digits, with no spaces or special characters.');
 
     fireEvent.change(input, { target: { value: '987654321' } });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

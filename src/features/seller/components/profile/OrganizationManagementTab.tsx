@@ -210,7 +210,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
           {[
             { label: 'Legal Name', name: 'bank_name', placeholder: 'Ethiopia OpenAgriNet PLC', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.bank_name },
-            { label: 'Registration Number', name: 'bank_code', placeholder: '0012345678', required: true, inputMode: 'numeric' as const, error: bankCodeError },
+            { label: 'TIN', name: 'bank_code', placeholder: '0012345678', required: true, inputMode: 'numeric' as const, error: bankCodeError },
             { label: 'Street address', name: 'registered_street', placeholder: 'Enter Street address', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.registered_street },
             { label: 'Postal code', name: 'registered_postal_code', placeholder: 'Enter Postal code', required: true, maxLength: POSTAL_CODE_MAX_LENGTH, error: fieldErrors.registered_postal_code },
             { label: 'Organization Type', name: 'entity_type', placeholder: 'e.g. Bank, Microfinance Institution', required: true, maxLength: ORG_TEXT_MAX_LENGTH, error: fieldErrors.entity_type },
