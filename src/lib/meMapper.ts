@@ -11,8 +11,8 @@ interface MePayload {
   last_name?: string | null;
   full_name?: string | null;
   login_email?: string | null;
-  /** The portal of the login option named by `?portal=`. */
-  user_type?: string | null;
+  /** Added by this app's server: the key of the login option pressed. */
+  login_key?: string | null;
   permissions?: string[] | null;
   profiles?: {
     a2c?: {
@@ -26,11 +26,6 @@ interface MePayload {
       fayda_id?: string | null;
     };
   };
-}
-
-/** `?portal=` for `/v1/auth/me`: the login card that was pressed, whose user type it answers. */
-export function portalQuery(portal: string | undefined): string {
-  return portal ? `?${new URLSearchParams({ portal })}` : '';
 }
 
 /**
@@ -66,7 +61,7 @@ export function flattenMe(me: MePayload | null | undefined): Record<string, unkn
     // ones have a synthetic id and carry the real address as `login_email`.
     email: me.login_email ?? me.user,
     full_name: computedFullName,
-    user_type: me.user_type ?? null,
+    login_key: me.login_key ?? null,
     permissions: permissionsFromMe(me),
     bank: a2c.bank ?? null,
     bank_id: a2c.bank_id ?? null,

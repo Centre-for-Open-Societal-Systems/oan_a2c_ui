@@ -7,8 +7,8 @@ import { checkCsrf } from '@/lib/csrf';
 import { applyIamCookies, clearLoginOptionCookie, refreshIamSession, type IamSession } from '@/lib/iamSession';
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
-import { flattenMe, portalQuery } from '@/lib/meMapper';
-import { resolveUserType } from '@/features/auth/permissions';
+import { flattenMe } from '@/lib/meMapper';
+import { resolveLoginKey } from '@/features/auth/permissions';
 import { checkRateLimit, rateLimitedResponse } from '@/lib/rateLimit';
 import { RATE_LIMITS } from '@/lib/securityConfig';
 import {
@@ -49,14 +49,14 @@ async function renewIamSession(iam: IamSession, clientIp: string): Promise<NextR
 /** The session's routing access from its current grants, or null when `/me` cannot be read. */
 async function loadSessionAccess(token: string, portal: string | undefined, clientIp: string): Promise<SessionAccess | null> {
   try {
-    const response = await fetch(`${env.API_BASE_URL}/v1/auth/me${portalQuery(portal)}`, {
+    const response = await fetch(`${env.API_BASE_URL}/v1/auth/me`, {
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'X-Forwarded-For': clientIp },
     });
     if (!response.ok) return null;
     const me = flattenMe((await response.json())?.data);
     if (!me) return null;
     const permissions = (me.permissions as string[] | undefined) ?? [];
-    return sessionAccessFromPermissions(permissions, resolveUserType(me.user_type, permissions));
+    return sessionAccessFromPermissions(permissions, resolveLoginKey(portal, permissions));
   } catch (error) {
     logger.error('Could not reload session access:', error);
     return null;

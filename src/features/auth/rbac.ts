@@ -14,7 +14,7 @@ import {
   matchesPage,
   PAGES,
   type PermissionKey,
-  type UserType,
+  type LoginKey,
 } from './permissions';
 
 const isHiddenPage = (path: string) => isBankCatalogHidden() && isLoanRoutePath(path);
@@ -22,9 +22,9 @@ const isHiddenPage = (path: string) => isBankCatalogHidden() && isLoanRoutePath(
 /** The landing route for these grants, or null when they open no screen. */
 export function homeRouteFromPermissions(
   permissions: ReadonlyArray<string>,
-  userType?: UserType
+  loginKey?: LoginKey
 ): string | null {
-  const held = HOMES.filter(([, key]) => can(permissions, key, userType));
+  const held = HOMES.filter(([, key]) => can(permissions, key, loginKey));
   const home = held.find(([path]) => !isHiddenPage(path));
   if (home) return home[0];
   return held.length ? '/profile' : null;
@@ -36,9 +36,9 @@ export function homeRouteFromPermissions(
  */
 export function allowedRoutesFromPermissions(
   permissions: ReadonlyArray<string>,
-  userType?: UserType
+  loginKey?: LoginKey
 ): string[] {
-  const allowed = (key: PermissionKey) => can(permissions, key, userType);
+  const allowed = (key: PermissionKey) => can(permissions, key, loginKey);
   return [
     ...PAGES.filter(([path, key]) => allowed(key) && !isHiddenPage(path)).map(([path]) => path),
     ...ACTION_PAGES.filter(([, key]) => !allowed(key)).map(([path]) => `!${path}`),
@@ -48,14 +48,14 @@ export function allowedRoutesFromPermissions(
 /** The home and allowed routes of a password session, from its `/me` grants. */
 export function sessionAccessFromPermissions(
   permissions: ReadonlyArray<string>,
-  userType?: UserType
+  loginKey?: LoginKey
 ): {
   home: string;
   routes: string[];
 } {
   return {
-    home: homeRouteFromPermissions(permissions, userType) ?? '/profile',
-    routes: allowedRoutesFromPermissions(permissions, userType),
+    home: homeRouteFromPermissions(permissions, loginKey) ?? '/profile',
+    routes: allowedRoutesFromPermissions(permissions, loginKey),
   };
 }
 

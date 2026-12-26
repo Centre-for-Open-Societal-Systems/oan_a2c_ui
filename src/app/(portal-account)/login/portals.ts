@@ -50,7 +50,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
       usernameType: 'email',
       usernamePlaceholder: 'you@example.com',
       canEnter: (user) => user.permissions.includes('A2C Farmer Profile:read'),
-      redirectTo: (user) => homeRouteFromPermissions(user.permissions, user.userType) ?? '/farmer-dashboard',
+      redirectTo: (user) => homeRouteFromPermissions(user.permissions, user.loginKey) ?? '/farmer-dashboard',
       showRegisterLink: true,
       // Farmers self-register on their own form, not the bank-side seller
       // onboarding at /create-account.
@@ -82,7 +82,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
         !user.permissions.includes('A2C Participating Bank:delete') &&
         !user.bankId
           ? '/onboarding'
-          : (homeRouteFromPermissions(user.permissions, user.userType) ?? '/dashboard'),
+          : (homeRouteFromPermissions(user.permissions, user.loginKey) ?? '/dashboard'),
       showRegisterLink: true,
     },
   },
@@ -106,7 +106,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
           (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
         ) && !user.bankId
           ? '/onboarding'
-          : (homeRouteFromPermissions(user.permissions, user.userType) ?? '/agent-dashboard'),
+          : (homeRouteFromPermissions(user.permissions, user.loginKey) ?? '/agent-dashboard'),
     },
   },
 
@@ -123,7 +123,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
       portal: 'agent',
       subtitle: 'Coordinate field-level agricultural credit access across regions',
       canEnter: (user) => user.permissions.includes('A2C Lead:read'),
-      redirectTo: (user) => homeRouteFromPermissions(user.permissions, user.userType) ?? '/leads',
+      redirectTo: (user) => homeRouteFromPermissions(user.permissions, user.loginKey) ?? '/leads',
     },
   },
 };

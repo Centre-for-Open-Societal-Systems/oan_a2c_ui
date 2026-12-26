@@ -264,8 +264,8 @@ export type AddCreditInfoResponse = z.infer<typeof addCreditInfoResponseSchema>;
 export const rawUserResponseSchema = z.object({
   email: z.string(),
   full_name: z.string(),
-  /** The portal of the login card sent as `?portal=`; null when it names none. */
-  user_type: z.string().nullish(),
+  /** The key of the login card pressed; null when none is recorded. */
+  login_key: z.string().nullish(),
   permissions: z.array(z.string()).nullish(),
   bank: z.string().nullish(),
   bank_id: z.string().nullish(),

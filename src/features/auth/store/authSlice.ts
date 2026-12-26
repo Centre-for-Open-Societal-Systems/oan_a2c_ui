@@ -117,7 +117,7 @@ export const selectBankStatus = (state: RootState) => state.auth.user?.bankStatu
 export const selectUserEmail = (state: RootState) => state.auth.user?.email ?? null;
 export const selectUserImage = (state: RootState) => state.auth.user?.userImage ?? null;
 export const selectPermissions = (state: RootState) => state.auth.user?.permissions ?? [];
-export const selectUserType = (state: RootState) => state.auth.user?.userType;
+export const selectLoginKey = (state: RootState) => state.auth.user?.loginKey;
 export const selectAuthStatus = (state: RootState) => state.auth.status;
 export const selectAuthError = (state: RootState) => state.auth.error;
 export const selectIsAuthenticated = (state: RootState) => state.auth.user !== null;

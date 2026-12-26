@@ -50,7 +50,7 @@ async function handleProxy(request: NextRequest, pathArray: string[]) {
 
   // Construct the target URL
   const targetPath = pathArray.join('/');
-  let search = request.nextUrl.search;
+  const search = request.nextUrl.search;
 
   let authToken = request.cookies.get(AUTH_TOKEN_COOKIE)?.value;
 
@@ -82,13 +82,9 @@ async function handleProxy(request: NextRequest, pathArray: string[]) {
     }
   }
 
-  // `/me` answers the user type of the login card that was pressed.
+  // The login card picks the portal, and the browser cannot read it: its key is added to `/me`.
   const portal = iam ? iam.option.key : request.cookies.get(PORTAL_COOKIE)?.value;
-  if (portal && targetPath === 'v1/auth/me') {
-    const params = new URLSearchParams(search);
-    params.set('portal', portal);
-    search = `?${params}`;
-  }
+  const loginKey = targetPath === 'v1/auth/me' ? portal : undefined;
   const targetUrl = `${env.API_BASE_URL}/${targetPath}${search}`;
 
   try {
@@ -128,13 +124,27 @@ async function handleProxy(request: NextRequest, pathArray: string[]) {
     const { body: clientBody, init } = await buildClientResponse(response, targetUrl, {
       proxyPrefix: '/api/proxy',
     });
-    const clientResponse = new NextResponse(clientBody, init);
+    const withKey = loginKey && response.ok ? addLoginKey(clientBody, loginKey) : clientBody;
+    const clientResponse = new NextResponse(withKey, init);
     applyIamCookies(clientResponse, iamSetCookies);
     return clientResponse;
   } catch (error) {
     const safeTargetUrl = `${env.API_BASE_URL}/${targetPath}`;
     logger.error(`Proxy error for ${safeTargetUrl}:`, error);
     return NextResponse.json({ message: 'Proxy request failed' }, { status: 502 });
+  }
+}
+
+/** `/me`'s JSON with `data.login_key` set; a body that is not that shape is left as it is. */
+function addLoginKey(body: BodyInit | null, loginKey: string): BodyInit | null {
+  if (typeof body !== 'string') return body;
+  try {
+    const payload = JSON.parse(body) as { data?: Record<string, unknown> } | null;
+    if (!payload?.data) return body;
+    payload.data.login_key = loginKey;
+    return JSON.stringify(payload);
+  } catch {
+    return body;
   }
 }
 

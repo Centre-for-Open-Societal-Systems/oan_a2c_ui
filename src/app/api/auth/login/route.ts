@@ -6,8 +6,8 @@ import { checkCsrf } from '@/lib/csrf';
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
 import { clearLoginOptionCookie } from '@/lib/iamSession';
-import { flattenMe, portalQuery } from '@/lib/meMapper';
-import { resolveUserType } from '@/features/auth/permissions';
+import { flattenMe } from '@/lib/meMapper';
+import { resolveLoginKey } from '@/features/auth/permissions';
 import { checkRateLimit, rateLimitedResponse } from '@/lib/rateLimit';
 import { RATE_LIMITS } from '@/lib/securityConfig';
 import { PORTAL_COOKIE, sessionCookieOptions, sessionMaxAge, setSessionCookies } from '@/lib/session';
@@ -109,12 +109,12 @@ export async function POST(request: Request) {
     }
 
     // Extract the JWT token and refresh token strictly based on the REST envelope.
-    // The login response carries no profile: user type and bank come from /auth/me.
+    // The login response carries no profile: grants and bank come from /auth/me.
     const token = data?.data?.access_token as string | undefined;
     const refreshToken = data?.data?.refresh_token as string | undefined;
 
     const meResponse = token
-      ? await fetch(`${env.API_BASE_URL}/v1/auth/me${portalQuery(portal)}`, {
+      ? await fetch(`${env.API_BASE_URL}/v1/auth/me`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
         })
       : null;
     const meData = meResponse ? await meResponse.json().catch(() => ({})) : {};
-    const user = meResponse?.ok ? flattenMe(meData?.data) : null;
+    const user = meResponse?.ok ? flattenMe(meData?.data && { ...meData.data, login_key: portal }) : null;
 
     if (!user) {
       logger.error('Login succeeded but the profile could not be loaded from /v1/auth/me');
@@ -145,7 +145,7 @@ export async function POST(request: Request) {
       rememberMe,
       access: sessionAccessFromPermissions(
         (user.permissions as string[] | undefined) ?? [],
-        resolveUserType(user.user_type, (user.permissions as string[] | undefined) ?? [])
+        resolveLoginKey(portal, (user.permissions as string[] | undefined) ?? [])
       ),
     });
     if (portal) {
