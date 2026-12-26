@@ -5,7 +5,7 @@ import { FileOutput, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { KPI_CARDS_LAYOUT, LEAD_STATUS_MAP, resolveDateFilter } from '@/features/leads/constants/leads.constants';
+import { ASSIGNED_LEAD_STATUSES, KPI_CARDS_LAYOUT, LEAD_STATUS_MAP, resolveDateFilter } from '@/features/leads/constants/leads.constants';
 import type { KpiStat, Lead } from '@/features/leads/types/leads.types';
 import { leadKey, toggleLead, toggleVisible, type LeadSelection } from '@/features/leads/utils/leadSelection';
 
@@ -45,6 +45,7 @@ export function LeadsDashboardClient() {
   const canReadProducts = useCan('A2C Loan Product', 'read');
   const canReadBank = useCan('A2C Participating Bank', 'read');
   const canCreateLead = useCan('A2C Lead', 'create');
+  const canAssignLead = useCan('A2C Lead', 'write');
   const canDiscoverLoans = canReadProducts && !canReadBank;
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
@@ -175,7 +176,17 @@ export function LeadsDashboardClient() {
             statuses: LEAD_STATUS_MAP[card.id] || [],
           }));
 
-    return cards.map((card) => {
+    const assignerOnlyStatuses = ['Active', ...ASSIGNED_LEAD_STATUSES];
+    const visibleCards = canAssignLead
+      ? cards
+      : cards.filter(
+          (card) =>
+            !card.statuses.some((status) =>
+              assignerOnlyStatuses.some((s) => s.toLowerCase() === status.toLowerCase()),
+            ),
+        );
+
+    return visibleCards.map((card) => {
       const count =
         card.id === 'total'
           ? totalCount
@@ -187,7 +198,7 @@ export function LeadsDashboardClient() {
         display: leadSummary ? count.toLocaleString() : '—',
       };
     });
-  }, [leadSummary, leadStatusesOptions]);
+  }, [leadSummary, leadStatusesOptions, canAssignLead]);
 
   // `totalCount` reflects the active tab now that filtering is server-side.
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
