@@ -3,7 +3,7 @@ export const TAX_REGISTRATION_NUMBER_MAX_LENGTH = 10;
 
 /** The same text the API returns for an invalid number. */
 export const TAX_REGISTRATION_NUMBER_ERROR =
-  'Tax registration number must be 9–10 digits, with no spaces or special characters.';
+  'TIN must be 9–10 digits, with no spaces or special characters.';
 
 const VALID_NUMBER = new RegExp(
   `^[0-9]{${TAX_REGISTRATION_NUMBER_MIN_LENGTH},${TAX_REGISTRATION_NUMBER_MAX_LENGTH}}$`,

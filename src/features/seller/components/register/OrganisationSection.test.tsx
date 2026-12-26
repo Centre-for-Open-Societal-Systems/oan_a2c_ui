@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { OrganisationSection } from './OrganisationSection';
 
-const MESSAGE = 'Tax registration number must be 9–10 digits, with no spaces or special characters.';
+const MESSAGE = 'TIN must be 9–10 digits, with no spaces or special characters.';
 
 const fields = (bank_code: string) => ({
   bank_name: 'Demo Bank',
@@ -11,7 +11,7 @@ const fields = (bank_code: string) => ({
   bank_code,
 });
 
-const taxInput = () => screen.getByPlaceholderText('Enter Tax registration number');
+const taxInput = () => screen.getByPlaceholderText('Enter TIN');
 
 describe('OrganisationSection field lengths (A2C-595)', () => {
   const legalName = () => screen.getByPlaceholderText('Enter Legal entity name');
