@@ -6,13 +6,13 @@ import { classifyUser, type AuthState, type LoginOutcome, type User } from '../t
 
 export const loginThunk = createAsyncThunk<
   LoginOutcome,
-  { usr: string; pwd: string; rememberMe?: boolean },
+  { usr: string; pwd: string; rememberMe?: boolean; portal?: string },
   { rejectValue: string }
 >(
   'auth/login',
-  async ({ usr, pwd, rememberMe = false }, { rejectWithValue }) => {
+  async ({ usr, pwd, rememberMe = false, portal }, { rejectWithValue }) => {
     try {
-      const result = await loginUser({ usr, pwd, rememberMe });
+      const result = await loginUser({ usr, pwd, rememberMe, ...(portal ? { portal } : {}) });
       if (result.outcome === 'password_change_required') {
         return { outcome: 'password_change_required', usr: result.usr };
       }
@@ -117,6 +117,7 @@ export const selectBankStatus = (state: RootState) => state.auth.user?.bankStatu
 export const selectUserEmail = (state: RootState) => state.auth.user?.email ?? null;
 export const selectUserImage = (state: RootState) => state.auth.user?.userImage ?? null;
 export const selectPermissions = (state: RootState) => state.auth.user?.permissions ?? [];
+export const selectUserType = (state: RootState) => state.auth.user?.userType;
 export const selectAuthStatus = (state: RootState) => state.auth.status;
 export const selectAuthError = (state: RootState) => state.auth.error;
 export const selectIsAuthenticated = (state: RootState) => state.auth.user !== null;

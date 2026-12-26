@@ -26,6 +26,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
   const tf = useTranslations('farmer');
   const dispatch = useAppDispatch();
   const permissions = useAppSelector(selectPermissions);
+  const userType = useAppSelector((state) => state.auth?.user?.userType);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { items, unreadCount, loading, error } = useAppSelector((state) => state.notifications);
 
@@ -161,7 +162,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
           items.map((item, index) => {
             const isUnread = isItemUnread(item);
             const notifId = getNotificationId(item, index);
-            const href = notificationRoute(item, permissions);
+            const href = notificationRoute(item, permissions, userType);
             const markRead = () => {
               if (isUnread && notifId) handleMarkSingleRead(notifId);
             };

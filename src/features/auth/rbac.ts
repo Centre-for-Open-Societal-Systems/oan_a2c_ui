@@ -7,25 +7,24 @@
 
 import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
 
-import { ACTION_PAGES, can, HOMES, matchesPage, PAGES, type PermissionKey } from './permissions';
+import {
+  ACTION_PAGES,
+  can,
+  HOMES,
+  matchesPage,
+  PAGES,
+  type PermissionKey,
+  type UserType,
+} from './permissions';
 
 const isHiddenPage = (path: string) => isBankCatalogHidden() && isLoanRoutePath(path);
-
-// A login option's realm narrows the audience: a national ID sign-in is a farmer's,
-// the others are staff's.
-function inRealm(key: PermissionKey, loginKey: string | undefined): boolean {
-  const farmerKey = key.startsWith('farmer.');
-  if (loginKey === 'beneficiary') return farmerKey;
-  if (loginKey === 'agent' || loginKey === 'partner') return !farmerKey;
-  return true;
-}
 
 /** The landing route for these grants, or null when they open no screen. */
 export function homeRouteFromPermissions(
   permissions: ReadonlyArray<string>,
-  loginKey?: string
+  userType?: UserType
 ): string | null {
-  const held = HOMES.filter(([, key]) => inRealm(key, loginKey) && can(permissions, key));
+  const held = HOMES.filter(([, key]) => can(permissions, key, userType));
   const home = held.find(([path]) => !isHiddenPage(path));
   if (home) return home[0];
   return held.length ? '/profile' : null;
@@ -37,9 +36,9 @@ export function homeRouteFromPermissions(
  */
 export function allowedRoutesFromPermissions(
   permissions: ReadonlyArray<string>,
-  loginKey?: string
+  userType?: UserType
 ): string[] {
-  const allowed = (key: PermissionKey) => inRealm(key, loginKey) && can(permissions, key);
+  const allowed = (key: PermissionKey) => can(permissions, key, userType);
   return [
     ...PAGES.filter(([path, key]) => allowed(key) && !isHiddenPage(path)).map(([path]) => path),
     ...ACTION_PAGES.filter(([, key]) => !allowed(key)).map(([path]) => `!${path}`),
@@ -47,13 +46,16 @@ export function allowedRoutesFromPermissions(
 }
 
 /** The home and allowed routes of a password session, from its `/me` grants. */
-export function sessionAccessFromPermissions(permissions: ReadonlyArray<string>): {
+export function sessionAccessFromPermissions(
+  permissions: ReadonlyArray<string>,
+  userType?: UserType
+): {
   home: string;
   routes: string[];
 } {
   return {
-    home: homeRouteFromPermissions(permissions) ?? '/profile',
-    routes: allowedRoutesFromPermissions(permissions),
+    home: homeRouteFromPermissions(permissions, userType) ?? '/profile',
+    routes: allowedRoutesFromPermissions(permissions, userType),
   };
 }
 
