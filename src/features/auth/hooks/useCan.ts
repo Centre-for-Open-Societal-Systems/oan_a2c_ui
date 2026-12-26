@@ -9,7 +9,7 @@ import { selectPermissions } from '../store/authSlice';
  * still restoring. Hides controls that would 403; the backend re-checks every call.
  * Also returns false for loan application/product doctypes when NEXT_PUBLIC_HIDE_BANK_CATALOG=true.
  */
-export function useCan(doctype: string, action: 'read' | 'create' | 'write' | 'delete' | 'report'): boolean {
+export function useCan(doctype: string, action: 'read' | 'create' | 'write' | 'delete' | 'report' | 'reject'): boolean {
   const permissions = useAppSelector(selectPermissions);
   if (isBankCatalogHidden() && LOAN_DOCTYPES.has(doctype)) return false;
   return permissions.includes(`${doctype}:${action}`);
