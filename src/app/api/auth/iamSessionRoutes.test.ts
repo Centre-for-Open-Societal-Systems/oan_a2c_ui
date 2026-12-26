@@ -18,6 +18,7 @@ const SESSION = {
   // Another option's cookies and an unrelated one: never forwarded.
   'X-Access-Token': 'staff.token.sig',
   other: 'x',
+  session_activity: '1',
 };
 
 let ip = 0;

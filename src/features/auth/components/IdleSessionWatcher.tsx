@@ -22,11 +22,6 @@ export function IdleSessionWatcher() {
   const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  // SSO sessions are idle-managed by Keycloak/eSignet, and local sessions are
-  // enforced server-side by proxy.ts; avoid client-side sign-out that would
-  // end an active SSO session across OpenG2P apps.
-  const isIdleManaged = false;
-
   // The shared sign-out path — same revoke, same reset, same `/login`
   // destination as the menu item and the 401 middleware. It carries its own
   // in-flight guard, so the interval firing again mid-round-trip (or the person
@@ -37,11 +32,11 @@ export function IdleSessionWatcher() {
   );
 
   const { isWarning, secondsRemaining, staySignedIn } = useIdleSession(
-    isAuthenticated && isIdleManaged,
+    isAuthenticated,
     handleExpire
   );
 
-  const isOpen = isAuthenticated && isIdleManaged && isWarning;
+  const isOpen = isAuthenticated && isWarning;
   const staySignedInRef = useRef<HTMLButtonElement>(null);
 
   // Same dialog behavior as every other modal: Tab is trapped inside, the page
