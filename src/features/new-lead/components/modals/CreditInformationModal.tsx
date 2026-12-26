@@ -264,23 +264,23 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
 
               {/* Product Details Card (Shown on Selection) */}
               {selectedProduct && (
-                <div className="w-full bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px] p-3.5 flex flex-col gap-2 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[#166534] font-semibold text-xs">
+                <div className="w-full min-w-0 bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px] p-3.5 flex flex-col gap-2 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 text-[#166534] font-semibold text-xs min-w-0">
                       <Building2 size={15} className="text-[#16A34A] shrink-0" />
-                      <span>{selectedProduct.bank_name || selectedProduct.bank || tx('lendingInstitution')}</span>
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">{selectedProduct.bank_name || selectedProduct.bank || tx('lendingInstitution')}</span>
                     </div>
                     {selectedCategory && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#DCFCE7] text-[#15803D] capitalize">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#DCFCE7] text-[#15803D] capitalize shrink-0">
                         {selectedCategory.replace(/-/g, ' ')}
                       </span>
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-[#BBF7D0]/60 text-xs">
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[#4B5563] text-[11px] block font-medium">{tx('allowableAmount')}</span>
-                      <span className="font-semibold text-[#111827]">
+                      <span className="font-semibold text-[#111827] break-words [overflow-wrap:anywhere]">
                         {selectedProduct.min_amount != null && selectedProduct.max_amount != null
                           ? `${formatAmount(selectedProduct.min_amount)} – ${formatAmount(selectedProduct.max_amount)}`
                           : selectedProduct.max_amount != null
@@ -291,16 +291,16 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                       </span>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[#4B5563] text-[11px] block font-medium">{tx('interestRate')}</span>
-                      <span className="font-semibold text-[#111827]">
+                      <span className="font-semibold text-[#111827] break-words [overflow-wrap:anywhere]">
                         {formatRateRange(selectedProduct.min_interest_rate, selectedProduct.max_interest_rate)}
                       </span>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[#4B5563] text-[11px] block font-medium">{tx('tenure')}</span>
-                      <span className="font-semibold text-[#111827]">
+                      <span className="font-semibold text-[#111827] break-words [overflow-wrap:anywhere]">
                         {formatTenure(selectedProduct.tenure_months)}
                       </span>
                     </div>

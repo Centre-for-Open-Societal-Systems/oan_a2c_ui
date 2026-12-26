@@ -49,7 +49,7 @@ export function FeedbackModal({
         aria-modal="true"
         aria-labelledby="feedback-modal-title"
         tabIndex={-1}
-        className="bg-white rounded-xl shadow-xl w-[400px] p-6 flex flex-col items-center text-center animate-in fade-in zoom-in duration-200"
+        className="bg-white rounded-xl shadow-xl w-full max-w-[400px] p-6 flex flex-col items-center text-center animate-in fade-in zoom-in duration-200"
       >
         <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${isSuccess ? 'bg-green-100' : 'bg-red-100'}`}>
           {isSuccess ? (
@@ -61,8 +61,8 @@ export function FeedbackModal({
           )}
         </div>
         
-        <h3 id="feedback-modal-title" className="text-lg font-bold text-gray-900 mb-2">{known(title)}</h3>
-        <p className="text-sm text-gray-500 mb-6">{known(message)}</p>
+        <h3 id="feedback-modal-title" className="max-w-full text-lg font-bold text-gray-900 mb-2 break-words [overflow-wrap:anywhere]">{known(title)}</h3>
+        <p className="max-w-full text-sm text-gray-500 mb-6 break-words [overflow-wrap:anywhere]">{known(message)}</p>
         
         <button 
           onClick={handleAction} 

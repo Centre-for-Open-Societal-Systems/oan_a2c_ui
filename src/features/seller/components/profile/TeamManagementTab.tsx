@@ -134,16 +134,16 @@ export default function TeamManagementTab() {
                       <div className="w-8 h-8 rounded-full bg-green-100 text-green-700 font-bold flex items-center justify-center shrink-0">
                         {user.first_name?.[0]?.toUpperCase() || user.email[0]?.toUpperCase()}
                       </div>
-                      <div>
-                        <p className="font-bold text-gray-900">{user.first_name || user.name}</p>
-                        <p className="text-xs text-gray-500">
+                      <div className="min-w-0">
+                        <p className="max-w-[240px] truncate font-bold text-gray-900" title={user.first_name || user.name}>{user.first_name || user.name}</p>
+                        <p className="max-w-[240px] truncate text-xs text-gray-500" title={[user.email, user.staff_id].filter(Boolean).join(' · ')}>
                           {[user.email, user.staff_id].filter(Boolean).join(' · ')}
                         </p>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full border border-blue-100">
+                    <span className="inline-block max-w-[160px] truncate align-middle px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full border border-blue-100" title={user.role || tx('agent')}>
                       {user.role || tx('agent')}
                     </span>
                   </td>

@@ -131,11 +131,11 @@ export default function ApplicationActionModal({
           className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
-            <div>
-              <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900">{known(modalTitle)}</h2>
+          <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 shrink-0">
+            <div className="min-w-0">
+              <h2 id="application-action-modal-title" className="text-xl font-bold text-gray-900 break-words [overflow-wrap:anywhere]">{known(modalTitle)}</h2>
               {applicationId && (
-                <div className="text-xs font-semibold text-gray-500 mt-0.5">
+                <div className="text-xs font-semibold text-gray-500 mt-0.5 break-words [overflow-wrap:anywhere]">
                   <p>{tf('applicationNumber', { id: externalId || applicationId })}</p>
                   <p className="font-normal">
                     {externalId ? tx('internalReference', { id: applicationId }) : tx('pendingBankReference')}
@@ -146,7 +146,7 @@ export default function ApplicationActionModal({
             <button
               onClick={onClose}
               aria-label={tf('close')}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors group"
+              className="p-2 shrink-0 rounded-full hover:bg-gray-100 transition-colors group"
             >
               <X className="w-5 h-5 text-gray-500 group-hover:text-gray-900 transition-all duration-300" />
             </button>
@@ -161,13 +161,13 @@ export default function ApplicationActionModal({
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-gray-900 text-sm truncate">{known(title)}</h3>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-bold text-gray-900 text-sm truncate" title={known(title)}>{known(title)}</h3>
+                    <span className={`shrink-0 max-w-[140px] truncate text-xs font-bold px-2 py-0.5 rounded-full border ${theme.wrapper} ${theme.statValue}`} title={known(isDraftApplication(current) ? 'Draft' : statusLabel)}>
                       {known(isDraftApplication(current) ? 'Draft' : statusLabel)}
                     </span>
                   </div>
-                  <p className={`text-xs font-medium ${theme.subtitle} mt-0.5`}>{known(subtitle)}</p>
+                  <p className={`text-xs font-medium break-words [overflow-wrap:anywhere] ${theme.subtitle} mt-0.5`}>{known(subtitle)}</p>
                 </div>
               </div>
 
@@ -201,27 +201,27 @@ export default function ApplicationActionModal({
               <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-3 text-xs">
                 <h4 className="font-bold text-gray-700 uppercase tracking-wider text-[11px]">{tf('applicationInfo')}</h4>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-gray-400" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Building2 className="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
+                    <div className="min-w-0">
                       <span className="text-gray-400 block">{tf('bank')}</span>
-                      <span className="font-semibold text-gray-800">{(details.bank && bankNames[details.bank]) || details.bank || NO_VALUE}</span>
+                      <span className="font-semibold text-gray-800 break-words [overflow-wrap:anywhere]">{(details.bank && bankNames[details.bank]) || details.bank || NO_VALUE}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-gray-400" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <DollarSign className="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
+                    <div className="min-w-0">
                       <span className="text-gray-400 block">{tf('requestedAmount')}</span>
-                      <span className="font-semibold text-gray-800">
+                      <span className="font-semibold text-gray-800 break-words [overflow-wrap:anywhere]">
                         {details.requested_amount != null ? `ETB ${details.requested_amount.toLocaleString()}` : isDraftApplication(details) ? NOT_ENTERED : maxAmount}
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-gray-400" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Calendar className="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
+                    <div className="min-w-0">
                       <span className="text-gray-400 block">{tf('createdOn')}</span>
-                      <span className="font-semibold text-gray-800">{formatDateTime(details.creation)}</span>
+                      <span className="font-semibold text-gray-800 break-words [overflow-wrap:anywhere]">{formatDateTime(details.creation)}</span>
                     </div>
                   </div>
                 </div>
@@ -231,7 +231,7 @@ export default function ApplicationActionModal({
                     <span className="text-gray-400 block flex items-center gap-1 mb-0.5">
                       <FileText className="w-3.5 h-3.5" /> {tf('purposeReason')}
                     </span>
-                    <p className="text-gray-700 font-medium leading-relaxed bg-white p-2.5 rounded-lg border border-gray-100">
+                    <p className="text-gray-700 font-medium leading-relaxed break-words [overflow-wrap:anywhere] bg-white p-2.5 rounded-lg border border-gray-100">
                       {known(details.loan_reason)}
                     </p>
                   </div>

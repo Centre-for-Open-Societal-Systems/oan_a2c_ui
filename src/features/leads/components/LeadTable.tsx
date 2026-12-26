@@ -189,7 +189,7 @@ function LeadTable({
               <span className='font-semibold'>{l.id}</span>
             </button>
             {l.location && (
-              <span className="mt-1 block font-normal text-sm text-[#6B7280] text-left">
+              <span className="mt-1 block max-w-[200px] truncate font-normal text-sm text-[#6B7280] text-left" title={l.location}>
                 {l.location}
               </span>
             )}
@@ -212,7 +212,7 @@ function LeadTable({
           </div>
         );
       case 'LOAN TYPE':
-        return <>{l.loanType}</>;
+        return <span className="inline-block max-w-[200px] truncate align-middle" title={l.loanType}>{l.loanType}</span>;
       case 'LOAN AMOUNT':
         return (
           <span className="tracking-[-0.150391px]">
