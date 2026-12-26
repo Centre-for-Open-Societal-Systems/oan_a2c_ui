@@ -28,6 +28,8 @@ interface VisitSchedule {
    * way to tell that apart from its own data and seeded itself from it.
    */
   leadId?: string;
+  /** Only a 'Scheduled' visit can be rescheduled. */
+  status?: string;
   date: string;
   /** 'hh:mm AM' — the format TimePickerField reads and writes. */
   time?: string;
@@ -118,13 +120,31 @@ export const scheduleVisitThunk = createAsyncThunk<{
   payload: { leadId: string; date: string; time: string; location: string; agenda: string; region: string; zone: string; woreda: string; kebele: string; administrativeArea?: string; address?: string; };
 }, { leadId: string; date: string; time: string; location: string; agenda: string; region: string; zone: string; woreda: string; kebele: string; administrativeArea?: string; address?: string; }>(
   'visit/scheduleVisit',
-  async (payload, { rejectWithValue }) => {
+  async (payload, { getState, rejectWithValue }) => {
     try {
       const formattedTime = formatTimeString(payload.time);
 
       const administrativeAreaId = payload.administrativeArea?.trim() || '';
       if (!administrativeAreaId) {
         return rejectWithValue('Administrative area is required.');
+      }
+
+      // A lead whose visit is still Scheduled has that visit moved, not a second one added.
+      const current = (getState() as RootState).visit.visitSchedule;
+      if (
+        current?.id &&
+        current.status === 'Scheduled' &&
+        normalizeLeadId(current.leadId) === normalizeLeadId(payload.leadId)
+      ) {
+        const response = await newLeadService.rescheduleVisit(current.id, {
+          visit_date: payload.date,
+          visit_time: formattedTime,
+          administrative_area: administrativeAreaId,
+          meeting_location: payload.location,
+          // The form does not reload the old notes, so an empty box means unchanged.
+          ...(payload.agenda ? { notes: payload.agenda } : {}),
+        });
+        return { response, payload };
       }
 
       const apiPayload = {
@@ -201,6 +221,7 @@ const visitSlice = createSlice({
               state.visitSchedule = {
                 id: latest.name,
                 leadId: latest.lead ?? '',
+                status: latest.status ?? '',
                 date: latest.visit_date,
                 time: toDisplayTime(latest.visit_time),
                 location: latest.meeting_location || (latest.region ? `${latest.region}, ${latest.zone}` : ''),
@@ -237,6 +258,7 @@ const visitSlice = createSlice({
         state.visitSchedule = {
           id: response.schedule_id,
           leadId: p.leadId,
+          status: 'Scheduled',
           date: p.date,
           time: p.time,
           location: p.location || (p.region ? `${p.region}, ${p.zone}` : ''),
@@ -259,7 +281,8 @@ const visitSlice = createSlice({
           status: 'Scheduled',
           creation: new Date().toISOString()
         };
-        state.visitHistory = [newVisit, ...state.visitHistory];
+        // A rescheduled visit keeps its id, so it replaces its own history row.
+        state.visitHistory = [newVisit, ...state.visitHistory.filter((h) => h.name !== newVisit.name)];
       })
       .addCase(initializeLead, (state) => {
         state.visitSchedule = null;
