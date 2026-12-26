@@ -610,6 +610,7 @@
     "searchByNameOrRole": "Search by name or role...",
     "changeAssignmentTo": "Change Assignment to",
     "searchingUsers": "Searching users...",
+    "loadMoreAgents": "Load more",
     "noUsersFound": "No users found.",
     "editCreditInformationAlt": "Edit Credit Information",
     "selectLoanProduct": "Select Loan Product",
@@ -912,6 +913,7 @@
     "pendingBankReference": "Pending bank reference",
     "amountRequested": "Amount requested",
     "amountApproved": "Amount approved",
+    "amountReportedByBank": "Amount reported by bank",
     "loanPurpose": "Loan Purpose",
     "changed": "Changed",
     "changedFrom": "Changed from {value}"

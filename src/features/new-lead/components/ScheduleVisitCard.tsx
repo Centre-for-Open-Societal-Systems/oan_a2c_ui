@@ -142,9 +142,9 @@ export function ScheduleVisitCard({
             <div className="font-inter font-bold text-lg leading-7 text-[#111827]">
               {formattedDate}
             </div>
-            <div className="flex flex-row items-center gap-1.5">
-              <MapPin size={14} className="text-[#9CA3AF]" />
-              <span className="font-inter font-normal text-sm leading-5 text-[#4B5563]">
+            <div className="flex flex-row items-start gap-1.5 w-full min-w-0">
+              <MapPin size={14} className="text-[#9CA3AF] shrink-0 mt-0.5" />
+              <span className="font-inter font-normal text-sm leading-5 text-[#4B5563] min-w-0 break-words [overflow-wrap:anywhere]">
                 {location}
               </span>
             </div>

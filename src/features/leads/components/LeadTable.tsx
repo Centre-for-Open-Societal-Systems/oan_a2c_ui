@@ -7,6 +7,7 @@ import LeadActionCell, { getLeadRoute } from './LeadActionCell';
 import { LeadColFilterPopup } from './LeadColFilterPopup';
 import { TableEmptyState } from '@/components/ui/TableEmptyState';
 import { LeadStatusBadge } from './LeadStatusBadge';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -119,6 +120,7 @@ function LeadTable({
 }: LeadTableProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
+  const cols = isBankCatalogHidden() ? TABLE_COLS.filter((c) => c.id !== 'LOAN TYPE') : TABLE_COLS;
   const anchorRefs = useRef<Record<string, { current: HTMLButtonElement | null }>>({});
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -189,7 +191,7 @@ function LeadTable({
               <span className='font-semibold'>{l.id}</span>
             </button>
             {l.location && (
-              <span className="mt-1 block font-normal text-sm text-[#6B7280] text-left">
+              <span className="mt-1 block max-w-[200px] truncate font-normal text-sm text-[#6B7280] text-left" title={l.location}>
                 {l.location}
               </span>
             )}
@@ -212,12 +214,14 @@ function LeadTable({
           </div>
         );
       case 'LOAN TYPE':
-        return <>{l.loanType}</>;
+        return <span className="inline-block max-w-[200px] truncate align-middle" title={l.loanType}>{l.loanType}</span>;
       case 'LOAN AMOUNT':
-        return (
+        return l.currentLoanAmount != null ? (
           <span className="tracking-[-0.150391px]">
-            {!!l.loanAmount ? formatCurrency(l.loanAmount) : ''}
+            {formatCurrency(l.currentLoanAmount)}
           </span>
+        ) : (
+          <span className="text-sm text-gray-400">—</span>
         );
       case 'STATUS CHANGE DATE':
         return <StatusDate value={l.statusChangedAt || l.creation} />;
@@ -257,7 +261,7 @@ function LeadTable({
                 ref in an earlier commit, so this is safe in practice even though
                 it technically reads a ref's value during render. */}
               {/* eslint-disable-next-line react-hooks/refs */}
-              {TABLE_COLS.map(col => {
+              {cols.map(col => {
                 const isActive = col.isFilterable && ((colFilterCfg[col.id]?.value?.length ?? 0) > 0);
 
                 return (
@@ -336,7 +340,7 @@ function LeadTable({
                   <td className="w-[56px] p-0 text-center align-middle">
                     <div className="h-[13px] w-[13px] rounded-[2.5px] bg-slate-200 mx-auto" />
                   </td>
-                  {TABLE_COLS.map((col) => (
+                  {cols.map((col) => (
                     <td key={col.id} className={getCellClassName(col.align)}>
                       <div className={`h-4 rounded bg-slate-200 ${col.id === 'LEAD ID' || col.id === 'STATUS CHANGE DATE' ? 'w-24' : 'w-20'} ${col.align === 'center' ? 'mx-auto' : col.align === 'right' ? 'ml-auto' : ''}`} />
                     </td>
@@ -379,7 +383,7 @@ function LeadTable({
                       </div>
                     </td>
 
-                    {TABLE_COLS.map((col) => (
+                    {cols.map((col) => (
                       <td
                         key={col.id}
                         className={getCellClassName(col.align)}
@@ -395,7 +399,7 @@ function LeadTable({
               <TableEmptyState
                 hasFilters={hasFilters}
                 onClearFilters={onClearFilters}
-                colSpan={8}
+                colSpan={cols.length + 1}
                 emptyTitle={tx('noLeadsYet')}
                 emptyDescription="Create your first lead to get started with the pipeline."
                 filteredTitle="No leads match your filters"

@@ -200,9 +200,9 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                 <h2 id="loan-application-modal-title" className="text-lg font-bold text-gray-900 truncate">{tx('applicationDetails')}</h2>
               </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 mt-1">
-                <span className="font-semibold text-gray-700 whitespace-nowrap">#{externalId || data.id}</span>
+                <span className="font-semibold text-gray-700 break-all">#{externalId || data.id}</span>
                 <span className="hidden sm:inline text-gray-400">&bull;</span>
-                <span className={`inline-flex items-center px-2 py-0.5 rounded-full font-semibold border whitespace-nowrap ${statusBadgeColor}`}>
+                <span className={`inline-flex max-w-full items-center px-2 py-0.5 rounded-full font-semibold border truncate ${statusBadgeColor}`} title={data.status || tx('pending')}>
                   <span className="mr-1 sm:hidden">&bull;</span>
                   {data.status || tx('pending')}
                 </span>
@@ -214,7 +214,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
             aria-label={tx('close')}
             onClick={handleClose}
             disabled={isSubmitting}
-            className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -234,29 +234,29 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('loanDetails')}</h3>
                 <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-gray-100 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('applicationIdAlt')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">
                         <ApplicationIdValue internalId={String(data.id)} externalId={externalId} />
                       </p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('loanProductAltAlt')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">{loanProduct}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">{loanProduct}</p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('requestedAmount')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">{amount}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">{amount}</p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('submissionDate')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">{appliedDate}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">{appliedDate}</p>
                     </div>
                   </div>
                   {purpose && (
-                    <div className="pt-2 border-t border-gray-200/60">
+                    <div className="pt-2 border-t border-gray-200/60 min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('purposeOfLoan')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">{purpose}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">{purpose}</p>
                     </div>
                   )}
                 </div>
@@ -267,13 +267,13 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('farmerDetails')}</h3>
                 <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-gray-100 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('fullName')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">{farmerName}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">{farmerName}</p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('phoneNumberAlt')}</p>
-                      <p className="text-sm font-bold text-gray-900 mt-0.5">{phone}</p>
+                      <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">{phone}</p>
                     </div>
 
                     {fullProfile && Object.entries(fullProfile)
@@ -284,11 +284,11 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                         // Some values like source_of_income might be long, so we handle them below or let them span 2 cols if needed.
                         // Here we just render them normally. If we want them to look good, we can just use normal div.
                         return (
-                          <div key={key} className={String(value).length > 40 ? "col-span-2 pt-2 border-t border-gray-200/60" : ""}>
+                          <div key={key} className={String(value).length > 40 ? "col-span-2 pt-2 border-t border-gray-200/60 min-w-0" : "min-w-0"}>
                             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                               {key.replace(/_/g, ' ')}
                             </p>
-                            <p className="text-sm font-bold text-gray-900 mt-0.5">
+                            <p className="text-sm font-bold text-gray-900 mt-0.5 break-words [overflow-wrap:anywhere]">
                               {String(value)}
                             </p>
                           </div>
@@ -318,11 +318,11 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                           {note.author?.[0]?.toUpperCase() || 'N'}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <p className="text-sm font-bold text-gray-900">{note.author || tx('officer')}</p>
-                            <span className="text-xs text-gray-400">{note.timestamp || ''}</span>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="min-w-0 text-sm font-bold text-gray-900 break-words [overflow-wrap:anywhere]">{note.author || tx('officer')}</p>
+                            <span className="shrink-0 text-xs text-gray-400">{note.timestamp || ''}</span>
                           </div>
-                          <p className="text-sm text-gray-600 mt-1">{known(note.message)}</p>
+                          <p className="text-sm text-gray-600 mt-1 break-words [overflow-wrap:anywhere]">{known(note.message)}</p>
                         </div>
                       </div>
                     ))}

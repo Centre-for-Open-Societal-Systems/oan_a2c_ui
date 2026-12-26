@@ -109,7 +109,7 @@ describe('newLeadService', () => {
       });
 
       await expect(newLeadService.searchFarmer('FID-UNKNOWN'))
-        .rejects.toThrow("Farmer with Fayda ID 'FID-UNKNOWN' not found.");
+        .rejects.toThrow("Farmer with ID 'FID-UNKNOWN' not found.");
     });
 
     it('should throw an error when farmer is not found (status is not success and no valid fields)', async () => {
@@ -121,7 +121,7 @@ describe('newLeadService', () => {
       });
 
       await expect(newLeadService.searchFarmer('FID-FAILED'))
-        .rejects.toThrow("Farmer with Fayda ID 'FID-FAILED' not found.");
+        .rejects.toThrow("Farmer with ID 'FID-FAILED' not found.");
     });
 
     it('should propagate error when fetchApi rejects', async () => {

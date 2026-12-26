@@ -58,7 +58,7 @@ export const searchFarmerThunk = createAsyncThunk<FarmerDetails, string>(
     } catch (error) {
       const err = error as Error & { responseData?: { exc_type?: string } };
       if (err.responseData?.exc_type === 'DoesNotExistError') {
-        return rejectWithValue(`Farmer with Fayda ID '${faydaId}' not found.`);
+        return rejectWithValue(`Farmer with ID '${faydaId}' not found.`);
       }
       return rejectWithValue(err.message ?? 'Unknown Cause: Farmer search failed.');
     }

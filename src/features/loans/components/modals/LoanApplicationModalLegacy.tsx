@@ -15,9 +15,9 @@ type LoanApplicationModalLegacyProps = {
 } & ({ data: LoanTableRow | null; applicationId?: never } | { applicationId: string; data?: never });
 
 const Field = ({ label, value }: { label: string; value: string | null | undefined }) => (
-  <div className="flex flex-col">
+  <div className="flex flex-col min-w-0">
     <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">{label}</span>
-    <span className="text-[15px] font-bold text-gray-800">
+    <span className="text-[15px] font-bold text-gray-800 break-words [overflow-wrap:anywhere]">
       {value && value.trim() !== '' ? value : '—'}
     </span>
   </div>
@@ -62,10 +62,10 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
         <div className="bg-[#16A34A] px-5 sm:px-8 py-5 flex justify-between items-start gap-4 shrink-0">
           <div className="min-w-0 flex-1">
             <h2 id="loan-application-legacy-modal-title" className="text-xl font-bold text-white mb-1">{tx('applicationSummary')}</h2>
-            <p className="text-emerald-100 text-[13px] font-medium tracking-wide">
+            <p className="text-emerald-100 text-[13px] font-medium tracking-wide break-words [overflow-wrap:anywhere]">
               {tx('idSubmitted', { id: String(fullProfile?.external_id || data?.external_id || reference.id), date: String(data?.updated ?? (fullProfile?.creation ? new Date(fullProfile.creation).toLocaleString() : '—')) })}
             </p>
-            <p className="text-emerald-100 text-xs">
+            <p className="text-emerald-100 text-xs break-words [overflow-wrap:anywhere]">
               {fullProfile?.external_id || data?.external_id
                 ? tx('internalReference', { id: String(reference.id) })
                 : tx('pendingBankReference')}
@@ -73,7 +73,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           </div>
           <button
             onClick={onClose}
-            className="flex items-center justify-center h-8 w-8 rounded-lg bg-white/20 text-white hover:bg-white/30 transition-colors cursor-pointer"
+            className="flex shrink-0 items-center justify-center h-8 w-8 rounded-lg bg-white/20 text-white hover:bg-white/30 transition-colors cursor-pointer"
           >
             <X size={18} strokeWidth={2.5} />
           </button>
@@ -82,8 +82,8 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
         {/* Sub-header / Status */}
         <div className="bg-emerald-50/80 px-8 py-4 flex items-center gap-3 border-b border-emerald-100/50">
           <CheckCircle2 size={24} className="text-emerald-500 fill-emerald-100 shrink-0" />
-          <div>
-            <h3 className="text-sm font-bold text-[#16A34A]">{data?.status ?? fullProfile?.status}</h3>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-[#16A34A] break-words [overflow-wrap:anywhere]">{data?.status ?? fullProfile?.status}</h3>
           </div>
         </div>
 

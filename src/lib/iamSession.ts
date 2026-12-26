@@ -422,7 +422,9 @@ export async function refreshIamSession(session: IamSession, clientIp: string): 
       clientIp
     );
     const setCookies = response.headers.getSetCookie();
-    if (response.status === 503) return { status: 'down' };
+    // A throttled refresh says nothing about the session. Dropping it here would
+    // also lose the cookies a sign-out needs to end it at IAM.
+    if (response.status === 503 || response.status === 429) return { status: 'down' };
     if (!response.ok) {
       logger.security(`IAM session refresh refused (status ${response.status})`);
       return { status: 'ended', setCookies };
@@ -460,7 +462,9 @@ export async function revokeIamSession(
       },
       clientIp
     );
-    const setCookies = response.headers.getSetCookie();
+    // Only the clearing headers: when the access token had expired, IAM renews it
+    // while handling the logout and sends fresh cookies after the clearing ones.
+    const setCookies = response.headers.getSetCookie().filter((header) => parseSetCookie(header)?.options.maxAge === 0);
     const body = (await response.json().catch(() => null)) as {
       data?: { provider_logout?: unknown; logout_url?: unknown };
     } | null;

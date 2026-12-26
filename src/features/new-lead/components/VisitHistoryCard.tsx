@@ -75,21 +75,21 @@ export function VisitHistoryCard() {
                                     <Icon size={12} className={iconColorClass} strokeWidth={2.5} />
                                 </div>
 
-                                <div className="flex flex-col items-start pl-6 gap-[2px] w-full">
+                                <div className="flex flex-col items-start pl-6 gap-[2px] w-full min-w-0">
                                     <div className="flex flex-row justify-between items-start w-full gap-2">
-                                        <h4 className="font-roboto font-medium text-sm leading-5 text-gray-900">
+                                        <h4 className="font-roboto font-medium text-sm leading-5 text-gray-900 min-w-0 break-words [overflow-wrap:anywhere]">
                                             {visit.status === 'Completed' ? tx('completedVisit') : 
                                              visit.status === 'Missed' ? tx('missedVisit') : tx('scheduledVisit')}
                                         </h4>
-                                        <span className="font-roboto font-normal text-xs leading-4 text-gray-500 whitespace-nowrap pt-[2px]">
+                                        <span className="font-roboto font-normal text-xs leading-4 text-gray-500 whitespace-nowrap shrink-0 pt-[2px]">
                                             {formattedDate} {visit.visit_time?.substring(0, 5)}
                                         </span>
                                     </div>
-                                    <div className="font-roboto font-normal text-[14px] leading-[1.4] text-gray-600 pr-4 mt-1 space-y-1">
+                                    <div className="font-roboto font-normal text-[14px] leading-[1.4] text-gray-600 pr-4 mt-1 space-y-1 w-full min-w-0">
                                         {locationText && (
-                                            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                                                <MapPin size={12} />
-                                                <span>{locationText}</span>
+                                            <div className="flex items-start gap-1.5 text-xs text-gray-500 min-w-0">
+                                                <MapPin size={12} className="shrink-0 mt-0.5" />
+                                                <span className="min-w-0 break-words [overflow-wrap:anywhere]">{locationText}</span>
                                             </div>
                                         )}
                                         {visit.status === 'Scheduled' && (

@@ -1,9 +1,8 @@
-import { changePassword, getUserProfile, type UserProfileResponse } from '@/features/auth/api/authApi';
+import { getUserProfile, type UserProfileResponse } from '@/features/auth/api/authApi';
 import { authReducer } from '@/features/auth/store/authSlice';
 import type { User } from '@/features/auth/types/auth.types';
-import { toast } from '@/lib/toast';
 import { configureStore } from '@reduxjs/toolkit';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfileModal } from './ProfileModal';
@@ -11,7 +10,6 @@ import { ProfileModal } from './ProfileModal';
 vi.mock('@/features/auth/api/authApi', () => ({
   getUserProfile: vi.fn(),
   updateProfile: vi.fn(),
-  changePassword: vi.fn(),
 }));
 
 vi.mock('@/features/seller/api/onboarding.service', () => ({
@@ -179,24 +177,28 @@ describe('ProfileModal — Bank Admin (A2C-598)', () => {
     expect(screen.queryByLabelText(/gender/i)).not.toBeInTheDocument();
   });
 
-  it('shows no Security section and no Update Password', async () => {
-    renderModal(BANK_ADMIN);
-    await loaded();
-
-    expect(screen.queryByRole('button', { name: /update password/i })).not.toBeInTheDocument();
-    expect(screen.queryByText('Security')).not.toBeInTheDocument();
-  });
-
   it.each([
     ['Bank Agent', BANK_AGENT],
     ['Farmer', FARMER],
     ['Development Agent', DEV_AGENT],
-  ])('still shows Gender and Update Password to a %s', async (_name, user) => {
+  ])('still shows Gender to a %s', async (_name, user) => {
     renderModal(user);
     await loaded();
 
     expect(screen.getByLabelText(/gender/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /update password/i })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Bank Admin', BANK_ADMIN],
+    ['Bank Agent', BANK_AGENT],
+    ['Farmer', FARMER],
+    ['Development Agent', DEV_AGENT],
+  ])('offers no password change to a %s', async (_name, user) => {
+    renderModal(user);
+    await loaded();
+
+    expect(screen.queryByRole('button', { name: /password/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Security')).not.toBeInTheDocument();
   });
 });
 
@@ -223,33 +225,5 @@ describe('ProfileModal — Email ID (A2C-598)', () => {
     await loaded();
 
     expect(screen.getByLabelText('Email ID')).toHaveTextContent('—');
-  });
-});
-
-describe('ProfileModal — password update', () => {
-  beforeEach(() => {
-    vi.mocked(getUserProfile).mockReset().mockResolvedValue(PROFILE);
-    vi.mocked(changePassword).mockReset();
-    vi.mocked(toast.error).mockReset();
-  });
-
-  it('rejects reusing the current password without calling the API', async () => {
-    renderModal(FARMER);
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: /update password/i }));
-
-    fireEvent.change(screen.getByPlaceholderText('••••••••••••'), {
-      target: { value: 'CurrentPassword1!' },
-    });
-    fireEvent.change(screen.getByPlaceholderText('New password'), {
-      target: { value: 'CurrentPassword1!' },
-    });
-    fireEvent.change(screen.getByPlaceholderText('Confirm password'), {
-      target: { value: 'CurrentPassword1!' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /save password/i }));
-
-    expect(toast.error).toHaveBeenCalledWith('New password must be different from the current password');
-    expect(changePassword).not.toHaveBeenCalled();
   });
 });

@@ -70,8 +70,8 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
                           <dt className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 break-words">
                             {known(field.label)}
                           </dt>
-                          <dd className="flex items-start gap-2 text-[15px] font-medium text-gray-900 break-words">
-                            <span className="min-w-0">{shown(id, field.value, field.sensitive)}</span>
+                          <dd className="flex items-start gap-2 text-[15px] font-medium text-gray-900 break-words [overflow-wrap:anywhere]">
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{shown(id, field.value, field.sensitive)}</span>
                             {field.sensitive && (
                               <button
                                 type="button"
@@ -149,7 +149,7 @@ function RegistryTable({
                     <td
                       key={col.key}
                       // Short values (an age, a date, a code) stay on one line; long text may wrap.
-                      className={`px-3 py-2 text-gray-900 align-top ${value.length <= 24 ? 'whitespace-nowrap' : ''}`}
+                      className={`px-3 py-2 text-gray-900 align-top ${value.length <= 24 ? 'whitespace-nowrap' : 'break-words [overflow-wrap:anywhere]'}`}
                     >
                       {value ? shown(`${idPrefix}.${rowIdx}.${col.key}`, value, col.sensitive) : '—'}
                     </td>

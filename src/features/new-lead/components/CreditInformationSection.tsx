@@ -101,20 +101,20 @@ export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?:
             <div className="flex flex-col w-full">
               {creditInfo.map((info) => (
                 <div key={info.id} className="flex flex-row w-full border-b border-[#D4D4D4]/50 hover:bg-slate-50 transition-colors">
-                  <div className="p-2 px-4 w-[140px] sm:w-[177px] shrink-0 flex flex-col justify-center">
-                    <div className="inline-flex items-center px-2.5 py-1 gap-1.5 bg-[#F0FDFA] border border-[#CCFBF1] rounded-md w-fit">
-                      <span className="font-inter text-xs leading-4 text-[#1E6865]">
+                  <div className="p-2 px-4 w-[140px] sm:w-[177px] shrink-0 min-w-0 flex flex-col justify-center">
+                    <div className="inline-flex items-center px-2.5 py-1 gap-1.5 bg-[#F0FDFA] border border-[#CCFBF1] rounded-md w-fit max-w-full">
+                      <span className="font-inter text-xs leading-4 text-[#1E6865] min-w-0 break-words [overflow-wrap:anywhere]">
                         {(info.productId && productLabels[info.productId]) || info.type}
                       </span>
                     </div>
                   </div>
-                  <div className="p-2 px-4 w-[140px] sm:w-[177px] shrink-0 flex flex-col justify-center">
-                    <span className="font-inter text-sm leading-5 text-[#232F34]">
+                  <div className="p-2 px-4 w-[140px] sm:w-[177px] shrink-0 min-w-0 flex flex-col justify-center">
+                    <span className="font-inter text-sm leading-5 text-[#232F34] break-words [overflow-wrap:anywhere]">
                       {info.amount}
                     </span>
                   </div>
                   <div className="p-2 px-4 flex-1 min-w-[150px] flex flex-col justify-center">
-                    <span className="font-roboto font-light text-sm leading-5 text-[#232F34]">
+                    <span className="font-roboto font-light text-sm leading-5 text-[#232F34] break-words [overflow-wrap:anywhere]">
                       {info.purpose}
                     </span>
                   </div>

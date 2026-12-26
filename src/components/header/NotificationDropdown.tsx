@@ -175,7 +175,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
                 {getItemIcon(item.subject, (item.message || item.email_content) ?? undefined)}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-sm font-bold text-gray-900 leading-snug">
+                    <h4 className="min-w-0 text-sm font-bold text-gray-900 leading-snug break-words [overflow-wrap:anywhere]">
                       {href ? (
                         <Link
                           href={href}
@@ -214,12 +214,12 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
                     </div>
                   </div>
                   {(item.message || item.email_content) && (
-                    <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed break-words [overflow-wrap:anywhere]">
                       {(item.message || item.email_content || '').replace(/<[^>]*>?/gm, '')}
                     </p>
                   )}
                   {item.document_name && (
-                    <p className="text-xs text-gray-400 mt-1">{item.document_name}</p>
+                    <p className="text-xs text-gray-400 mt-1 truncate" title={item.document_name}>{item.document_name}</p>
                   )}
                   <p className="text-[11px] text-gray-400 mt-1.5 font-medium">
                     {formatTimestamp(item.created_at || item.creation)}

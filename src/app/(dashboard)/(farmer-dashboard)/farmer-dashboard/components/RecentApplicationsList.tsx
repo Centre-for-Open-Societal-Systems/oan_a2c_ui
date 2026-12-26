@@ -53,14 +53,14 @@ export default function RecentApplicationsList({ applications = [] }: { applicat
           applications.map((app, idx) => {
             const dateStr = app.creation ? app.creation.split(' ')[0] : '';
             return (
-              <div key={app.application_id || idx} className={`flex items-start justify-between ${idx !== applications.length - 1 ? 'border-b border-gray-50 pb-5' : ''}`}>
-                <div>
-                  <div className="font-bold text-gray-900 mb-1">{bankNames[app.bank] || app.bank || '—'}</div>
-                  <div className="text-sm font-medium text-gray-400">
+              <div key={app.application_id || idx} className={`flex items-start justify-between gap-4 ${idx !== applications.length - 1 ? 'border-b border-gray-50 pb-5' : ''}`}>
+                <div className="min-w-0">
+                  <div className="font-bold text-gray-900 mb-1 break-words [overflow-wrap:anywhere]">{bankNames[app.bank] || app.bank || '—'}</div>
+                  <div className="text-sm font-medium text-gray-400 break-words [overflow-wrap:anywhere]">
                     {app.loan_product_name || known('Unknown Product')} · {dateStr || '—'}
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <div className="font-bold text-gray-900 mb-1">
                     {app.requested_amount != null ? `ETB ${app.requested_amount.toLocaleString()}` : '—'}
                   </div>

@@ -129,8 +129,8 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                   isActive ? '' : 'pointer-events-none'
                 }`}
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-start justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden border ${
                         hasValidImage ? 'bg-white border-gray-100' : colorClass
@@ -150,11 +150,11 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                         <span>{initials}</span>
                       )}
                     </div>
-                    <div>
-                      <div className="text-[11px] text-gray-500 font-bold uppercase tracking-wider truncate max-w-[150px]">
+                    <div className="min-w-0">
+                      <div className="text-[11px] text-gray-500 font-bold uppercase tracking-wider truncate max-w-[150px]" title={offer.bank}>
                         {offer.bank}
                       </div>
-                      <div className="text-sm font-bold text-gray-900 truncate max-w-[150px]">
+                      <div className="text-sm font-bold text-gray-900 truncate max-w-[150px]" title={offer.loan_product_name}>
                         {offer.loan_product_name}
                       </div>
                     </div>

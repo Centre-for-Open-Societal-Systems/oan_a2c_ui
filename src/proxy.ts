@@ -6,22 +6,22 @@ import {
   readIamRoutingSession,
   readRoutingSession,
 } from '@/features/auth/rbac';
-import { readAppIamSession } from '@/lib/activeSession';
+import { isSessionIdle, readAppIamSession } from '@/lib/activeSession';
 import { buildCsp } from '@/lib/csp';
 import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
-import { canRefreshIamSession } from '@/lib/iamSession';
+import { getClientIp } from '@/lib/clientIp';
+import { applyIamCookies, canRefreshIamSession, clearLoginOptionCookie, revokeIamSession } from '@/lib/iamSession';
 import {
     AUTH_TOKEN_COOKIE,
     clearAuthTokenCookie,
     clearSessionCookies,
-    isIdleExpired,
     REFRESH_TOKEN_COOKIE,
     touchActivityCookie,
 } from '@/lib/session';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Per-request nonce + CSP. The nonce is forwarded on the request headers so
@@ -63,9 +63,16 @@ export function proxy(request: NextRequest) {
   //    someone is actually using the app, so its absence alongside a session
   //    cookie means the screen has been unattended past the policy window.
   //    Handled before anything else so an idle session cannot be routed as live.
-  if (sessionState !== 'none' && isIdleExpired(request)) {
-    const response = redirectToLogin('idle');
+  if (sessionState !== 'none' && isSessionIdle(request)) {
+    const revoked = iam ? await revokeIamSession(iam, getClientIp(request)) : null;
+    // As on sign-out: the provider's logout URL when only the browser can end
+    // its session there.
+    const response = revoked?.logoutUrl
+      ? withCsp(NextResponse.redirect(revoked.logoutUrl))
+      : redirectToLogin('idle');
     clearSessionCookies(response);
+    if (iam) clearLoginOptionCookie(response);
+    applyIamCookies(response, revoked?.setCookies ?? []);
     return response;
   }
 
@@ -137,8 +144,7 @@ export function proxy(request: NextRequest) {
   // A page navigation is a person doing something, so it restarts the idle
   // timer. Background API polling deliberately does not — see the note on
   // SESSION_ACTIVITY_COOKIE in lib/session.ts.
-  // An SSO session has no idle clock of ours: Keycloak owns its idle timeout.
-  if (isAuthenticated && !iam) touchActivityCookie(response);
+  if (isAuthenticated) touchActivityCookie(response);
 
   return response;
 }
