@@ -34,17 +34,15 @@ import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/ne
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 export function LeadsDashboardClient() {
   const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const canReadProducts = useCan('A2C Loan Product', 'read');
-  const canReadBank = useCan('A2C Participating Bank', 'read');
-  const canCreateLead = useCan('A2C Lead', 'create');
-  const canDiscoverLoans = canReadProducts && !canReadBank;
+  const canCreateLead = usePermission('leads.create');
+  const canDiscoverLoans = usePermission('loan_discovery.view');
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
   const allLeads = useAppSelector(selectLeads) || [];

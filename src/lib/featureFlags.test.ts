@@ -1,11 +1,10 @@
 import { notificationRoute } from '@/components/header/notification-route';
 import {
   allowedRoutesFromPermissions,
-  canAccess,
   canAccessFromRoutes,
-  homeRouteFor,
   homeRouteFromPermissions,
 } from '@/features/auth/rbac';
+import { canOpen, openPages, ROLE_GRANTS } from '@/features/auth/roleGrants.fixture';
 import {
   isBankCatalogHidden,
   isLoanPermissionHidden,
@@ -45,17 +44,17 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
       expect(isLoanPermissionHidden('A2C Loan Application:read')).toBe(false);
       expect(isLoanPermissionHidden('A2C Loan Product:create')).toBe(false);
 
-      expect(homeRouteFor('bank_admin')).toBe('/dashboard');
-      expect(homeRouteFor('bank_agent')).toBe('/agent-dashboard');
-      expect(homeRouteFor('farmer')).toBe('/farmer-dashboard');
-      expect(canAccess('farmer', '/discover-loans')).toBe(true);
-      expect(canAccess('farmer', '/my-applications')).toBe(true);
-      expect(canAccess('dev_agent', '/dev-application-lists')).toBe(true);
-      expect(canAccess('bank_agent', '/agent-application-lists')).toBe(true);
-      expect(canAccess('bank_admin', '/loan-products')).toBe(true);
+      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_admin)).toBe('/dashboard');
+      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_agent)).toBe('/agent-dashboard');
+      expect(homeRouteFromPermissions(ROLE_GRANTS.farmer)).toBe('/farmer-dashboard');
+      expect(canOpen('farmer', '/discover-loans')).toBe(true);
+      expect(canOpen('farmer', '/my-applications')).toBe(true);
+      expect(canOpen('dev_agent', '/dev-application-lists')).toBe(true);
+      expect(canOpen('bank_agent', '/agent-application-lists')).toBe(true);
+      expect(canOpen('bank_admin', '/loan-products')).toBe(true);
       expect(
-        allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'beneficiary')
-      ).toEqual(['/farmer-dashboard', '/discover-loans', '/my-applications']);
+        openPages(allowedRoutesFromPermissions(ROLE_GRANTS.farmer, 'beneficiary'))
+      ).toEqual(['/farmer-dashboard', '/my-applications', '/discover-loans']);
       expect(
         notificationRoute(
           {
@@ -95,42 +94,42 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
       expect(isLoanRoutePath('/profile')).toBe(false);
     });
 
-    it('blocks all loan routes in canAccess and canAccessFromRoutes for every role', () => {
+    it('blocks all loan routes for every role', () => {
       vi.stubEnv('NEXT_PUBLIC_HIDE_BANK_CATALOG', 'true');
 
       for (const path of ALL_LOAN_PATHS) {
-        expect(canAccess('farmer', path), `farmer ${path}`).toBe(false);
-        expect(canAccess('dev_agent', path), `dev_agent ${path}`).toBe(false);
-        expect(canAccess('bank_agent', path), `bank_agent ${path}`).toBe(false);
-        expect(canAccess('bank_admin', path), `bank_admin ${path}`).toBe(false);
+        expect(canOpen('farmer', path), `farmer ${path}`).toBe(false);
+        expect(canOpen('dev_agent', path), `dev_agent ${path}`).toBe(false);
+        expect(canOpen('bank_agent', path), `bank_agent ${path}`).toBe(false);
+        expect(canOpen('bank_admin', path), `bank_admin ${path}`).toBe(false);
         expect(canAccessFromRoutes(ALL_LOAN_PATHS, path), `routes ${path}`).toBe(false);
       }
 
-      expect(canAccess('farmer', '/farmer-dashboard')).toBe(true);
-      expect(canAccess('farmer', '/my-applications')).toBe(true);
-      expect(canAccess('dev_agent', '/leads')).toBe(true);
-      expect(canAccess('bank_agent', '/leads')).toBe(true);
-      expect(canAccess('bank_admin', '/kyc-compliance')).toBe(true);
+      expect(canOpen('farmer', '/farmer-dashboard')).toBe(true);
+      expect(canOpen('farmer', '/my-applications')).toBe(true);
+      expect(canOpen('dev_agent', '/leads')).toBe(true);
+      expect(canOpen('bank_agent', '/leads')).toBe(true);
+      expect(canOpen('bank_admin', '/kyc-compliance')).toBe(true);
     });
 
     it('strips loan routes and falls back home routes safely in RBAC helpers', () => {
       vi.stubEnv('NEXT_PUBLIC_HIDE_BANK_CATALOG', 'true');
 
-      expect(homeRouteFor('farmer')).toBe('/farmer-dashboard');
-      expect(homeRouteFor('bank_admin')).toBe('/leads');
-      expect(homeRouteFor('bank_agent')).toBe('/leads');
+      expect(homeRouteFromPermissions(ROLE_GRANTS.farmer)).toBe('/farmer-dashboard');
+      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_admin)).toBe('/leads');
+      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_agent)).toBe('/leads');
 
       expect(
-        allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'beneficiary')
+        openPages(allowedRoutesFromPermissions(ROLE_GRANTS.farmer, 'beneficiary'))
       ).toEqual(['/farmer-dashboard', '/my-applications']);
       expect(
-        allowedRoutesFromPermissions(
+        openPages(allowedRoutesFromPermissions(
           ['A2C Lead:read', 'A2C Loan Product:read', 'A2C Loan Application:read'],
           'agent'
-        )
+        ))
       ).toEqual(['/leads']);
       expect(
-        allowedRoutesFromPermissions(
+        openPages(allowedRoutesFromPermissions(
           [
             'A2C Participating Bank:write',
             'A2C Lead:read',
@@ -138,7 +137,7 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG feature flag', () => {
             'A2C Loan Application:read',
           ],
           'partner'
-        )
+        ))
       ).toEqual(['/kyc-compliance', '/leads']);
       expect(
         homeRouteFromPermissions(

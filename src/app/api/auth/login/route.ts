@@ -1,3 +1,4 @@
+import { sessionAccessFromPermissions } from '@/features/auth/rbac';
 import { authEnvelopeLogMessage } from '@/lib/api/authEnvelope';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { getClientIp } from '@/lib/clientIp';
@@ -135,7 +136,12 @@ export async function POST(request: Request) {
     // Records the remember-me choice alongside the tokens so /api/auth/refresh
     // can reapply the same lifetime instead of silently promoting a one-day
     // session to a thirty-day one.
-    setSessionCookies(nextResponse, { token, refreshToken, rememberMe });
+    setSessionCookies(nextResponse, {
+      token,
+      refreshToken,
+      rememberMe,
+      access: sessionAccessFromPermissions((user.permissions as string[] | undefined) ?? []),
+    });
     // At most one session kind at a time: a local sign-in drops the IAM login
     // option, as the SSO landing route drops the local session.
     clearLoginOptionCookie(nextResponse);

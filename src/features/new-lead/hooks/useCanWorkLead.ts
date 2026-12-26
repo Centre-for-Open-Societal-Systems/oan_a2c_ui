@@ -1,13 +1,7 @@
-// eslint-disable-next-line boundaries/dependencies -- same cross-feature import LeadAssignmentCard already has; useCan denies by default
-import { useCan } from '@/features/auth/hooks/useCan';
+// eslint-disable-next-line boundaries/dependencies -- same cross-feature import LeadAssignmentCard already has; usePermission denies by default
+import { usePermission } from '@/features/auth/hooks/usePermission';
 
-/**
- * False for a Bank Admin, who views leads without working them. Mirrors the backend's rule:
- * someone who manages a bank and may not write leads. Agents manage no bank, so they keep
- * their controls, including while the permissions are still loading.
- */
+/** Whether the user may act on a lead, not only read it (the `A2C Lead:work` permission). */
 export function useCanWorkLead(): boolean {
-  const canWriteLead = useCan('A2C Lead', 'write');
-  const managesBank = useCan('A2C Participating Bank', 'write');
-  return canWriteLead || !managesBank;
+  return usePermission('leads.work');
 }
