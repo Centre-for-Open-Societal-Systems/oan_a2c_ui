@@ -127,9 +127,10 @@ export function ConsentRequestOptions({
                 f.allowed_purposes.includes(initialReason.name),
             )
           : fields;
-        if (initialVisibleFields.length > 0) {
-          setSelectedFieldIds(initialVisibleFields.map((f) => f.id));
-        }
+        const initialRequiredFieldIds = initialVisibleFields
+          .filter(isRequiredIdentityField)
+          .map((f) => f.id);
+        setSelectedFieldIds(initialRequiredFieldIds);
         const initialLimits = initialVisibleFields
           .map((f) => parseIsoDurationMonths(f.max_validity_duration))
           .filter((m): m is number => m !== null);
@@ -147,7 +148,7 @@ export function ConsentRequestOptions({
           consent_reason_id: initialReason?.id,
           validity_months: initialDuration,
           allowed_data_field_ids:
-            initialVisibleFields.length === 0 ? undefined : initialVisibleFields.map((f) => f.id),
+            initialVisibleFields.length === 0 ? undefined : initialRequiredFieldIds,
         });
         onMetadataStatusChangeRef.current?.({ isReady: true });
       } catch {
@@ -288,7 +289,7 @@ export function ConsentRequestOptions({
             f.allowed_purposes.includes(reasonName),
         )
       : allowedFieldsList;
-    setSelectedFieldIds(nextVisible.map((f) => f.id));
+    setSelectedFieldIds(nextVisible.filter(isRequiredIdentityField).map((f) => f.id));
   };
 
   const isFieldDisabled = consentType === 'baseline';
