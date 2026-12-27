@@ -1692,6 +1692,7 @@
     "markAsMissed": "እንዳመለጠ ምልክት አድርግ",
     "reschedule": "ቀጠሮ ቀይር",
     "schedule": "ቀጠሮ ያዝ",
+    "fetchFarmerDataFirst": "መጀመሪያ የገበሬውን መረጃ ያምጡ",
     "visitHistory": "የጉብኝት ታሪክ",
     "completedVisit": "የተጠናቀቀ ጉብኝት",
     "missedVisit": "ያመለጠ ጉብኝት",

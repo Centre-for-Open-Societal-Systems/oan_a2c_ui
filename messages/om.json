@@ -1692,6 +1692,7 @@
     "markAsMissed": "Akka Darbetti Mallatteessi",
     "reschedule": "Irra Deebiin Karoorsi",
     "schedule": "Karoorsi",
+    "fetchFarmerDataFirst": "Dursa odeeffannoo qonnaan bulaa fidaa",
     "visitHistory": "Seenaa Daawwannaa",
     "completedVisit": "Daawwannaa Xumurame",
     "missedVisit": "Daawwannaa Darbe",
