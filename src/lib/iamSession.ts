@@ -1,4 +1,3 @@
-import { permissionsFromMe } from '@/lib/meMapper';
 import { env } from '@/lib/env';
 import { decodeTokenExp } from '@/lib/iamClaims';
 import { logger } from '@/lib/logger';
@@ -383,10 +382,10 @@ export async function fetchIamUser(
   );
   if (response.status === 401 || response.status === 403) return null;
   const body = (await response.json().catch(() => null)) as {
-    data?: Parameters<typeof permissionsFromMe>[0];
+    data?: { permissions?: string[] | null };
   } | null;
   if (!response.ok) throw new Error(`/v1/auth/me answered ${response.status}`);
-  return { permissions: permissionsFromMe(body?.data ?? {}) };
+  return { permissions: body?.data?.permissions ?? [] };
 }
 
 export type IamRefreshResult =
