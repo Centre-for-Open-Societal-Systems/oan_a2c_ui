@@ -1,4 +1,5 @@
 import type { ConsentOtpSentResponse, FetchFarmerDataResponse, VerifyOtpResponse } from '@/lib/api/api.schemas';
+import { ApiError } from '@/lib/api/fetchApi';
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { consentService, type ConsentRequestOptionsPayload } from '../api/consent.service';
@@ -15,6 +16,13 @@ import { formatConsentDate } from '@/features/new-lead/store/helpers';
 // the farmer's OTP approves the consent, then the farmer's registry data is
 // fetched under it. `isOtpVerified` means the consent is approved; `consentDate`
 // is set once the data has been fetched, which completes the flow.
+export interface VerifyOtpRejectedPayload {
+  message: string;
+  otpAttemptsLeft?: number | null;
+  locked?: boolean;
+  leadRejected?: boolean;
+}
+
 interface ConsentState {
   isLoadingConsent: boolean;
   consentError: string | null;
@@ -23,6 +31,12 @@ interface ConsentState {
   isSubmittingConsent: boolean;
   consentRequestId: string | null;
   consentDate: string | null;
+  /** Remaining OTP verification attempts reported by OpenG2P via the backend. */
+  otpAttemptsLeft: number | null;
+  /** True when the backend closed the consent request after exhausting OTP attempts. */
+  isOtpLocked: boolean;
+  /** True when the backend rejected the lead due to OTP verification failure. */
+  leadRejectedOnOtp: boolean;
   /** The consent request the signed PDF has already gone to the Consent Manager for. */
   evidenceUploadedFor: string | null;
 }
@@ -35,6 +49,9 @@ const initialState: ConsentState = {
   isSubmittingConsent: false,
   consentRequestId: null,
   consentDate: null,
+  otpAttemptsLeft: null,
+  isOtpLocked: false,
+  leadRejectedOnOtp: false,
   evidenceUploadedFor: null,
 };
 
@@ -85,10 +102,49 @@ export const createConsentRequestThunk = createAsyncThunk<
   }
 );
 
+function formatOtpVerifyError(error: unknown): string {
+  if (error instanceof ApiError && error.responseData && typeof error.responseData === 'object') {
+    const body = error.responseData as { code?: unknown; details?: unknown };
+    const code = typeof body.code === 'string' ? body.code : undefined;
+    const details =
+      body.details && typeof body.details === 'object'
+        ? (body.details as Record<string, unknown>)
+        : undefined;
+    const errorCode = typeof details?.error_code === 'string' ? details.error_code : undefined;
+    const attemptsLeft =
+      typeof details?.otp_attempts_left === 'number' ? details.otp_attempts_left : undefined;
+
+    if (
+      code === 'OTP_VERIFICATION_FAILED' ||
+      errorCode === 'too_many_attempts' ||
+      errorCode === 'otp_failure_limit_reached' ||
+      details?.consent_request_status === 'Failed' ||
+      attemptsLeft === 0
+    ) {
+      return 'Too many incorrect attempts. Consent could not be verified.';
+    }
+    if (errorCode === 'otp_expired') {
+      return 'This code has expired. Request a new code.';
+    }
+    if (code === 'OTP_INVALID' || errorCode === 'otp_invalid') {
+      if (attemptsLeft === 1) return 'Incorrect code. 1 attempt left.';
+      if (attemptsLeft !== undefined && attemptsLeft > 1) {
+        return `Incorrect code. ${attemptsLeft} attempts left.`;
+      }
+      return 'Incorrect code. Please try again.';
+    }
+    return 'Verification failed. Please try again.';
+  }
+  if (error instanceof Error && error.message === 'No active consent request found. Please request OTP again.') {
+    return error.message;
+  }
+  return 'Verification failed. Please try again.';
+}
+
 export const verifyOtpThunk = createAsyncThunk<
   VerifyOtpResponse,
   { otp_code: string; leadId?: string | undefined; evidence?: { filename: string; content_base64: string } | undefined },
-  { state: RootState }
+  { state: RootState; rejectValue: VerifyOtpRejectedPayload }
 >(
   'consent/verifyOtp',
   async (payload, { getState, rejectWithValue }) => {
@@ -108,7 +164,31 @@ export const verifyOtpThunk = createAsyncThunk<
         otp_code: payload.otp_code
       });
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Verification failed');
+      const message = formatOtpVerifyError(error);
+      if (error instanceof ApiError && error.responseData && typeof error.responseData === 'object') {
+        const body = error.responseData as { code?: unknown; details?: unknown };
+        const details = body.details && typeof body.details === 'object'
+          ? (body.details as Record<string, unknown>)
+          : undefined;
+        const errorCode = typeof details?.error_code === 'string' ? details.error_code : undefined;
+        const attemptsLeft = typeof details?.otp_attempts_left === 'number'
+          ? details.otp_attempts_left
+          : undefined;
+        const locked =
+          body.code === 'OTP_VERIFICATION_FAILED' ||
+          errorCode === 'too_many_attempts' ||
+          errorCode === 'otp_failure_limit_reached' ||
+          details?.consent_request_status === 'Failed' ||
+          attemptsLeft === 0;
+        const leadRejected = details?.lead_rejected === true;
+        return rejectWithValue({
+          message,
+          ...(attemptsLeft !== undefined ? { otpAttemptsLeft: attemptsLeft } : {}),
+          locked,
+          leadRejected,
+        });
+      }
+      return rejectWithValue({ message });
     }
   }
 );
@@ -204,10 +284,16 @@ const consentSlice = createSlice({
         state.consentDate = null;
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
+        state.otpAttemptsLeft = null;
+        state.isOtpLocked = false;
+        state.leadRejectedOnOtp = false;
       })
       .addCase(createConsentRequestThunk.fulfilled, (state, action) => {
         state.isLoadingConsent = false;
         state.consentRequestId = action.payload.consent_request;
+        state.otpAttemptsLeft = action.payload.otp_attempts_left ?? null;
+        state.isOtpLocked = false;
+        state.leadRejectedOnOtp = false;
         state.evidenceUploadedFor = action.payload.isEvidenceUploaded ? action.payload.consent_request : null;
       })
       .addCase(createConsentRequestThunk.rejected, (state, action) => {
@@ -222,10 +308,31 @@ const consentSlice = createSlice({
         state.isVerifyingOtp = false;
         state.isOtpVerified = true;
         state.consentError = null;
+        state.otpAttemptsLeft = null;
+        state.isOtpLocked = false;
+        state.leadRejectedOnOtp = false;
       })
       .addCase(verifyOtpThunk.rejected, (state, action) => {
         state.isVerifyingOtp = false;
-        state.consentError = action.payload as string;
+        const payload = action.payload;
+        if (payload && typeof payload === 'object') {
+          state.consentError = payload.message;
+          if (payload.otpAttemptsLeft !== undefined) {
+            state.otpAttemptsLeft = payload.otpAttemptsLeft;
+          }
+          state.isOtpLocked = payload.locked === true;
+          state.leadRejectedOnOtp = payload.leadRejected === true;
+        } else {
+          state.consentError = (action.error?.message || 'Verification failed. Please try again.');
+        }
+      })
+      .addCase(resendOtpThunk.fulfilled, (state, action) => {
+        state.consentError = null;
+        if (action.payload.otp_attempts_left !== undefined) {
+          state.otpAttemptsLeft = action.payload.otp_attempts_left ?? null;
+        }
+        state.isOtpLocked = false;
+        state.leadRejectedOnOtp = false;
       })
       .addCase(resendOtpThunk.rejected, (state, action) => {
         state.consentError = action.payload as string;
@@ -286,6 +393,9 @@ const consentSlice = createSlice({
         state.isVerifyingOtp = false;
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
+        state.otpAttemptsLeft = null;
+        state.isOtpLocked = false;
+        state.leadRejectedOnOtp = false;
       })
       .addCase(clearForm, () => {
         return initialState;
