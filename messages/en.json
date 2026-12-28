@@ -599,6 +599,7 @@
     "markAsMissed": "Mark as Missed",
     "reschedule": "Reschedule",
     "schedule": "Schedule",
+    "fetchFarmerDataFirst": "Fetch farmer data first",
     "visitHistory": "Visit History",
     "completedVisit": "Completed Visit",
     "missedVisit": "Missed Visit",
