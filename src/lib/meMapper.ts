@@ -1,6 +1,6 @@
 // Maps the `GET /v1/auth/me` payload (served by oan_auth_service) onto the flat
 // shape the rest of the app was written against: identity at the top level, and
-// the a2c-specific user type and bank binding lifted out of `profiles.a2c`.
+// the a2c-specific bank binding lifted out of `profiles.a2c`.
 //
 // Shared by the login route (server) and `getMe` (browser), so it must stay free
 // of browser-only and server-only imports.
@@ -11,12 +11,11 @@ interface MePayload {
   last_name?: string | null;
   full_name?: string | null;
   login_email?: string | null;
-  roles?: string[];
+  /** Added by this app's server: the key of the login option pressed. */
+  login_key?: string | null;
   permissions?: string[] | null;
   profiles?: {
     a2c?: {
-      user_type?: string | null;
-      permissions?: string[] | null;
       bank?: string | null;
       bank_id?: string | null;
       bank_code?: string | null;
@@ -26,19 +25,6 @@ interface MePayload {
       fayda_id?: string | null;
     };
   };
-}
-
-/**
- * The user's `"<DocType>:<right>"` grants. A service that still sends its own list under
- * `profiles.a2c` has no `work` permission type yet, so its rule is applied here: whoever
- * reads leads may work them, except a bank admin who may not write them.
- */
-export function permissionsFromMe(me: Pick<MePayload, 'permissions' | 'profiles'>): string[] {
-  const legacy = me.profiles?.a2c?.permissions;
-  if (!Array.isArray(legacy)) return me.permissions ?? [];
-  const viewsOnly =
-    legacy.includes('A2C Participating Bank:write') && !legacy.includes('A2C Lead:write');
-  return viewsOnly || !legacy.includes('A2C Lead:read') ? legacy : [...legacy, 'A2C Lead:work'];
 }
 
 export function flattenMe(me: MePayload | null | undefined): Record<string, unknown> | null {
@@ -61,9 +47,8 @@ export function flattenMe(me: MePayload | null | undefined): Record<string, unkn
     // ones have a synthetic id and carry the real address as `login_email`.
     email: me.login_email ?? me.user,
     full_name: computedFullName,
-    roles: me.roles ?? [],
-    user_type: a2c.user_type ?? null,
-    permissions: permissionsFromMe(me),
+    login_key: me.login_key ?? null,
+    permissions: me.permissions ?? [],
     bank: a2c.bank ?? null,
     bank_id: a2c.bank_id ?? null,
     bank_code: a2c.bank_code ?? null,

@@ -135,12 +135,12 @@ describe('SSO (IAM) sessions', () => {
 });
 
 describe('DocPerm routing helpers', () => {
-  it('derives home routes per realm and keeps empty/unmatched grants as null', () => {
+  it('derives home routes per login key and keeps empty/unmatched grants as null', () => {
     expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'beneficiary')).toBe('/farmer-dashboard');
     expect(homeRouteFromPermissions(['A2C Lead:read'], 'beneficiary')).toBeNull();
     expect(homeRouteFromPermissions(['A2C Farmer Profile:read'], 'agent')).toBeNull();
     expect(homeRouteFromPermissions(['A2C Lead:read'], 'agent')).toBe('/leads');
-    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'agent')).toBe('/dashboard');
+    expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'agent')).toBeNull();
     expect(homeRouteFromPermissions(['A2C Participating Bank:write'], 'partner')).toBe('/dashboard');
     expect(homeRouteFromPermissions(['A2C Participating Bank:create'], 'partner')).toBe('/dashboard');
     expect(homeRouteFromPermissions(['A2C Participating Bank:delete'], 'partner')).toBe('/dashboard');
@@ -157,7 +157,7 @@ describe('DocPerm routing helpers', () => {
     expect(allowedRoutesFromPermissions(perms, 'partner')).toContain('/dashboard');
   });
 
-  it('returns no routes when grants do not match the realm', () => {
+  it('returns no routes when grants do not match the login key', () => {
     expect(openPages(allowedRoutesFromPermissions(['A2C Farmer Profile:read'], 'agent'))).toEqual([]);
     expect(openPages(allowedRoutesFromPermissions(['A2C Lead:read'], 'beneficiary'))).toEqual([]);
   });

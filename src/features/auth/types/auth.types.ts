@@ -1,3 +1,4 @@
+import { resolveLoginKey, type LoginKey } from '../permissions';
 import type { RawUserResponse } from '@/features/auth/api/authApi';
 
 export interface User {
@@ -5,6 +6,8 @@ export interface User {
   name: string;
   /** `"<DocType>:<action>"` strings the backend grants through DocPerm; what the UI gates controls on. */
   permissions: string[];
+  /** The portal the login card picked (see `features/auth/permissions.ts`). */
+  loginKey?: LoginKey;
   bankId?: string | null;
   bankCode?: string | null;
   bankName?: string | null;
@@ -37,6 +40,7 @@ export function classifyUser(raw: RawUserResponse): User {
     email: raw.email,
     name: raw.full_name,
     permissions: raw.permissions ?? [],
+    loginKey: resolveLoginKey(raw.login_key, raw.permissions ?? []),
     bankId: raw.bank_id ?? null,
     bankCode: raw.bank_code ?? null,
     bankName: raw.bank_name ?? raw.bank ?? null,
