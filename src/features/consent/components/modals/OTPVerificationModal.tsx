@@ -147,7 +147,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
       onClose(); // Verification successful, close modal
     } else {
       const payload = result.payload;
-      setError(payload?.message || 'Verification failed. Try again.');
+      setError(payload?.message || 'Verification failed. Please try again.');
       if (payload?.leadRejected && leadId) {
         void dispatch(fetchLeadDetailsThunk({ leadId }));
       }
@@ -233,7 +233,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                 ))}
               </div>
 
-              {otpAttemptsLeft !== null && !isOtpLocked && (
+              {otpAttemptsLeft !== null && !isOtpLocked && !(error && /attempt/i.test(error)) && (
                 <p className="text-xs font-medium text-[#6B7280] -mt-2 mb-1">
                   Attempts remaining: {otpAttemptsLeft}
                 </p>

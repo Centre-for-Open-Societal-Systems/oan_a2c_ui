@@ -102,6 +102,45 @@ export const createConsentRequestThunk = createAsyncThunk<
   }
 );
 
+function formatOtpVerifyError(error: unknown): string {
+  if (error instanceof ApiError && error.responseData && typeof error.responseData === 'object') {
+    const body = error.responseData as { code?: unknown; details?: unknown };
+    const code = typeof body.code === 'string' ? body.code : undefined;
+    const details =
+      body.details && typeof body.details === 'object'
+        ? (body.details as Record<string, unknown>)
+        : undefined;
+    const errorCode = typeof details?.error_code === 'string' ? details.error_code : undefined;
+    const attemptsLeft =
+      typeof details?.otp_attempts_left === 'number' ? details.otp_attempts_left : undefined;
+
+    if (
+      code === 'OTP_VERIFICATION_FAILED' ||
+      errorCode === 'too_many_attempts' ||
+      errorCode === 'otp_failure_limit_reached' ||
+      details?.consent_request_status === 'Failed' ||
+      attemptsLeft === 0
+    ) {
+      return 'Too many incorrect attempts. Consent could not be verified.';
+    }
+    if (errorCode === 'otp_expired') {
+      return 'This code has expired. Request a new code.';
+    }
+    if (code === 'OTP_INVALID' || errorCode === 'otp_invalid') {
+      if (attemptsLeft === 1) return 'Incorrect code. 1 attempt left.';
+      if (attemptsLeft !== undefined && attemptsLeft > 1) {
+        return `Incorrect code. ${attemptsLeft} attempts left.`;
+      }
+      return 'Incorrect code. Please try again.';
+    }
+    return 'Verification failed. Please try again.';
+  }
+  if (error instanceof Error && error.message === 'No active consent request found. Please request OTP again.') {
+    return error.message;
+  }
+  return 'Verification failed. Please try again.';
+}
+
 export const verifyOtpThunk = createAsyncThunk<
   VerifyOtpResponse,
   { otp_code: string; leadId?: string | undefined; evidence?: { filename: string; content_base64: string } | undefined },
@@ -125,16 +164,22 @@ export const verifyOtpThunk = createAsyncThunk<
         otp_code: payload.otp_code
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown Cause: Verification failed';
+      const message = formatOtpVerifyError(error);
       if (error instanceof ApiError && error.responseData && typeof error.responseData === 'object') {
         const body = error.responseData as { code?: unknown; details?: unknown };
         const details = body.details && typeof body.details === 'object'
           ? (body.details as Record<string, unknown>)
           : undefined;
+        const errorCode = typeof details?.error_code === 'string' ? details.error_code : undefined;
         const attemptsLeft = typeof details?.otp_attempts_left === 'number'
           ? details.otp_attempts_left
           : undefined;
-        const locked = body.code === 'OTP_VERIFICATION_FAILED' || details?.consent_request_status === 'Failed';
+        const locked =
+          body.code === 'OTP_VERIFICATION_FAILED' ||
+          errorCode === 'too_many_attempts' ||
+          errorCode === 'otp_failure_limit_reached' ||
+          details?.consent_request_status === 'Failed' ||
+          attemptsLeft === 0;
         const leadRejected = details?.lead_rejected === true;
         return rejectWithValue({
           message,
@@ -278,7 +323,7 @@ const consentSlice = createSlice({
           state.isOtpLocked = payload.locked === true;
           state.leadRejectedOnOtp = payload.leadRejected === true;
         } else {
-          state.consentError = (action.error?.message || 'Verification failed. Try again.');
+          state.consentError = (action.error?.message || 'Verification failed. Please try again.');
         }
       })
       .addCase(resendOtpThunk.fulfilled, (state, action) => {
