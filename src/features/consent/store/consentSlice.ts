@@ -2,6 +2,7 @@ import type { ConsentOtpSentResponse, FetchFarmerDataResponse, VerifyOtpResponse
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { consentService, type ConsentRequestOptionsPayload } from '../api/consent.service';
+import { ApiError } from '@/lib/api/fetchApi';
 import { isConsentApproved } from '../utils/isConsentApproved';
 import { logger } from '@/lib/logger';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
@@ -85,6 +86,45 @@ export const createConsentRequestThunk = createAsyncThunk<
   }
 );
 
+function formatOtpVerifyError(error: unknown): string {
+  if (error instanceof ApiError && error.responseData && typeof error.responseData === 'object') {
+    const body = error.responseData as { code?: unknown; details?: unknown };
+    const code = typeof body.code === 'string' ? body.code : undefined;
+    const details =
+      body.details && typeof body.details === 'object'
+        ? (body.details as Record<string, unknown>)
+        : undefined;
+    const errorCode = typeof details?.error_code === 'string' ? details.error_code : undefined;
+    const attemptsLeft =
+      typeof details?.otp_attempts_left === 'number' ? details.otp_attempts_left : undefined;
+
+    if (
+      code === 'OTP_VERIFICATION_FAILED' ||
+      errorCode === 'too_many_attempts' ||
+      errorCode === 'otp_failure_limit_reached' ||
+      details?.consent_request_status === 'Failed' ||
+      attemptsLeft === 0
+    ) {
+      return 'Too many incorrect attempts. Consent could not be verified.';
+    }
+    if (errorCode === 'otp_expired') {
+      return 'This code has expired. Request a new code.';
+    }
+    if (code === 'OTP_INVALID' || errorCode === 'otp_invalid') {
+      if (attemptsLeft === 1) return 'Incorrect code. 1 attempt left.';
+      if (attemptsLeft !== undefined && attemptsLeft > 1) {
+        return `Incorrect code. ${attemptsLeft} attempts left.`;
+      }
+      return 'Incorrect code. Please try again.';
+    }
+    return 'Verification failed. Please try again.';
+  }
+  if (error instanceof Error && error.message === 'No active consent request found. Please request OTP again.') {
+    return error.message;
+  }
+  return 'Verification failed. Please try again.';
+}
+
 export const verifyOtpThunk = createAsyncThunk<
   VerifyOtpResponse,
   { otp_code: string; leadId?: string | undefined; evidence?: { filename: string; content_base64: string } | undefined },
@@ -108,7 +148,7 @@ export const verifyOtpThunk = createAsyncThunk<
         otp_code: payload.otp_code
       });
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Verification failed');
+      return rejectWithValue(formatOtpVerifyError(error));
     }
   }
 );
