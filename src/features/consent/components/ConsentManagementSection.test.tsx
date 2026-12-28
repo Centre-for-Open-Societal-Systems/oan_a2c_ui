@@ -93,6 +93,7 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     expect(screen.getByText('Consent Selection')).toBeInTheDocument();
     expect(screen.getByText('Signed Consent Form PDF')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('checkbox', { name: /first name/i }));
     fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
 
     await waitFor(() => {
@@ -127,6 +128,8 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     fireEvent.click(screen.getByRole('button', { name: /retry/i }));
 
     expect(await screen.findByText('First Name')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit & request otp/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /first name/i }));
     expect(screen.getByRole('button', { name: /submit & request otp/i })).toBeEnabled();
     expect(reasonsSpy).toHaveBeenCalledTimes(2);
     expect(fieldsSpy).toHaveBeenCalledTimes(2);
@@ -153,6 +156,10 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     expect(personalCheckbox).toBeDisabled();
     expect(personalCheckbox).toBeChecked();
     expect(cropCheckbox).toBeEnabled();
+    expect(cropCheckbox).not.toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: /select all/i }));
+    expect(personalCheckbox).toBeChecked();
     expect(cropCheckbox).toBeChecked();
 
     fireEvent.click(screen.getByRole('button', { name: /deselect all/i }));
@@ -240,6 +247,7 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     expect(screen.queryByRole('button', { name: '1 Year' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '6 Months' })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('checkbox', { name: /first name/i }));
     fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
 
     await waitFor(() => {
@@ -291,6 +299,7 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     );
 
     expect(await screen.findByText('First Name')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /first name/i }));
     fireEvent.click(screen.getByRole('button', { name: /submit & request otp/i }));
 
     await waitFor(() => {
