@@ -1,7 +1,7 @@
 'use client';
 import { useKnownText } from '@/i18n/useKnownText';
 import { useTranslations } from 'next-intl';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { selectBankName, selectOfficerName, setUserImage } from '@/features/auth/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { X, Loader2 } from 'lucide-react';
@@ -39,12 +39,9 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
   const fallbackOfficerName = useAppSelector(selectOfficerName) || 'User';
   const fallbackOrganization = useAppSelector(selectBankName) || 'Organization';
-  // Staff read farmer profiles too; a farmer is who reads theirs and no leads.
-  const canReadFarmerProfile = useCan('A2C Farmer Profile', 'read');
-  const canReadLeads = useCan('A2C Lead', 'read');
-  const isFarmer = canReadFarmerProfile && !canReadLeads;
+  const isFarmer = usePermission('farmer.portal');
   // A Bank Admin account stands for an organisation, not a person: no Gender.
-  const isBankAdmin = useCan('A2C Participating Bank', 'write');
+  const isBankAdmin = usePermission('bank.manage');
   const phoneCountryFlagUrl = phoneCountries.find((c) => c.code === formData.phoneCountryCode)?.flagUrl;
 
   // A locked field looks locked the way this modal already locks one -- the

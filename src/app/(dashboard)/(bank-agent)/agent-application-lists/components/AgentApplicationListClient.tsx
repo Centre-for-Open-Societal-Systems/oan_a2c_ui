@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { AccessDenied } from '@/components/AccessDenied';
 import { NotificationRecordTarget } from '@/components/header/NotificationRecordTarget';
 import { ConnectionError } from '@/components/ConnectionError';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { loanService } from '@/features/loans/api/loan.service';
 import {
   BankApplicationRow,
@@ -56,7 +56,8 @@ function ApplicationList() {
   const error = useAppSelector(selectBankApplicationsError);
   const isLoading = useAppSelector(selectBankApplicationsLoading);
   const totalCount = useAppSelector(selectBankTotalCount);
-  const isBankUser = useCan('A2C Participating Bank', 'read');
+  const isBankUser = usePermission('bank.view');
+  const canChangeStage = usePermission('loan_applications.stage');
   const pipelineStages = useAppSelector(selectOrderedBankPipelineStages);
 
   const [selectedRow, setSelectedRow] = useState<BankApplicationRow | null>(null);
@@ -134,7 +135,7 @@ function ApplicationList() {
         <AgentApplicationTable onView={handleView} />
       </div>
 
-      {isBankUser ? (
+      {canChangeStage ? (
         <BankApplicationModal
           isOpen={!!selectedRow}
           onClose={() => setSelectedRow(null)}
