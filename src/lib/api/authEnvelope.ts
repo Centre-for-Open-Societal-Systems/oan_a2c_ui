@@ -41,6 +41,7 @@ export function readAuthEnvelope(data: unknown): AuthEnvelope {
 /** Extracts a human-readable error message from an envelope payload, if present. */
 export function extractErrorMessage(data: unknown): string | null {
   const envelope = readAuthEnvelope(data);
+  if (envelope.message) return envelope.message;
   if (envelope.details) {
     const detailEntries = Object.entries(envelope.details).filter(([, v]) => Boolean(v));
     if (detailEntries.length > 0) {
@@ -49,7 +50,6 @@ export function extractErrorMessage(data: unknown): string | null {
         .join('. ');
     }
   }
-  if (envelope.message) return envelope.message;
   if (envelope.error) return envelope.error;
   return null;
 }

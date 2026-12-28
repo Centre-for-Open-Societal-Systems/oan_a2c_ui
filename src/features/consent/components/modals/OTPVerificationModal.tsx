@@ -11,6 +11,8 @@ import type { ConsentEvidence } from '../ConsentRequestOptions';
 // exports the consent sections, and one of those renders this modal — going
 // through it would close an import cycle for no benefit.
 import { selectConsentState, verifyOtpThunk, type ConsentAudience } from '../../store/consentSlice';
+// eslint-disable-next-line boundaries/dependencies -- refresh lead status when backend rejects lead after OTP exhaustion
+import { fetchLeadDetailsThunk } from '@/features/new-lead/store/farmerSlice';
 
 // Seconds the farmer must wait before a code can be resent.
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -37,7 +39,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
   const tc = useTranslations('consent');
   const known = useKnownText();
   const dispatch = useAppDispatch();
-  const { isVerifyingOtp } = useAppSelector(selectConsentState);
+  const { isVerifyingOtp, otpAttemptsLeft, isOtpLocked, leadRejectedOnOtp } = useAppSelector(selectConsentState);
   const params = useParams();
   const leadId = leadIdProp || (audience === 'agent' ? (params?.id as string) : undefined) || '';
 
@@ -144,7 +146,11 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
       onVerified?.();
       onClose(); // Verification successful, close modal
     } else {
-      setError(result.payload as string || 'Verification failed. Try again.');
+      const payload = result.payload;
+      setError(payload?.message || 'Verification failed. Please try again.');
+      if (payload?.leadRejected && leadId) {
+        void dispatch(fetchLeadDetailsThunk({ leadId }));
+      }
     }
   };
 
@@ -221,25 +227,39 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                     onChange={(e) => handleChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={handlePaste}
-                    className="flex flex-col items-center justify-center w-10 sm:w-12 h-12 sm:h-14 bg-white border border-[#D1D5DB] rounded-lg font-inter font-bold text-[16px] sm:text-[20px] leading-6 text-center text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] transition-all"
+                    disabled={isOtpLocked || isVerifyingOtp}
+                    className="flex flex-col items-center justify-center w-10 sm:w-12 h-12 sm:h-14 bg-white border border-[#D1D5DB] rounded-lg font-inter font-bold text-[16px] sm:text-[20px] leading-6 text-center text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] transition-all disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                   />
                 ))}
               </div>
 
+              {otpAttemptsLeft !== null && !isOtpLocked && !(error && /attempt/i.test(error)) && (
+                <p className="text-xs font-medium text-[#6B7280] -mt-2 mb-1">
+                  Attempts remaining: {otpAttemptsLeft}
+                </p>
+              )}
+
               {error && (
-                <p className="text-red-500 text-sm font-medium -mt-2 mb-2">{known(error)}</p>
+                <p className="text-red-500 text-sm font-medium text-center -mt-1 mb-2">{known(error)}</p>
+              )}
+
+              {leadRejectedOnOtp && (
+                <p className="text-red-600 text-xs font-medium text-center -mt-1 mb-2">
+                  This lead has been rejected due to OTP verification failure.
+                </p>
               )}
 
               {/* Verify Button */}
               <button
                 onClick={handleVerify}
-                disabled={isVerifyingOtp}
+                disabled={isVerifyingOtp || isOtpLocked}
                 className="flex flex-row justify-center items-center px-4 py-[10px] w-full h-[42px] bg-[#16A34A] hover:bg-[#15803D] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-medium text-[14px] leading-5 text-white transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 <span className='font-semibold'>{isVerifyingOtp ? tc('verifying') : tc('verify')}</span>
               </button>
 
               {/* Resend */}
+              {!isOtpLocked && (
               <div className="flex flex-row items-center justify-center gap-1 mt-2">
                 <span className="font-inter font-normal text-[14px] leading-5 text-[#6B7280]">
                   {tc('noCode')}
@@ -259,6 +279,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                   </button>
                 )}
               </div>
+              )}
 
             </div>
           </div>
