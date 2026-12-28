@@ -20,7 +20,7 @@ function complete(cookies: Record<string, string>, from = '/login/development-ag
 const me = (status: number, permissions?: string[]) =>
   new Response(
     JSON.stringify({
-      data: { user: 'u1', ...(permissions ? { profiles: { a2c: { permissions } } } : {}) },
+      data: { user: 'u1', ...(permissions ? { permissions } : {}) },
     }),
     {
       status,

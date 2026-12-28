@@ -35,18 +35,16 @@ import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/ne
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
 import { isBankCatalogHidden } from '@/lib/featureFlags';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 export function LeadsDashboardClient() {
   const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const canReadProducts = useCan('A2C Loan Product', 'read');
-  const canReadBank = useCan('A2C Participating Bank', 'read');
-  const canCreateLead = useCan('A2C Lead', 'create');
-  const canAssignLead = useCan('A2C Lead', 'write');
-  const canDiscoverLoans = canReadProducts && !canReadBank;
+  const canCreateLead = usePermission('leads.create');
+  const canAssignLead = usePermission('leads.assign');
+  const canDiscoverLoans = usePermission('loan_discovery.view');
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
   const officerName = useAppSelector(selectOfficerName);
   const allLeads = useAppSelector(selectLeads) || [];

@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { homeRouteFromPermissions } from '@/features/auth/rbac';
-import { selectPermissions } from '@/features/auth/store/authSlice';
+import { selectLoginKey, selectPermissions } from '@/features/auth/store/authSlice';
 import { useAppSelector } from '@/store/hooks';
 import { ArrowLeft, Building2, UsersRound } from 'lucide-react';
 import Link from 'next/link';
@@ -17,9 +17,10 @@ function ProfilePageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const permissions = useAppSelector(selectPermissions);
+  const loginKey = useAppSelector(selectLoginKey);
   // The organisation's details are for anyone who can read the bank; managing the team is a write.
-  const canViewOrganization = useCan('A2C Participating Bank', 'read');
-  const canManageTeam = useCan('A2C Participating Bank', 'write');
+  const canViewOrganization = usePermission('bank.view');
+  const canManageTeam = usePermission('bank.manage');
   const activeTab = canManageTeam && searchParams.get('tab') === 'team' ? 'team' : 'organization';
 
   const handleTabChange = (tab: 'organization' | 'team') => {
@@ -34,7 +35,7 @@ function ProfilePageInner() {
       {/* Back Link */}
       <div className='mb-4'>
         <Link
-          href={homeRouteFromPermissions(permissions) ?? '/'}
+          href={homeRouteFromPermissions(permissions, loginKey) ?? '/'}
           className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-gray-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />

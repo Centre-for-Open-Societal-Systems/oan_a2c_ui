@@ -1,3 +1,4 @@
+import { sessionAccessFromPermissions } from '@/features/auth/rbac';
 import { authEnvelopeLogMessage } from '@/lib/api/authEnvelope';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { getClientIp } from '@/lib/clientIp';
@@ -6,9 +7,10 @@ import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
 import { clearLoginOptionCookie } from '@/lib/iamSession';
 import { flattenMe } from '@/lib/meMapper';
+import { resolveLoginKey } from '@/features/auth/permissions';
 import { checkRateLimit, rateLimitedResponse } from '@/lib/rateLimit';
 import { RATE_LIMITS } from '@/lib/securityConfig';
-import { setSessionCookies } from '@/lib/session';
+import { PORTAL_COOKIE, sessionCookieOptions, sessionMaxAge, setSessionCookies } from '@/lib/session';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
@@ -35,6 +37,8 @@ export async function POST(request: Request) {
     const usr = body?.usr;
     const pwd = body?.pwd;
     const rememberMe = body?.rememberMe === true;
+    const portal =
+      typeof body?.portal === 'string' && /^[a-z0-9-]{1,40}$/.test(body.portal) ? body.portal : undefined;
 
     if (!usr || !pwd) {
       return NextResponse.json({ message: 'Missing credentials in request' }, { status: 400 });
@@ -105,7 +109,7 @@ export async function POST(request: Request) {
     }
 
     // Extract the JWT token and refresh token strictly based on the REST envelope.
-    // The login response carries no profile: user type and bank come from /auth/me.
+    // The login response carries no profile: grants and bank come from /auth/me.
     const token = data?.data?.access_token as string | undefined;
     const refreshToken = data?.data?.refresh_token as string | undefined;
 
@@ -119,7 +123,7 @@ export async function POST(request: Request) {
         })
       : null;
     const meData = meResponse ? await meResponse.json().catch(() => ({})) : {};
-    const user = meResponse?.ok ? flattenMe(meData?.data) : null;
+    const user = meResponse?.ok ? flattenMe(meData?.data && { ...meData.data, login_key: portal }) : null;
 
     if (!user) {
       logger.error('Login succeeded but the profile could not be loaded from /v1/auth/me');
@@ -135,7 +139,18 @@ export async function POST(request: Request) {
     // Records the remember-me choice alongside the tokens so /api/auth/refresh
     // can reapply the same lifetime instead of silently promoting a one-day
     // session to a thirty-day one.
-    setSessionCookies(nextResponse, { token, refreshToken, rememberMe });
+    setSessionCookies(nextResponse, {
+      token,
+      refreshToken,
+      rememberMe,
+      access: sessionAccessFromPermissions(
+        (user.permissions as string[] | undefined) ?? [],
+        resolveLoginKey(portal, (user.permissions as string[] | undefined) ?? [])
+      ),
+    });
+    if (portal) {
+      nextResponse.cookies.set(PORTAL_COOKIE, portal, { ...sessionCookieOptions, maxAge: sessionMaxAge(rememberMe) });
+    }
     // At most one session kind at a time: a local sign-in drops the IAM login
     // option, as the SSO landing route drops the local session.
     clearLoginOptionCookie(nextResponse);

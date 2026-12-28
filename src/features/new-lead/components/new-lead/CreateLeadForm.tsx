@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 // eslint-disable-next-line boundaries/dependencies -- the shared permission check
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { createLeadSchema } from '@/features/new-lead/schemas/lead.schema';
 import {
     resetNewLeadDraft, selectNewLeadDraft, submitNewLeadThunk, updateNewLeadDraft, type NewLeadDraft
@@ -21,7 +21,7 @@ export function CreateLeadForm() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const draft = useAppSelector(selectNewLeadDraft);
-  const canCreate = useCan('A2C Lead', 'create');
+  const canCreate = usePermission('leads.create');
 
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

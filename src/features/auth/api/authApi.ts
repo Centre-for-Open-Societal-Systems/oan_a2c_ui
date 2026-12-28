@@ -19,6 +19,8 @@ export interface LoginApiResponse {
 }
 
 interface LoginCredentials {
+  /** The login card the form belongs to: the key of its login option. */
+  portal?: string;
   usr: string;
   pwd: string;
   /**
@@ -43,7 +45,7 @@ export type LoginResult =
   | { outcome: 'authenticated'; user: RawUserResponse }
   | { outcome: 'password_change_required'; usr: string };
 
-export async function loginUser({ usr, pwd, rememberMe = false }: LoginCredentials): Promise<LoginResult> {
+export async function loginUser({ usr, pwd, rememberMe = false, portal }: LoginCredentials): Promise<LoginResult> {
   const res = await fetch(`/api/auth/login`, {
     method: 'POST',
     headers: {
@@ -51,7 +53,7 @@ export async function loginUser({ usr, pwd, rememberMe = false }: LoginCredentia
       Accept: 'application/json',
     },
     credentials: 'include',
-    body: JSON.stringify({ usr, pwd, rememberMe }),
+    body: JSON.stringify({ usr, pwd, rememberMe, portal }),
   });
 
   const data = (await res.json().catch(() => ({}))) as LoginApiResponse;
