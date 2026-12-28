@@ -7,7 +7,7 @@ import { AlertCircle, Calendar, CalendarCheck, CheckCircle, Clock, MapPin, Penci
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { fetchVisitSchedulesThunk, scheduleVisitThunk, selectIsLeadFinalized, selectVerificationBlocked, selectVisitState, setVisitSchedule, updateVisitScheduleStatusThunk } from '..';
+import { fetchVisitSchedulesThunk, scheduleVisitThunk, selectFarmerState, selectIsLeadFinalized, selectVerificationBlocked, selectVisitState, setVisitSchedule, updateVisitScheduleStatusThunk } from '..';
 import type { VisitScheduleDetails } from './modals/ScheduleNewVisitForm';
 
 const ScheduleNewVisitForm = dynamic(() => import('./modals/ScheduleNewVisitForm').then(mod => mod.ScheduleNewVisitForm), {
@@ -31,8 +31,14 @@ export function ScheduleVisitCard({
   const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const { visitSchedule } = useAppSelector(selectVisitState);
+  const { farmerDetails } = useAppSelector(selectFarmerState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
+  const isFarmerDataFetched =
+    farmerDetails.farmer_profile_created === true ||
+    farmerDetails.consent_request_data_fetched === true ||
+    Boolean(farmerDetails.websub_delivered_at);
+  const isScheduleDisabled = isFinalized || !isFarmerDataFetched;
   const params = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
@@ -157,7 +163,7 @@ export function ScheduleVisitCard({
               onChange={(val) => dispatch(setVisitSchedule(val))}
               required
               minDate={new Date(new Date().setHours(0, 0, 0, 0))}
-              disabled={isFinalized}
+              disabled={isScheduleDisabled}
             />
           </div>
         )}
@@ -225,18 +231,25 @@ export function ScheduleVisitCard({
               </button>
             )
           ) : (
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              disabled={isFinalized}
-              className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isFinalized
-                ? 'bg-[#16A34A] border-[#D1D5DB] text-[#fff] cursor-allowed'
-                : 'bg-[#16A34A] border-[#16A34A] text-[#fff] hover:bg-[#10883c]'
-                }`}
-            >
-              <CalendarCheck size={14} className={isFinalized ? 'text-[#fff]' : 'text-[#fff]'} />
-              {tx('schedule')}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                disabled={isScheduleDisabled}
+                className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isScheduleDisabled
+                  ? 'bg-[#E5E7EB] border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
+                  : 'bg-[#16A34A] border-[#16A34A] text-[#fff] hover:bg-[#10883c]'
+                  }`}
+              >
+                <CalendarCheck size={14} className={isScheduleDisabled ? 'text-[#9CA3AF]' : 'text-[#fff]'} />
+                {tx('schedule')}
+              </button>
+              {!isFinalized && !isFarmerDataFetched && (
+                <p className="font-inter font-normal text-xs leading-4 text-[#6B7280] w-full text-center">
+                  {tx('fetchFarmerDataFirst')}
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>
