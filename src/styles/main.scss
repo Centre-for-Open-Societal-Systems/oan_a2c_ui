@@ -27,9 +27,12 @@ body {
   min-height: 100%;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+// In the base layer so a utility such as text-white still wins on a link-styled button.
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 button {
