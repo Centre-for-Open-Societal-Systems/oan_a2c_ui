@@ -79,7 +79,7 @@ export function TablePagination({
   const pages = pageItems(currentPage, lastPage);
 
   return (
-    <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 border-t border-[#F1F3F4] bg-white px-4 sm:px-8 py-5">
+    <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 border-t border-line-soft bg-white px-4 sm:px-8 py-5">
       {/* Left: record count & page size dropdown */}
       <div className="text-sm sm:text-base text-gray-400 font-medium flex flex-wrap items-center justify-center shrink-0 gap-4">
         <div className="relative" ref={dropdownRef}>
@@ -104,7 +104,7 @@ export function TablePagination({
                     onPageSizeChange(size);
                     setIsDropdownOpen(false);
                   }}
-                  className={`w-full text-left px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-50 ${pageSize === size ? 'text-[#16A34A] bg-green-50/50' : 'text-gray-700'}`}
+                  className={`w-full text-left px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-50 ${pageSize === size ? 'text-brand-green bg-green-50/50' : 'text-gray-700'}`}
                 >
                   {size}
                 </button>
@@ -144,7 +144,7 @@ export function TablePagination({
               onClick={() => onPageChange(pg)}
               aria-current={currentPage === pg ? 'page' : undefined}
               className={`inline-flex h-10 w-10 items-center justify-center rounded-md text-base font-semibold transition-colors ${currentPage === pg
-                ? 'bg-[#16A34A] text-white shadow-sm'
+                ? 'bg-brand-green text-white shadow-sm'
                 : 'bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900 border border-transparent'
                 }`}
             >

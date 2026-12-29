@@ -234,8 +234,8 @@ export const ScheduleNewVisitForm = ({
 
   const formContent = (
     <>
-      <div className={`flex flex-row items-center w-full px-6 py-[19.5px] border-b border-[#E5E7EB] ${asModal ? 'justify-between' : ''}`}>
-        <h2 id={asModal ? dialogTitleId : undefined} className="font-roboto font-semibold text-lg leading-6 text-[#111827]">
+      <div className={`flex flex-row items-center w-full px-6 py-[19.5px] border-b border-line ${asModal ? 'justify-between' : ''}`}>
+        <h2 id={asModal ? dialogTitleId : undefined} className="font-roboto font-semibold text-lg leading-6 text-ink">
           {asModal ? tx('scheduleVisit') : tx('scheduleNewVisit')}
         </h2>
         {asModal && onClose && (
@@ -243,7 +243,7 @@ export const ScheduleNewVisitForm = ({
             onClick={onClose}
             className="flex flex-col items-start p-[4px_4px_0px] w-[28px] h-[28px] rounded-[4px] hover:bg-gray-100 transition-colors"
           >
-            <X size={20} color="#0A0A0A" strokeWidth={1.66667} />
+            <X size={20} color="var(--color-ink)" strokeWidth={1.66667} />
           </button>
         )}
       </div>
@@ -275,13 +275,13 @@ export const ScheduleNewVisitForm = ({
 
           {/* Agenda / Notes */}
           <div className="flex flex-col gap-1 w-full">
-            <label className="font-inter font-medium text-sm text-[#374151]">{tx('agendaNotes')}</label>
+            <label className="font-inter font-medium text-sm text-ink-mid">{tx('agendaNotes')}</label>
             <textarea
               placeholder={tx('whatIsThePurposeOfThisVisit')}
               rows={4}
               value={agenda}
               onChange={(e) => edited(setAgenda)(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-[#16A34A] rounded-md text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] resize-none"
+              className="w-full px-3 py-2 bg-white border border-brand-green rounded-md text-sm text-ink placeholder:text-subtle focus:outline-none focus:ring-1 focus:ring-brand-green focus:border-brand-green resize-none"
             />
           </div>
 
@@ -298,17 +298,17 @@ export const ScheduleNewVisitForm = ({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-row justify-end items-center pt-4 w-full gap-4 border-t border-[#E5E7EB] mt-4 font-semibold">
+        <div className="flex flex-row justify-end items-center pt-4 w-full gap-4 border-t border-line mt-4 font-semibold">
           <button
             onClick={asModal && onClose ? onClose : undefined}
-            className="flex justify-center items-center px-4 py-3 bg-white border border-[#D1D5DC] rounded-md text-[#374151] font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-gray-50 transition-colors"
+            className="flex justify-center items-center px-4 py-3 bg-white border border-legacy-d1d5dc rounded-md text-ink-mid font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-gray-50 transition-colors"
           >
             {tx('cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving || isPastTimeError}
-            className="flex justify-center items-center px-4 py-3 bg-[#16A34A] rounded-md text-white font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#15803d] transition-colors disabled:opacity-50"
+            className="flex justify-center items-center px-4 py-3 bg-brand-green rounded-md text-white font-inter font-semibold text-sm shadow-[0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-brand-green-dark transition-colors disabled:opacity-50"
           >
             {isSaving ? tx('saving') : tx('saveSchedule')}
           </button>
@@ -351,7 +351,7 @@ export const ScheduleNewVisitForm = ({
 
   // Default inline view
   return (
-    <div className="flex flex-col items-start w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl overflow-hidden">
+    <div className="flex flex-col items-start w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl overflow-hidden">
       {formContent}
     </div>
   );

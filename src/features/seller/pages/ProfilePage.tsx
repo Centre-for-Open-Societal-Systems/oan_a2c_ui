@@ -50,7 +50,7 @@ function ProfilePageInner() {
             <button
               onClick={() => handleTabChange('organization')}
               className={`flex items-center gap-2 text-sm transition-colors pb-1 whitespace-nowrap outline-none focus:outline-none focus:ring-0 ${activeTab === 'organization'
-                ? 'text-[#16A34A] border-b-2 border-[#16A34A] font-semibold'
+                ? 'text-brand-green border-b-2 border-brand-green font-semibold'
                 : 'text-gray-500 hover:text-gray-800 font-medium'
                 }`}
             >
@@ -63,7 +63,7 @@ function ProfilePageInner() {
             <button
               onClick={() => handleTabChange('team')}
               className={`flex items-center gap-2 text-sm transition-colors pb-1 whitespace-nowrap outline-none focus:outline-none focus:ring-0 ${activeTab === 'team'
-                ? 'text-[#16A34A] border-b-2 border-[#16A34A] font-semibold'
+                ? 'text-brand-green border-b-2 border-brand-green font-semibold'
                 : 'text-gray-500 hover:text-gray-800 font-medium'
                 }`}
             >

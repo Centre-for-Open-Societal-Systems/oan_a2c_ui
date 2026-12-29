@@ -1,7 +1,6 @@
 'use client';
 
 import { isValidLoginIdentifier, normalizeLoginIdentifierInput, toCanonicalLoginIdentifier } from '@/lib/validation/phone';
-import { PartnerBanks } from '@/app/(portal-account)/components/PartnerBanks';
 import { SessionEndedNotice } from '@/components/SessionEndedNotice';
 import { Button } from '@/components/ui/Button';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
@@ -45,8 +44,6 @@ export interface PortalLoginFormProps {
   /** Where that link goes. Farmers self-register on a different form from the
    *  bank-side seller onboarding, so this is not always /create-account. */
   registerHref?: string;
-  /** Show partner banks section at the bottom */
-  showPartnerBanks?: boolean;
   /** Rendered between the messages and the form: the portal's IAM login options. */
   beforeForm?: ReactNode;
 }
@@ -62,7 +59,6 @@ export function PortalLoginForm({
   redirectTo,
   showRegisterLink = false,
   registerHref = '/create-account',
-  showPartnerBanks = true,
   beforeForm,
 }: PortalLoginFormProps) {
   const router = useRouter();
@@ -173,10 +169,10 @@ export function PortalLoginForm({
   return (
     <div className="flex-1 flex flex-col items-center justify-center h-full px-0 sm:px-0 max-w-lg mx-auto w-full">
       <div className="w-full flex flex-col items-center text-center mb-8">
-        <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">
+        <h2 className="text-[28px] sm:text-[32px] font-bold text-ink mb-2 tracking-tight">
           {known(heading)}
         </h2>
-        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal md:max-w-[280px] mx-auto">{known(subtitle)}</p>
+        <p className="text-muted text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal md:max-w-[280px] mx-auto">{known(subtitle)}</p>
       </div>
 
       {notice && (
@@ -204,9 +200,9 @@ export function PortalLoginForm({
       <form onSubmit={handleSubmit} className="w-full flex flex-col gap-6" autoComplete="off">
         <div className="flex flex-col gap-5">
           <label className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-semibold text-[#374151]">{known(usernameLabel)}</span>
+            <span className="text-[14px] font-semibold text-ink-mid">{known(usernameLabel)}</span>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9CA3AF]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-subtle">
                 <User size={18} strokeWidth={2} />
               </div>
               <input
@@ -218,15 +214,15 @@ export function PortalLoginForm({
                 onChange={(e) => setUsername(normalizeLoginIdentifierInput(e.target.value))}
                 placeholder={known(usernamePlaceholder)}
                 required
-                className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
+                className="w-full pl-10 pr-4 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium shadow-sm"
               />
             </div>
           </label>
 
           <label className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-semibold text-[#374151]">{t('password')}</span>
+            <span className="text-[14px] font-semibold text-ink-mid">{t('password')}</span>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9CA3AF]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-subtle">
                 <Lock size={18} strokeWidth={2} />
               </div>
               <input
@@ -239,7 +235,7 @@ export function PortalLoginForm({
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="w-full pl-10 pr-12 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
+                className="w-full pl-10 pr-12 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium shadow-sm"
               />
               <button
                 type="button"
@@ -247,7 +243,7 @@ export function PortalLoginForm({
                   e.preventDefault();
                   setShowPassword(!showPassword);
                 }}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#9CA3AF] hover:text-[#4B5563] transition-colors"
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-subtle hover:text-ink-soft transition-colors"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -262,7 +258,7 @@ export function PortalLoginForm({
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="peer appearance-none w-5 h-5 border-2 border-[#D1D5DB] rounded-[6px] bg-white checked:bg-[#16A34A] checked:border-[#16A34A] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 transition-all duration-300 cursor-pointer hover:border-[#16A34A]/50 active:scale-90 checked:scale-110"
+                className="peer appearance-none w-5 h-5 border-2 border-line-strong rounded-[6px] bg-white checked:bg-brand-green checked:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/20 transition-all duration-300 cursor-pointer hover:border-brand-green/50 active:scale-90 checked:scale-110"
               />
               <svg
                 className="absolute w-3.5 h-3.5 text-white pointer-events-none opacity-0 scale-50 peer-checked:opacity-100 peer-checked:scale-100 transition-all duration-300"
@@ -271,16 +267,16 @@ export function PortalLoginForm({
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <span className="text-[14px] font-medium text-[#4B5563] group-hover:text-[#1F2937] transition-colors">
+            <span className="text-[14px] font-medium text-ink-soft group-hover:text-ink transition-colors">
               {t('remember')}
             </span>
           </label>
           <button
             type="button"
             onClick={() => setIsForgotOpen(true)}
-            className="text-[14px] font-bold text-[#1F2937] hover:text-[#16A34A] transition-colors bg-transparent border-none p-0 cursor-pointer"
+            className="text-[14px] font-bold text-ink hover:text-brand-green transition-colors bg-transparent border-none p-0 cursor-pointer"
           >
-            <span className='text-[#16A34A] font-bold text-[14px]'>{t('forgot')}</span>
+            <span className='text-brand-green font-bold text-[14px]'>{t('forgot')}</span>
           </button>
         </div>
 
@@ -297,15 +293,14 @@ export function PortalLoginForm({
           {!isLoading && <ArrowRight size={18} strokeWidth={2.5} />}
         </Button>
 
-        <div className={`text-center text-[14px] font-medium text-[#6B7280] ${showRegisterLink ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'}`}>
+        <div className={`text-center text-[14px] font-medium text-muted ${showRegisterLink ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'}`}>
           {t('newToOan')}{' '}
-          <Link href={registerHref} className="text-[#16A34A] font-bold hover:underline" tabIndex={showRegisterLink ? 0 : -1}>
-            <span className='text-[#16A34A]'>{t('register')}</span>
+          <Link href={registerHref} className="text-brand-green font-bold hover:underline" tabIndex={showRegisterLink ? 0 : -1}>
+            <span className='text-brand-green'>{t('register')}</span>
           </Link>
         </div>
       </form>
 
-      {showPartnerBanks && <PartnerBanks />}
 
       <ForgotPasswordModal isOpen={isForgotOpen} onClose={() => setIsForgotOpen(false)} />
     </div>

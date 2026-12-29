@@ -87,7 +87,7 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
                 window.history.back();
               }
             }}
-            className="flex items-center gap-2 text-[15px] font-medium text-[#16335A] hover:text-gray-900 transition-colors"
+            className="flex items-center gap-2 text-[15px] font-medium text-navy hover:text-gray-900 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> {tx('back')}
           </button>
@@ -95,9 +95,9 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
       )}
 
       {/* Header Container */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-4 sm:px-6 py-5 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-4 sm:px-6 py-5 border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full text-base sm:text-lg font-bold text-white ${currentStep === 4 ? 'bg-[#509f6e]' : 'bg-[#475569]'}`}>
+            <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full text-base sm:text-lg font-bold text-white ${currentStep === 4 ? 'bg-legacy-509f6e' : 'bg-legacy-475569'}`}>
               {currentStep === 4 ? <Check strokeWidth={3} className="h-5 w-5 sm:h-6 sm:w-6" /> : currentStep}
             </div>
             <div>

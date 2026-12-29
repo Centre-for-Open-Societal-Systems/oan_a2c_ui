@@ -37,10 +37,10 @@ export default function RecentApplicationsList({ applications = [] }: { applicat
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#F1F3F4] flex flex-col h-full shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
+    <div className="bg-white rounded-2xl shadow-sm border border-line-soft flex flex-col h-full shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
       <div className="px-6 py-4.5 border-b border-gray-200 flex items-center justify-between min-h-[72px]">
         <h3 className="text-lg font-bold text-gray-900">{tf('recentApplications')}</h3>
-        <Button as={Link} href="/my-applications" variant="outline" size="md" className="gap-1 !border-[#16A34A]/30 hover:bg-[#16A34A]/5">
+        <Button as={Link} href="/my-applications" variant="outline" size="md" className="gap-1 !border-brand-green/30 hover:bg-brand-green/5">
           {tf('myApplications')}
           <ChevronRight className="w-3.5 h-3.5" />
         </Button>

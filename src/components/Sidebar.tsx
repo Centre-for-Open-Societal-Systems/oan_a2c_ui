@@ -51,7 +51,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
         // so a colour pasted in here is a colour that can no longer be changed in
         // one place, and it was pasted in as part of a farmer-only redesign.
         'flex flex-col text-white h-auto',
-        'bg-[var(--color-green-deep)]',
+        'bg-brand-green',
 
         // ── Mobile (<900px): fixed off-canvas drawer ─────────────────────
         // top-0 + bottom-0 stretches to the true full screen height without
@@ -67,58 +67,27 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
         // full viewport height even when the main content is very long.
         'min-[900px]:sticky min-[900px]:top-0 min-[900px]:bottom-auto',
         'min-[900px]:h-screen min-[900px]:translate-x-0 min-[900px]:overflow-y-auto',
-        'min-[900px]:shadow-[inset_-1px_0_0_rgba(255,255,255,0.08)]',
         isCollapsed
           ? 'min-[900px]:w-[var(--dashboard-sidebar-width-collapsed)]'
           : 'min-[900px]:w-[var(--dashboard-sidebar-width)]',
       ].join(' ')}
     >
-      {/* ── Brand ────────────────────────────────────────────────────────── */}
+      {/* ── Logo ─────────────────────────────────────────────────────────
+          White like the header and the same height (h-20), holds the portal logo. */}
       <div
+        data-slot="sidebar-logo"
         className={[
-          'flex shrink-0 items-center h-20 gap-3 border-b border-white/[0.08]',
+          'flex shrink-0 items-center justify-center h-20 bg-white border-b border-line',
           'px-4',
-          isCollapsed ? 'min-[900px]:justify-center min-[900px]:gap-0 min-[900px]:px-0' : '',
+          isCollapsed ? 'min-[900px]:justify-center min-[900px]:px-0' : '',
         ].join(' ')}
       >
-        {/* Left Side: Logo Graphic */}
-        <div className={`flex shrink-0 items-center justify-center ${isCollapsed ? 'w-full py-2' : ''}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.svg"
-            alt={tf('oariLogo')}
-            width={1277}
-            height={851}
-            className={`object-contain transition-all duration-300 ${isCollapsed ? 'w-[80%] h-auto max-h-12' : 'h-[34px] w-auto'}`}
-            id="primary-logo-img"
-            onError={(e) => {
-              e.currentTarget.classList.add('hidden');
-              const fallback = document.getElementById('fallback-logo-graphic');
-              if (fallback) fallback.classList.remove('hidden');
-            }}
-          />
-          {/* Fallback graphic hidden by default (shows if image fails to load) */}
-          <div id="fallback-logo-graphic" className="hidden items-center justify-center">
-            <span className={`font-extrabold text-[#c4ea48] leading-none ${isCollapsed ? 'text-xl' : 'text-[2.2rem]'}`} style={{ fontFamily: 'system-ui, sans-serif', letterSpacing: '-0.08em' }}>
-              oari
-            </span>
-          </div>
-        </div>
-
-        {/* Right Side: Text */}
-        <div
-          className={[
-            'flex min-w-0 flex-col justify-center gap-[.15rem]',
-            isCollapsed ? 'min-[900px]:hidden' : 'flex',
-          ].join(' ')}
-        >
-          <span className="text-[1.05rem] font-bold text-white leading-tight tracking-tight whitespace-nowrap">
-            Ethiopia OpenAgriNet
-          </span>
-          <span className="text-[0.85rem] text-[#e2e8f0] tracking-wide leading-tight font-medium whitespace-nowrap">
-            {tf('accessToCredit')}
-          </span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={isCollapsed ? "/brand/logo-mark.png" : "/brand/logo-full.png"}
+          alt="Ethiopian ARTI"
+          className="h-11 w-auto max-w-full object-contain"
+        />
       </div>
 
       {/* ── Navigation ───────────────────────────────────────────────────── */}
@@ -132,13 +101,8 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
         {sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-[0.45rem]">
 
-            {/* Section heading */}
-            <h2
-              className={[
-                'px-[0.45rem] text-[0.72rem] font-bold uppercase tracking-[0.16em] text-white/[0.48]',
-                isCollapsed ? 'min-[900px]:hidden' : '',
-              ].join(' ')}
-            >
+            {/* Section heading — screen readers only; the sidebar shows just the menu items. */}
+            <h2 className="sr-only">
               {known(section.title)}
             </h2>
 
@@ -159,17 +123,17 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
                       'flex w-full items-center gap-[0.65rem] rounded-[0.55rem] border-0',
                       'px-[0.68rem] py-[0.7rem] text-left text-[1rem] leading-[1.1]',
                       'transition-all duration-150 ease-in-out',
-                      'hover:translate-x-[1px] hover:bg-white/[0.06] hover:text-white',
+                      'group hover:translate-x-[1px]',
                       isActive
-                        ? 'bg-[var(--color-green-dark)] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] font-bold'
-                        : 'bg-transparent text-white/[0.76] font-normal',
+                        ? 'bg-brand-green-dark font-bold'
+                        : 'bg-transparent font-normal hover:bg-brand-tint',
                       isCollapsed
                         ? 'min-[900px]:justify-center min-[900px]:gap-0 min-[900px]:px-[0.35rem]'
                         : '',
                     ].join(' ')}
                   >
                     <span
-                      className="grid h-[1.1rem] w-[1.1rem] shrink-0 place-items-center"
+                      className={['grid h-[1.1rem] w-[1.1rem] shrink-0 place-items-center', isActive ? 'text-white' : 'text-white group-hover:text-ink'].join(' ')}
                       aria-hidden="true"
                     >
                       <Icon size={17} strokeWidth={2.3} />
@@ -177,7 +141,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
                     <span
                       className={[
                         'min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap',
-                        isActive ? 'font-bold' : 'font-normal',
+                        isActive ? 'font-bold text-white' : 'font-normal text-white group-hover:text-ink',
                         isCollapsed ? 'min-[900px]:hidden' : '',
                       ].join(' ')}
                     >
@@ -187,7 +151,7 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
                       <span
                         className={[
                           'flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1',
-                          'bg-[#EA580C] text-[11px] font-bold text-white shadow-sm',
+                          'bg-warning text-[11px] font-bold text-ink shadow-sm',
                           isCollapsed ? 'min-[900px]:hidden' : '',
                         ].join(' ')}
                       >

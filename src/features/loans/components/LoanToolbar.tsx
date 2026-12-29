@@ -31,14 +31,14 @@ export default function LoanToolbar() {
 
   const getTabClass = (tabId: string) => {
     return activeTab === tabId
-      ? "relative pb-4 text-base font-semibold text-emerald-600 transition-colors"
-      : "relative pb-4 text-base font-medium text-gray-400 hover:text-gray-600 transition-colors";
+      ? "relative pb-4 text-base font-semibold text-brand-green-dark transition-colors"
+      : "relative pb-4 text-base font-medium text-muted hover:text-ink transition-colors";
   };
 
   const getBadgeClass = (tabId: string) => {
     return activeTab === tabId
-      ? "ml-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm text-emerald-700"
-      : "ml-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-sm text-gray-500";
+      ? "ml-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm text-brand-green-dark border border-brand-green-dark/25"
+      : "ml-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-sm text-icon-slate border border-icon-slate/25";
   };
 
   return (
@@ -53,12 +53,12 @@ export default function LoanToolbar() {
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="ml-3 w-full bg-transparent text-base text-gray-900 outline-none font-normal placeholder:text-gray-400"
+              className="ml-3 w-full bg-transparent text-base text-gray-900 outline-none font-normal placeholder:text-muted"
             />
           </div>
           <button
             onClick={handleSearch}
-            className="w-full sm:w-auto rounded-lg bg-[#16A34A] px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#10883c] active:scale-95"
+            className="w-full sm:w-auto rounded-lg bg-brand-green px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brand-green-dark active:scale-95"
           >
             {tx('search')}
           </button>
@@ -75,7 +75,7 @@ export default function LoanToolbar() {
           </button>
           <button
             onClick={handleClearFilters}
-            className="text-base font-semibold text-[#16A34A] transition hover:text-[#10883c] whitespace-nowrap"
+            className="text-base font-semibold text-brand-green transition hover:text-brand-green-dark whitespace-nowrap"
           >
             {tx('clearFilters')}
           </button>

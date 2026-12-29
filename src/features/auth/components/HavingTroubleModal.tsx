@@ -63,26 +63,26 @@ export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps)
 
         {isSuccess ? (
           <div className="flex flex-col items-center justify-center py-4 sm:py-8 text-center animate-in fade-in zoom-in-95 duration-300">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#16A34A]/10 mb-5">
-              <Check className="h-8 w-8 text-[#16A34A]" strokeWidth={3} />
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-green/10 mb-5">
+              <Check className="h-8 w-8 text-brand-green" strokeWidth={3} />
             </div>
-            <h3 className="mb-2 text-[20px] sm:text-[24px] font-bold text-[#111827]">{tx('checkYourInbox')}</h3>
-            <p className="mb-8 text-[#6B7280] text-[14px] sm:text-[16px] leading-relaxed">
+            <h3 className="mb-2 text-[20px] sm:text-[24px] font-bold text-ink">{tx('checkYourInbox')}</h3>
+            <p className="mb-8 text-muted text-[14px] sm:text-[16px] leading-relaxed">
               {tx('weVeSentARecoveryLinkTo')} <span className="font-semibold text-gray-900 break-all">{inputValue}</span>{tx('pleaseCheckYourMessages')}
             </p>
             <button
               onClick={onClose}
-              className="w-full h-[46px] rounded-lg bg-[#16A34A] text-white font-bold text-[14px] transition-colors hover:bg-[#10883c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] shadow-[0px_1px_2px_rgba(0,0,0,0.05)]"
+              className="w-full h-[46px] rounded-lg bg-brand-green text-white font-bold text-[14px] transition-colors hover:bg-brand-green-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green shadow-[0px_1px_2px_rgba(0,0,0,0.05)]"
             >
               {tx('backToLogin')}
             </button>
           </div>
         ) : (
           <>
-            <h2 id="modal-title" className="text-[24px] sm:text-[28px] font-bold text-[#111827] leading-tight mb-2">
+            <h2 id="modal-title" className="text-[24px] sm:text-[28px] font-bold text-ink leading-tight mb-2">
               {tx('accountRecovery')}
             </h2>
-            <p className="text-[#6B7280] text-[14px] sm:text-[16px] leading-relaxed mb-6">
+            <p className="text-muted text-[14px] sm:text-[16px] leading-relaxed mb-6">
               {tx('enterYourRegisteredPhoneNumberOrEmail')}
             </p>
 
@@ -95,7 +95,7 @@ export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps)
                   placeholder={tx('enterPhoneNumberOrEmail')}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  className="w-full h-[48px] rounded-lg bg-[#F3F4F6] border-0 px-4 text-[14px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#16A34A] transition-shadow"
+                  className="w-full h-[48px] rounded-lg bg-page border-0 px-4 text-[14px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-green transition-shadow"
                   required
                 />
               </div>
@@ -104,14 +104,14 @@ export function HavingTroubleModal({ isOpen, onClose }: HavingTroubleModalProps)
                 <button
                   type="submit"
                   disabled={isSubmitting || !inputValue.trim()}
-                  className="w-full sm:w-auto sm:min-w-[140px] h-[40px] rounded-lg bg-[#16A34A] text-white font-medium text-[14px] transition-colors hover:bg-[#10883c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto sm:min-w-[140px] h-[40px] rounded-lg bg-brand-green text-white font-medium text-[14px] transition-colors hover:bg-brand-green-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? tx('sending') : tx('sendRecoveryLink')}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full sm:w-auto sm:min-w-[100px] h-[40px] rounded-lg border border-[#D1D5DB] bg-white text-[#374151] font-medium text-[14px] transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#374151]"
+                  className="w-full sm:w-auto sm:min-w-[100px] h-[40px] rounded-lg border border-line-strong bg-white text-ink-mid font-medium text-[14px] transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-mid"
                 >
                   {tx('cancel')}
                 </button>

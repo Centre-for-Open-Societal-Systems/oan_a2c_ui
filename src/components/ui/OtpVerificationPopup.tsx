@@ -96,11 +96,11 @@ export function OtpVerificationPopup({
           className="bg-white rounded-xl shadow-xl w-full max-w-[600px] overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
-            <h2 id="otp-verification-title" className="text-[16px] font-bold text-[#1F2937]">{tx('otpVerification')}</h2>
+          <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+            <h2 id="otp-verification-title" className="text-[16px] font-bold text-ink">{tx('otpVerification')}</h2>
             <button
               onClick={onClose}
-              className="text-[#6B7280] hover:text-[#1F2937] transition-colors"
+              className="text-muted hover:text-ink transition-colors"
             >
               <X className="hover:text-red-500 hover:rotate-90 hover:scale-110 transition-transform duration-200" size={20} />
             </button>
@@ -109,27 +109,27 @@ export function OtpVerificationPopup({
           {/* Content */}
           <div className="p-6 overflow-y-auto">
             {/* Consent Banner */}
-            <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-4 mb-6 flex items-start space-x-3">
-              <Info size={20} className="text-[#3B82F6] shrink-0 mt-0.5" />
+            <div className="bg-blue-wash border border-legacy-bfdbfe rounded-lg p-4 mb-6 flex items-start space-x-3">
+              <Info size={20} className="text-blue shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-[14px] font-semibold text-[#1E3A8A] mb-1">{tx('consentAuthorization')}</h3>
-                <p className="text-[14px] text-[#1E40AF] leading-relaxed">
+                <h3 className="text-[14px] font-semibold text-legacy-1e3a8a mb-1">{tx('consentAuthorization')}</h3>
+                <p className="text-[14px] text-legacy-1e40af leading-relaxed">
                   {tx('byProvidingThisOtpYouHerebyConfirm')}
                 </p>
               </div>
             </div>
 
             {/* OTP Card */}
-            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-8 flex flex-col items-center text-center">
-              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm border border-[#E5E7EB] mb-4">
-                <Smartphone size={24} className="text-[#16A34A]" />
+            <div className="bg-surface-soft border border-line rounded-xl p-8 flex flex-col items-center text-center">
+              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm border border-line mb-4">
+                <Smartphone size={24} className="text-brand-green" />
               </div>
 
-              <h3 className="text-[18px] font-bold text-[#1F2937] mb-2">{tx('faydaOtpVerification')}</h3>
-              <p className="text-[14px] text-[#6B7280] mb-6">
+              <h3 className="text-[18px] font-bold text-ink mb-2">{tx('faydaOtpVerification')}</h3>
+              <p className="text-[14px] text-muted mb-6">
                 {message ?? (
                   <>
-                    {tx('otpSentTo')} <span className="font-semibold text-[#374151]">{destination || 'your registered contact'}</span>.<br />
+                    {tx('otpSentTo')} <span className="font-semibold text-ink-mid">{destination || 'your registered contact'}</span>.<br />
                     {tx('askTheFarmerToProvideThe6')}
                   </>
                 )}
@@ -148,7 +148,7 @@ export function OtpVerificationPopup({
                       onChange={(e) => handleChange(index, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(index, e)}
                       onPaste={(e) => handlePaste(index, e)}
-                      className="w-12 h-14 text-center text-[20px] font-bold text-[#1F2937] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all"
+                      className="w-12 h-14 text-center text-[20px] font-bold text-ink bg-white border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all"
                     />
                   ))}
                 </div>
@@ -162,13 +162,13 @@ export function OtpVerificationPopup({
                 <button
                   type="submit"
                   disabled={otp.some(d => d === '')}
-                  className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-3 rounded-lg font-bold text-[15px] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed mb-4 shadow-sm"
+                  className="w-full bg-brand-green hover:bg-brand-green-dark text-white py-3 rounded-lg font-bold text-[15px] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed mb-4 shadow-sm"
                 >
                   {tx('submit')}
                 </button>
 
-                <p className="text-[14px] text-[#6B7280]">
-                  {tx('didnTReceiveCode')} <button type="button" className="text-[#9CA3AF] hover:text-[#6B7280] font-medium transition-colors ml-1">{tx('resendIn0142')}</button>
+                <p className="text-[14px] text-muted">
+                  {tx('didnTReceiveCode')} <button type="button" className="text-subtle hover:text-muted font-medium transition-colors ml-1">{tx('resendIn0142')}</button>
                 </p>
               </form>
             </div>

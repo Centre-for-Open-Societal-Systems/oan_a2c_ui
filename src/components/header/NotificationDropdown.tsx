@@ -73,20 +73,20 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
     if (text.includes('failed') || text.includes('error') || text.includes('rejected')) {
       return (
         <div className="w-7 h-7 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-          <XCircle className="w-4 h-4 text-red-500" />
+          <XCircle className="w-4 h-4 text-icon-red" />
         </div>
       );
     }
     if (text.includes('approved') || text.includes('updated') || text.includes('success') || text.includes('kyc')) {
       return (
         <div className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+          <CheckCircle2 className="w-4 h-4 text-brand-green-dark" />
         </div>
       );
     }
     return (
       <div className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-        <FileText className="w-4 h-4 text-blue-500" />
+        <FileText className="w-4 h-4 text-icon-blue" />
       </div>
     );
   };
@@ -170,7 +170,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
               <div
                 key={`${notifId}-${index}`}
                 className={`p-4 flex items-start gap-3.5 transition-colors group relative ${
-                  isUnread ? 'bg-[#F0FDF4] hover:bg-[#DCFCE7]' : 'bg-white hover:bg-gray-50'
+                  isUnread ? 'bg-brand-wash hover:bg-brand-tint' : 'bg-white hover:bg-gray-50'
                 }`}
               >
                 {getItemIcon(item.subject, (item.message || item.email_content) ?? undefined)}
@@ -201,7 +201,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
                     </h4>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {isUnread && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0 mt-1" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-success shrink-0 mt-1" />
                       )}
                       <button
                         type="button"
@@ -237,14 +237,14 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
         <button
           type="button"
           onClick={handleMarkAllRead}
-          className="text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer"
+          className="text-brand-green-dark hover:underline transition-colors cursor-pointer"
         >
           {tf('markAllAsRead')}
         </button>
         <button
           type="button"
           onClick={() => dispatch(clearNotifications({ all: true }))}
-          className="text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer"
+          className="text-brand-green-dark hover:underline transition-colors cursor-pointer"
         >
           {tf('clearAllNotifications')}
         </button>

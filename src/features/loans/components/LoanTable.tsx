@@ -276,7 +276,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
     <div className="flex flex-col min-h-[515px]">
       <div className="overflow-x-auto custom-scrollbar flex-1">
         <table className="w-full border-collapse text-left text-base text-gray-500 whitespace-nowrap">
-          <thead className="bg-[#fafafa] text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
+          <thead className="bg-legacy-fafafa text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
             <tr>
               <th className="px-6 py-4 font-semibold">{tx('applicationId')}</th>
               <th className="px-6 py-4 font-semibold">{tx('phoneNumber')}</th>
@@ -355,7 +355,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                         <button
                           type="button"
                           onClick={handleApplyStatus}
-                          className="px-3.5 py-2 bg-[#16A34A] text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
+                          className="px-3.5 py-2 bg-brand-green text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
                         >
                           <span className='font-semibold'>{tx('apply')}</span>
                         </button>
@@ -439,7 +439,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                         <button
                           type="button"
                           onClick={handleApplyLoanType}
-                          className="px-3.5 py-2 bg-[#16A34A] text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
+                          className="px-3.5 py-2 bg-brand-green text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
                         >
 
                           <span className='font-semibold'>{tx('apply')}</span>
@@ -486,7 +486,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                         <div className="relative w-full">
                           <div className="h-2 w-full bg-gray-200 rounded-full relative">
                             <div
-                              className="absolute left-0 top-0 h-full bg-[#16A34A] rounded-full"
+                              className="absolute left-0 top-0 h-full bg-brand-green rounded-full"
                               style={{ width: `${(displayedAmountIndex / ALL_AMOUNTS_INDEX) * 100}%` }}
                             />
                             <input
@@ -516,7 +516,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                             <span className="block text-[10px] text-gray-400">ETB</span>
                             <span>0</span>
                           </div>
-                          <div className="bg-emerald-50 text-emerald-600 px-3 py-1 rounded-md border border-emerald-100 font-extrabold">
+                          <div className="bg-emerald-50 text-brand-green-dark px-3 py-1 rounded-md border border-brand-green-dark/25 font-extrabold">
                             {loanAmountRange(displayedAmountIndex).display}
                           </div>
                           <div className="text-right">
@@ -649,7 +649,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                       <button
                         type="button"
                         onClick={handleApplyDate}
-                        className="w-full shrink-0 mt-3 py-3 bg-[#16A34A] text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
+                        className="w-full shrink-0 mt-3 py-3 bg-brand-green text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors"
                       >
 
                         <span className='font-semibold'> {tx('applySearch')}</span>
@@ -692,7 +692,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
                     className="transition-colors hover:bg-gray-50/50 group"
                   >
                     <td className="px-6 py-5">
-                      <strong className="block text-base font-semibold text-[#16A34A]">
+                      <strong className="block text-base font-semibold text-brand-green">
                         <ApplicationIdValue internalId={row.application_id || row.id} externalId={row.external_id} />
                       </strong>
                       {row.applicant !== 'Unknown Applicant' && (

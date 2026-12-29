@@ -17,7 +17,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
   const logoSrc = bankDetails?.logo_url || loan.image;
 
   return (
-    <div className="bg-white rounded-2xl p-6 mb-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+    <div className="bg-white rounded-2xl p-6 mb-6 border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
       {/* Top Header: Logo + Title + Bank Info */}
       <div className="flex items-start gap-4 mb-6">
         <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center border border-gray-100 overflow-hidden shrink-0 relative">
@@ -41,7 +41,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold text-gray-900 truncate max-w-full" title={loan.product_name}>{loan.product_name}</h2>
             {loan.status && (
-              <span className="shrink-0 bg-[#F0FDF4] text-[#16A34A] text-xs font-semibold px-2.5 py-1 rounded-md border border-[#DCFCE7]">
+              <span className="shrink-0 bg-brand-wash text-brand-green-dark text-xs font-semibold px-2.5 py-1 rounded-md border border-brand-green-dark/25">
                 {known(loan.status)}
               </span>
             )}
@@ -85,7 +85,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
               {loan.categories?.map((cat) => (
                 <span
                   key={cat}
-                  className="bg-gray-100 text-gray-700 text-xs font-medium px-2.5 py-0.5 rounded-full"
+                  className="bg-gray-100 text-icon-slate border border-icon-slate/25 text-xs font-medium px-2.5 py-0.5 rounded-full"
                 >
                   {cat}
                 </span>
@@ -93,7 +93,7 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
               {loan.tags?.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 bg-[#F0FDF4] text-[#16A34A] text-xs font-medium px-2.5 py-0.5 rounded-full border border-[#DCFCE7]"
+                  className="inline-flex items-center gap-1 bg-brand-wash text-brand-green-dark text-xs font-medium px-2.5 py-0.5 rounded-full border border-brand-green-dark/25"
                 >
                   <Tag className="w-3 h-3" />
                   {tag}
@@ -112,23 +112,23 @@ export default function ApplicationHeader({ loan, bankDetails }: ApplicationHead
       )}
 
       {/* Key Financial Terms Grid */}
-      <div className="bg-[#F0FDF4] border border-[#DCFCE7] rounded-xl flex items-center justify-between p-6 w-full flex-wrap gap-4">
+      <div className="bg-brand-wash border border-brand-tint rounded-xl flex items-center justify-between p-6 w-full flex-wrap gap-4">
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
-          <div className="text-xl font-bold text-[#16A34A]">{formatAmount(loan.max_amount)}</div>
+          <div className="text-xl font-bold text-brand-green">{formatAmount(loan.max_amount)}</div>
           <div className="text-sm text-gray-500 font-medium mt-1">{tf('maxAmount')}</div>
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
-          <div className="text-xl font-bold text-[#16A34A]">
+          <div className="text-xl font-bold text-brand-green">
             {formatRateRange(loan.min_interest_rate, loan.max_interest_rate)}
           </div>
           <div className="text-sm text-gray-500 font-medium mt-1">{tf('interestPA')}</div>
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
-          <div className="text-xl font-bold text-[#16A34A]">{formatTenure(loan.tenure_months)}</div>
+          <div className="text-xl font-bold text-brand-green">{formatTenure(loan.tenure_months)}</div>
           <div className="text-sm text-gray-500 font-medium mt-1">{tf('tenure')}</div>
         </div>
         <div className="flex flex-col items-center flex-1 min-w-[120px]">
-          <div className="text-xl font-bold text-[#16A34A]">{loan.min_amount ? `${tf('etb')} ${loan.min_amount.toLocaleString()}` : tf('none')}</div>
+          <div className="text-xl font-bold text-brand-green">{loan.min_amount ? `${tf('etb')} ${loan.min_amount.toLocaleString()}` : tf('none')}</div>
           <div className="text-sm text-gray-500 font-medium mt-1">{tf('minAmount')}</div>
         </div>
       </div>

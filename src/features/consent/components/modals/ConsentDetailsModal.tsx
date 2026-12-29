@@ -27,13 +27,13 @@ export function ConsentDetailsModal({
   if (!isOpen) return null;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0F172A]/40 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
       <div className={`relative flex flex-col bg-white rounded-[10px] w-full max-h-[90vh] overflow-hidden shadow-2xl ${registryView?.registries?.length ? 'max-w-[900px]' : 'max-w-[605px]'}`}>
 
         {/* Header */}
-        <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-[#E5E7EB] shrink-0">
+        <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-line shrink-0">
           <div>
-            <h2 className="font-roboto font-bold text-[20px] leading-7 text-[#111827] m-0">
+            <h2 className="font-roboto font-bold text-[20px] leading-7 text-ink m-0">
               {tc('details')}
             </h2>
             {validityFrom && validityTo && (
@@ -48,7 +48,7 @@ export function ConsentDetailsModal({
             aria-label={tc('close')}
             className="flex items-center justify-center w-8 h-8 rounded hover:bg-gray-100 transition-colors"
           >
-            <X size={20} className="text-[#0A0A0A]" />
+            <X size={20} className="text-ink" />
           </button>
         </div>
 
@@ -63,7 +63,7 @@ export function ConsentDetailsModal({
             </div>
           )}
 
-          <p className="font-inter font-medium text-[15px] leading-5 text-[#111827] mb-2">
+          <p className="font-inter font-medium text-[15px] leading-5 text-ink mb-2">
             {tc('dataShared')}
           </p>
 
@@ -71,10 +71,10 @@ export function ConsentDetailsModal({
             {(requestedDataFields || []).map((item) => (
               <div
                 key={item.field_name}
-                className="flex items-center p-4 gap-3 min-w-0 bg-[#F0FDFA] border border-[#A7F3D0] rounded-lg"
+                className="flex items-center p-4 gap-3 min-w-0 bg-brand-wash border border-legacy-a7f3d0 rounded-lg"
               >
-                <CheckCircle2 size={24} className="text-[#10B981] shrink-0" fill="#10B981" color="white" />
-                <span className="min-w-0 break-words [overflow-wrap:anywhere] font-inter font-medium text-[15px] text-[#374151]">
+                <CheckCircle2 size={24} className="text-success shrink-0" fill="var(--color-success)" color="white" />
+                <span className="min-w-0 break-words [overflow-wrap:anywhere] font-inter font-medium text-[15px] text-ink-mid">
                   {item.field_name}
                 </span>
               </div>
@@ -83,7 +83,7 @@ export function ConsentDetailsModal({
 
           {registryView?.registries?.length ? (
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="font-inter font-medium text-[15px] leading-5 text-[#111827] mb-4">
+              <p className="font-inter font-medium text-[15px] leading-5 text-ink mb-4">
                 {tc('dataReceived')}
               </p>
               <RegistryDataView view={registryView} bare />
@@ -92,7 +92,7 @@ export function ConsentDetailsModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-[#E5E7EB] px-6 py-3 shrink-0 bg-gray-50/50">
+        <div className="flex justify-end border-t border-line px-6 py-3 shrink-0 bg-gray-50/50">
           <button
             type="button"
             onClick={onClose}

@@ -54,7 +54,7 @@ export default function FarmerProfileCard({
   const location = [profile?.kebele, profile?.woreda, profile?.region].filter(Boolean).join(', ');
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#F1F3F4] p-6 flex flex-col md:flex-row gap-5 items-start h-full hover:-translate-y-1 hover:shadow-md transition-all duration-300 relative overflow-hidden z-0">
+    <div className="bg-white rounded-2xl shadow-sm border border-line-soft p-6 flex flex-col md:flex-row gap-5 items-start h-full hover:-translate-y-1 hover:shadow-md transition-all duration-300 relative overflow-hidden z-0">
 
       {/* Decorative colored design filling the blank space */}
       <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-green-50/80 to-transparent -z-10 pointer-events-none"></div>
@@ -62,7 +62,7 @@ export default function FarmerProfileCard({
       <div className="absolute -bottom-8 -left-12 w-32 h-32 bg-emerald-100 rounded-full blur-2xl opacity-60 -z-10 pointer-events-none"></div>
 
       {/* Avatar */}
-      <div className="w-[72px] h-[72px] rounded-full bg-[#F3F4F6] text-[#374151] font-bold text-xl flex items-center justify-center shrink-0">
+      <div className="w-[72px] h-[72px] rounded-full bg-page text-ink-mid font-bold text-xl flex items-center justify-center shrink-0">
         {initials}
       </div>
 
@@ -73,14 +73,14 @@ export default function FarmerProfileCard({
             bound: "Verified" over an empty profile is the card asserting the one
             thing the farmer has not done yet. */}
         <div className="flex flex-wrap items-center gap-3 mb-1.5 min-w-0">
-          <h2 className="text-[22px] font-bold text-[#111827] min-w-0 break-words [overflow-wrap:anywhere]">{fullName}</h2>
+          <h2 className="text-[22px] font-bold text-ink min-w-0 break-words [overflow-wrap:anywhere]">{fullName}</h2>
           {hasProfile ? (
-            <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-bold text-[#16A34A] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-md">
+            <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-bold text-brand-green-dark bg-brand-wash border border-brand-green-dark/25 px-2.5 py-0.5 rounded-md">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {tf('verified')}
             </span>
           ) : (
-            <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-bold text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 rounded-md">
+            <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-bold text-ink bg-warning border border-warning px-2.5 py-0.5 rounded-md">
               <AlertCircle className="w-3.5 h-3.5" />
               {tf('profileIncomplete')}
             </span>
@@ -90,13 +90,13 @@ export default function FarmerProfileCard({
         {/* ID and Location. Every value below is a stored A2C Farmer Profile field;
             a pill is omitted when the field is empty rather than defaulted, so the
             card never asserts something the profile does not say. */}
-        <div className="flex flex-wrap items-center gap-4 text-[14px] text-[#6B7280] font-medium mb-4 min-w-0">
+        <div className="flex flex-wrap items-center gap-4 text-[14px] text-muted font-medium mb-4 min-w-0">
           {profile?.farmer_id && (
-            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{tf.rich('farmerId', { id: profile.farmer_id, b: (chunks) => <span className="font-bold text-[#4B5563]">{chunks}</span> })}</span>
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{tf.rich('farmerId', { id: profile.farmer_id, b: (chunks) => <span className="font-bold text-ink-soft">{chunks}</span> })}</span>
           )}
           {location && (
             <span className="flex items-center gap-1.5 min-w-0">
-              <MapPin className="w-4 h-4 shrink-0 text-[#16A34A]" />
+              <MapPin className="w-4 h-4 shrink-0 text-brand-green" />
               <span className="min-w-0 break-words [overflow-wrap:anywhere]">{location}</span>
             </span>
           )}
@@ -108,21 +108,21 @@ export default function FarmerProfileCard({
         {/* Feature Pills */}
         <div className="flex flex-wrap gap-4 mt-4 min-w-0">
           {profile?.farmland_size_hectares != null && (
-            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
+            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-legacy-86efac bg-brand-wash text-brand-green-dark text-[15px] font-bold transition-colors hover:bg-brand-tint shadow-sm">
               <MapPin className="w-5 h-5 shrink-0" />
               <span className="min-w-0 break-words [overflow-wrap:anywhere]">{tf('landSize', { size: String(profile.farmland_size_hectares) })}</span>
             </div>
           )}
 
           {profile?.land_ownership_status && (
-            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
+            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-legacy-86efac bg-brand-wash text-brand-green-dark text-[15px] font-bold transition-colors hover:bg-brand-tint shadow-sm">
               <Leaf className="w-5 h-5 shrink-0" />
               <span className="min-w-0 break-words [overflow-wrap:anywhere]">{known(profile.land_ownership_status)}</span>
             </div>
           )}
 
           {profile?.source_of_income && (
-            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] text-[15px] font-bold transition-colors hover:bg-[#DCFCE7] shadow-sm">
+            <div className="flex max-w-full items-center gap-2 px-5 py-2.5 rounded-full border border-legacy-86efac bg-brand-wash text-brand-green-dark text-[15px] font-bold transition-colors hover:bg-brand-tint shadow-sm">
               <Activity className="w-5 h-5 shrink-0" />
               <span className="min-w-0 break-words [overflow-wrap:anywhere]">{profile.source_of_income}</span>
             </div>

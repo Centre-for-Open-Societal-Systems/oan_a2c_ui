@@ -98,34 +98,34 @@ function ResetPasswordFormContent() {
   return (
     <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-10 text-center md:text-left">
-        <h1 className="text-[32px] md:text-[40px] font-extrabold text-[#111827] mb-3 tracking-tight">
+        <h1 className="text-[32px] md:text-[40px] font-extrabold text-ink mb-3 tracking-tight">
           {t('title')}
         </h1>
-        <p className="text-[16px] text-[#4B5563] font-medium leading-relaxed">
+        <p className="text-[16px] text-ink-soft font-medium leading-relaxed">
           {t('intro')}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
-          <label className="text-[14px] font-bold text-[#374151]">{tForgot('emailLabel')}</label>
+          <label className="text-[14px] font-bold text-ink-mid">{tForgot('emailLabel')}</label>
           <div className="relative group">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#16A34A] transition-colors" />
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-brand-green transition-colors" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={tForgot('emailPlaceholder')}
-              className="w-full pl-12 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all"
+              className="w-full pl-12 pr-4 py-3.5 bg-surface-soft border border-line rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green focus:bg-white text-[15px] font-medium transition-all"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-[14px] font-bold text-[#374151]">{t('otpLabel')}</label>
+          <label className="text-[14px] font-bold text-ink-mid">{t('otpLabel')}</label>
           <div className="relative group">
-            <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#16A34A] transition-colors" />
+            <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-brand-green transition-colors" />
             <input
               type="text"
               required
@@ -135,7 +135,7 @@ function ResetPasswordFormContent() {
                 setOtpIsLinkKey(false);
               }}
               placeholder={t('otpPlaceholder')}
-              className="w-full pl-12 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all uppercase"
+              className="w-full pl-12 pr-4 py-3.5 bg-surface-soft border border-line rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green focus:bg-white text-[15px] font-medium transition-all uppercase"
             />
           </div>
           <div className="flex justify-end">
@@ -143,7 +143,7 @@ function ResetPasswordFormContent() {
               type="button"
               onClick={handleResend}
               disabled={!email || resendIn > 0 || isResending}
-              className="text-[13px] font-semibold text-[#16A34A] disabled:text-gray-400 disabled:cursor-not-allowed hover:underline"
+              className="text-[13px] font-semibold text-brand-green disabled:text-gray-400 disabled:cursor-not-allowed hover:underline"
             >
               {resendIn > 0 ? t('resendIn', { seconds: resendIn }) : t('resend')}
             </button>
@@ -151,16 +151,16 @@ function ResetPasswordFormContent() {
         </div>
 
         <div className="space-y-2">
-          <label className="text-[14px] font-bold text-[#374151]">{tSet('newPassword')}</label>
+          <label className="text-[14px] font-bold text-ink-mid">{tSet('newPassword')}</label>
           <div className="relative group">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#16A34A] transition-colors" />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-brand-green transition-colors" />
             <input
               type={showNewPassword ? 'text' : 'password'}
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t('newPasswordPlaceholder')}
-              className="w-full pl-12 pr-12 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-[15px] font-medium transition-all"
+              className="w-full pl-12 pr-12 py-3.5 bg-surface-soft border border-line rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green focus:bg-white text-[15px] font-medium transition-all"
             />
             <button
               type="button"
@@ -173,7 +173,7 @@ function ResetPasswordFormContent() {
         </div>
 
         <div className="space-y-2">
-            <label className="text-[14px] font-semibold text-[#374151]">{tSet('confirmPassword')}</label>
+            <label className="text-[14px] font-semibold text-ink-mid">{tSet('confirmPassword')}</label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                 <Lock className="w-5 h-5" />
@@ -184,7 +184,7 @@ function ResetPasswordFormContent() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="w-full pl-11 pr-12 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all"
+                className="w-full pl-11 pr-12 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all"
               />
               <button
                 type="button"
@@ -201,7 +201,7 @@ function ResetPasswordFormContent() {
         <button
           type="submit"
           disabled={isSubmitting || !email || !otp || !newPassword || !confirmPassword}
-          className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center mt-4 shadow-sm"
+          className="w-full bg-brand-green hover:bg-brand-green-dark text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center mt-4 shadow-sm"
         >
           {isSubmitting ? <Spinner size="sm" /> : t('title')}
         </button>

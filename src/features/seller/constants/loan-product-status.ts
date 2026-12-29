@@ -19,32 +19,32 @@ interface StatusPresentation {
 export const LOAN_PRODUCT_STATUS_PRESENTATION: Record<LoanProductStatus, StatusPresentation> = {
   'Pending Approval': {
     label: 'Pending Approval',
-    badgeClasses: 'bg-amber-50 border-amber-200 text-amber-700',
+    badgeClasses: 'bg-amber-50 border-icon-gold/25 text-icon-gold',
     dotClasses: 'bg-amber-500',
   },
   // Live in the marketplace and visible to farmers.
   Active: {
     label: 'Approved',
-    badgeClasses: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+    badgeClasses: 'bg-emerald-50 border-brand-green-dark/25 text-brand-green-dark',
     dotClasses: 'bg-emerald-500',
   },
   // Soft-deleted. Deliberately grey, not green: an archived product accepts no
   // new applications and must not read as a live one.
   Archived: {
     label: 'Archived',
-    badgeClasses: 'bg-gray-100 border-gray-200 text-gray-600',
+    badgeClasses: 'bg-gray-100 border-icon-slate/25 text-icon-slate',
     dotClasses: 'bg-gray-400',
   },
   Rejected: {
     label: 'Rejected',
-    badgeClasses: 'bg-red-50 border-red-200 text-red-700',
+    badgeClasses: 'bg-red-50 border-icon-red/25 text-icon-red',
     dotClasses: 'bg-red-500',
   },
 };
 
 const UNKNOWN_STATUS: StatusPresentation = {
   label: 'Unknown',
-  badgeClasses: 'bg-gray-100 border-gray-200 text-gray-600',
+  badgeClasses: 'bg-gray-100 border-icon-slate/25 text-icon-slate',
   dotClasses: 'bg-gray-400',
 };
 

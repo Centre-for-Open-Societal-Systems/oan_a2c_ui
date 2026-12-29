@@ -29,7 +29,7 @@ import { useEffect, useRef, useState } from 'react';
 const CORRECT_FIELDS_MESSAGE = 'Please correct the highlighted fields.';
 
 const inputClass = (disabled: boolean) =>
-  `w-full px-3.5 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-[#16A34A] ${disabled ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-gray-300 bg-white text-gray-900'
+  `w-full px-3.5 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-brand-green ${disabled ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-gray-300 bg-white text-gray-900'
   }`;
 
 const NOT_PROVIDED = 'Not provided';
@@ -200,7 +200,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
             <button
               onClick={handleSave}
               disabled={saving}
-              className="bg-[#fff] border border-[#16A34A] hover:bg-[#16A34A] text-[#16A34A] hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
+              className="bg-white border border-brand-green hover:bg-brand-green text-brand-green hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
             >
               <span className='font-semibold'>{saving ? tx('saving') : tx('saveChange')}</span>
             </button>
@@ -286,14 +286,14 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                     // eslint-disable-next-line @next/next/no-img-element -- logoPreview can be a data: URL (fresh selection, needs `unoptimized` on next/image, unverified without a browser here)
                     <img src={toProxiedFileUrl(logoPreview || profile.logo)} alt={tx('logo')} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-[#16A34A] font-bold text-lg">oan</span>
+                    <span className="text-brand-green font-bold text-lg">oan</span>
                   )}
                 </div>
                 {!readOnly && (
                   <>
                     <button
                       onClick={() => logoInputRef.current?.click()}
-                      className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#16A34A] rounded-full border-2 border-white flex items-center justify-center text-white hover:bg-[#15803d] transition-colors"
+                      className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand-green rounded-full border-2 border-white flex items-center justify-center text-white hover:bg-brand-green-dark transition-colors"
                     >
                       <Camera className="w-3 h-3" />
                     </button>
@@ -304,7 +304,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
               <div className="pb-2 min-w-0">
                 <p className="font-bold text-gray-900 text-sm [overflow-wrap:anywhere]">{profile.brand_name || profile.bank_name || 'Ethiopia OpenAgriNet'}</p>
                 {!readOnly && (
-                  <button onClick={() => logoInputRef.current?.click()} className="text-[#16A34A] text-xs font-semibold hover:underline mt-0.5">
+                  <button onClick={() => logoInputRef.current?.click()} className="text-brand-green text-xs font-semibold hover:underline mt-0.5">
                     {tx('uploadNewPhoto')}
                   </button>
                 )}
@@ -340,7 +340,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="w-full sm:w-auto bg-[#fff] border border-[#16A34A] hover:bg-[#16A34A] text-[#16A34A] hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 shrink-0"
+                  className="w-full sm:w-auto bg-white border border-brand-green hover:bg-brand-green text-brand-green hover:text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 shrink-0"
                 >
                   <span className='font-semibold'>{tx('saveChange')}</span>
                 </button>
@@ -359,7 +359,7 @@ export default function OrganizationManagementTab({ readOnly = false }: { readOn
           <button
             onClick={handleSave}
             disabled={saving}
-            className="bg-[#16A34A] hover:bg-[#15803d] text-white px-6 py-3 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm"
+            className="bg-brand-green hover:bg-brand-green-dark text-white px-6 py-3 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm"
           >
             <span className='font-semibold'>{tx('updateOrganizationDetails')}</span>
             <ArrowRight className="w-4 h-4" />

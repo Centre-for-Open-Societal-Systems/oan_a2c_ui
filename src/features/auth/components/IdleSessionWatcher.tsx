@@ -66,11 +66,11 @@ export function IdleSessionWatcher() {
             <Clock size={22} strokeWidth={2.2} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 id="idle-warning-title" className="text-[17px] font-bold text-[#111827]">
+            <h2 id="idle-warning-title" className="text-[17px] font-bold text-ink">
               {tx('stillThere')}
             </h2>
-            <p id="idle-warning-body" className="mt-1.5 text-[14px] leading-relaxed text-[#4B5563]">
-              {tx.rich('idleCountdown', { seconds: secondsRemaining, b: (chunks) => <span className="font-bold tabular-nums text-[#111827]">{chunks}</span> })}
+            <p id="idle-warning-body" className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
+              {tx.rich('idleCountdown', { seconds: secondsRemaining, b: (chunks) => <span className="font-bold tabular-nums text-ink">{chunks}</span> })}
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function IdleSessionWatcher() {
           <button
             type="button"
             onClick={() => void handleExpire()}
-            className="rounded-lg border border-[#D1D5DB] px-4 py-2.5 text-[14px] font-semibold text-[#4B5563] transition-colors hover:bg-gray-50"
+            className="rounded-lg border border-line-strong px-4 py-2.5 text-[14px] font-semibold text-ink-soft transition-colors hover:bg-gray-50"
           >
             <span className='font-semibold'>{tx('signOutNow')}</span>
           </button>
@@ -87,7 +87,7 @@ export function IdleSessionWatcher() {
             type="button"
             ref={staySignedInRef}
             onClick={staySignedIn}
-            className="rounded-lg bg-[#16A34A] px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d]"
+            className="rounded-lg bg-brand-green px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-brand-green-dark"
           >
             <span className='font-semibold'>{tx('staySignedIn')}</span>
           </button>

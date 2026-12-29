@@ -56,8 +56,8 @@ export function KycComplianceContent() {
 
   if (profileStatus === 'loading' && !bankProfile) {
     return (
-      <div className="mx-auto flex w-full items-center justify-center rounded-xl border border-[#F1F3F4] bg-white p-12 text-gray-500 shadow-sm">
-        <Loader2 size={24} className="mr-3 animate-spin text-[#16A34A]" />
+      <div className="mx-auto flex w-full items-center justify-center rounded-xl border border-line-soft bg-white p-12 text-gray-500 shadow-sm">
+        <Loader2 size={24} className="mr-3 animate-spin text-brand-green" />
         <span className="text-[14px] font-medium">{tx('loadingKycAndComplianceDetails')}</span>
       </div>
     );
@@ -65,7 +65,7 @@ export function KycComplianceContent() {
 
   return (
     <div className="mx-auto w-full space-y-6">
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-[#F1F3F4] bg-white p-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-line-soft bg-white p-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
         <div className="flex items-center gap-4 min-w-0">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
             <Landmark size={24} />
@@ -75,7 +75,7 @@ export function KycComplianceContent() {
             <p className="text-[14px] text-gray-500">{tx('kycAndComplianceSettingsForYourBank')}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-3 py-1.5 text-green-700">
+        <div className="flex items-center gap-2 rounded-full border border-brand-green-dark/25 bg-green-50 px-3 py-1.5 text-brand-green-dark">
           <ShieldCheck size={16} />
           <span className="text-[12px] font-bold">
             {resolvedBankStatus ? tx('bankStatus', { status: known(resolvedBankStatus) }) : tx('loadingBankStatus')}

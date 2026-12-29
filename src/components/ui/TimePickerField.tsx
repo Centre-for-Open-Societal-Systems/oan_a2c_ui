@@ -81,7 +81,7 @@ function TimeListbox({ label, options, value, onChange, selectedExtraClassName }
           aria-selected={value === opt}
           tabIndex={index === activeIndex ? 0 : -1}
           className={`w-full py-2 mb-1 text-center text-sm font-medium transition-colors rounded-lg ${value === opt
-            ? `bg-[#16A34A] hover:bg-[#10883c] text-white focus:outline-none ${selectedExtraClassName ?? ''}`
+            ? `bg-brand-green hover:bg-brand-green-dark text-white focus:outline-none ${selectedExtraClassName ?? ''}`
             : 'text-gray-900 hover:bg-gray-100'
             }`}
         >
@@ -187,18 +187,18 @@ export function TimePickerField({ id, label, value, onChange, required, error, d
     >
       <input type="text" className="absolute opacity-0 w-0 h-0 p-0 m-0 border-0" value={value} onChange={() => { }} required={required} tabIndex={-1} aria-hidden="true" />
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-[#374151]">
-          {known(label)} {required && <span className="text-[#EF4444]">*</span>}
+        <label htmlFor={id} className="text-sm font-medium text-ink-mid">
+          {known(label)} {required && <span className="text-danger">*</span>}
         </label>
       )}
       <button ref={triggerRef} id={id} type="button" onClick={() => { if (disabled) return; setIsOpen(o => !o); }}
         aria-haspopup="dialog" aria-expanded={isOpen}
-        className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677FF] focus-visible:ring-offset-1
+        className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-legacy-1677ff focus-visible:ring-offset-1
           ${disabled ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
             : error ? 'border-red-400 bg-red-50/40'
-              : isOpen ? 'border-[#16A34A] bg-white ring-1 ring-[#16A34A]'
-                : 'border-gray-200 bg-white hover:border-[#16A34A]/50'}`}>
-        <span className={`flex items-center gap-2 ${disabled ? 'text-gray-500' : displayValue ? 'text-[#111827]' : 'text-gray-400'}`}>
+              : isOpen ? 'border-brand-green bg-white ring-1 ring-brand-green'
+                : 'border-gray-200 bg-white hover:border-brand-green/50'}`}>
+        <span className={`flex items-center gap-2 ${disabled ? 'text-gray-500' : displayValue ? 'text-ink' : 'text-gray-400'}`}>
           <Clock size={16} className="shrink-0 text-gray-400" />
           {displayValue || placeholder}
         </span>

@@ -174,7 +174,7 @@ function LeadTable({
 
   const getCellClassName = (align: Align, isHeader = false) => {
     const alignClass = align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
-    const typoClass = isHeader ? '' : 'font-sans text-base text-[#232F34]';
+    const typoClass = isHeader ? '' : 'font-sans text-base text-ink';
     return `${CELL_CLASS} ${alignClass} ${typoClass}`.trim();
   };
 
@@ -186,12 +186,12 @@ function LeadTable({
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); navigate(getLeadRoute(l)); }}
-              className="text-xs font-semibold text-[#16A34A] hover:underline text-left"
+              className="text-xs font-semibold text-brand-green hover:underline text-left"
             >
               <span className='font-semibold'>{l.id}</span>
             </button>
             {l.location && (
-              <span className="mt-1 block max-w-[200px] truncate font-normal text-sm text-[#6B7280] text-left" title={l.location}>
+              <span className="mt-1 block max-w-[200px] truncate font-normal text-sm text-muted text-left" title={l.location}>
                 {l.location}
               </span>
             )}
@@ -201,7 +201,7 @@ function LeadTable({
       case 'PHONE NUMBER':
         return (
           <div className="flex items-center justify-center gap-2">
-            <Phone size={16} className="text-[#6B7280] shrink-0" />
+            <Phone size={16} className="text-muted shrink-0" />
             <span className="whitespace-nowrap text-sm">
               {l.phone}
             </span>
@@ -245,14 +245,14 @@ function LeadTable({
       >
         <table className="w-full table-auto border-collapse">
           <thead>
-            <tr className="border-b border-[#EDEFF1] bg-[rgba(248,250,252,0.5)] h-[57px] select-none">
+            <tr className="border-b border-legacy-edeff1 bg-[rgba(248,250,252,0.5)] h-[57px] select-none">
               <th className="w-[56px] min-w-[56px] max-w-[56px] p-0 text-center align-middle">
                 <div className="flex items-center justify-center h-full">
                   <input
                     type="checkbox"
                     checked={allChecked}
                     onChange={onToggleAll}
-                    className="h-[13px] w-[13px] rounded-[2.5px] border border-[#767676] bg-white accent-[#00A63E] cursor-pointer outline-none"
+                    className="h-[13px] w-[13px] rounded-[2.5px] border border-legacy-767676 bg-white accent-success cursor-pointer outline-none"
                   />
                 </div>
               </th>
@@ -267,7 +267,7 @@ function LeadTable({
                 return (
                   <th key={col.id} className={getCellClassName(col.align, true)} style={col.minWidth ? { minWidth: col.minWidth } : undefined}>
                     <div className={`relative flex items-center gap-1.5 whitespace-nowrap ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
-                      <span className="font-sans font-bold text-[13px] uppercase tracking-wider text-[#6B7280]">
+                      <span className="font-sans font-bold text-[13px] uppercase tracking-wider text-muted">
                         {known(col.label)}
                       </span>
 
@@ -281,11 +281,11 @@ function LeadTable({
                               e.stopPropagation();
                               onSetOpenColFilter(prev => prev === col.id ? null : col.id);
                             }}
-                            className={`rounded p-0.5 transition hover:bg-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 ${openColFilter === col.id || isActive ? 'text-[#1E6865]' : 'text-[#AEB4BA]'}`}
+                            className={`rounded p-0.5 transition hover:bg-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 ${openColFilter === col.id || isActive ? 'text-brand-green' : 'text-legacy-aeb4ba'}`}
                           >
                             <Filter size={16} strokeWidth={2.5} />
                           </button>
-                          {isActive && <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-[#1E6865]" />}
+                          {isActive && <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-brand-green" />}
                         </div>
                       )}
                       {col.isFilterable && openColFilter === col.id && (
@@ -316,7 +316,7 @@ function LeadTable({
                                 onSortChange(undefined, undefined);
                               }
                             }}
-                            className={`inline-flex items-center justify-center p-1 rounded transition-colors hover:bg-slate-200 outline-none ${isSortActive ? 'text-[#16A34A] font-bold' : 'text-[#AEB4BA] hover:text-[#374151]'
+                            className={`inline-flex items-center justify-center p-1 rounded transition-colors hover:bg-slate-200 outline-none ${isSortActive ? 'text-brand-green font-bold' : 'text-legacy-aeb4ba hover:text-ink-mid'
                               }`}
                           >
                             {isSortActive ? (
@@ -336,7 +336,7 @@ function LeadTable({
           <tbody className="bg-white">
             {isLoading ? (
               Array.from({ length: 10 }).map((_, i) => (
-                <tr key={i} className="animate-pulse border-b border-[#F1F3F4] h-[64px]">
+                <tr key={i} className="animate-pulse border-b border-line-soft h-[64px]">
                   <td className="w-[56px] p-0 text-center align-middle">
                     <div className="h-[13px] w-[13px] rounded-[2.5px] bg-slate-200 mx-auto" />
                   </td>
@@ -355,10 +355,10 @@ function LeadTable({
                 const isVisitScheduled = l.scheduleStatus?.toLowerCase() === 'scheduled' || l.actionType === 'visit-scheduled';
 
                 const rowBgClass = isSelected
-                  ? "bg-[#F1F5F9] border-t border-[#F1F3F4] h-[64px] hover:bg-[#E2E8F0] transition-colors cursor-pointer"
+                  ? "bg-legacy-f1f5f9 border-t border-line-soft h-[64px] hover:bg-legacy-e2e8f0 transition-colors cursor-pointer"
                   : isVisitScheduled
-                    ? "bg-white border-t border-[#F1F3F4] h-[64px] hover:bg-[rgba(240,253,250,0.5)] transition-colors cursor-pointer"
-                    : "bg-white border-t border-[#F1F3F4] h-[64px] hover:bg-[#f7fafd] transition-colors cursor-pointer";
+                    ? "bg-white border-t border-line-soft h-[64px] hover:bg-[rgba(240,253,250,0.5)] transition-colors cursor-pointer"
+                    : "bg-white border-t border-line-soft h-[64px] hover:bg-legacy-f7fafd transition-colors cursor-pointer";
 
                 return (
                   <tr
@@ -378,7 +378,7 @@ function LeadTable({
                           type="checkbox"
                           checked={selectedRows.includes(key)}
                           onChange={() => onToggleRow(key)}
-                          className="h-[13px] w-[13px] rounded-[2.5px] border border-[#767676] bg-white accent-[#00A63E] cursor-pointer outline-none"
+                          className="h-[13px] w-[13px] rounded-[2.5px] border border-legacy-767676 bg-white accent-success cursor-pointer outline-none"
                         />
                       </div>
                     </td>
@@ -413,7 +413,7 @@ function LeadTable({
       <div
         ref={scrollbarRef}
         onScroll={handleScrollbarScroll}
-        className="sticky bottom-0 z-20 w-full overflow-x-auto [scrollbar-width:auto] [scrollbar-color:auto] [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:h-3 [&::-webkit-scrollbar-track]:bg-[#f1f5f9] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#16A34A] [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#15803d]"
+        className="sticky bottom-0 z-20 w-full overflow-x-auto [scrollbar-width:auto] [scrollbar-color:auto] [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:h-3 [&::-webkit-scrollbar-track]:bg-legacy-f1f5f9 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-green [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-brand-green-dark"
       >
         <div style={{ width: tableScrollWidth, height: '1px' }}></div>
       </div>

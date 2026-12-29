@@ -153,7 +153,7 @@ export function CreateAccountForm() {
               aria-invalid={!!fullNameError}
               aria-describedby={fullNameError ? 'create-account-full-name-error' : undefined}
               placeholder={t('namePlaceholder')}
-              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-green focus:border-brand-green text-sm text-gray-900 transition-colors"
               required
             />
           </div>
@@ -173,7 +173,7 @@ export function CreateAccountForm() {
               onChange={setCountryCode}
               options={phoneCountries}
               showChevron
-              triggerClassName="flex items-center justify-between gap-2 w-[100px] shrink-0 bg-white border border-gray-200 rounded-xl pl-4 pr-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] transition-colors cursor-pointer"
+              triggerClassName="flex items-center justify-between gap-2 w-[100px] shrink-0 bg-white border border-gray-200 rounded-xl pl-4 pr-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-1 focus:ring-brand-green focus:border-brand-green transition-colors cursor-pointer"
             />
             <input
               type="tel"
@@ -182,7 +182,7 @@ export function CreateAccountForm() {
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(toLocalPhoneDigits(e.target.value, countryCode))}
               placeholder={tFarmer('phonePlaceholder')}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-green focus:border-brand-green text-sm text-gray-900 transition-colors"
               required
             />
           </div>
@@ -209,7 +209,7 @@ export function CreateAccountForm() {
               aria-invalid={!!emailError}
               aria-describedby={emailError ? 'create-account-email-error' : undefined}
               placeholder={t('emailPlaceholder')}
-              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-green focus:border-brand-green text-sm text-gray-900 transition-colors"
               required
             />
           </div>
@@ -234,7 +234,7 @@ export function CreateAccountForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full pl-9 pr-10 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] text-sm text-gray-900 transition-colors"
+              className="w-full pl-9 pr-10 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-green focus:border-brand-green text-sm text-gray-900 transition-colors"
               required
             />
             <button
@@ -277,7 +277,7 @@ export function CreateAccountForm() {
               className={`w-full pl-9 pr-10 py-2.5 border rounded-xl focus:outline-none focus:ring-1 text-sm text-gray-900 transition-colors ${
                 isPasswordMismatch
                   ? 'border-red-500 dark:border-red-400 focus:ring-red-500 focus:border-red-500'
-                  : 'border-gray-200 focus:ring-[#16A34A] focus:border-[#16A34A]'
+                  : 'border-gray-200 focus:ring-brand-green focus:border-brand-green'
               }`}
               required
             />
@@ -295,7 +295,7 @@ export function CreateAccountForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-[#16A34A] hover:bg-[#158e41] text-white text-base font-bold py-3.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 group shadow-sm disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer mt-6"
+          className="w-full bg-brand-green hover:bg-brand-green text-white text-base font-bold py-3.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 group shadow-sm disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer mt-6"
         >
           {isLoading ? t('registering') : t('submit')}
           {!isLoading && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}

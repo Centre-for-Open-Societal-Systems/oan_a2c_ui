@@ -338,9 +338,9 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
               {consentFields.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {consentFields.map((item, index) => (
-                    <div key={index} className="flex items-center gap-3 min-w-0 rounded-lg border border-[#22c55e] bg-[#f0fdf4] px-4 py-4 shadow-sm">
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-white fill-[#22c55e]" />
-                      <span className="min-w-0 break-words text-[15px] font-medium text-[#334155]">{item}</span>
+                    <div key={index} className="flex items-center gap-3 min-w-0 rounded-lg border border-success bg-brand-wash px-4 py-4 shadow-sm">
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-white fill-success" />
+                      <span className="min-w-0 break-words text-[15px] font-medium text-legacy-334155">{item}</span>
                     </div>
                   ))}
                 </div>
@@ -366,7 +366,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
 
       <form onSubmit={handleSubmit} className="space-y-6 relative z-0">
         {/* Consent Management Section */}
-        <div className="bg-white p-6 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+        <div className="bg-white p-6 border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">{tx('consentManagement')}</h2>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -390,10 +390,10 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                 </div>
                 {consentDate && <span className="font-normal text-gray-500 sm:text-right pl-7 sm:pl-0">{tx('providedOn', { date: consentDate })}</span>}
               </div>
-              <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-[#f4f8ff] p-4">
+              <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-legacy-f4f8ff p-4">
                 <Info className="mt-0.5 shrink-0 text-blue-500" size={18} />
                 <div>
-                  <p className="text-sm font-semibold text-[#2563eb]">{tx('consentAuthorization')}</p>
+                  <p className="text-sm font-semibold text-blue-strong">{tx('consentAuthorization')}</p>
                   <p className="mt-1 text-xs text-blue-700/80 leading-relaxed">{tx('byRequestingOtpYouConfirmTheFarmer')}</p>
                 </div>
               </div>
@@ -404,7 +404,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         </div>
 
         {/* Supporting Documents Section */}
-        <div className="bg-white p-6 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+        <div className="bg-white p-6 border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <h2 className="mb-6 text-lg font-bold text-gray-900 pb-4 border-b border-gray-200">
             {tx('supportingDocuments')}
           </h2>
@@ -417,7 +417,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
             <p className="mb-1 text-sm font-medium text-gray-900">{tx('dragAndDropFilesHere')}</p>
             <p className="mb-1 text-sm text-gray-500">{tx('or')}</p>
             <p className="mb-4 text-sm font-medium text-gray-900 break-words w-full">{tx('clickBrowseFilesToSelectAFile')}</p>
-            <button type="button" onClick={() => setShowAddDocPopup(true)} className="flex items-center justify-center gap-1.5 rounded text-sm font-semibold text-green-600 hover:text-green-700 bg-green-100 hover:bg-green-200 px-4 py-1.5 whitespace-nowrap">
+            <button type="button" onClick={() => setShowAddDocPopup(true)} className="flex items-center justify-center gap-1.5 rounded text-sm font-semibold text-green-600 hover:text-green-700 bg-green-100 hover:brightness-95 px-4 py-1.5 whitespace-nowrap">
               <span className="text-lg">+</span> {tx('browseFiles')}
             </button>
           </div>
@@ -438,7 +438,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
                     <tr key={doc.id}>
                       <td className="px-4 py-4 w-1/3">
                         <div className="flex items-center gap-3">
-                          <div className="text-gray-400 rounded border border-gray-200 p-1 bg-gray-50"><FileText className="h-5 w-5" /></div>
+                          <div className="text-icon-slate rounded border border-gray-200 p-1 bg-gray-50"><FileText className="h-5 w-5" /></div>
                           <div>
                             <p className="text-sm font-bold text-gray-900">{doc.type}</p>
                             <p className="text-xs text-gray-500">{doc.name}</p>
@@ -465,13 +465,13 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
         </div>
 
         {/* Bottom Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 font-semibold gap-6 sm:gap-0 mt-8 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 font-semibold gap-6 sm:gap-0 mt-8 border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 font-normal">
-            <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-[#16335A]">
-              <Check className="h-5 w-5 text-[#16335A]" /> {tx('yourProgressIsSavedAutomatically')}
+            <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-navy">
+              <Check className="h-5 w-5 text-navy" /> {tx('yourProgressIsSavedAutomatically')}
             </div>
           </div>
-          <button type="submit" className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-[#16A34A] px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-[#15803d] transition-colors">
+          <button type="submit" className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-brand-green px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-brand-green-dark transition-colors">
             {tx('confirmAndNext')} <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -483,7 +483,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
           <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden text-center p-8">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-6">
-              <AlertTriangle className="h-8 w-8 text-red-600" strokeWidth={2} />
+              <AlertTriangle className="h-8 w-8 text-icon-red" strokeWidth={2} />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">{tx('removeThisDocument')}</h3>
             <p className="text-[15px] text-gray-600 mb-8">
@@ -500,7 +500,7 @@ export function Step1ConsentDocs({ leadId }: { leadId?: string | undefined }) {
               <button
                 type="button"
                 onClick={confirmRemoveSupportingDoc}
-                className="rounded-md bg-red-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition-colors"
+                className="rounded-md bg-red-600 px-6 py-2.5 text-sm font-semibold text-white hover:brightness-90 transition-colors"
               >
                 {tx('remove')}
               </button>

@@ -51,24 +51,24 @@ function LeadToolbar({
   return (
     <>
       {/* search row */}
-      <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[#F1F3F4] bg-white px-5 py-4 rounded-t-2xl">
+      <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-line-soft bg-white px-5 py-4 rounded-t-2xl">
         {/* Left side: Search input + Search button */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:max-w-lg font-semibold">
-          <div className="relative flex flex-1 items-center rounded-lg border border-[#EDEFF1] bg-[#F6F8FA] px-3 py-2.5 focus-within:ring-[.08em] focus-within:ring-green-600 focus-within:ring-offset-1">
-            <Search size={18} className="absolute left-3 text-[#9CA3AF]" />
+          <div className="relative flex flex-1 items-center rounded-lg border border-legacy-edeff1 bg-legacy-f6f8fa px-3 py-2.5 focus-within:ring-[.08em] focus-within:ring-green-600 focus-within:ring-offset-1">
+            <Search size={18} className="absolute left-3 text-subtle" />
             <input
               type="text"
               placeholder={tx('searchByLeadIdOrPhoneNumber')}
               value={localSearch}
               onChange={e => setLocalSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && onSearchSubmit(localSearch)}
-              className="w-full bg-transparent pl-8 text-base text-[#232F34] placeholder-[#9CA3AF] font-normal focus:outline-none"
+              className="w-full bg-transparent pl-8 text-base text-ink placeholder-subtle font-normal focus:outline-none"
             />
           </div>
           <button
             type="button"
             onClick={() => onSearchSubmit(localSearch)}
-            className="flex sm:inline-flex items-center justify-center rounded-lg bg-[#16A34A] px-6 py-2.5 text-base font-semibold text-white transition hover:bg-[#10883c] active:scale-95 shrink-0"
+            className="flex sm:inline-flex items-center justify-center rounded-lg bg-brand-green px-6 py-2.5 text-base font-semibold text-white transition hover:bg-brand-green-dark active:scale-95 shrink-0"
           >
             {tx('search')}
           </button>
@@ -81,13 +81,13 @@ function LeadToolbar({
             onClick={onShowAdvFilters}
             className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-6 py-2.5 text-base font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95 whitespace-nowrap"
           >
-            <SlidersHorizontal size={18} className="text-[#6B7280]" />
+            <SlidersHorizontal size={18} className="text-muted" />
             {tx('advancedFilters')}
           </button>
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-base font-semibold text-[#16A34A] transition hover:text-[#10883c] whitespace-nowrap"
+            className="text-base font-semibold text-brand-green transition hover:text-brand-green-dark whitespace-nowrap"
           >
             {tx('clearFilters')}
           </button>
@@ -103,12 +103,12 @@ function LeadToolbar({
             : t.count > 0 ? t.count.toString() : '—';
 
           const tabClass = isActive
-            ? "relative pb-4 text-base font-semibold text-emerald-600 transition-colors"
+            ? "relative pb-4 text-base font-semibold text-brand-green-dark transition-colors"
             : "relative pb-4 text-base font-medium text-gray-400 hover:text-gray-600 transition-colors";
 
           const badgeClass = isActive
-            ? "ml-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm text-emerald-700"
-            : "ml-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-sm text-gray-500";
+            ? "ml-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm text-brand-green-dark border border-brand-green-dark/25"
+            : "ml-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-sm text-icon-slate border border-icon-slate/25";
 
           return (
             <button

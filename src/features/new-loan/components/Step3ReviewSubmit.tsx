@@ -42,7 +42,7 @@ export function Step3ReviewSubmit() {
   return (
     <form onSubmit={handleSubmit} className="animate-in fade-in slide-in-from-right-8 duration-500 space-y-6">
 
-      <div className="rounded-xl bg-white p-6 shadow-sm border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
+      <div className="rounded-xl bg-white p-6 shadow-sm border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
         <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">{tx('reviewApplication')}</h2>
 
         <div className="space-y-4">
@@ -109,10 +109,10 @@ export function Step3ReviewSubmit() {
       </div>
 
       {/* Bottom Actions */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0 border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6">
-          <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-[#16335A]">
-            <Check className="h-5 w-5 text-[#16335A]" /> {tx('yourProgressIsSavedAutomatically')}
+          <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-navy">
+            <Check className="h-5 w-5 text-navy" /> {tx('yourProgressIsSavedAutomatically')}
           </div>
         </div>
 
@@ -122,10 +122,10 @@ export function Step3ReviewSubmit() {
               {errors.submitApp || localError}
             </div>
           )}
-          <button type="button" onClick={() => dispatch(prevStep())} disabled={loadingStates.submitApp} className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-gray-300 bg-white px-6 py-2.5 text-sm font-bold text-[#16335A] shadow-sm hover:bg-gray-50 transition-colors disabled:opacity-50">
+          <button type="button" onClick={() => dispatch(prevStep())} disabled={loadingStates.submitApp} className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-gray-300 bg-white px-6 py-2.5 text-sm font-bold text-navy shadow-sm hover:bg-gray-50 transition-colors disabled:opacity-50">
             <ArrowLeft className="h-4 w-4" /> {tx('previousStep')}
           </button>
-          <button type="submit" disabled={loadingStates.submitApp} className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-[#16A34A] px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-[#15803d] transition-colors disabled:opacity-50">
+          <button type="submit" disabled={loadingStates.submitApp} className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-brand-green px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-brand-green-dark transition-colors disabled:opacity-50">
             {loadingStates.submitApp ? (
               <>{tx('submitting')} <Loader2 className="h-4 w-4 animate-spin" /></>
             ) : (

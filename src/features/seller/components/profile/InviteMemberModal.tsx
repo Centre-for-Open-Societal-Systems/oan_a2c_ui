@@ -294,7 +294,7 @@ export function InviteMemberModal({ onClose, onInvited }: InviteMemberModalProps
             <button
               type="submit"
               disabled={inviting}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#16A34A] hover:bg-[#15803d] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
+              className="px-4 py-2 text-sm font-medium text-white bg-brand-green hover:bg-brand-green-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
             >
               <span className="font-semibold">{inviting ? tx('sendingInvite') : tx('sendInvite')}</span>
             </button>

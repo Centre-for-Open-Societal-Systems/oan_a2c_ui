@@ -57,7 +57,7 @@ export default function CatalogPagination({
   }
 
   return (
-    <div className="relative z-20 flex flex-col sm:flex-row items-center justify-between p-4 bg-white border border-[#F1F3F4] rounded-xl mt-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
+    <div className="relative z-20 flex flex-col sm:flex-row items-center justify-between p-4 bg-white border border-line-soft rounded-xl mt-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
       {/* Left Group: Dropdown and Info */}
       <div className="flex flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 mb-4 sm:mb-0">
         {/* Dropdown (Now on the left side) */}
@@ -89,7 +89,7 @@ export default function CatalogPagination({
                       onPageSizeChange(size);
                       setIsDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 text-sm font-semibold transition-colors hover:bg-gray-50 ${entriesPerPage === size ? 'text-[#16A34A] bg-green-50/50' : 'text-gray-700'}`}
+                    className={`w-full text-left px-3 py-2 text-sm font-semibold transition-colors hover:bg-gray-50 ${entriesPerPage === size ? 'text-brand-green bg-green-50/50' : 'text-gray-700'}`}
                   >
                     {size}
                   </button>
@@ -127,7 +127,7 @@ export default function CatalogPagination({
                 type="button"
                 onClick={() => onPageChange(page as number)}
                 className={`w-8 h-8 flex items-center justify-center rounded-md text-sm font-medium transition-colors ${currentPage === page
-                  ? 'bg-[#16A34A] text-white'
+                  ? 'bg-brand-green text-white'
                   : 'text-gray-700 hover:bg-gray-100'
                   }`}
               >

@@ -37,7 +37,7 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, FilterTriggerProps>(
     >
       {label}
       <Filter
-        className={`w-3.5 h-3.5 transition-colors ${isOpen || isActive ? 'text-[#16A34A]' : ''}`}
+        className={`w-3.5 h-3.5 transition-colors ${isOpen || isActive ? 'text-brand-green' : ''}`}
         aria-hidden="true"
       />
     </button>
@@ -68,7 +68,7 @@ export function FilterCheckboxRow({
       className={`w-full text-left flex items-center gap-4 hover:bg-gray-50 cursor-pointer text-[14px] font-medium text-gray-800 select-none group transition-colors normal-case ${padding}`}
     >
       <span
-        className={`w-5 h-5 shrink-0 rounded-[4px] border flex items-center justify-center transition-all duration-200 ${checked ? 'bg-[#16A34A] border-[#16A34A]' : 'border-gray-300 group-hover:border-[#16A34A]/50'}`}
+        className={`w-5 h-5 shrink-0 rounded-[4px] border flex items-center justify-center transition-all duration-200 ${checked ? 'bg-brand-green border-brand-green' : 'border-gray-300 group-hover:border-brand-green/50'}`}
       >
         <Check
           className={`w-3.5 h-3.5 text-white transition-all duration-200 ${checked ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}

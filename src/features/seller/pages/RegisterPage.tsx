@@ -206,7 +206,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex-1 w-full flex flex-col bg-[#F8F9FA]">
+    <div className="flex-1 w-full flex flex-col bg-legacy-f8f9fa">
       <div className="max-w-5xl mx-auto w-full pb-12 pt-8 px-4 sm:px-6">
         {/* Not a <Link> to /login/bank-admin. Everyone who reaches this page is a
             signed-in bank_admin — the only ways in are the /login/bank-admin portal and the
@@ -218,7 +218,7 @@ export default function RegisterPage() {
         <button
           type="button"
           onClick={() => void performGlobalLogout(dispatch)}
-          className="inline-flex items-center text-[14px] font-semibold text-[#4B5563] hover:text-[#1F2937] transition-colors mb-4 cursor-pointer"
+          className="inline-flex items-center text-[14px] font-semibold text-ink-soft hover:text-ink transition-colors mb-4 cursor-pointer"
         >
           <ArrowLeft size={16} className="mr-1.5" />
           {tx('backToSignIn')}

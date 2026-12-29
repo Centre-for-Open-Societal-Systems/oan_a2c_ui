@@ -221,7 +221,7 @@ function EditMemberForm({
         <button
           type="submit"
           disabled={saving}
-          className="px-4 py-2 text-sm font-semibold text-white bg-[#16A34A] hover:bg-[#15803d] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px]"
+          className="px-4 py-2 text-sm font-semibold text-white bg-brand-green hover:bg-brand-green-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px]"
         >
           {saving ? tx('saving') : tx('save')}
         </button>

@@ -10,11 +10,8 @@
     "product": "Access to Credit",
     "headline": "Empowering<br></br>Ethiopian<br></br>Agriculture",
     "tagline": "Facilitating seamless credit access for millions of farmers through data-driven financial infrastructure. Secure, transparent, and resilient.",
-    "agentAlt": "Agent {number}",
-    "activeAgents": "Active agents in the field today",
     "login": "Login",
-    "createAccount": "Create Account",
-    "partnerBanks": "Partner Banks"
+    "createAccount": "Create Account"
   },
   "chooser": {
     "title": "Welcome to the Portal",
@@ -200,6 +197,7 @@
     "bank": "Bank",
     "requestedAmount": "Requested Amount",
     "createdOn": "Created on {date}",
+    "createdOnLabel": "Created on",
     "purposeReason": "Purpose / Reason",
     "close": "Close",
     "continueEditing": "Continue editing",
@@ -246,6 +244,8 @@
     "clearAllNotifications": "Clear all notifications",
     "oariLogo": "OARI Logo",
     "accessToCredit": "Access to Credit",
+    "accessToCreditTitle": "Access to Credit",
+    "productNavigation": "Product navigation",
     "dashboardNavigation": "Dashboard navigation",
     "farmerId": "Farmer ID: <b>{id}</b>",
     "landSize": "Land: {size} ha",

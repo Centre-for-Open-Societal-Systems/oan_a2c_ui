@@ -131,7 +131,7 @@ export default function StatusFilter({ options, selectedValues, onChange }: Stat
                   onChange(tempSelected);
                   setIsOpen(false);
                 }}
-                className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
+                className="bg-brand-green hover:bg-brand-green-dark text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
               >
                 <span className="font-semibold">{tx('apply')}</span>
               </button>

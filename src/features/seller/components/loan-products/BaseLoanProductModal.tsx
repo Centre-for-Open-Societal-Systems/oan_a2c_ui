@@ -110,10 +110,10 @@ export function BaseLoanProductModal({
   const resolvedTitle = title ?? MODE_HEADER[mode].title;
   const resolvedSubtitle = subtitle ?? MODE_HEADER[mode].subtitle;
 
-  const labelClass = mode === 'add' ? 'text-xs text-gray-900' : 'text-[14px] text-[#1F2937]';
+  const labelClass = mode === 'add' ? 'text-xs text-gray-900' : 'text-[14px] text-ink';
   const textareaClass = mode === 'add'
-    ? 'border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-[#16A34A] focus:ring-[#16A34A]/20'
-    : 'border-[#D1D5DB] px-4 py-2.5 text-[14px] focus:border-[#00C48C] focus:ring-[#00C48C]';
+    ? 'border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-brand-green focus:ring-brand-green/20'
+    : 'border-line-strong px-4 py-2.5 text-[14px] focus:border-success focus:ring-success';
 
   return (
     <Portal>
@@ -134,12 +134,12 @@ export function BaseLoanProductModal({
               {/* Header */}
               <div className="flex items-start justify-between border-b border-gray-200 p-4 sm:p-6 gap-4">
                 <div className="flex items-start sm:items-center space-x-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E6F9F3]">
-                    <Package className="h-6 w-6 text-[#00C48C]" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-tint">
+                    <Package className="h-6 w-6 text-brand-green-dark" />
                   </div>
                   <div className="pt-0.5 sm:pt-0">
-                    <h2 id={titleId} className="text-[18px] font-bold text-[#1F2937] leading-tight">{known(resolvedTitle)}</h2>
-                    <p className="text-[14px] text-[#6B7280] mt-1 pr-2">{known(resolvedSubtitle)}</p>
+                    <h2 id={titleId} className="text-[18px] font-bold text-ink leading-tight">{known(resolvedTitle)}</h2>
+                    <p className="text-[14px] text-muted mt-1 pr-2">{known(resolvedSubtitle)}</p>
                   </div>
                 </div>
                 <button
@@ -154,7 +154,7 @@ export function BaseLoanProductModal({
 
               {isLoadingDetail ? (
                 <div className="flex items-center justify-center p-12">
-                  <Loader2 size={32} className="animate-spin text-[#00C48C]" />
+                  <Loader2 size={32} className="animate-spin text-success" />
                 </div>
               ) : detailError ? (
                 <div className="p-6">

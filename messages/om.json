@@ -10,11 +10,8 @@
     "product": "Dhaqqabummaa Liqii",
     "headline": "Qonna<br></br>Itoophiyaa<br></br>Cimsuu",
     "tagline": "Bu’uura misooma faayinaansii ragaan durfamuun qonnaan bultoota miliyoonaan lakkaa’amaniif liqii salphaatti dhiheessuu. Nageenya kan qabu, iftoomina kan qabu, jabaas.",
-    "agentAlt": "Bakka bu’aa {number}",
-    "activeAgents": "Bakka bu’oota har’a dirree irra jiran",
     "login": "Seeni",
-    "createAccount": "Herrega Uumi",
-    "partnerBanks": "Baankota Michuu"
+    "createAccount": "Herrega Uumi"
   },
   "chooser": {
     "title": "Gara Poortaaliitti Baga Nagaan Dhuftan",
@@ -124,7 +121,7 @@
     "selected": "Koodii biyyaa, {country} {code}"
   },
   "known": {
-    "badgeDefault": "Poortaalii Dhaqqabummaa Liqii",
+    "badgeDefault": "Dhaqqabummaa Liqii",
     "badgeFarmer": "Poortaalii Qonnaan Bulaa",
     "badgeBank": "Poortaalii Baankii",
     "badgeFieldAgent": "Poortaalii Bakka Bu’aa Dirree",
@@ -1293,6 +1290,7 @@
     "bank": "Baankii",
     "requestedAmount": "Hanga Gaafatame",
     "createdOn": "{date} uumame",
+    "createdOnLabel": "Uumame",
     "purposeReason": "Kaayyoo / Sababa",
     "close": "Cufi",
     "continueEditing": "Gulaaluu itti fufi",
@@ -1339,6 +1337,8 @@
     "clearAllNotifications": "Beeksisa hunda haqi",
     "oariLogo": "Mallattoo OARI",
     "accessToCredit": "Dhaqqabummaa Liqii",
+    "accessToCreditTitle": "Dhaqqabummaa Liqii",
+    "productNavigation": "Tarreeffama oomisha",
     "dashboardNavigation": "Qajeelfama daashboordii",
     "farmerId": "Eenyummeessaa Qonnaan Bulaa: <b>{id}</b>",
     "landSize": "Lafa: hektaara {size}",

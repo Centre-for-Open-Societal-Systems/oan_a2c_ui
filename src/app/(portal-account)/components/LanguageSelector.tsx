@@ -2,7 +2,7 @@
 
 import { useKnownText } from '@/i18n/useKnownText';
 import { useClickOutside } from '@/hooks/useClickOutside';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { useCallback, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -66,7 +66,7 @@ export function LanguageSelector() {
 
   return (
     <div
-      className="relative"
+      className="relative inline-block text-start"
       ref={languageMenuRef}
       // A hand-rolled dropdown has to say what a native <select> says for free:
       // that it is expanded, which option is current, and that Escape closes it.
@@ -86,16 +86,17 @@ export function LanguageSelector() {
         aria-label={t('ariaLabel', { language: activeLanguage.label })}
         aria-busy={isSaving}
         onClick={() => setIsLanguageMenuOpen(!isLanguageMenuOpen)}
-        className={`flex items-center gap-2 text-sm font-bold transition-all duration-300 group border rounded-full px-3.5 py-1.5 hover:shadow-sm cursor-pointer ${isLanguageMenuOpen ? 'border-[#16A34A] bg-[#16A34A]/5 text-[#16A34A] shadow-sm' : 'border-gray-300 bg-white text-gray-700 hover:border-[#16A34A] hover:bg-gray-50'}`}
+        className={`flex items-center gap-2 border rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 cursor-pointer shadow-xs focus:outline-none ${isLanguageMenuOpen ? 'border-brand-green bg-brand-green/5 text-brand-green' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}
       >
-        <span className={`flex items-center justify-center w-4 h-4 transition-transform duration-300 ${isLanguageMenuOpen ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-12'}`}>
+        <span className="flex items-center justify-center w-5 h-3.5 shrink-0 overflow-hidden rounded-xs">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={activeLanguage.flagUrl} alt="" width={20} height={20} className="w-full h-full rounded-sm object-cover" />
+          <img src={activeLanguage.flagUrl} alt="" width={20} height={14} className="w-full h-full object-cover" />
         </span>
-        <span className={`transition-colors duration-300 ${isLanguageMenuOpen ? 'text-[#16A34A]' : 'group-hover:text-[#16A34A]'}`}>{known(activeLanguage.label)}</span>
+        <span className="text-sm font-medium">{known(activeLanguage.label)}</span>
+        <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${isLanguageMenuOpen ? 'rotate-180 text-brand-green' : ''}`} />
       </button>
       {isLanguageMenuOpen && (
-        <div role="menu" aria-label={t('menuLabel')} className="absolute end-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div role="menu" aria-label={t('menuLabel')} className="absolute end-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-50 py-1">
           {LANGUAGES.map((lang) => (
             <button
               type="button"
@@ -104,16 +105,16 @@ export function LanguageSelector() {
               aria-checked={activeLanguage.code === lang.code}
               lang={lang.code}
               onClick={() => void handleSelect(lang.code)}
-              className="w-full text-start px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between cursor-pointer"
+              className={`w-full text-start px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center justify-between cursor-pointer transition-colors ${activeLanguage.code === lang.code ? 'font-bold text-brand-green bg-brand-green/5' : 'text-icon-slate'}`}
             >
-              <span className="flex items-center gap-2 group/item">
-                <span className="flex items-center justify-center w-4 h-4 transition-transform duration-300 group-hover/item:scale-125 group-hover/item:rotate-12">
+              <span className="flex items-center gap-2.5">
+                <span className="flex items-center justify-center w-5 h-3.5 shrink-0 overflow-hidden rounded-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={lang.flagUrl} alt="" width={20} height={20} className="w-full h-full rounded-sm object-cover" />
+                  <img src={lang.flagUrl} alt="" width={20} height={14} className="w-full h-full object-cover" />
                 </span>
-                <span className={activeLanguage.code === lang.code ? 'font-bold' : ''}>{known(lang.label)}</span>
+                <span>{known(lang.label)}</span>
               </span>
-              {activeLanguage.code === lang.code && <Check className="w-4 h-4 text-[#16A34A]" />}
+              {activeLanguage.code === lang.code && <Check className="w-4 h-4 text-brand-green" />}
             </button>
           ))}
         </div>
