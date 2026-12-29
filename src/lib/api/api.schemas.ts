@@ -18,6 +18,7 @@ export const consentOtpSentResponseSchema = z.object({
   transaction_id: z.string(),
   masked_phone: z.string().nullable().optional(),
   otp_expires_at: z.string().nullable().optional(),
+  otp_attempts_left: z.number().int().nullable().optional(),
 });
 export type ConsentOtpSentResponse = z.infer<typeof consentOtpSentResponseSchema>;
 
