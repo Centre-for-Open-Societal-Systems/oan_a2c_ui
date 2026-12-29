@@ -150,7 +150,7 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
                 <button
                   type="button"
                   onClick={() => setIsReviewModalOpen(true)}
-                  className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
+                  className="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
                 >
                   <span className='font-semibold'>{tx('review')}</span>
                 </button>
@@ -159,7 +159,7 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
                   type="button"
                   onClick={() => setIsEditModalOpen(true)}
                   aria-label={tx('editName', { name: String(product.product_name) })}
-                  className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-2.5 px-3.5 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
+                  className="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold py-2.5 px-3.5 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
                 >
                   <span className='font-semibold'><Pencil className="w-4 h-4" /> {tx('edit')}</span>
                 </button>

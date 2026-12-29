@@ -24,7 +24,7 @@ export function PasswordRequirements({ password = '' }: PasswordRequirementsProp
         return (
           <li
             key={rule.label}
-            className={`text-xs font-medium ${met ? 'text-[#16A34A] dark:text-[#16A34A]' : 'text-gray-400'}`}
+            className={`text-xs font-medium ${met ? 'text-brand-green dark:text-brand-green' : 'text-muted'}`}
           >
             {met ? '✓' : '•'} {known(rule.label)}
           </li>

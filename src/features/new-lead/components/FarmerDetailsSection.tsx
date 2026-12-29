@@ -34,21 +34,21 @@ export function FarmerDetailsSection() {
   const isHidden = Boolean(params?.id) && (detailsError === 'FORBIDDEN' || farmerDetails.dataAccess === 'none');
   // filed are mostly duplicated can we use case here?
   return (
-    <section className="flex flex-col items-center pb-6 gap-4 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
-      <div className="flex flex-row items-center p-5 w-full border-b border-[#dedede]">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
-          <User size={20} className="text-[#6B7280]" />
+    <section className="flex flex-col items-center pb-6 gap-4 w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
+      <div className="flex flex-row items-center p-5 w-full border-b border-legacy-dedede">
+        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink">
+          <User size={20} className="text-muted" />
           {tx('farmerDetailsAlt')}
         </h2>
       </div>
 
 
       {isHidden ? (
-        <p className="px-6 w-full text-sm text-[#6B7280]">{tx('farmerDetailsNotShared')}</p>
+        <p className="px-6 w-full text-sm text-muted">{tx('farmerDetailsNotShared')}</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 px-6 gap-4 md:gap-6 w-full">
           <div className="flex flex-col gap-2">
-            <label htmlFor="farmer-first-name" className="text-[15px] font-semibold text-[#232F34]">
+            <label htmlFor="farmer-first-name" className="text-[15px] font-semibold text-ink">
               {tx('firstName')} <span className="text-red-500">*</span>
             </label>
             <input
@@ -58,12 +58,12 @@ export function FarmerDetailsSection() {
               onChange={(e) => handleChange('firstName')(e.target.value)}
               placeholder={tx('enterFirstName')}
               readOnly={isLocked}
-              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
+              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-line-strong bg-white text-ink'}`}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="farmer-last-name" className="text-[15px] font-semibold text-[#232F34]">
+            <label htmlFor="farmer-last-name" className="text-[15px] font-semibold text-ink">
               {tx('lastName')} <span className="text-red-500">*</span>
             </label>
             <input
@@ -73,12 +73,12 @@ export function FarmerDetailsSection() {
               onChange={(e) => handleChange('lastName')(e.target.value)}
               placeholder={tx('enterLastName')}
               readOnly={isLocked}
-              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
+              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-line-strong bg-white text-ink'}`}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="farmer-location" className="text-[15px] font-semibold text-[#232F34]">
+            <label htmlFor="farmer-location" className="text-[15px] font-semibold text-ink">
               {tx('location')}
             </label>
             <input
@@ -88,12 +88,12 @@ export function FarmerDetailsSection() {
               onChange={(e) => handleChange('location')(e.target.value)}
               placeholder={tx('location')}
               readOnly={isLocked}
-              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
+              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-line-strong bg-white text-ink'}`}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="farmer-phone-number" className="text-[15px] font-semibold text-[#232F34]">
+            <label htmlFor="farmer-phone-number" className="text-[15px] font-semibold text-ink">
               {tx('phoneNumber')} <span className="text-red-500">*</span>
             </label>
             {isLocked ? (
@@ -123,7 +123,7 @@ export function FarmerDetailsSection() {
                   onChange={handlePhoneCodeChange}
                   options={phoneCountries}
                   showChevron
-                  triggerClassName="flex items-center justify-between gap-2 w-[110px] shrink-0 h-[42px] rounded-md border border-[#D1D5DB] bg-white px-3 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 cursor-pointer"
+                  triggerClassName="flex items-center justify-between gap-2 w-[110px] shrink-0 h-[42px] rounded-md border border-line-strong bg-white px-3 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 cursor-pointer"
                 />
                 <input
                   id="farmer-phone-number"
@@ -132,14 +132,14 @@ export function FarmerDetailsSection() {
                   value={phoneLocalDigits}
                   onChange={(e) => handlePhoneDigitsChange(e.target.value)}
                   placeholder={tx('enterPhoneNumber')}
-                  className="w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 border-[#D1D5DB] bg-white text-[#232F34]"
+                  className="w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 border-line-strong bg-white text-ink"
                 />
               </div>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="farmer-email" className="text-[15px] font-semibold text-[#232F34]">
+            <label htmlFor="farmer-email" className="text-[15px] font-semibold text-ink">
               {tx('emailId')}
             </label>
             <input
@@ -149,7 +149,7 @@ export function FarmerDetailsSection() {
               onChange={(e) => handleChange('email')(e.target.value)}
               placeholder={tx('emailId')}
               readOnly={isLocked}
-              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-[#D1D5DB] bg-white text-[#232F34]'}`}
+              className={`w-full h-[42px] rounded-md border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 ${isLocked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-line-strong bg-white text-ink'}`}
             />
           </div>
         </div>

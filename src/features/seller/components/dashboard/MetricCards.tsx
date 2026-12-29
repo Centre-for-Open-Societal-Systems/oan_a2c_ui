@@ -46,10 +46,10 @@ export function MetricCards({
   const tx = useTranslations('app');
   const known = useKnownText();
   const metrics: MetricCard[] = [
-    { label: 'Active Products', value: activeProducts.toString(), icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-500' },
-    { label: 'Total Products', value: totalProducts.toString(), icon: Package, iconBg: 'bg-blue-100', iconColor: 'text-blue-500' },
-    { label: 'Total Applications', value: totalApplications.toString(), icon: FileText, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-500' },
-    { label: pendingLabel, value: pendingValue ?? '0', icon: FileCheck, iconBg: 'bg-orange-100', iconColor: 'text-orange-500' },
+    { label: 'Active Products', value: activeProducts.toString(), icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-brand-green-dark' },
+    { label: 'Total Products', value: totalProducts.toString(), icon: Package, iconBg: 'bg-blue-100', iconColor: 'text-icon-blue' },
+    { label: 'Total Applications', value: totalApplications.toString(), icon: FileText, iconBg: 'bg-indigo-100', iconColor: 'text-icon-violet' },
+    { label: pendingLabel, value: pendingValue ?? '0', icon: FileCheck, iconBg: 'bg-gold-wash', iconColor: 'text-icon-gold' },
   ];
 
   const { scrollRef, activeIndex, scrollTo } = useCarouselScroll({ enableWheelScroll: true });
@@ -77,11 +77,11 @@ export function MetricCards({
               key={metric.label}
               delay={index * 70}
               slide={{ direction: 'up', offset: 14 }}
-              className="group w-[85vw] sm:w-[320px] xl:w-auto shrink-0 snap-center xl:snap-align-none bg-white border border-[#F1F3F4] rounded-xl p-5 flex items-center justify-between shadow-sm shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+              className="group w-[85vw] sm:w-[320px] xl:w-auto shrink-0 snap-center xl:snap-align-none bg-white border border-line-soft rounded-xl p-5 flex items-center justify-between shadow-sm shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
             >
               <div>
-                <p className="text-[14px] font-semibold text-[#6B7280] mb-1">{known(metric.label)}</p>
-                <h4 className="text-[32px] font-bold text-[#1F2937] leading-none">
+                <p className="text-[14px] font-semibold text-muted mb-1">{known(metric.label)}</p>
+                <h4 className="text-[32px] font-bold text-ink leading-none">
                   {numeric === null ? metric.value : <CountingNumber value={numeric} />}
                 </h4>
               </div>
@@ -109,7 +109,7 @@ export function MetricCards({
               type="button"
               onClick={() => scrollTo(dotIndex * 2)}
               className={`transition-all duration-300 rounded-full ${isActive
-                  ? 'bg-[#16A34A] w-6 h-2'
+                  ? 'bg-brand-green w-6 h-2'
                   : 'bg-gray-300 w-2 h-2 hover:bg-gray-400'
                 }`}
               aria-label={tx('goToPage', { page: dotIndex + 1 })}

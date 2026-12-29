@@ -33,19 +33,19 @@ export function DeleteDocumentModal({ isOpen, onClose, onConfirm, fileName }: De
 
         {/* Icon */}
         <div className="relative w-20 h-20 mx-auto mb-6">
-          <div className="absolute inset-0 bg-[#FEE2E2] rounded-full opacity-50 animate-ping"></div>
-          <div className="relative w-full h-full bg-[#FEF2F2] rounded-full flex items-center justify-center shadow-sm border-[6px] border-[#FEE2E2] transform transition-transform hover:scale-110 duration-300">
-            <Trash2 className="w-10 h-10 text-[#EF4444] animate-pulse" />
+          <div className="absolute inset-0 bg-danger-wash-strong rounded-full opacity-50 animate-ping"></div>
+          <div className="relative w-full h-full bg-danger-wash rounded-full flex items-center justify-center shadow-sm border-[6px] border-danger-wash-strong transform transition-transform hover:scale-110 duration-300">
+            <Trash2 className="w-10 h-10 text-danger animate-pulse" />
           </div>
         </div>
 
         {/* Text */}
-        <h2 id={titleId} className="text-[22px] font-bold text-[#111827] mb-3">
+        <h2 id={titleId} className="text-[22px] font-bold text-ink mb-3">
           {tx('deleteDocument')}
         </h2>
-        <p className="text-[15px] text-[#6B7280] leading-relaxed mb-8 px-2">
+        <p className="text-[15px] text-muted leading-relaxed mb-8 px-2">
           {tx('areYouSureYouWantToPermanently')} <br />
-          <span className="font-bold text-[#374151]">&quot;{fileName}&quot;</span>?<br />
+          <span className="font-bold text-ink-mid">&quot;{fileName}&quot;</span>?<br />
           {tx('thisActionCannotBeUndoneAndYou')}
         </p>
 
@@ -53,13 +53,13 @@ export function DeleteDocumentModal({ isOpen, onClose, onConfirm, fileName }: De
         <div className="flex items-center space-x-3 w-full">
           <button 
             onClick={onClose} 
-            className="flex-1 py-3.5 border border-[#E5E7EB] rounded-2xl text-[15px] font-bold text-[#374151] hover:bg-gray-50 transition-colors disabled:opacity-50"
+            className="flex-1 py-3.5 border border-line rounded-2xl text-[15px] font-bold text-ink-mid hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
             {tx('cancel')}
           </button>
           <button 
             onClick={onConfirm}
-            className="flex-1 py-3.5 bg-[#EF4444] hover:bg-[#DC2626] text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center space-x-2 disabled:opacity-80 disabled:cursor-not-allowed shadow-sm shadow-red-200"
+            className="flex-1 py-3.5 bg-danger hover:bg-danger text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center space-x-2 disabled:opacity-80 disabled:cursor-not-allowed shadow-sm shadow-red-200"
           >
             <Trash2 size={18} />
             <span>{tx('yesRemove')}</span>

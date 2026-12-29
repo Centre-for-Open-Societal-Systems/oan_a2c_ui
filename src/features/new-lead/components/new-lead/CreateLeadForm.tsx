@@ -87,19 +87,19 @@ export function CreateLeadForm() {
         {/* Back Nav */}
         <button
           onClick={() => router.back()}
-          className="flex flex-row justify-center items-center gap-2 h-6 text-[#374151] hover:text-[#111827] transition-colors"
+          className="flex flex-row justify-center items-center gap-2 h-6 text-ink-mid hover:text-ink transition-colors"
         >
           <ArrowLeft size={16} />
           <span className="text-base leading-6 font-semibold">{tx('back')}</span>
         </button>
 
         {/* Title Banner */}
-        <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
           <div className="flex flex-col items-start gap-1">
-            <h1 className="font-roboto font-bold text-2xl leading-8 text-[#111827]">
+            <h2 className="font-roboto font-bold text-2xl leading-8 text-ink">
               {tx('createNewLead')}
-            </h1>
-            <p className="font-roboto font-normal text-sm leading-5 text-[#6B7280]">
+            </h2>
+            <p className="font-roboto font-normal text-sm leading-5 text-muted">
               {tx('manuallyEnterLeadDetailsToBeginThe')}
             </p>
           </div>
@@ -115,18 +115,18 @@ export function CreateLeadForm() {
           />
 
           {/* Form Actions */}
-          <div className="flex flex-col sm:flex-row justify-end items-center p-4 sm:p-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] rounded-xl gap-4 font-semibold">
+          <div className="flex flex-col sm:flex-row justify-end items-center p-4 sm:p-6 w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] rounded-xl gap-4 font-semibold">
             <button
               type="button"
               onClick={handleClear}
-              className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-white border border-[#D1D5DC] rounded-[10px] text-[#364153] font-inter font-medium text-sm hover:bg-gray-50 transition-colors"
+              className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-white border border-legacy-d1d5dc rounded-[10px] text-legacy-364153 font-inter font-medium text-sm hover:bg-gray-50 transition-colors"
             >
               {tx('clearForm')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-[#16A34A] rounded-[10px] text-white font-inter font-medium text-sm shadow-[0px_1px_3px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] hover:bg-[#15803d] transition-colors disabled:opacity-70"
+              className="flex justify-center items-center px-5 py-2.5 w-full sm:w-auto bg-brand-green rounded-[10px] text-white font-inter font-medium text-sm shadow-[0px_1px_3px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] hover:bg-brand-green-dark transition-colors disabled:opacity-70"
             >
               {isSubmitting ? tx('submitting') : tx('submitLead')}
             </button>

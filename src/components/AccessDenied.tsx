@@ -15,7 +15,7 @@ export function AccessDenied({ message }: AccessDeniedProps) {
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] w-full p-6 text-center">
       <div className="w-16 h-16 mb-6 rounded-full bg-amber-100 flex items-center justify-center">
-        <ShieldAlert className="w-8 h-8 text-amber-600" />
+        <ShieldAlert className="w-8 h-8 text-icon-gold" />
       </div>
       <h2 className="text-2xl font-bold text-gray-900 mb-2 font-display">{tx('accessDenied')}</h2>
       <p className="text-gray-600 mb-8 max-w-md">

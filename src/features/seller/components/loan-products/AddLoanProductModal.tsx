@@ -187,7 +187,7 @@ export function AddLoanProductModal({ isOpen, onClose }: AddLoanProductModalProp
         type="button"
         onClick={handleCreatePublish}
         disabled={isSubmitting}
-        className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
+        className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-green px-6 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-80"
       >
         {isSubmitting ? <Loader2 size={16} className="animate-spin shrink-0" /> : <Plus size={16} strokeWidth={2.5} className="shrink-0" />}
         <span className='font-semibold whitespace-nowrap'>{isSubmitting ? tx('publishing') : tx('createAndPublish')}</span>

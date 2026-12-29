@@ -23,13 +23,13 @@ const styleFor = (mode: ProductFieldMode): ProductFieldStyle => (mode === 'add' 
 const TEXT_FIELD_STYLES: Record<ProductFieldStyle, { label: string; input: string; inputError: string; error: string }> = {
   add: {
     label: 'block text-xs font-bold text-gray-900 mb-1.5',
-    input: 'w-full rounded-lg border border-[#D1D5DB] bg-white px-3.5 py-3 text-sm text-gray-900 transition-all focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A]',
+    input: 'w-full rounded-lg border border-line-strong bg-white px-3.5 py-3 text-sm text-gray-900 transition-all focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green',
     inputError: 'w-full rounded-lg border border-red-400 bg-white px-3.5 py-3 text-sm text-gray-900 transition-all focus:outline-none focus:ring-2 focus:ring-red-400/20 focus:border-red-400',
     error: 'mt-1 text-[11px] text-red-600',
   },
   edit: {
-    label: 'text-[14px] font-bold text-[#1F2937]',
-    input: 'w-full rounded-lg border px-4 py-2.5 text-[14px] focus:outline-none focus:ring-2 border-[#D1D5DB] focus:border-[#00C48C] focus:ring-[#00C48C]',
+    label: 'text-[14px] font-bold text-ink',
+    input: 'w-full rounded-lg border px-4 py-2.5 text-[14px] focus:outline-none focus:ring-2 border-line-strong focus:border-success focus:ring-success',
     inputError: 'w-full rounded-lg border px-4 py-2.5 text-[14px] focus:outline-none focus:ring-2 border-red-400 focus:border-red-400 focus:ring-red-200',
     error: 'mt-1 text-[12px] text-red-600',
   },
@@ -122,7 +122,7 @@ export function ProductTextField({
 
 const DROPZONE_STYLES: Record<ProductFieldStyle, { wrapper: string; label: string }> = {
   add: { wrapper: '', label: 'block text-xs font-bold text-gray-900 mb-1.5' },
-  edit: { wrapper: 'space-y-1.5', label: 'text-[14px] font-bold text-[#1F2937]' },
+  edit: { wrapper: 'space-y-1.5', label: 'text-[14px] font-bold text-ink' },
 };
 
 interface ProductImageDropzoneProps {
@@ -160,7 +160,7 @@ export function ProductImageDropzone({
             onPick();
           }
         }}
-        className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-6 text-center transition-colors ${disabled ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2'}`}
+        className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-6 text-center transition-colors ${disabled ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2'}`}
       >
         {imagePreview ? (
           <div className="relative w-full h-32 rounded-xl overflow-hidden">
@@ -205,26 +205,26 @@ const ATTRIBUTE_STYLES: Record<ProductFieldStyle, {
     heading: 'text-xs font-bold text-gray-900 mb-3',
     grid: 'grid grid-cols-1 md:grid-cols-3 gap-3',
     empty: 'text-xs text-gray-500 italic',
-    card: (selected, themeCard) => `cursor-pointer rounded-xl border-2 p-3.5 transition-all duration-200 ${selected ? themeCard : 'bg-white border-gray-200 opacity-70 hover:opacity-100'}`,
+    card: (selected, themeCard) => `cursor-pointer rounded-xl border-2 p-3.5 transition-all duration-200 ${selected ? themeCard : 'bg-white border-gray-200 hover:border-gray-300'}`,
     name: (selected, themeName) => `text-xs font-bold ${selected ? themeName : 'text-gray-700'}`,
-    slug: (selected, themeSlug) => `text-xs font-mono mt-1 ${selected ? themeSlug : 'text-gray-400'}`,
+    slug: (selected, themeSlug) => `text-xs font-mono mt-1 ${selected ? themeSlug : 'text-muted'}`,
   },
   edit: {
-    heading: 'text-[15px] font-bold text-[#1F2937]',
+    heading: 'text-[15px] font-bold text-ink',
     grid: 'grid grid-cols-1 gap-3 md:grid-cols-3',
     empty: 'text-[13px] text-gray-500 italic',
-    card: (selected) => `cursor-pointer rounded-xl border-2 p-4 transition-all duration-200 ${selected ? 'scale-[1.02] border-[#00C48C] bg-[#E6F9F3] shadow-sm' : 'border-gray-200 bg-white opacity-70 hover:border-gray-300 hover:opacity-100'}`,
-    name: (selected) => `text-[14px] font-bold ${selected ? 'text-[#00C48C]' : 'text-gray-700'}`,
-    slug: () => 'mt-1 font-mono text-[12px] text-gray-500 opacity-80',
+    card: (selected) => `cursor-pointer rounded-xl border-2 p-4 transition-all duration-200 ${selected ? 'scale-[1.02] border-success bg-brand-tint shadow-sm' : 'border-gray-200 bg-white hover:border-gray-300'}`,
+    name: (selected) => `text-[14px] font-bold ${selected ? 'text-brand-green-dark' : 'text-gray-700'}`,
+    slug: () => 'mt-1 font-mono text-[12px] text-muted',
   },
 };
 
 // Add-only rotating theme (yellow/green/purple) for selected attribute cards; Edit uses one fixed accent color.
-// Reproduced verbatim from the original theme string (including the non-functional "subtext-" class).
+// Reproduced verbatim from the original theme string (the slug colours now match each theme).
 const ADD_THEMES = [
-  { card: 'bg-[#FEFCE8] border-[#FEF08A]', name: 'text-[#854D0E]', slug: 'subtext-[#A16207]' },
-  { card: 'bg-[#F0FDF4] border-[#BBF7D0]', name: 'text-[#166534]', slug: 'subtext-[#15803D]' },
-  { card: 'bg-[#FAF5FF] border-[#E9D5FF]', name: 'text-[#6B21A8]', slug: 'subtext-[#7E22CE]' },
+  { card: 'bg-warning border-warning', name: 'text-ink', slug: 'text-ink' },
+  { card: 'bg-brand-wash border-legacy-bbf7d0', name: 'text-brand-green-dark', slug: 'text-brand-green-dark' },
+  { card: 'bg-legacy-faf5ff border-legacy-e9d5ff', name: 'text-legacy-6b21a8', slug: 'text-legacy-6b21a8' },
 ];
 
 interface ProductAttributesGridProps {
@@ -261,12 +261,12 @@ export function ProductAttributesGrid({ mode, heading, attributes, selectedAttri
                     onToggle(attr.term_id);
                   }
                 }}
-                className={`${styles.card(isSelected, addTheme.card)} ${disabled ? 'opacity-70 cursor-not-allowed' : 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2'}`}
+                className={`${styles.card(isSelected, addTheme.card)} ${disabled ? 'opacity-70 cursor-not-allowed' : 'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2'}`}
               >
                 {mode === 'add' ? (
                   <div className="flex items-center justify-between">
                     <p className={styles.name(isSelected, addTheme.name)}>{attr.term_name}</p>
-                    {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" />}
+                    {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-brand-green" />}
                   </div>
                 ) : (
                   <p className={styles.name(isSelected, addTheme.name)}>{attr.term_name}</p>

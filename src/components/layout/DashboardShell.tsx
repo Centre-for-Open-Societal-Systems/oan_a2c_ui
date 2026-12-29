@@ -73,13 +73,16 @@ export function DashboardShell({
         sections={sections}
       />
       <main id="dashboard-main" className="dashboard-main">
-        <DashboardHeader onMenuClick={toggle} title={pageTitle} />
+        <DashboardHeader onMenuClick={toggle} />
         {/* Keyed on the pathname so the enter animation replays on every
             navigation — the container lives in the layout and would otherwise
             only animate once, on first mount. */}
         {innerContentClassName ? (
           <div id="dashboard-content" className="dashboard-content">
             <div key={pathname} className={`${innerContentClassName} animate-page-enter motion-reduce:animate-none`}>
+              <div className="rounded-2xl bg-white px-6 py-4 shadow-sm border border-line-soft mb-6">
+          <h1 className="text-xl font-bold text-ink tracking-tight">{known(pageTitle)}</h1>
+        </div>
               {children}
             </div>
           </div>
@@ -89,6 +92,9 @@ export function DashboardShell({
             id="dashboard-content"
             className="dashboard-content animate-page-enter motion-reduce:animate-none"
           >
+            <div className="rounded-2xl bg-white px-6 py-4 shadow-sm border border-line-soft">
+          <h1 className="text-xl font-bold text-ink tracking-tight">{known(pageTitle)}</h1>
+        </div>
             {children}
           </div>
         )}

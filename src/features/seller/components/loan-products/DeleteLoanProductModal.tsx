@@ -57,22 +57,22 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
           className="flex w-full max-w-[520px] flex-col rounded-[24px] bg-white p-8 text-center shadow-xl animate-in zoom-in-95 duration-200"
         >
           <div className="relative mx-auto mb-6 h-20 w-20">
-            <div className="absolute inset-0 animate-ping rounded-full bg-[#FEE2E2] opacity-50" />
-            <div className="relative flex h-full w-full items-center justify-center rounded-full border-[6px] border-[#FEE2E2] bg-[#FEF2F2] shadow-sm transition-transform duration-300 hover:scale-110">
-              <Trash2 className="h-10 w-10 text-[#EF4444] animate-pulse" />
+            <div className="absolute inset-0 animate-ping rounded-full bg-danger-wash-strong opacity-50" />
+            <div className="relative flex h-full w-full items-center justify-center rounded-full border-[6px] border-danger-wash-strong bg-danger-wash shadow-sm transition-transform duration-300 hover:scale-110">
+              <Trash2 className="h-10 w-10 text-danger animate-pulse" />
             </div>
           </div>
 
-          <h2 id={titleId} className="mb-3 text-[22px] font-bold text-[#111827]">
+          <h2 id={titleId} className="mb-3 text-[22px] font-bold text-ink">
             {tx('archiveLoanProduct')}
           </h2>
-          <p className="mb-8 px-2 text-[15px] leading-relaxed text-[#6B7280]">
-            {tx('areYouSureYouWantToArchive')} <span className="font-bold text-[#374151]">&quot;{product?.product_name}&quot;</span>?<br />
+          <p className="mb-8 px-2 text-[15px] leading-relaxed text-muted">
+            {tx('areYouSureYouWantToArchive')} <span className="font-bold text-ink-mid">&quot;{product?.product_name}&quot;</span>?<br />
             {tx('archivedProductsAreRemovedFromTheActive')}
           </p>
 
           {mutationError ? (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-[14px] text-red-700">
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-[14px] text-danger-ink">
               {known(mutationError)}
             </div>
           ) : null}
@@ -82,7 +82,7 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
               type="button"
               onClick={onClose}
               disabled={isDeleting}
-              className="flex-1 rounded-xl border border-[#E5E7EB] py-3.5 text-[15px] font-bold text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
+              className="flex-1 rounded-xl border border-line py-3.5 text-[15px] font-bold text-ink-mid transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
               {tx('cancel')}
             </button>
@@ -90,7 +90,7 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
               type="button"
               onClick={handleDelete}
               disabled={isDeleting}
-              className="flex-1 flex items-center justify-center space-x-2 rounded-xl bg-[#EF4444] py-3.5 text-[15px] font-bold text-white shadow-sm shadow-red-200 transition-colors hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:opacity-80"
+              className="flex-1 flex items-center justify-center space-x-2 rounded-xl bg-danger py-3.5 text-[15px] font-bold text-white shadow-sm shadow-red-200 transition-colors hover:bg-danger disabled:cursor-not-allowed disabled:opacity-80"
             >
               {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
               <span>{isDeleting ? tx('archiving') : tx('yesArchive')}</span>

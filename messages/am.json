@@ -6,15 +6,12 @@
   },
   "shell": {
     "back": "ተመለስ",
-    "logoAlt": "የOARI አርማ",
+    "logoAlt": "የኢትዮጵያ ግብርናና ገጠር ትራንስፎርሜሽን ኢንስቲትዩት",
     "product": "የብድር ተደራሽነት",
     "headline": "የኢትዮጵያን<br></br>ግብርና<br></br>ማብቃት",
     "tagline": "በመረጃ በሚመራ የፋይናንስ መሠረተ ልማት ለሚሊዮኖች አርሶ አደሮች ቀላል የብድር ተደራሽነትን ማመቻቸት። ደህንነቱ የተጠበቀ፣ ግልጽ እና ጠንካራ።",
-    "agentAlt": "ወኪል {number}",
-    "activeAgents": "ዛሬ በመስክ ላይ ያሉ ወኪሎች",
     "login": "ግባ",
-    "createAccount": "መለያ ፍጠር",
-    "partnerBanks": "አጋር ባንኮች"
+    "createAccount": "መለያ ፍጠር"
   },
   "chooser": {
     "title": "ወደ ፖርታሉ እንኳን በደህና መጡ",
@@ -124,7 +121,7 @@
     "selected": "የአገር መለያ ኮድ፣ {country} {code}"
   },
   "known": {
-    "badgeDefault": "የብድር ተደራሽነት ፖርታል",
+    "badgeDefault": "የብድር ተደራሽነት",
     "badgeFarmer": "የአርሶ አደር ፖርታል",
     "badgeBank": "የባንክ ፖርታል",
     "badgeFieldAgent": "የመስክ ወኪል ፖርታል",
@@ -1217,6 +1214,7 @@
     "prop8": "ምርት"
   },
   "farmer": {
+    "toggleMenu": "የአሰሳ ምናሌን ክፈት/ዝጋ",
     "availableLoanTypes": "የሚገኙ የብድር ዓይነቶች",
     "discoverLoans": "ብድሮችን ያግኙ",
     "viewOptions": "አማራጮችን ይመልከቱ",
@@ -1293,6 +1291,7 @@
     "bank": "ባንክ",
     "requestedAmount": "የተጠየቀ መጠን",
     "createdOn": "የተፈጠረው {date}",
+    "createdOnLabel": "የተፈጠረው",
     "purposeReason": "ዓላማ / ምክንያት",
     "close": "ዝጋ",
     "continueEditing": "ማስተካከል ይቀጥሉ",
@@ -1337,8 +1336,9 @@
     "deleteNotification": "ማሳወቂያ ሰርዝ",
     "markAllAsRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
     "clearAllNotifications": "ሁሉንም ማሳወቂያዎች አጽዳ",
-    "oariLogo": "የOARI አርማ",
     "accessToCredit": "የብድር ተደራሽነት",
+    "accessToCreditTitle": "የብድር ተደራሽነት",
+    "productNavigation": "የምርት ማውጫ",
     "dashboardNavigation": "የዳሽቦርድ ማውጫ",
     "farmerId": "የአርሶ አደር መለያ፦ <b>{id}</b>",
     "landSize": "መሬት፦ {size} ሄክታር",

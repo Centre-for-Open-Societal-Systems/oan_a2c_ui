@@ -34,7 +34,7 @@ const TABS: readonly RoleTab[] = [
     href: '/login/bank-admin',
     icon: Landmark,
     iconWrapper: 'bg-blue-50',
-    iconColor: 'text-blue-600',
+    iconColor: 'text-icon-blue',
     titleKey: 'adminTitle',
     descriptionKey: 'adminDescription',
     shape: 'rounded-t-xl rounded-b-none sm:rounded-none sm:rounded-l-xl',
@@ -44,7 +44,7 @@ const TABS: readonly RoleTab[] = [
     href: '/login/bank-agent',
     icon: UserCog,
     iconWrapper: 'bg-green-50',
-    iconColor: 'text-[#16A34A]',
+    iconColor: 'text-brand-green-dark',
     titleKey: 'agentTitle',
     descriptionKey: 'agentDescription',
     shape: 'rounded-b-xl rounded-t-none sm:rounded-none sm:rounded-r-xl -mt-[2px] sm:-mt-0 sm:-ml-[2px]',
@@ -74,7 +74,7 @@ export function RoleTabs() {
             {isActive && (
               <motion.div
                 layoutId="active-role-tab"
-                className={`absolute inset-0 z-0 bg-[#F4FDF7] border-2 border-[#16A34A] ${tab.highlightShape}`}
+                className={`absolute inset-0 z-0 bg-legacy-f4fdf7 border-2 border-brand-green ${tab.highlightShape}`}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
               />
             )}

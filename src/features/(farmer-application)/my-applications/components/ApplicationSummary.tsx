@@ -32,7 +32,7 @@ export default function ApplicationSummary({
         value={total}
         icon={Users}
         iconBgColor="bg-blue-100"
-        iconColor="text-blue-600"
+        iconColor="text-icon-blue"
         isActive={activeTab === ALL_TAB}
         onClick={() => onTabChange(ALL_TAB)}
       />
@@ -78,7 +78,7 @@ function SummaryCard({
       type="button"
       onClick={onClick}
       aria-pressed={isActive}
-      className={`bg-white rounded-xl p-5 flex w-full items-center justify-between text-left border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 cursor-pointer group ${isActive ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-[#F1F3F4]'}`}
+      className={`bg-white rounded-xl p-5 flex w-full items-center justify-between text-left border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 cursor-pointer group ${isActive ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-line-soft'}`}
     >
       <div className="min-w-0">
         <p className="text-md text-gray-500 font-semibold mb-1 truncate">{known(label)}</p>

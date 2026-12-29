@@ -32,7 +32,7 @@ export function ErrorAlert({ children, id, icon = true, className = '' }: ErrorA
     <div
       id={id}
       role="alert"
-      className={`w-full flex items-start gap-2.5 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium text-left animate-in fade-in slide-in-from-top-1 duration-200 ${className}`}
+      className={`w-full flex items-start gap-2.5 p-4 bg-red-50 border border-red-200 rounded-xl text-danger-ink text-sm font-medium text-left animate-in fade-in slide-in-from-top-1 duration-200 ${className}`}
     >
       {icon && <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={16} aria-hidden="true" />}
       <span className="leading-5 min-w-0">{children}</span>

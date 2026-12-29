@@ -1,7 +1,5 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { Header } from '@/app/(portal-account)/components/Header';
 import { DashboardHeader } from '@/components/header/DashboardHeader';
 import { usePathname } from 'next/navigation';
 
@@ -10,7 +8,6 @@ export default function PortalAccountLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const tx = useTranslations('app');
   const pathname = usePathname();
 
   // Onboarding is reached by an authenticated (but not-yet-provisioned) bank
@@ -18,16 +15,9 @@ export default function PortalAccountLayout({
   // public login/create-account header.
   const isOnboarding = pathname.startsWith('/onboarding');
 
-  // Determine which tab is active based on the URL
-  const activeTab = pathname.includes('/create-account') ? 'create-account' : 'login';
-
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-sans">
-      {isOnboarding ? (
-        <DashboardHeader title={tx('completeRegistration')} />
-      ) : (
-        <Header activeTab={activeTab} />
-      )}
+    <div className="min-h-screen bg-legacy-f8f9fa flex flex-col font-sans">
+      {isOnboarding && <DashboardHeader />}
       {children}
     </div>
   );

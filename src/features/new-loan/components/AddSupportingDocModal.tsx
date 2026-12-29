@@ -185,7 +185,7 @@ export function AddSupportingDocModal({
                 <button
                   type="submit"
                   disabled={isUploading}
-                  className="flex items-center justify-center gap-2 rounded-md bg-[#16a34a] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex items-center justify-center gap-2 rounded-md bg-brand-green px-6 py-2.5 text-[15px] font-medium text-white hover:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span className='font-semibold'>{isUploading ? tx('uploading') : tx('submit')}</span>

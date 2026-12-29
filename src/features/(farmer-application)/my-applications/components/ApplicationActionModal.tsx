@@ -220,7 +220,7 @@ export default function ApplicationActionModal({
                   <div className="flex items-start gap-2 min-w-0">
                     <Calendar className="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="text-gray-400 block">{tf('createdOn')}</span>
+                      <span className="text-gray-400 block">{tf('createdOnLabel')}</span>
                       <span className="font-semibold text-gray-800 break-words [overflow-wrap:anywhere]">{formatDateTime(details.creation)}</span>
                     </div>
                   </div>
@@ -255,7 +255,7 @@ export default function ApplicationActionModal({
                 {current.loan_product && !isBankCatalogHidden() && (
                   <Link
                     href={`/discover-loans/apply/${encodeURIComponent(current.loan_product)}?draft=${encodeURIComponent(applicationId ?? current.application_id)}`}
-                    className="px-4 py-2 border border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"
+                    className="px-4 py-2 border border-brand-green text-brand-green hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"
                   >
                     {tf('continueEditing')}
                   </Link>
@@ -264,7 +264,7 @@ export default function ApplicationActionModal({
                   type="button"
                   onClick={handleSubmitDraft}
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold text-sm rounded-lg shadow-sm transition-all disabled:opacity-60 flex items-center gap-2"
+                  className="px-5 py-2 bg-brand-green hover:bg-green-700 text-white font-bold text-sm rounded-lg shadow-sm transition-all disabled:opacity-60 flex items-center gap-2"
                 >
                   {isSubmitting ? (
                     <>

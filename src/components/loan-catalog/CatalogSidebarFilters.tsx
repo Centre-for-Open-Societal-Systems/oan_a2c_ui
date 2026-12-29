@@ -90,7 +90,7 @@ function CustomRangeSlider({ min, max, step, value, onChange, ariaLabel }: {
         [&::-webkit-slider-thumb]:h-5 
         [&::-webkit-slider-thumb]:bg-white 
         [&::-webkit-slider-thumb]:border-[3px] 
-        [&::-webkit-slider-thumb]:border-[#16A34A] 
+        [&::-webkit-slider-thumb]:border-brand-green 
         [&::-webkit-slider-thumb]:rounded-full 
         [&::-webkit-slider-thumb]:cursor-pointer
         [&::-webkit-slider-thumb]:shadow-sm
@@ -99,12 +99,12 @@ function CustomRangeSlider({ min, max, step, value, onChange, ariaLabel }: {
         [&::-moz-range-thumb]:h-5 
         [&::-moz-range-thumb]:bg-white 
         [&::-moz-range-thumb]:border-[3px] 
-        [&::-moz-range-thumb]:border-[#16A34A] 
+        [&::-moz-range-thumb]:border-brand-green 
         [&::-moz-range-thumb]:rounded-full 
         [&::-moz-range-thumb]:cursor-pointer
         [&::-moz-range-thumb]:shadow-sm"
       style={{
-        background: `linear-gradient(to right, #16A34A 0%, #16A34A ${percentage}%, #F3F4F6 ${percentage}%, #F3F4F6 100%)`
+        background: `linear-gradient(to right, var(--color-brand-green) 0%, var(--color-brand-green) ${percentage}%, var(--color-page) ${percentage}%, var(--color-page) 100%)`
       }}
     />
   );
@@ -151,7 +151,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
     hasAmountRange || rateCeiling !== null || tenures.length > 0 || categories.length > 0;
 
   return (
-    <div className="h-fit bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-5 border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all text-sm">
+    <div className="h-fit bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-5 border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all text-sm">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">{tf('filters')}</h2>
         <button
@@ -159,7 +159,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
             setDraft({});
             onReset();
           }}
-          className="text-sm font-bold text-[#16A34A] hover:text-[#10883c] transition-colors"
+          className="text-sm font-bold text-brand-green hover:text-brand-green-dark transition-colors"
         >
           <span className='font-semibold'>{tf('resetAll')}</span>
         </button>
@@ -195,9 +195,9 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
                 }
                 setDraft(next);
               }}
-              className="w-4 h-4 rounded accent-[#16A34A]"
+              className="w-4 h-4 rounded accent-brand-green"
             />
-            <Bookmark className="w-4 h-4 text-[#16A34A] shrink-0" fill="currentColor" />
+            <Bookmark className="w-4 h-4 text-brand-green shrink-0" fill="currentColor" />
             <span className="flex-1">{tf('bookmarkedOnly')}</span>
           </label>
         </Section>
@@ -235,8 +235,8 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
                   aria-pressed={selected}
 
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${selected
-                    ? 'bg-[#16A34A]/8 text-[#16A34A] border-[#16A34A]'
-                    : 'bg-white text-gray-700 border-gray-200 hover:border-[#16A34A]'
+                    ? 'bg-brand-green/8 text-brand-green border-brand-green'
+                    : 'bg-white text-gray-700 border-gray-200 hover:border-brand-green'
                     }`}
                 >
                   <span className='font-semibold'> {known(option.label)}</span>
@@ -266,7 +266,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
           {onRetry && (
             <button
               onClick={onRetry}
-              className="self-start text-sm font-bold text-[#16A34A] hover:text-[#10883c] transition-colors"
+              className="self-start text-sm font-bold text-brand-green hover:text-brand-green-dark transition-colors"
             >
               {tf('tryAgain')}
             </button>
@@ -364,8 +364,8 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
                   }}
                   aria-pressed={selected}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${selected
-                    ? 'bg-[#16A34A]/8 text-[#16A34A] border-[#16A34A]'
-                    : 'bg-white text-gray-700 border-gray-200 hover:border-[#16A34A]'
+                    ? 'bg-brand-green/8 text-brand-green border-brand-green'
+                    : 'bg-white text-gray-700 border-gray-200 hover:border-brand-green'
                     }`}
                 >
                   <span className='font-medium'>{months} {tf('mon')}</span>
@@ -412,7 +412,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
                       }
                       setDraft(next);
                     }}
-                    className="w-4 h-4 rounded accent-[#16A34A] shrink-0 cursor-pointer"
+                    className="w-4 h-4 rounded accent-brand-green shrink-0 cursor-pointer"
                   />
                   {/* The label the farmer reads; `cat.id` above is what the
                       endpoint filters on. */}

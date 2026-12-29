@@ -299,10 +299,10 @@ export function ConsentRequestOptions({
   const scopeGroups = groupScopeFields(visibleFields);
 
   return (
-    <div className="flex flex-col gap-4 w-full pt-2 border-t border-[#E5E7EB]">
+    <div className="flex flex-col gap-4 w-full pt-2 border-t border-line">
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-[14px] font-semibold text-[#111827]">{tc('selection')}</h3>
-        <p className="text-[12.5px] text-[#6B7280]">
+        <h3 className="text-[14px] font-semibold text-ink">{tc('selection')}</h3>
+        <p className="text-[12.5px] text-muted">
           {isFarmer
             ? tc('reviewFarmer')
             : tc('reviewAgent')}
@@ -313,17 +313,17 @@ export function ConsentRequestOptions({
         {/* Left Column: Reason & Consent Type */}
         <div className="flex flex-col gap-3">
           {isLoadingMetadata ? (
-            <div className="flex items-center gap-2 py-4 text-sm text-[#4B5563]">
-              <Loader2 className="animate-spin text-[#16A34A]" size={18} />
+            <div className="flex items-center gap-2 py-4 text-sm text-ink-soft">
+              <Loader2 className="animate-spin text-brand-green" size={18} />
               <span>{tc('loadingOptions')}</span>
             </div>
           ) : metadataError ? (
-            <div className="flex items-center justify-between gap-3 text-xs text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg px-3 py-2">
+            <div className="flex items-center justify-between gap-3 text-xs text-muted bg-surface-soft border border-line rounded-lg px-3 py-2">
               <span>{known(metadataError)}</span>
               <button
                 type="button"
                 onClick={() => setRetryNonce((n) => n + 1)}
-                className="font-semibold text-[#16A34A] hover:underline shrink-0"
+                className="font-semibold text-brand-green hover:underline shrink-0"
               >
                 {tc('retry')}
               </button>
@@ -331,8 +331,8 @@ export function ConsentRequestOptions({
           ) : (
             <>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-[#16A34A]" />
+                <label className="text-[13.5px] font-semibold text-ink-mid flex items-center gap-1.5">
+                  <Sparkles size={14} className="text-brand-green" />
                   {tc('reason')}
                 </label>
                 <div className="relative z-40">
@@ -349,19 +349,19 @@ export function ConsentRequestOptions({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[13.5px] font-semibold text-[#374151]">{tc('type')}</span>
+                <span className="text-[13.5px] font-semibold text-ink-mid">{tc('type')}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setConsentType('specific')}
                     className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-all ${
                       consentType === 'specific'
-                        ? 'border-[#16A34A] bg-[#F0FDFA] ring-1 ring-[#16A34A]'
-                        : 'border-[#E5E7EB] bg-white hover:bg-gray-50'
+                        ? 'border-brand-green bg-brand-wash ring-1 ring-brand-green'
+                        : 'border-line bg-white hover:bg-gray-50'
                     }`}
                   >
-                    <span className="font-semibold text-[13px] text-[#111827]">{tc('specific')}</span>
-                    <span className="text-[11px] text-[#6B7280] mt-0.5 leading-4">
+                    <span className="font-semibold text-[13px] text-ink">{tc('specific')}</span>
+                    <span className="text-[11px] text-muted mt-0.5 leading-4">
                       {tc('specificHint')}
                     </span>
                   </button>
@@ -371,12 +371,12 @@ export function ConsentRequestOptions({
                     onClick={() => setConsentType('baseline')}
                     className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-all ${
                       consentType === 'baseline'
-                        ? 'border-[#16A34A] bg-[#F0FDFA] ring-1 ring-[#16A34A]'
-                        : 'border-[#E5E7EB] bg-white hover:bg-gray-50'
+                        ? 'border-brand-green bg-brand-wash ring-1 ring-brand-green'
+                        : 'border-line bg-white hover:bg-gray-50'
                     }`}
                   >
-                    <span className="font-semibold text-[13px] text-[#111827]">{tc('baseline')}</span>
-                    <span className="text-[11px] text-[#6B7280] mt-0.5 leading-4">
+                    <span className="font-semibold text-[13px] text-ink">{tc('baseline')}</span>
+                    <span className="text-[11px] text-muted mt-0.5 leading-4">
                       {tc('baselineHint')}
                     </span>
                   </button>
@@ -390,25 +390,25 @@ export function ConsentRequestOptions({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="consent-form-upload"
-            className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5"
+            className="text-[13.5px] font-semibold text-ink-mid flex items-center gap-1.5"
           >
-            <Upload size={14} className="text-[#6B7280]" />
+            <Upload size={14} className="text-muted" />
             {tc('signedForm')}{' '}
-            <span className="text-[12px] font-normal text-[#6B7280]">{tc('optional')}</span>
+            <span className="text-[12px] font-normal text-muted">{tc('optional')}</span>
           </label>
-          <div className="flex-1 flex flex-col justify-center p-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg">
+          <div className="flex-1 flex flex-col justify-center p-3 bg-surface-soft border border-line rounded-lg">
             {displayedFile || evidence ? (
-              <div className="flex items-center justify-between bg-white border border-[#E5E7EB] rounded-md p-2.5">
+              <div className="flex items-center justify-between bg-white border border-line rounded-md p-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex justify-center items-center w-8 h-8 bg-[#FEF2F2] rounded-md shrink-0">
-                    <FileText size={15} className="text-[#DC2626]" />
+                  <div className="flex justify-center items-center w-8 h-8 bg-danger-wash rounded-md shrink-0">
+                    <FileText size={15} className="text-icon-red" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-medium text-xs sm:text-sm text-[#111827] truncate max-w-[170px] sm:max-w-[200px]">
+                    <p className="font-medium text-xs sm:text-sm text-ink truncate max-w-[170px] sm:max-w-[200px]">
                       {displayedFile?.name || evidence?.filename}
                     </p>
                     {displayedFile && (
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-[11px] text-muted">
                         {(displayedFile.size / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     )}
@@ -420,7 +420,7 @@ export function ConsentRequestOptions({
                       href={previewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center p-1.5 border border-[#E5E7EB] rounded-md hover:bg-gray-50 text-gray-600"
+                      className="flex items-center justify-center p-1.5 border border-line rounded-md hover:bg-gray-50 text-gray-600"
                     >
                       <Eye size={14} />
                     </a>
@@ -446,12 +446,12 @@ export function ConsentRequestOptions({
                     fileInputRef.current?.click();
                   }
                 }}
-                className="flex flex-col items-center justify-center p-3 border border-dashed border-[#D1D5DB] hover:border-[#16A34A] rounded-lg bg-white hover:bg-gray-50 transition-all cursor-pointer min-h-[100px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"
+                className="flex flex-col items-center justify-center p-3 border border-dashed border-line-strong hover:border-brand-green rounded-lg bg-white hover:bg-gray-50 transition-all cursor-pointer min-h-[100px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
               >
                 <div className="flex justify-center items-center w-9 h-9 bg-gray-50 rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-1.5">
-                  <Folder size={16} className="text-[#9CA3AF] fill-current" />
+                  <Folder size={16} className="text-subtle fill-current" />
                 </div>
-                <span className="font-medium text-xs text-center text-[#111827]">
+                <span className="font-medium text-xs text-center text-ink">
                   {tc('uploadPdf')}
                 </span>
                 <input
@@ -476,23 +476,23 @@ export function ConsentRequestOptions({
           {scopeGroups.length > 0 && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-[13.5px] font-semibold text-[#374151]">
+                <span className="text-[13.5px] font-semibold text-ink-mid">
                   {tc('permittedData')}
                 </span>
                 {!isFieldDisabled && (
                   <button
                     type="button"
                     onClick={handleToggleAllFields}
-                    className="text-xs font-semibold text-[#16A34A] hover:underline"
+                    className="text-xs font-semibold text-brand-green hover:underline"
                   >
                     {areAllFieldsSelected ? tc('deselectAll') : tc('selectAll')}
                   </button>
                 )}
               </div>
-              <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-3.5 space-y-3">
+              <div className="bg-surface-soft border border-line rounded-lg p-3.5 space-y-3">
                 {scopeGroups.map((group) => (
                   <div key={group.key} className="space-y-1.5">
-                    <h4 className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wide">
+                    <h4 className="text-[11px] font-bold text-muted uppercase tracking-wide">
                       {known(group.title)}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
@@ -503,7 +503,7 @@ export function ConsentRequestOptions({
                         return (
                           <label
                             key={field.id}
-                            className={`flex items-center gap-2 p-1.5 rounded text-[12.5px] font-medium text-[#374151] ${
+                            className={`flex items-center gap-2 p-1.5 rounded text-[12.5px] font-medium text-ink-mid ${
                               disabled ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer hover:bg-white'
                             }`}
                           >
@@ -512,12 +512,12 @@ export function ConsentRequestOptions({
                               checked={checked}
                               disabled={disabled}
                               onChange={() => handleToggleField(field.id)}
-                              className="rounded border-gray-300 text-[#16A34A] focus:ring-[#16A34A]"
+                              className="rounded border-gray-300 text-brand-green focus:ring-brand-green"
                             />
                             <span className="min-w-0 break-words" title={field.name}>
                               {known(label)}
                               {required && (
-                                <span className="ml-1 text-[10px] font-semibold text-[#6B7280]">
+                                <span className="ml-1 text-[10px] font-semibold text-muted">
                                   {tc('required')}
                                 </span>
                               )}
@@ -534,8 +534,8 @@ export function ConsentRequestOptions({
 
           {/* Consent Validity Duration */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13.5px] font-semibold text-[#374151] flex items-center gap-1.5">
-              <Calendar size={14} className="text-[#6B7280]" />
+            <span className="text-[13.5px] font-semibold text-ink-mid flex items-center gap-1.5">
+              <Calendar size={14} className="text-muted" />
               {tc('validity')}
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -548,8 +548,8 @@ export function ConsentRequestOptions({
                     onClick={() => setSelectedDuration(preset.value)}
                     className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md border transition-all flex items-center justify-center ${
                       isActive
-                        ? 'border-[#16A34A] bg-[#F0FDFA] text-[#15803D] ring-1 ring-[#16A34A]'
-                        : 'border-[#D1D5DB] bg-white text-[#374151] hover:bg-gray-50'
+                        ? 'border-brand-green bg-brand-wash text-brand-green-dark ring-1 ring-brand-green'
+                        : 'border-line-strong bg-white text-ink-mid hover:bg-gray-50'
                     }`}
                   >
                     {tc(preset.labelKey)}

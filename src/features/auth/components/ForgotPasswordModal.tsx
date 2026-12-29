@@ -40,8 +40,8 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
     <Portal>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[420px] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
-          <div className="flex items-center justify-between p-5 border-b border-[#E5E7EB]">
-            <h2 className="text-[18px] font-bold text-[#1F2937]">{t('title')}</h2>
+          <div className="flex items-center justify-between p-5 border-b border-line">
+            <h2 className="text-[18px] font-bold text-ink">{t('title')}</h2>
             <button
               onClick={onClose}
               className="p-1.5 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
@@ -54,7 +54,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
             {isSuccess ? (
               <div className="text-center py-4">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-in scale-in duration-300">
-                  <CheckCircle2 className="w-8 h-8 text-green-600" />
+                  <CheckCircle2 className="w-8 h-8 text-brand-green-dark" />
                 </div>
                 <h3 className="text-[18px] font-bold text-gray-900 mb-2">{t('checkEmail')}</h3>
                 <p className="text-[14px] text-gray-500 mb-6">
@@ -65,7 +65,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
                     onClose();
                     router.push(`/reset-password?email=${encodeURIComponent(email)}`);
                   }}
-                  className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-3 rounded-xl font-bold text-[14px] transition-colors"
+                  className="w-full bg-brand-green hover:bg-brand-green-dark text-white py-3 rounded-xl font-bold text-[14px] transition-colors"
                 >
                   {t('enterOtp')}
                 </button>
@@ -76,7 +76,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
                   {t('intro')}
                 </p>
                 <div className="space-y-1.5">
-                  <label className="text-[14px] font-bold text-[#1F2937]">{t('emailLabel')}</label>
+                  <label className="text-[14px] font-bold text-ink">{t('emailLabel')}</label>
                   <div className="relative">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <input
@@ -85,14 +85,14 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t('emailPlaceholder')}
-                      className="w-full pl-11 pr-4 py-3 border border-[#D1D5DB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] text-[14px] transition-all"
+                      className="w-full pl-11 pr-4 py-3 border border-line-strong rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green text-[14px] transition-all"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={isSubmitting || !email}
-                  className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-3 rounded-xl font-bold text-[14px] transition-colors disabled:opacity-70 flex justify-center items-center"
+                  className="w-full bg-brand-green hover:bg-brand-green-dark text-white py-3 rounded-xl font-bold text-[14px] transition-colors disabled:opacity-70 flex justify-center items-center"
                 >
                   {isSubmitting ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>

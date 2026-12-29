@@ -110,7 +110,7 @@ export default function CatalogCard({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-emerald-600/30 select-none pointer-events-none z-0">
           <Landmark className="w-14 h-14 mb-1 stroke-1" />
           {displayBank ? (
-            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-emerald-700/40">
+            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-muted">
               {displayBank}
             </span>
           ) : null}
@@ -157,7 +157,7 @@ export default function CatalogCard({
               disabled={isSaving}
               aria-pressed={isBookmarked}
               aria-label={isBookmarked ? tf('removeBookmark') : tf('bookmarkThisLoan')}
-              className={`w-9 h-9 rounded-full bg-white/95 backdrop-blur-md border border-white/40 shadow-sm flex items-center justify-center transition-all hover:scale-110 disabled:opacity-60 ${isBookmarked ? 'text-[#16A34A]' : 'text-gray-400 hover:text-gray-600'
+              className={`w-9 h-9 rounded-full bg-white/95 backdrop-blur-md border border-white/40 shadow-sm flex items-center justify-center transition-all hover:scale-110 disabled:opacity-60 ${isBookmarked ? 'text-brand-green' : 'text-gray-400 hover:text-gray-600'
                 }`}
             >
               <Bookmark className="w-4 h-4" fill={isBookmarked ? 'currentColor' : 'none'} />
@@ -184,7 +184,7 @@ export default function CatalogCard({
         {/* Title and Actions Row */}
         <div className="flex items-start justify-between gap-3 sm:gap-4">
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-gray-900 group-hover:text-[#16A34A] transition-colors line-clamp-1">
+            <h3 className="text-base font-bold text-gray-900 group-hover:text-brand-green transition-colors line-clamp-1">
               {product.product_name}
             </h3>
             {displayBank ? (
@@ -202,7 +202,7 @@ export default function CatalogCard({
         </div>
 
         {/* Terms Grid */}
-        <div className="grid grid-cols-3 gap-1 sm:gap-2 bg-[#F9FAFB] border border-gray-100 rounded-xl p-2.5 sm:p-3 text-center">
+        <div className="grid grid-cols-3 gap-1 sm:gap-2 bg-surface-soft border border-gray-100 rounded-xl p-2.5 sm:p-3 text-center">
           <div className="min-w-0">
             <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
               {formatAmount(product.max_amount)}

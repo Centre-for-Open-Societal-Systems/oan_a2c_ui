@@ -160,55 +160,55 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     : '***********';
 
   return (
-    <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>
-      <div className="flex flex-row items-center justify-between p-5 w-full border-b border-[#dedede]">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
-          <ShieldCheck size={20} className="text-[#6B7280]" />
+    <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'}`}>
+      <div className="flex flex-row items-center justify-between p-5 w-full border-b border-legacy-dedede">
+        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink">
+          <ShieldCheck size={20} className="text-muted" />
           {tc('management')}
           {isMissingForVerification && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FEF2F2] border border-[#FECACA] rounded-md text-[#DC2626] text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-danger-wash border border-icon-red/25 rounded-md text-icon-red text-xs font-medium">
               <AlertCircle size={12} />
               {tc('requiredForVerification')}
             </span>
           )}
         </h2>
         {isApproved && !isRedoingConsent && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-full">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-brand-green-dark/25 text-brand-green-dark text-xs font-bold rounded-full">
             <CheckCircle2 size={13} /> {tc('active')}
           </span>
         )}
         {!isApproved && isOtpVerifiedReady && !isRedoingConsent && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-full">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-icon-gold/25 text-icon-gold text-xs font-bold rounded-full">
             <CheckCircle2 size={13} /> {tc('approvedPending')}
           </span>
         )}
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
-        <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-[#374151] mb-1">
+        <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-ink-mid mb-1">
           {isFarmer ? tc('yourFaydaId') : tc('farmerFaydaId')} <span className="text-red-500">*</span>
         </label>
         {isVerified ? (
           <div className="w-full flex flex-col gap-3">
-            <div className="w-full bg-[#F9FAFB] border border-[#D1D5DB] rounded-md shadow-sm h-[42px] px-4 flex items-center justify-between">
+            <div className="w-full bg-surface-soft border border-line-strong rounded-md shadow-sm h-[42px] px-4 flex items-center justify-between">
               <span className="text-[14px] font-medium text-gray-700">{displayFaydaId}</span>
-              <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+              <span className="text-xs text-brand-green-dark font-semibold flex items-center gap-1">
                 <CheckCircle2 size={14} /> {isApproved ? tc('verified') : tc('approved')}
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={18} className="text-[#16A34A] shrink-0" fill="#16A34A" color="white" />
+                <CheckCircle2 size={18} className="text-brand-green shrink-0" fill="var(--color-brand-green)" color="white" />
                 {isApproved && farmerDetails?.requested_data_fields && farmerDetails.requested_data_fields.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setIsConsentModalOpen(true)}
-                    className="text-[14px] font-bold text-[#16A34A] leading-[20px] hover:underline cursor-pointer focus:outline-none"
+                    className="text-[14px] font-bold text-brand-green leading-[20px] hover:underline cursor-pointer focus:outline-none"
                   >
                     {tc('viewDetails')}
                   </button>
                 )}
-                <span className="text-[13px] font-medium text-[#6B7280]">
+                <span className="text-[13px] font-medium text-muted">
                   {isApproved
                     ? consentDate
                       ? tc('providedOn', { date: consentDate })
@@ -273,14 +273,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                     }
                   }}
                   disabled={isLeadFrozen || !farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
-                  className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
+                  className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-brand-green text-[15px] font-bold text-brand-green hover:bg-brand-wash transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
                 >
                   {isSearchingFarmer ? tc('searching') : tc('search')}
                 </button>
                 )}
               </div>
               {!isFarmer && searchedFarmer?.firstName && (
-                <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
+                <div className="text-[13px] text-green-600 font-medium bg-brand-wash border border-brand-tint rounded px-3 py-1.5 w-full break-all">
                   {isFarmer ? tc('matched') : tc('farmerPrefix')}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
                 </div>
               )}
@@ -312,7 +312,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   type="button"
                   onClick={handleSendOtp}
                   disabled={!isOptionsReady || isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
-                  className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
+                  className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-brand-green text-[15px] font-bold text-white hover:bg-brand-green-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
                 >
                   <span className='font-semibold'>{isLoadingConsent ? tc('sending') : tc('submitRequest')}</span>
 
@@ -320,7 +320,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               </>
             )}
             {(consentError || searchError) && (
-              <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-[#FEF2F2] text-[#DC2626] p-3 rounded-md border border-[#FECACA]">
+              <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-danger-wash text-danger-ink p-3 rounded-md border border-danger-line">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
                 <p className="text-[14px] font-medium leading-[20px]">{known(consentError || searchError || '')}</p>
               </div>

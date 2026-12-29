@@ -29,12 +29,12 @@ export function themeForApplication(application: FarmerLoanApplication): CardThe
   switch (archetypeOf(application)) {
     case 'Active':
       return {
-        wrapper: 'bg-[#FFF8E1] border-[#FFECB3]',
-        iconBg: 'bg-[#FFECB3] text-[#FF8F00]',
+        wrapper: 'bg-warning border-warning',
+        iconBg: 'bg-gold-wash text-icon-gold',
         icon: Clock,
-        subtitle: 'text-[#FF8F00]',
-        statValue: 'text-[#FF8F00]',
-        button: 'bg-[#FFB300] hover:bg-[#FF8F00] text-white',
+        subtitle: 'text-ink',
+        statValue: 'text-ink',
+        button: 'bg-warning hover:brightness-95 text-ink border-2 border-ink',
         buttonText: 'Resume Draft',
       };
     case 'Completed':
@@ -44,7 +44,7 @@ export function themeForApplication(application: FarmerLoanApplication): CardThe
         icon: Award,
         subtitle: 'text-green-600',
         statValue: 'text-green-700',
-        button: 'bg-[#16A34A] hover:bg-green-700 text-white',
+        button: 'bg-brand-green hover:bg-green-700 text-white',
         buttonText: 'Track Application',
       };
     case 'Rejected':
@@ -54,17 +54,17 @@ export function themeForApplication(application: FarmerLoanApplication): CardThe
         icon: XCircle,
         subtitle: 'text-red-500',
         statValue: 'text-red-600',
-        button: 'bg-red-600 hover:bg-red-700 text-white',
+        button: 'bg-red-600 hover:brightness-90 text-white',
         buttonText: 'Appeal Decision',
       };
     default:
       return {
-        wrapper: 'bg-[#F0FAFA] border-[#B2EBF2]',
-        iconBg: 'bg-[#E0F7FA] text-[#00ACC1]',
+        wrapper: 'bg-legacy-f0fafa border-info',
+        iconBg: 'bg-info-wash text-icon-cyan',
         icon: FileText,
-        subtitle: 'text-[#00ACC1]',
-        statValue: 'text-[#00ACC1]',
-        button: 'bg-[#0097A7] hover:bg-[#00838F] text-white',
+        subtitle: 'text-ink',
+        statValue: 'text-ink',
+        button: 'bg-info hover:brightness-95 text-ink',
         buttonText: 'Track Application',
       };
   }
@@ -103,7 +103,7 @@ export default function ApplicationCard({
   const isDraft = isDraftApplication(application);
 
   return (
-    <div className={`rounded-xl p-5 flex flex-col justify-between border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 h-full ${theme.wrapper}`}>
+    <div className={`rounded-xl p-5 flex flex-col justify-between border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 h-full ${theme.wrapper}`}>
       <div>
         <div className="flex items-start gap-3 mb-6">
           <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${theme.iconBg}`}>

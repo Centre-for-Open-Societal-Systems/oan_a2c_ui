@@ -50,7 +50,7 @@ function ProfilePageInner() {
             <button
               onClick={() => handleTabChange('organization')}
               className={`flex items-center gap-2 text-sm transition-colors pb-1 whitespace-nowrap outline-none focus:outline-none focus:ring-0 ${activeTab === 'organization'
-                ? 'text-[#16A34A] border-b-2 border-[#16A34A] font-semibold'
+                ? 'text-brand-green border-b-2 border-brand-green font-semibold'
                 : 'text-gray-500 hover:text-gray-800 font-medium'
                 }`}
             >
@@ -63,7 +63,7 @@ function ProfilePageInner() {
             <button
               onClick={() => handleTabChange('team')}
               className={`flex items-center gap-2 text-sm transition-colors pb-1 whitespace-nowrap outline-none focus:outline-none focus:ring-0 ${activeTab === 'team'
-                ? 'text-[#16A34A] border-b-2 border-[#16A34A] font-semibold'
+                ? 'text-brand-green border-b-2 border-brand-green font-semibold'
                 : 'text-gray-500 hover:text-gray-800 font-medium'
                 }`}
             >
@@ -74,9 +74,9 @@ function ProfilePageInner() {
         </div>
 
         <div className="px-6 py-5">
-          <h1 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-gray-900">
             {activeTab === 'organization' ? tx('organizationProfileAlt') : tx('teamMembers')}
-          </h1>
+          </h2>
           <p className="text-sm text-gray-500 mt-1">
             {activeTab === 'organization'
               ? tx('yourOrganisationSDetailsComeFromThe')

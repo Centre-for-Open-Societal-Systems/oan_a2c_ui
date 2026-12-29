@@ -122,19 +122,19 @@ export function ScheduleVisitCard({
   const formattedDate = visitDate ? new Date(visitDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'No date set';
 
   return (
-    <div className={`flex flex-col items-start bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl w-full relative overflow-hidden ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'
+    <div className={`flex flex-col items-start bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl w-full relative overflow-hidden ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'
       }`}>
       {/* Left blue/red strip */}
-      <div className={`absolute left-0 top-0 bottom-0 w-1 z-10 ${isMissingForVerification ? 'bg-[#EF4444]' : 'bg-[#3B82F6]'}`} />
+      <div className={`absolute left-0 top-0 bottom-0 w-1 z-10 ${isMissingForVerification ? 'bg-danger' : 'bg-blue'}`} />
 
-      <div className={`flex flex-row items-center p-4 px-6 w-full border-b border-[#F3F4F6] ${isMissingForVerification ? 'bg-[#FEF2F2]' : 'bg-[#EFF6FF]'}`}>
+      <div className={`flex flex-row items-center p-4 px-6 w-full border-b border-page ${isMissingForVerification ? 'bg-danger-wash' : 'bg-blue-wash'}`}>
         <div className="flex flex-row items-center gap-2">
-          {isScheduled ? <Clock size={18} className={isMissingForVerification ? 'text-[#DC2626]' : 'text-[#1E3A8A]'} /> : <Calendar size={18} className={isMissingForVerification ? 'text-[#DC2626]' : 'text-[#1E3A8A]'} />}
-          <h3 className={`font-inter font-semibold text-lg leading-5 ${isMissingForVerification ? 'text-[#DC2626]' : 'text-[#1E3A8A]'}`}>
+          {isScheduled ? <Clock size={18} className={isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'} /> : <Calendar size={18} className={isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'} />}
+          <h3 className={`font-inter font-semibold text-lg leading-5 ${isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'}`}>
             {isScheduled ? (isPassed ? tx('visitOverdue') : tx('upcomingVisit')) : tx('scheduleVisit')}
           </h3>
           {isMissingForVerification && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FEF2F2] border border-[#FECACA] rounded-md text-[#DC2626] text-xs font-medium ml-2">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-danger-wash border border-icon-red/25 rounded-md text-icon-red text-xs font-medium ml-2">
               <AlertCircle size={12} />
               {tx('requiredForVerification')}
             </span>
@@ -145,12 +145,12 @@ export function ScheduleVisitCard({
       <div className="flex flex-col items-start p-5 gap-4 w-full">
         {isScheduled ? (
           <div className="flex flex-col items-start gap-1 w-full">
-            <div className="font-inter font-bold text-lg leading-7 text-[#111827]">
+            <div className="font-inter font-bold text-lg leading-7 text-ink">
               {formattedDate}
             </div>
             <div className="flex flex-row items-start gap-1.5 w-full min-w-0">
-              <MapPin size={14} className="text-[#9CA3AF] shrink-0 mt-0.5" />
-              <span className="font-inter font-normal text-sm leading-5 text-[#4B5563] min-w-0 break-words [overflow-wrap:anywhere]">
+              <MapPin size={14} className="text-subtle shrink-0 mt-0.5" />
+              <span className="font-inter font-normal text-sm leading-5 text-ink-soft min-w-0 break-words [overflow-wrap:anywhere]">
                 {location}
               </span>
             </div>
@@ -168,8 +168,8 @@ export function ScheduleVisitCard({
           </div>
         )}
 
-        <div className="flex flex-col items-start p-3 w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-md">
-          <p className="font-inter font-semibold text-sm leading-5 text-[#4B5563]">
+        <div className="flex flex-col items-start p-3 w-full bg-surface-soft border border-page rounded-md">
+          <p className="font-inter font-semibold text-sm leading-5 text-ink-soft">
             {tx('initialAssessmentAndFaydaOtpConsentCollection')}
           </p>
         </div>
@@ -182,16 +182,16 @@ export function ScheduleVisitCard({
                   onClick={handleCompleteVisit}
                   disabled={isCompleting || isMarkingMissed || isFinalized}
                   className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${isFinalized
-                    ? 'bg-[#16A34A] border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
-                    : 'bg-[#16A34A] border-[#15803D] hover:bg-[#10883c] text-white disabled:opacity-50'
+                    ? 'bg-brand-green border-line-strong text-subtle cursor-not-allowed'
+                    : 'bg-brand-green border-brand-green-dark hover:bg-brand-green-dark text-white disabled:opacity-50'
                     }`}
                 >
                   {isCompleting ? (
                     <span className="text-white font-inter font-medium text-sm leading-5">{tx('completing')}</span>
                   ) : (
                     <>
-                      <CheckCircle size={14} className={isFinalized ? 'text-[#c1dfcc]' : 'text-white'} />
-                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-[#c1dfcc]' : 'text-white'}`}>
+                      <CheckCircle size={14} className={isFinalized ? 'text-legacy-c1dfcc' : 'text-white'} />
+                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-legacy-c1dfcc' : 'text-white'}`}>
                         {tx('completeVisit')}
                       </span>
                     </>
@@ -201,16 +201,16 @@ export function ScheduleVisitCard({
                   onClick={handleMissedVisit}
                   disabled={isCompleting || isMarkingMissed || isFinalized}
                   className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${isFinalized
-                    ? 'bg-[#EF4444] border-[#D1D5DB] text-[#fca5a5] cursor-not-allowed'
-                    : 'bg-[#EF4444] border-[#DC2626] hover:bg-[#dc2626] text-white disabled:opacity-50'
+                    ? 'bg-danger border-line-strong text-legacy-fca5a5 cursor-not-allowed'
+                    : 'bg-danger border-danger hover:bg-danger text-white disabled:opacity-50'
                     }`}
                 >
                   {isMarkingMissed ? (
                     <span className="text-white font-inter font-medium text-sm leading-5">{tx('updating')}</span>
                   ) : (
                     <>
-                      <XCircle size={14} className={isFinalized ? 'text-[#fca5a5]' : 'text-white'} />
-                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-[#fca5a5]' : 'text-white'}`}>
+                      <XCircle size={14} className={isFinalized ? 'text-legacy-fca5a5' : 'text-white'} />
+                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-legacy-fca5a5' : 'text-white'}`}>
                         {tx('markAsMissed')}
                       </span>
                     </>
@@ -222,11 +222,11 @@ export function ScheduleVisitCard({
                 onClick={() => setIsModalOpen(true)}
                 disabled={isFinalized}
                 className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isFinalized
-                  ? 'bg-[#E5E7EB] border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
-                  : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-slate-50'
+                  ? 'bg-line border-line-strong text-subtle cursor-not-allowed'
+                  : 'bg-white border-line-strong text-ink-mid hover:bg-slate-50'
                   }`}
               >
-                <Pencil size={14} className={isFinalized ? 'text-[#9CA3AF]' : 'text-[#374151]'} />
+                <Pencil size={14} className={isFinalized ? 'text-subtle' : 'text-ink-mid'} />
                 {tx('reschedule')}
               </button>
             )
@@ -237,15 +237,15 @@ export function ScheduleVisitCard({
                 onClick={() => setIsModalOpen(true)}
                 disabled={isScheduleDisabled}
                 className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isScheduleDisabled
-                  ? 'bg-[#E5E7EB] border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
-                  : 'bg-[#16A34A] border-[#16A34A] text-[#fff] hover:bg-[#10883c]'
+                  ? 'bg-line border-line-strong text-subtle cursor-not-allowed'
+                  : 'bg-brand-green border-brand-green text-white hover:bg-brand-green-dark'
                   }`}
               >
-                <CalendarCheck size={14} className={isScheduleDisabled ? 'text-[#9CA3AF]' : 'text-[#fff]'} />
+                <CalendarCheck size={14} className={isScheduleDisabled ? 'text-subtle' : 'text-white'} />
                 {tx('schedule')}
               </button>
               {!isFinalized && !isFarmerDataFetched && (
-                <p className="font-inter font-normal text-xs leading-4 text-[#6B7280] w-full text-center">
+                <p className="font-inter font-normal text-xs leading-4 text-muted w-full text-center">
                   {tx('fetchFarmerDataFirst')}
                 </p>
               )}

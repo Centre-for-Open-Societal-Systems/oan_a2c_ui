@@ -73,12 +73,12 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             actions={canWorkLead ? <LeadDashboardActions leadId={`#${id}`} status={leadStatus} /> : undefined}
         />
     ) : (
-        <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+        <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
             <div className="flex flex-col items-start gap-1">
-                <h1 className="font-roboto font-bold text-2xl leading-8 text-[#111827]">
+                <h2 className="font-roboto font-bold text-2xl leading-8 text-ink">
                     {tx('createNewLead')}
-                </h1>
-                <p className="font-roboto font-normal text-sm leading-5 text-[#6B7280]">
+                </h2>
+                <p className="font-roboto font-normal text-sm leading-5 text-muted">
                     {tx('manuallyEnterLeadDetailsToBeginThe')}
                 </p>
             </div>

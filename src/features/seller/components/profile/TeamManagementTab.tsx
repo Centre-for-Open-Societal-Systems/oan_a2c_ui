@@ -102,7 +102,7 @@ export default function TeamManagementTab() {
                 onClick={() => setIsInviteModalOpen(true)}
                 disabled={!canInvite}
                 aria-describedby={canInvite ? undefined : 'invite-blocked-hint'}
-                className="bg-[#16A34A] hover:bg-[#15803d] text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 w-full sm:w-auto shrink-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#16A34A]"
+                className="bg-brand-green hover:bg-brand-green-dark text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-2 w-full sm:w-auto shrink-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand-green"
               >
                 <UserPlus className="w-4 h-4" />
                 <span className='font-semibold'>{tx('inviteMember')}</span>
@@ -143,7 +143,7 @@ export default function TeamManagementTab() {
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="inline-block max-w-[160px] truncate align-middle px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full border border-blue-100" title={user.role || tx('agent')}>
+                    <span className="inline-block max-w-[160px] truncate align-middle px-2.5 py-1 text-xs font-medium bg-blue-50 text-icon-blue rounded-full border border-icon-blue/25" title={user.role || tx('agent')}>
                       {user.role || tx('agent')}
                     </span>
                   </td>

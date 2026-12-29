@@ -3,43 +3,43 @@ import type { LoanStage, StageFilterOption, StageStyle } from '../types/loanStag
 // The palette, named once. These were repeated as object literals at each branch
 // below, which is how the same state ended up with two different greens.
 const SUCCESS_STYLE: StageStyle = {
-  badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+  badge: 'bg-emerald-50 text-brand-green-dark border border-brand-green-dark/25',
   dot: 'bg-emerald-500',
   color: 'bg-emerald-500',
   tone: 'success',
 };
 
 const DANGER_STYLE: StageStyle = {
-  badge: 'bg-red-50 text-red-700 border border-red-200',
+  badge: 'bg-red-50 text-icon-red border border-icon-red/25',
   dot: 'bg-red-500',
   color: 'bg-red-500',
   tone: 'danger',
 };
 
 const NEUTRAL_STYLE: StageStyle = {
-  badge: 'bg-gray-50 text-gray-600 border border-gray-200',
+  badge: 'bg-gray-50 text-icon-slate border border-icon-slate/25',
   dot: 'bg-gray-400',
   color: 'bg-gray-400',
   tone: 'neutral',
 };
 
 const SUBMITTED_STYLE: StageStyle = {
-  badge: 'bg-blue-50 text-blue-700 border border-blue-200',
+  badge: 'bg-blue-50 text-icon-blue border border-icon-blue/25',
   dot: 'bg-blue-500',
   color: 'bg-blue-500',
   tone: 'info',
 };
 
 const VERIFICATION_STYLE: StageStyle = {
-  badge: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
+  badge: 'bg-indigo-50 text-icon-violet border border-icon-violet/25',
   dot: 'bg-indigo-500',
   color: 'bg-indigo-500',
   tone: 'info',
 };
 
 const DEFAULT_STYLE: StageStyle = {
-  badge: 'bg-cyan-50 text-cyan-700 border border-cyan-200',
-  dot: 'bg-cyan-500',
+  badge: 'bg-info-wash text-icon-cyan border border-icon-cyan/25',
+  dot: 'bg-icon-cyan',
   color: 'bg-cyan-500',
   tone: 'info',
 };

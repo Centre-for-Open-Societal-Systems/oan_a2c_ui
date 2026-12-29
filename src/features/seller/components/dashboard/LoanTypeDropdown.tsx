@@ -84,7 +84,7 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
-        className={`flex w-full ${disabled ? 'cursor-not-allowed opacity-70 bg-gray-50' : 'cursor-pointer'} items-center justify-between rounded-lg border ${invalid ? 'border-red-500' : 'border-[#D1D5DB]'} bg-white px-4 py-2.5 transition-all focus-within:border-[#16A34A] focus-within:ring-1 focus-within:ring-[#16A34A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C48C]`}
+        className={`flex w-full ${disabled ? 'cursor-not-allowed opacity-70 bg-gray-50' : 'cursor-pointer'} items-center justify-between rounded-lg border ${invalid ? 'border-red-500' : 'border-line-strong'} bg-white px-4 py-2.5 transition-all focus-within:border-brand-green focus-within:ring-1 focus-within:ring-brand-green focus:outline-none focus-visible:ring-2 focus-visible:ring-success`}
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
@@ -96,18 +96,18 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
           }
         }}
       >
-        <div className="flex-1 truncate pr-4 text-[14px] text-[#1F2937]">
+        <div className="flex-1 truncate pr-4 text-[14px] text-ink">
           {selectedDisplayNames.length > 0 ? (
             selectedDisplayNames.join(', ')
           ) : (
-            <span className="text-[#6B7280]">{placeholder ?? tx('selectLoanType')}</span>
+            <span className="text-muted">{placeholder ?? tx('selectLoanType')}</span>
           )}
         </div>
         <ChevronDown className={`h-4 w-4 flex-shrink-0 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 animate-in fade-in slide-in-from-top-2 duration-200 rounded-lg border border-[#E5E7EB] bg-white py-1 shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 animate-in fade-in slide-in-from-top-2 duration-200 rounded-lg border border-line bg-white py-1 shadow-xl">
           {formattedOptions.map((opt, index) => {
             const isChecked = selectedTypes.includes(opt.term_id) || selectedTypes.includes(opt.term_name);
             return (
@@ -120,7 +120,7 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
                   }
                 }}
                 className={`group flex cursor-pointer items-center px-4 py-3 hover:bg-gray-50 ${index !== formattedOptions.length - 1 ? 'border-b border-gray-100' : ''
-                  } ${isChecked && hideCheckbox ? 'bg-[#00C48C]/5' : ''}`}
+                  } ${isChecked && hideCheckbox ? 'bg-success/5' : ''}`}
               >
                 {!hideCheckbox && (
                   <div className="relative mr-3 flex items-center justify-center">
@@ -129,7 +129,7 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
                       checked={isChecked}
                       onChange={() => handleToggle(opt.term_id)}
                       onClick={(e) => e.stopPropagation()}
-                      className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-gray-300 bg-white transition-all duration-300 checked:border-[#00C48C] checked:bg-[#00C48C]"
+                      className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-control bg-white transition-all duration-300 checked:border-brand-green checked:bg-brand-green after:hidden!"
                     />
                     <svg
                       className="pointer-events-none absolute h-3.5 w-3.5 scale-50 opacity-0 transition-all duration-300 stroke-white peer-checked:scale-100 peer-checked:opacity-100"
@@ -144,7 +144,7 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
                     </svg>
                   </div>
                 )}
-                <span className={`text-[14px] transition-colors group-hover:text-[#1F2937] ${isChecked && hideCheckbox ? 'text-[#00C48C] font-semibold' : 'text-[#4B5563]'
+                <span className={`text-[14px] transition-colors group-hover:text-ink ${isChecked && hideCheckbox ? 'text-brand-green-dark font-semibold' : 'text-ink-soft'
                   }`}>
                   {opt.term_name}
                 </span>

@@ -138,7 +138,7 @@ export function DateRangeFilter(props: DateRangeFilterProps) {
             key={option}
             onClick={() => handleQuickSelect(option)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors border ${quickDate === option
-              ? 'bg-emerald-50 text-[#16A34A] border-[#16A34A]'
+              ? 'bg-emerald-50 text-brand-green border-brand-green'
               : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-gray-700'
               }`}
           >

@@ -129,7 +129,7 @@ export default function FarmerSignupPage() {
             </div>
             <Link 
               href="/login/farmer"
-              className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] shadow-sm flex items-center justify-center"
+              className="w-full bg-brand-green hover:bg-brand-green-dark text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] shadow-sm flex items-center justify-center"
             >
               {t('proceed')}
             </Link>
@@ -156,7 +156,7 @@ export default function FarmerSignupPage() {
                   aria-describedby={fieldErrors.full_name ? 'farmer-signup-full-name-error' : undefined}
                   placeholder={t('fullName')}
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
+                  className="w-full pl-10 pr-4 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium shadow-sm"
                 />
               </div>
               {fieldErrors.full_name && (
@@ -182,7 +182,7 @@ export default function FarmerSignupPage() {
                   aria-describedby={fieldErrors.email ? 'farmer-signup-email-error' : undefined}
                   placeholder="you@example.com"
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
+                  className="w-full pl-10 pr-4 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium shadow-sm"
                 />
               </div>
               {fieldErrors.email ? (
@@ -203,7 +203,7 @@ export default function FarmerSignupPage() {
                   value={countryCode}
                   onChange={(val) => setCountryCode(val)}
                   options={phoneCountries}
-                  triggerClassName="flex items-center gap-2 px-3 py-3 bg-gray-50 border border-r-0 border-[#D1D5DB] rounded-l-xl text-[14px] text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] font-medium cursor-pointer hover:bg-gray-100 min-w-[90px]"
+                  triggerClassName="flex items-center gap-2 px-3 py-3 bg-gray-50 border border-r-0 border-line-strong rounded-l-xl text-[14px] text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green font-medium cursor-pointer hover:bg-gray-100 min-w-[90px]"
                 />
                 <input
                   type="tel"
@@ -212,7 +212,7 @@ export default function FarmerSignupPage() {
                   onChange={(e) => setPhoneNumber(toLocalPhoneDigits(e.target.value, countryCode))}
                   placeholder={t('phonePlaceholder')}
                   required
-                  className="w-full px-4 py-3 bg-white border border-[#D1D5DB] rounded-r-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium"
+                  className="w-full px-4 py-3 bg-white border border-line-strong rounded-r-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium"
                 />
               </div>
             </div>
@@ -230,7 +230,7 @@ export default function FarmerSignupPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
+                  className="w-full pl-10 pr-4 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium shadow-sm"
                 />
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function FarmerSignupPage() {
                   {...blockPasteProps}
                   placeholder="••••••••"
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1D5DB] rounded-xl text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF] font-medium shadow-sm"
+                  className="w-full pl-10 pr-4 py-3 bg-white border border-line-strong rounded-xl text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle font-medium shadow-sm"
                 />
               </div>
             </div>
@@ -259,7 +259,7 @@ export default function FarmerSignupPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-[#16A34A] hover:bg-[#15803d] text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center mt-4 shadow-sm"
+              className="w-full bg-brand-green hover:bg-brand-green-dark text-white py-4 rounded-2xl font-extrabold text-[15px] transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 flex justify-center items-center mt-4 shadow-sm"
             >
               {isLoading ? <Spinner size="sm" /> : tShell('createAccount')}
             </button>
@@ -269,7 +269,7 @@ export default function FarmerSignupPage() {
         {!isSuccess && (
           <p className="text-center text-gray-600 font-medium">
             {t('haveAccount')}{' '}
-            <Link href="/login/farmer" className="text-[#16A34A] hover:text-[#15803d] font-bold">
+            <Link href="/login/farmer" className="text-brand-green hover:text-brand-green-dark font-bold">
               {t('logIn')}
             </Link>
           </p>

@@ -188,15 +188,15 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-[#E5E7EB]">
-            <h2 className="font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-[#0A0A0A]">
+          <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-line">
+            <h2 className="font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-ink">
               {initial ? tx('editCreditInformationAlt') : tx('creditInformation')}
             </h2>
             <button
               onClick={onClose}
               className="flex flex-col items-start p-[4px_4px_0px] w-[28px] h-[28px] rounded-[4px] hover:bg-gray-100 transition-colors"
             >
-              <X size={20} color="#0A0A0A" strokeWidth={1.66667} />
+              <X size={20} color="var(--color-ink)" strokeWidth={1.66667} />
             </button>
           </div>
 
@@ -221,7 +221,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
 
                 {/* Loan Product Row */}
                 <div className="flex flex-col items-start p-0 gap-[6px] w-full">
-                  <label className="font-roboto font-medium text-[14px] leading-[20px] text-[#111827]">
+                  <label className="font-roboto font-medium text-[14px] leading-[20px] text-ink">
                     {tx('loanProduct')} <span className="text-red-500">*</span>
                   </label>
                   <div className="w-full relative z-50">
@@ -240,7 +240,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
 
                 {/* Loan Amount Row */}
                 <div className="flex flex-col items-start p-0 gap-[6px] w-full">
-                  <label className="font-roboto font-medium text-[14px] leading-[20px] text-[#111827]">
+                  <label className="font-roboto font-medium text-[14px] leading-[20px] text-ink">
                     {tx('loanAmount')} <span className="text-red-500">*</span>
                   </label>
                   <NumericInput
@@ -250,9 +250,9 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                       setLoanAmount(e.target.value);
                       clearFieldError('loan_amount', 'loanAmount');
                     }}
-                    className={`box-border flex flex-row items-center p-[8px_16px] w-full h-[44px] bg-white border rounded-[8px] font-roboto font-normal text-[14px] leading-[16px] text-[#111827] placeholder:text-[#C6C6C6] outline-none focus:ring-1 ${amountError
+                    className={`box-border flex flex-row items-center p-[8px_16px] w-full h-[44px] bg-white border rounded-[8px] font-roboto font-normal text-[14px] leading-[16px] text-ink placeholder:text-legacy-c6c6c6 outline-none focus:ring-1 ${amountError
                       ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                      : 'border-[#16A34A] focus:border-[#16A34A] focus:ring-[#16A34A]'
+                      : 'border-brand-green focus:border-brand-green focus:ring-brand-green'
                       }`}
                   />
                   {amountError && (
@@ -264,23 +264,23 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
 
               {/* Product Details Card (Shown on Selection) */}
               {selectedProduct && (
-                <div className="w-full min-w-0 bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px] p-3.5 flex flex-col gap-2 animate-in fade-in duration-200">
+                <div className="w-full min-w-0 bg-brand-wash border border-legacy-bbf7d0 rounded-[8px] p-3.5 flex flex-col gap-2 animate-in fade-in duration-200">
                   <div className="flex items-center justify-between gap-2 min-w-0">
-                    <div className="flex items-center gap-1.5 text-[#166534] font-semibold text-xs min-w-0">
-                      <Building2 size={15} className="text-[#16A34A] shrink-0" />
+                    <div className="flex items-center gap-1.5 text-brand-green-dark font-semibold text-xs min-w-0">
+                      <Building2 size={15} className="text-brand-green shrink-0" />
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">{selectedProduct.bank_name || selectedProduct.bank || tx('lendingInstitution')}</span>
                     </div>
                     {selectedCategory && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#DCFCE7] text-[#15803D] capitalize shrink-0">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-brand-tint text-brand-green-dark capitalize shrink-0">
                         {selectedCategory.replace(/-/g, ' ')}
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-[#BBF7D0]/60 text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-legacy-bbf7d0/60 text-xs">
                     <div className="min-w-0">
-                      <span className="text-[#4B5563] text-[11px] block font-medium">{tx('allowableAmount')}</span>
-                      <span className="font-semibold text-[#111827] break-words [overflow-wrap:anywhere]">
+                      <span className="text-ink-soft text-[11px] block font-medium">{tx('allowableAmount')}</span>
+                      <span className="font-semibold text-ink break-words [overflow-wrap:anywhere]">
                         {selectedProduct.min_amount != null && selectedProduct.max_amount != null
                           ? `${formatAmount(selectedProduct.min_amount)} – ${formatAmount(selectedProduct.max_amount)}`
                           : selectedProduct.max_amount != null
@@ -292,15 +292,15 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                     </div>
 
                     <div className="min-w-0">
-                      <span className="text-[#4B5563] text-[11px] block font-medium">{tx('interestRate')}</span>
-                      <span className="font-semibold text-[#111827] break-words [overflow-wrap:anywhere]">
+                      <span className="text-ink-soft text-[11px] block font-medium">{tx('interestRate')}</span>
+                      <span className="font-semibold text-ink break-words [overflow-wrap:anywhere]">
                         {formatRateRange(selectedProduct.min_interest_rate, selectedProduct.max_interest_rate)}
                       </span>
                     </div>
 
                     <div className="min-w-0">
-                      <span className="text-[#4B5563] text-[11px] block font-medium">{tx('tenure')}</span>
-                      <span className="font-semibold text-[#111827] break-words [overflow-wrap:anywhere]">
+                      <span className="text-ink-soft text-[11px] block font-medium">{tx('tenure')}</span>
+                      <span className="font-semibold text-ink break-words [overflow-wrap:anywhere]">
                         {formatTenure(selectedProduct.tenure_months)}
                       </span>
                     </div>
@@ -310,7 +310,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
 
                 {/* Purpose Message Row */}
                 <div className="flex flex-col items-start p-0 gap-[6px] w-full sm:col-span-2">
-                  <label className="font-roboto font-medium text-[14px] leading-[20px] text-[#111827]">
+                  <label className="font-roboto font-medium text-[14px] leading-[20px] text-ink">
                     {tx('purposeMessage')} <span className="text-red-500">*</span>
                   </label>
                   <textarea
@@ -320,10 +320,10 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                       setPurposeMessage(e.target.value);
                       clearFieldError('purpose_message', 'purposeMessage');
                     }}
-                    className={`box-border flex flex-row justify-center items-start p-[12px_16px] w-full h-[140px] bg-white border rounded-[8px] font-roboto font-normal text-[14px] leading-[16px] text-[#111827] placeholder:text-[#C6C6C6] outline-none focus:ring-1 resize-none ${
+                    className={`box-border flex flex-row justify-center items-start p-[12px_16px] w-full h-[140px] bg-white border rounded-[8px] font-roboto font-normal text-[14px] leading-[16px] text-ink placeholder:text-legacy-c6c6c6 outline-none focus:ring-1 resize-none ${
                       purposeError
                         ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                        : 'border-[#D1D5DB] focus:border-[#3B82F6] focus:ring-[#3B82F6]'
+                        : 'border-line-strong focus:border-blue focus:ring-blue'
                     }`}
                   />
                   {purposeError && (
@@ -336,14 +336,14 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
             </div>
 
             {/* Footer */}
-            <div className="box-border flex flex-row justify-end items-center p-[24px] gap-[12px] w-full h-[87px] border-t border-[#E5E7EB] mt-[24px]">
+            <div className="box-border flex flex-row justify-end items-center p-[24px] gap-[12px] w-full h-[87px] border-t border-line mt-[24px]">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="box-border flex flex-col justify-center items-center p-[8px_16px] w-[76.86px] h-[40px] bg-white border border-[#D4D4D4] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-[8px] hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="box-border flex flex-col justify-center items-center p-[8px_16px] w-[76.86px] h-[40px] bg-white border border-legacy-d4d4d4 shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-[8px] hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span className="font-roboto font-medium text-[14px] leading-[20px] text-center text-[#111827]">
+                <span className="font-roboto font-medium text-[14px] leading-[20px] text-center text-ink">
                   {tx('cancel')}
                 </span>
               </button>
@@ -352,7 +352,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting || !loanType || !loanAmount || !purposeMessage}
-                className="relative flex flex-row justify-center items-center p-[10px_24px] min-w-[93px] h-[40px] bg-[#16A34A] rounded-[8px] hover:bg-[#15803d] transition-colors overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#16A34A]"
+                className="relative flex flex-row justify-center items-center p-[10px_24px] min-w-[93px] h-[40px] bg-brand-green rounded-[8px] hover:bg-brand-green-dark transition-colors overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-green"
               >
                 <div className="absolute inset-0 bg-white/0 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] rounded-[8px]" />
                 <span className="relative z-10 font-roboto font-semibold text-[14px] leading-[20px] text-center text-white flex items-center gap-2">

@@ -143,13 +143,13 @@ export function LoanApplicationsTable() {
   };
 
   return (
-    <div className="bg-white border border-[#F1F3F4] rounded-xl shadow-sm flex flex-col min-h-[500px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+    <div className="bg-white border border-line-soft rounded-xl shadow-sm flex flex-col min-h-[500px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
       {/* Table Header */}
-      <div className="p-4 md:p-6 border-b border-[#E5E7EB]">
+      <div className="p-4 md:p-6 border-b border-line">
         <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
           <div>
-            <h3 className="text-[18px] font-bold text-[#1F2937] mb-1">{tx('loanApplications')}</h3>
-            <p className="text-[14px] text-[#6B7280]">
+            <h3 className="text-[18px] font-bold text-ink mb-1">{tx('loanApplications')}</h3>
+            <p className="text-[14px] text-muted">
               {tx('farmersWhoAppliedAgainstYourPublishedLoan')}
             </p>
           </div>
@@ -161,7 +161,7 @@ export function LoanApplicationsTable() {
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 className={`flex-1 sm:flex-none sm:w-[42px] h-[42px] rounded-lg border flex items-center justify-center gap-2 transition-all shadow-2xs ${isSearchOpen || searchInput
                   ? 'bg-gray-100 border-gray-300 text-gray-800'
-                  : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-gray-50'
+                  : 'bg-white border-line text-muted hover:bg-gray-50'
                   }`}
                 title={tx('toggleSearch')}
               >
@@ -173,9 +173,9 @@ export function LoanApplicationsTable() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="flex-1 sm:flex-none justify-center px-4 py-2.5 text-sm font-semibold text-[#4B5563] bg-white border border-[#E5E7EB] rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-2xs"
+                className="flex-1 sm:flex-none justify-center px-4 py-2.5 text-sm font-semibold text-ink-soft bg-white border border-line rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-2xs"
               >
-                <FileOutput className="w-4 h-4 text-[#6B7280]" />
+                <FileOutput className="w-4 h-4 text-muted" />
                 <span className='font-semibold hidden sm:inline'>{tx('exportCsv')}</span>
                 <span className="sm:hidden font-semibold">{tx('export')}</span>
               </button>
@@ -185,9 +185,9 @@ export function LoanApplicationsTable() {
             <button
               type="button"
               onClick={() => setIsFilterOpen(true)}
-              className="w-full sm:w-auto justify-center px-4 py-2.5 text-sm font-semibold text-[#4B5563] bg-white border border-[#E5E7EB] rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-2xs"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 text-sm font-semibold text-ink-soft bg-white border border-line rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-2xs"
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#6B7280]" />
+              <SlidersHorizontal className="w-4 h-4 text-muted" />
               <span className='font-semibold'>{tx('advancedFilters')}</span>
             </button>
           </div>
@@ -196,7 +196,7 @@ export function LoanApplicationsTable() {
 
       {/* Expandable Search Input Bar (Placed on top of table columns) */}
       {isSearchOpen && (
-        <div className="p-4 bg-white border-b border-[#E5E7EB] animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="p-4 bg-white border-b border-line animate-in fade-in slide-in-from-top-2 duration-200">
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="relative flex-1">
               <Search className="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -205,12 +205,12 @@ export function LoanApplicationsTable() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={tx('searchByApplicantNameIdProduct')}
-                className="w-full pl-12 pr-4 py-3 text-sm bg-[#F8FAFC] border border-gray-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white text-gray-800 placeholder-gray-400 transition-all"
+                className="w-full pl-12 pr-4 py-3 text-sm bg-legacy-f8fafc border border-gray-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green focus:bg-white text-gray-800 placeholder-gray-400 transition-all"
               />
             </div>
             <button
               type="submit"
-              className="bg-[#16A34A] hover:bg-[#15803d] text-white px-7 py-3 rounded-xl text-sm font-bold transition-all shadow-sm shrink-0 w-full sm:w-auto"
+              className="bg-brand-green hover:bg-brand-green-dark text-white px-7 py-3 rounded-xl text-sm font-bold transition-all shadow-sm shrink-0 w-full sm:w-auto"
             >
               {tx('search')}
             </button>
@@ -222,7 +222,7 @@ export function LoanApplicationsTable() {
       <div className="flex-1 flex flex-col">
         {isLoading && rows.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-12 space-y-4">
-            <Loader2 className="w-8 h-8 text-[#00C48C] animate-spin" />
+            <Loader2 className="w-8 h-8 text-success animate-spin" />
             <p className="text-sm font-medium text-gray-500">{tx('loadingLoanApplications')}</p>
           </div>
         ) : error && rows.length === 0 ? (
@@ -235,7 +235,7 @@ export function LoanApplicationsTable() {
             <button
               type="button"
               onClick={handleRetry}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#16A34A] text-white text-sm font-semibold rounded-lg hover:bg-[#10883c] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white text-sm font-semibold rounded-lg hover:bg-brand-green-dark transition-colors"
             >
               <RefreshCw size={16} />
               {tx('retry')}
@@ -246,15 +246,15 @@ export function LoanApplicationsTable() {
           <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="relative w-20 h-20 mb-6 flex items-center justify-center">
               <div
-                className="absolute inset-0 bg-[#00C48C]/20 rounded-full animate-ping opacity-75"
+                className="absolute inset-0 bg-success/20 rounded-full animate-ping opacity-75"
                 style={{ animationDuration: '3s' }}
               />
-              <div className="relative w-16 h-16 bg-[#E6F9F3] rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
-                <Inbox className="w-8 h-8 text-[#00C48C] animate-bounce" style={{ animationDuration: '2s' }} />
+              <div className="relative w-16 h-16 bg-brand-tint rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
+                <Inbox className="w-8 h-8 text-brand-green-dark animate-bounce" style={{ animationDuration: '2s' }} />
               </div>
             </div>
-            <h3 className="text-[#1F2937] text-[18px] font-bold mb-2">{tx('noApplicationsYet')}</h3>
-            <p className="text-[#6B7280] text-[14px] max-w-[380px] text-center leading-relaxed">
+            <h3 className="text-ink text-[18px] font-bold mb-2">{tx('noApplicationsYet')}</h3>
+            <p className="text-muted text-[14px] max-w-[380px] text-center leading-relaxed">
               {tx('farmerLoanApplicationsRoutedThroughTheOan')}
             </p>
           </div>

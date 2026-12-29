@@ -101,7 +101,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-[#FAFAFA] rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col relative animate-in fade-in zoom-in duration-200">
+      <div className="bg-legacy-fafafa rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col relative animate-in fade-in zoom-in duration-200">
 
         {/* Header */}
         <div className="px-8 py-6 border-b border-gray-200 bg-white rounded-t-xl flex justify-between items-start">
@@ -124,7 +124,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-[#16A34A] animate-spin mb-4" />
+              <Loader2 className="w-8 h-8 text-brand-green animate-spin mb-4" />
               <p className="text-gray-500 text-sm">{tf('loadingProfile')}</p>
             </div>
           ) : (
@@ -161,7 +161,7 @@ export function ProfileModal({ isOpen, onClose, role = 'Admin' }: ProfileModalPr
                         />
                       </div>
                     ) : (
-                      <div className="w-24 h-24 rounded-full bg-[#F59E0B] flex items-center justify-center text-white text-3xl font-bold shadow-sm">
+                      <div className="w-24 h-24 rounded-full bg-warning flex items-center justify-center text-ink text-3xl font-bold shadow-sm">
                         {initials}
                       </div>
                     )}

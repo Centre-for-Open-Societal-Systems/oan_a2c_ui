@@ -19,7 +19,6 @@ import { toProxiedFileUrl } from '@/lib/utils';
 
 interface DashboardHeaderProps {
   onMenuClick?: () => void;
-  title?: string;
   /**
    * Secondary line under the name in the profile dropdown. Defaults to the
    * bank name from the store (falling back to "<Fallback> Portal"). Pass a
@@ -28,7 +27,7 @@ interface DashboardHeaderProps {
   subtitle?: string;
 }
 
-export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: DashboardHeaderProps) {
+export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps) {
   const known = useKnownText();
   const tf = useTranslations('farmer');
   const dispatch = useAppDispatch();
@@ -113,17 +112,20 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
 
   return (
     <>
-      <header className="bg-white border-b border-gray-100 shadow-md h-20 shrink-0 flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
+      <header className="bg-white shadow-md h-16 shrink-0 flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
 
         <div className="flex items-center gap-4">
           {/* Only render the sidebar toggle when a handler is wired up (i.e. a
             sidebar exists). Contexts without a sidebar, e.g. onboarding, hide it. */}
           {onMenuClick && (
-            <button onClick={onMenuClick} className="p-2 -ml-2 rounded-xl hover:bg-gray-100 text-gray-700 transition-all active:scale-95 group">
-              <Menu className="w-6 h-6 group-hover:scale-110 group-hover:-rotate-90 group-hover:text-green-600 transition-all duration-300 ease-in-out" />
+            <button type="button" aria-label={tf('toggleMenu')} onClick={onMenuClick} className="text-slate-800 hover:text-white hover:bg-brand-green-dark focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green transition-all duration-300 p-1.5 -ml-1.5 rounded-lg">
+              <Menu className="w-6 h-6 stroke-[2.5]" />
             </button>
           )}
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight hidden sm:block">{known(title)}</h1>
+          {/* The product name, fixed — the page's own title lives in the card at the top of the content. */}
+          <span className="text-[22px] font-bold text-ink-slate tracking-tight">
+            {tf('accessToCreditTitle')}
+          </span>
         </div>
 
         <div className="flex items-center gap-4 min-w-0">
@@ -133,7 +135,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
               onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
               className="relative p-2 rounded-full hover:bg-gray-100 text-gray-500 transition-all active:scale-95 group"
             >
-              <Bell className="w-6 h-6 group-hover:scale-110 group-hover:rotate-12 group-hover:text-orange-500 transition-all duration-300" />
+              <Bell className="w-6 h-6 group-hover:scale-110 group-hover:rotate-12 group-hover:text-ink transition-all duration-300" />
               {unreadCount > 0 && (
                 <span className="absolute top-1 right-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white bg-red-500 rounded-full border-2 border-white">
                   {unreadCount > 99 ? '99+' : unreadCount}
@@ -158,7 +160,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               className="flex items-center gap-3 px-3 py-1.5 bg-white border border-gray-200 rounded-full hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer group"
             >
-              <div className="relative w-9 h-9 rounded-full bg-[#16A34A] flex items-center justify-center border-2 border-emerald-100 shadow-sm shrink-0 group-hover:scale-105 transition-all duration-300 overflow-hidden">
+              <div className="relative w-9 h-9 rounded-full bg-brand-green flex items-center justify-center border-2 border-emerald-100 shadow-sm shrink-0 group-hover:scale-105 transition-all duration-300 overflow-hidden">
                 {userImage ? (
                   <Image
                     src={toProxiedFileUrl(userImage)!}
@@ -196,7 +198,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                   }}
                   className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                 >
-                  <UserRound className="w-5 h-5 text-[#16A34A] shrink-0" />
+                  <UserRound className="w-5 h-5 text-brand-green shrink-0" />
                   <span className='font-medium'>{tf('myProfile')}</span>
                 </button>
 
@@ -206,7 +208,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                     onClick={() => setIsProfileOpen(false)}
                     className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                   >
-                    <Building2 className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <Building2 className="w-5 h-5 text-brand-green shrink-0" />
                     <span className='font-medium text-base'>{tf('organizationSettings')}</span>
                   </Link>
                 )}
@@ -217,7 +219,7 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                     onClick={() => setIsProfileOpen(false)}
                     className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left whitespace-nowrap"
                   >
-                    <UsersRound className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <UsersRound className="w-5 h-5 text-brand-green shrink-0" />
                     <span className='font-medium  text-base'>{tf('teamManagement')}</span>
                   </Link>
                 )}
@@ -225,9 +227,9 @@ export function DashboardHeader({ onMenuClick, title = 'Dashboard', subtitle }: 
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-bold text-[#FF4D4D] hover:bg-red-50/60 transition-colors text-left whitespace-nowrap"
+                  className="w-full flex items-center gap-3.5 px-5 py-3 text-sm font-bold text-danger hover:bg-red-50/60 transition-colors text-left whitespace-nowrap"
                 >
-                  <LogOut className="w-5 h-5 text-[#FF4D4D] shrink-0" />
+                  <LogOut className="w-5 h-5 text-danger shrink-0" />
                   <span className='font-medium'>{tf('logout')}</span>
                 </button>
               </div>

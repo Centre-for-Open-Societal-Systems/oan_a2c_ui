@@ -155,19 +155,19 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0F172A]/40 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
       <div className="relative flex flex-col bg-white rounded-[10px] w-full max-w-[605px] overflow-hidden shadow-2xl">
 
         {/* Header */}
-        <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-[#E5E7EB]">
-          <h2 className="font-roboto font-bold text-[18px] leading-7 text-[#111827] m-0">
+        <div className="flex flex-row justify-between items-center px-6 h-[77px] border-b border-line">
+          <h2 className="font-roboto font-bold text-[18px] leading-7 text-ink m-0">
             {tc('otpTitle')}
           </h2>
           <button
             onClick={onClose}
-            className="flex items-center justify-center w-7 h-7 rounded border border-[#0A0A0A] hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center w-7 h-7 rounded border border-ink hover:bg-gray-100 transition-colors"
           >
-            <X size={16} className="text-[#0A0A0A]" />
+            <X size={16} className="text-ink" />
           </button>
         </div>
 
@@ -175,16 +175,16 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
         <div className="flex flex-col px-6 pt-6 gap-4 pb-6">
 
           {/* Consent Summary */}
-          <div className="flex flex-col items-start p-4 bg-[#EFF6FF] border border-[#DBEAFE] rounded-lg">
+          <div className="flex flex-col items-start p-4 bg-blue-wash border border-blue-line rounded-lg">
             <div className="flex flex-row items-start gap-3">
-              <div className="mt-[2px] shrink-0 text-[#3B82F6]">
-                <ShieldCheck size={16} className="fill-[#3B82F6] text-white" />
+              <div className="mt-[2px] shrink-0 text-blue">
+                <ShieldCheck size={16} className="fill-blue text-white" />
               </div>
               <div className="flex flex-col gap-1">
-                <h4 className="font-inter font-medium text-[14px] leading-5 text-[#1E3A8A] m-0">
+                <h4 className="font-inter font-medium text-[14px] leading-5 text-legacy-1e3a8a m-0">
                   {tc('authorization')}
                 </h4>
-                <p className="font-inter font-normal text-[12px] leading-5 text-[#1E40AF] m-0">
+                <p className="font-inter font-normal text-[12px] leading-5 text-legacy-1e40af m-0">
                   {audience === 'farmer'
                     ? tc('otpMeaningFarmer')
                     : tc('otpMeaningAgent')}
@@ -194,19 +194,19 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
           </div>
 
           {/* OTP Verification Area */}
-          <div className="flex flex-col justify-center items-center p-6 bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl h-[387.5px]">
+          <div className="flex flex-col justify-center items-center p-6 bg-surface-soft border border-line rounded-xl h-[387.5px]">
             <div className="flex flex-col items-center gap-2 max-w-[384px] w-full">
 
               {/* Icon Circle */}
-              <div className="flex justify-center items-center w-16 h-16 bg-white border border-[#F3F4F6] rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-2">
-                <Check size={24} className="text-[#22C55E]" strokeWidth={3} />
+              <div className="flex justify-center items-center w-16 h-16 bg-white border border-page rounded-full shadow-[0px_1px_2px_rgba(0,0,0,0.05)] mb-2">
+                <Check size={24} className="text-success" strokeWidth={3} />
               </div>
 
               {/* Text */}
-              <h3 className="font-inter font-bold text-[18px] leading-7 text-center text-[#111827] m-0">
+              <h3 className="font-inter font-bold text-[18px] leading-7 text-center text-ink m-0">
                 {tc('enterCode')}
               </h3>
-              <p className="font-inter font-normal text-[14px] leading-5 text-center text-[#6B7280] m-0">
+              <p className="font-inter font-normal text-[14px] leading-5 text-center text-muted m-0">
                 {tc(audience === 'farmer' ? 'codeSentFarmer' : 'codeSentAgent', {
                   phone: maskedPhone && /\d/.test(maskedPhone) ? ` ${maskedPhone}` : '',
                 })}
@@ -228,13 +228,13 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={handlePaste}
                     disabled={isOtpLocked || isVerifyingOtp}
-                    className="flex flex-col items-center justify-center w-10 sm:w-12 h-12 sm:h-14 bg-white border border-[#D1D5DB] rounded-lg font-inter font-bold text-[16px] sm:text-[20px] leading-6 text-center text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] transition-all disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                    className="flex flex-col items-center justify-center w-10 sm:w-12 h-12 sm:h-14 bg-white border border-line-strong rounded-lg font-inter font-bold text-[16px] sm:text-[20px] leading-6 text-center text-ink focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green transition-all disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                   />
                 ))}
               </div>
 
               {otpAttemptsLeft !== null && !isOtpLocked && !(error && /attempt/i.test(error)) && (
-                <p className="text-xs font-medium text-[#6B7280] -mt-2 mb-1">
+                <p className="text-xs font-medium text-muted -mt-2 mb-1">
                   Attempts remaining: {otpAttemptsLeft}
                 </p>
               )}
@@ -253,7 +253,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
               <button
                 onClick={handleVerify}
                 disabled={isVerifyingOtp || isOtpLocked}
-                className="flex flex-row justify-center items-center px-4 py-[10px] w-full h-[42px] bg-[#16A34A] hover:bg-[#15803D] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-medium text-[14px] leading-5 text-white transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                className="flex flex-row justify-center items-center px-4 py-[10px] w-full h-[42px] bg-brand-green hover:bg-brand-green-dark shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-medium text-[14px] leading-5 text-white transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 <span className='font-semibold'>{isVerifyingOtp ? tc('verifying') : tc('verify')}</span>
               </button>
@@ -261,11 +261,11 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
               {/* Resend */}
               {!isOtpLocked && (
               <div className="flex flex-row items-center justify-center gap-1 mt-2">
-                <span className="font-inter font-normal text-[14px] leading-5 text-[#6B7280]">
+                <span className="font-inter font-normal text-[14px] leading-5 text-muted">
                   {tc('noCode')}
                 </span>
                 {resendCooldown > 0 ? (
-                  <span className="font-inter font-medium text-[14px] leading-5 text-[#9CA3AF]">
+                  <span className="font-inter font-medium text-[14px] leading-5 text-subtle">
                     {tc('resendIn', { seconds: resendCooldown })}
                   </span>
                 ) : (
@@ -273,7 +273,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
                     type="button"
                     onClick={handleResend}
                     disabled={isResending || !onResend}
-                    className="font-inter font-medium text-[14px] leading-5 text-[#16A34A] hover:text-[#15803D] transition-colors disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
+                    className="font-inter font-medium text-[14px] leading-5 text-brand-green hover:text-brand-green-dark transition-colors disabled:text-subtle disabled:cursor-not-allowed"
                   >
                     {isResending ? tc('resending') : tc('resend')}
                   </button>

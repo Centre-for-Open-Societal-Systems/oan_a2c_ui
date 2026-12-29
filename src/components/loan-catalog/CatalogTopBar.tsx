@@ -47,7 +47,7 @@ export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onS
     SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label ?? SORT_OPTIONS[0]!.label;
 
   return (
-    <div className="relative z-30 flex flex-col gap-4 mb-6 bg-white border border-[#F1F3F4] rounded-xl p-4 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
+    <div className="relative z-30 flex flex-col gap-4 mb-6 bg-white border border-line-soft rounded-xl p-4 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -57,7 +57,7 @@ export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onS
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="block w-full pl-11 pr-4 py-3 border border-[#E5E7EB] rounded-xl text-[15px] bg-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 transition-colors"
+            className="block w-full pl-11 pr-4 py-3 border border-line rounded-xl text-[15px] bg-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 transition-colors"
             // Search matches the product name — the only text field the catalog
             // endpoint searches. Promising bank or crop search would be a lie.
             placeholder={tf('searchLoanProducts')}
@@ -69,7 +69,7 @@ export default function CatalogTopBar({ searchQuery, onSearchChange, sortBy, onS
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             aria-expanded={isDropdownOpen}
-            className="flex items-center justify-between w-full pl-4 pr-4 py-3 border border-[#E5E7EB] rounded-xl text-[15px] bg-white text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 transition-colors font-medium text-left"
+            className="flex items-center justify-between w-full pl-4 pr-4 py-3 border border-line rounded-xl text-[15px] bg-white text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 transition-colors font-medium text-left"
           >
             <span className="truncate">{known(currentSortLabel)}</span>
             <ChevronDown

@@ -83,13 +83,13 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
         </Link>
 
         {isLoadingProduct || isLoadingDraft ? (
-          <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-[#F1F3F4]">
+          <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-line-soft">
             <Loader label={tf('loadingLoanDetails')} />
           </div>
         ) : draftProblem ? (
-          <div role="alert" className="p-8 bg-white rounded-2xl border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
+          <div role="alert" className="p-8 bg-white rounded-2xl border border-line-soft flex flex-col items-center text-center gap-3">
             <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-red-500" />
+              <AlertCircle className="w-6 h-6 text-icon-red" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">{tf('weCouldNotOpenThisDraft')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
@@ -97,7 +97,7 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
             </p>
             <Link
               href="/my-applications"
-              className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+              className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
             >
               {tf('backToMyApplications')}
             </Link>
@@ -116,9 +116,9 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
              product never loaded, so a farmer could hand over consent and credit
              data against a loan the page could not name — and the application
              that step creates needs the product id this page failed to resolve. */
-          <div className="p-8 bg-white rounded-2xl border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
+          <div className="p-8 bg-white rounded-2xl border border-line-soft flex flex-col items-center text-center gap-3">
             <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-red-500" />
+              <AlertCircle className="w-6 h-6 text-icon-red" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">{tf('weCouldNotOpenThisLoan')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
@@ -128,7 +128,7 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
             </p>
             <Link
               href="/discover-loans"
-              className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+              className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
             >
               {tf('browseLoans')}
             </Link>

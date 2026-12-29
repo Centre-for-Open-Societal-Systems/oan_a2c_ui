@@ -269,9 +269,9 @@ export default function CatalogBrowser({
               {products.map((product) => renderCard(product, cardControls))}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 bg-white rounded-2xl text-center px-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out hover:-translate-y-1 hover:shadow-lg transition-all">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 bg-white rounded-2xl text-center px-6 border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out hover:-translate-y-1 hover:shadow-lg transition-all">
               <div className="bg-green-50 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <Search className="w-7 h-7 text-[#16A34A]" strokeWidth={2} />
+                <Search className="w-7 h-7 text-brand-green-dark" strokeWidth={2} />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">
                 {known(

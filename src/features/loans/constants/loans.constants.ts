@@ -13,10 +13,10 @@ export type LoanStatusTone = 'success' | 'info' | 'danger' | 'neutral';
  * its own radius and padding.
  */
 export const TONE_CFG: Record<LoanStatusTone, { dot: string; badge: string }> = {
-  neutral: { dot: 'bg-slate-400', badge: 'bg-slate-50 text-slate-600 border-slate-200' },
-  info:    { dot: 'bg-blue-500',  badge: 'bg-blue-50 text-blue-700 border-blue-200'    },
-  success: { dot: 'bg-green-500', badge: 'bg-green-50 text-green-700 border-green-200' },
-  danger:  { dot: 'bg-red-500',   badge: 'bg-red-50 text-red-600 border-red-200'       },
+  neutral: { dot: 'bg-slate-400', badge: 'bg-slate-50 text-icon-slate border-icon-slate/25' },
+  info:    { dot: 'bg-blue-500',  badge: 'bg-blue-50 text-icon-blue border-icon-blue/25'    },
+  success: { dot: 'bg-green-500', badge: 'bg-green-50 text-brand-green-dark border-brand-green-dark/25' },
+  danger:  { dot: 'bg-red-500',   badge: 'bg-red-50 text-icon-red border-icon-red/25'       },
 };
 
 /**

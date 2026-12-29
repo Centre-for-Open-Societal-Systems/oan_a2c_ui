@@ -252,12 +252,12 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
   const realAttributes = filterEligibilityAttributes(fetchedAttributes);
 
   const footerActions = (
-    <div className="flex items-center justify-end gap-4 border-t border-[#E5E7EB] p-6">
+    <div className="flex items-center justify-end gap-4 border-t border-line p-6">
       <button
         type="button"
         onClick={onClose}
         disabled={isSubmitting}
-        className="rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 text-[14px] font-bold text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
+        className="rounded-lg border border-line-strong bg-white px-6 py-2.5 text-[14px] font-bold text-ink-mid transition-colors hover:bg-gray-50 disabled:opacity-50"
       >
         {tx('cancel')}
       </button>
@@ -265,7 +265,7 @@ export function EditLoanProductModal({ isOpen, onClose, product }: EditLoanProdu
         type="button"
         onClick={handleSaveData}
         disabled={isSubmitting || isLoadingDetail || !canEdit}
-        className="flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
+        className="flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-brand-green px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-80"
       >
         {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
         <span>{isSubmitting ? tx('saving') : tx('saveChanges')}</span>
