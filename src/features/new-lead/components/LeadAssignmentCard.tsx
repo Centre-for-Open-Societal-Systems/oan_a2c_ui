@@ -41,10 +41,9 @@ export function LeadAssignmentCard() {
     }));
     if (assignLeadThunk.rejected.match(result)) {
       setIsModalOpen(false);
-      // fetchApi turns every 403 into the bare code FORBIDDEN and drops the backend message.
       setErrorFeedback(
         result.payload === 'FORBIDDEN'
-          ? "You can't assign this lead. It may already be assigned to someone else."
+          ? "You don't have permission to assign this lead."
           : typeof result.payload === 'string'
             ? result.payload
             : result.error?.message || 'Failed to assign lead'
