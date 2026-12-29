@@ -296,7 +296,7 @@ export function LeadsDashboardClient() {
     <div className="space-y-4 min-w-0 w-full">
       <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-0 rounded-2xl border border-legacy-e9e9e9 bg-white px-6 py-5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
         <div className="flex-1 min-w-0 pr-0 lg:pr-4">
-          <h1 className="text-2xl font-bold text-text-primary">{tx('welcome')} {isMounted && officerName ? officerName : tx('agent')}</h1>
+          <h2 className="text-2xl font-bold text-text-primary">{tx('welcome')} {isMounted && officerName ? officerName : tx('agent')}</h2>
           <p className="mt-1 text-base text-text-muted">{tx('manageFilterAndProcessYourEntireLead')}</p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 font-semibold w-full lg:w-auto mt-2 lg:mt-0 shrink-0">

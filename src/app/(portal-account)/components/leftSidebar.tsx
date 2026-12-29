@@ -14,7 +14,7 @@ export function LeftSidebar({ badge }: LeftSidebarProps) {
       <div className="mb-16 relative z-10">
         <div className="inline-flex rounded-xl bg-white px-4 py-2.5 shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-full.png" alt="Ethiopian ARTI" className="h-9 sm:h-10 w-auto" />
+          <img src="/brand/logo-full.png" alt={t('logoAlt')} className="h-9 sm:h-10 w-auto" />
         </div>
       </div>
 

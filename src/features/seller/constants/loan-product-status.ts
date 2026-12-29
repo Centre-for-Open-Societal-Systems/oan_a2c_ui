@@ -19,8 +19,8 @@ interface StatusPresentation {
 export const LOAN_PRODUCT_STATUS_PRESENTATION: Record<LoanProductStatus, StatusPresentation> = {
   'Pending Approval': {
     label: 'Pending Approval',
-    badgeClasses: 'bg-amber-50 border-icon-gold/25 text-icon-gold',
-    dotClasses: 'bg-amber-500',
+    badgeClasses: 'bg-gold-wash border-icon-gold/25 text-icon-gold',
+    dotClasses: 'bg-icon-gold',
   },
   // Live in the marketplace and visible to farmers.
   Active: {

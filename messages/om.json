@@ -6,7 +6,7 @@
   },
   "shell": {
     "back": "Deebi’i",
-    "logoAlt": "Mallattoo OARI",
+    "logoAlt": "Ethiopian ARTI",
     "product": "Dhaqqabummaa Liqii",
     "headline": "Qonna<br></br>Itoophiyaa<br></br>Cimsuu",
     "tagline": "Bu’uura misooma faayinaansii ragaan durfamuun qonnaan bultoota miliyoonaan lakkaa’amaniif liqii salphaatti dhiheessuu. Nageenya kan qabu, iftoomina kan qabu, jabaas.",
@@ -1214,6 +1214,7 @@
     "prop8": "Oomisha"
   },
   "farmer": {
+    "toggleMenu": "Baafata sirna ol/gadi qabi",
     "availableLoanTypes": "Gosoota Liqii Jiran",
     "discoverLoans": "Liqii Barbaadi",
     "viewOptions": "Filannoowwan Ilaali",
@@ -1335,7 +1336,6 @@
     "deleteNotification": "Beeksisa haqi",
     "markAllAsRead": "Hunda akka dubbifametti mallatteessi",
     "clearAllNotifications": "Beeksisa hunda haqi",
-    "oariLogo": "Mallattoo OARI",
     "accessToCredit": "Dhaqqabummaa Liqii",
     "accessToCreditTitle": "Dhaqqabummaa Liqii",
     "productNavigation": "Tarreeffama oomisha",

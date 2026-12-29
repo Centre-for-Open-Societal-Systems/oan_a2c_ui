@@ -72,7 +72,7 @@ export function DeleteLoanProductModal({ isOpen, onClose, product }: DeleteLoanP
           </p>
 
           {mutationError ? (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-[14px] text-red-700">
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-[14px] text-danger-ink">
               {known(mutationError)}
             </div>
           ) : null}

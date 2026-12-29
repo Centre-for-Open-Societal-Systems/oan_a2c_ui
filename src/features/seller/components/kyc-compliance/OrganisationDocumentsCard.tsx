@@ -264,7 +264,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
           )}
 
           {localError || mutationError ? (
-            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-danger-ink">
               {localError ?? (mutationError ? friendlyUploadError(mutationError) : null)}
             </div>
           ) : null}

@@ -14,15 +14,19 @@ function luminance(token: string) {
 }
 
 it.each([
-  ['brand-green', 'sidebar', 4.5],
+  ['brand-green', 'white', 4.5],
   ['brand-green-dark', 'brand-tint', 4.5],
   ['ink', 'warning', 4.5],
   ['ink', 'info', 4.5],
   ['ink', 'gold', 4.5],
-  ['danger', 'sidebar', 4.5],
+  ['danger', 'white', 4.5],
   ['danger-ink', 'danger-wash', 4.5],
   ['muted', 'page', 4.5],
-  ['subtle', 'sidebar', 4.5],
+  ['subtle', 'white', 4.5],
+  ['danger-ink', 'danger-wash', 4.5],
+  ['brand-green-dark', 'brand-tint', 4.5],
+  ['icon-cyan', 'info-wash', 4.5],
+  ['icon-gold', 'gold-wash', 4.5],
   ['success', 'brand-tint', 3],
   ['control', 'page', 3],
   // Checkbox border and keyboard focus outline sit on white and need 3:1 (WCAG 1.4.11).

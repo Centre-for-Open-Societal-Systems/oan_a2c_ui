@@ -112,18 +112,18 @@ export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps)
 
   return (
     <>
-      <header className="bg-white border-b border-gray-100 shadow-md h-20 shrink-0 flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
+      <header className="bg-white shadow-md h-16 shrink-0 flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
 
         <div className="flex items-center gap-4">
           {/* Only render the sidebar toggle when a handler is wired up (i.e. a
             sidebar exists). Contexts without a sidebar, e.g. onboarding, hide it. */}
           {onMenuClick && (
-            <button onClick={onMenuClick} className="text-slate-800 hover:text-white hover:bg-brand-green-dark focus:outline-none transition-all duration-300 p-1.5 -ml-1.5 rounded-lg">
+            <button type="button" aria-label={tf('toggleMenu')} onClick={onMenuClick} className="text-slate-800 hover:text-white hover:bg-brand-green-dark focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green transition-all duration-300 p-1.5 -ml-1.5 rounded-lg">
               <Menu className="w-6 h-6 stroke-[2.5]" />
             </button>
           )}
           {/* The product name, fixed — the page's own title lives in the card at the top of the content. */}
-          <span className="hidden sm:block text-xl font-bold text-ink tracking-tight">
+          <span className="text-[22px] font-bold text-ink-slate tracking-tight">
             {tf('accessToCreditTitle')}
           </span>
         </div>

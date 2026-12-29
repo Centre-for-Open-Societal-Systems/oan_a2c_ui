@@ -162,7 +162,7 @@ export function ConsentFinalizationSection({ leadId: leadIdProp, audience = 'age
                 </div>
               )}
               <div className="flex flex-col gap-2 items-start">
-                <span className="px-2 py-0.5 bg-brand-tint text-brand-green text-[10px] font-bold tracking-wider rounded uppercase">
+                <span className="px-2 py-0.5 bg-brand-tint text-brand-green-dark text-[10px] font-bold tracking-wider rounded uppercase">
                   {isFarmer ? tc('applicant') : tc('selectedFarmer')}
                 </span>
                 <div className="flex flex-col gap-1.5">

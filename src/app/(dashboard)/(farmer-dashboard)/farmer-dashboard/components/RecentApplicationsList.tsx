@@ -30,7 +30,7 @@ export default function RecentApplicationsList({ applications = [] }: { applicat
       case 'Under Review':
         return 'bg-yellow-100 text-yellow-700';
       case 'Rejected':
-        return 'bg-red-100 text-red-700';
+        return 'bg-red-100 text-danger-ink';
       default:
         return 'bg-gray-100 text-gray-700'; // Draft
     }

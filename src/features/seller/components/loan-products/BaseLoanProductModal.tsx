@@ -158,7 +158,7 @@ export function BaseLoanProductModal({
                 </div>
               ) : detailError ? (
                 <div className="p-6">
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-danger-ink">
                     {known(detailError)}
                   </div>
                 </div>
@@ -168,8 +168,8 @@ export function BaseLoanProductModal({
                     <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
                       <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-500" />
                       <div>
-                        <p className="text-[13px] font-bold text-red-700">{tx('rejectionReasonAlt')}</p>
-                        <p className="mt-0.5 whitespace-pre-line text-[14px] text-red-700">{rejectionComment}</p>
+                        <p className="text-[13px] font-bold text-danger-ink">{tx('rejectionReasonAlt')}</p>
+                        <p className="mt-0.5 whitespace-pre-line text-[14px] text-danger-ink">{rejectionComment}</p>
                       </div>
                     </div>
                   ) : null}
@@ -339,7 +339,7 @@ export function BaseLoanProductModal({
                   </div>
 
                   {globalError ? (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
+                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-danger-ink">
                       {known(globalError)}
                     </div>
                   ) : null}

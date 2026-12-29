@@ -85,7 +85,7 @@ export function KycComplianceContent() {
       </div>
 
       {profileError ? (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-[14px] text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-[14px] text-danger-ink">
           <AlertCircle size={18} className="shrink-0" />
           <span>{known(profileError)}</span>
         </div>

@@ -101,7 +101,7 @@ export function NewLoanOrchestrator({ leadId }: { leadId?: string }) {
               {currentStep === 4 ? <Check strokeWidth={3} className="h-5 w-5 sm:h-6 sm:w-6" /> : currentStep}
             </div>
             <div>
-              <h1 className="text-[17px] sm:text-xl font-bold leading-tight sm:leading-normal text-gray-900">{known(meta.title)}</h1>
+              <h2 className="text-[17px] sm:text-xl font-bold leading-tight sm:leading-normal text-gray-900">{known(meta.title)}</h2>
               <p className="text-[13px] sm:text-sm text-gray-500 mt-0.5 sm:mt-0">{known(meta.subtitle)}</p>
             </div>
           </div>

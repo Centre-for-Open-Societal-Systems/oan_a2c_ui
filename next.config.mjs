@@ -35,12 +35,7 @@ export default function config(phase) {
       ignoreBuildErrors: false,
     },
 
-    allowedDevOrigins: [
-      '192.168.3.1',
-      'local.development.oanstaging.com',
-      // Extra dev hostnames (comma separated), set per machine in .env.local.
-      ...(process.env.EXTRA_DEV_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean) ?? []),
-    ],
+    allowedDevOrigins: ['192.168.3.1', 'local.development.oanstaging.com'],
 
     sassOptions: {
       includePaths: ['./src/assets/styles'],

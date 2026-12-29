@@ -320,7 +320,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               </>
             )}
             {(consentError || searchError) && (
-              <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-danger-wash text-danger p-3 rounded-md border border-danger-line">
+              <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-danger-wash text-danger-ink p-3 rounded-md border border-danger-line">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
                 <p className="text-[14px] font-medium leading-[20px]">{known(consentError || searchError || '')}</p>
               </div>

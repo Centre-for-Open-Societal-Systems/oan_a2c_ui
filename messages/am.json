@@ -6,7 +6,7 @@
   },
   "shell": {
     "back": "ተመለስ",
-    "logoAlt": "የOARI አርማ",
+    "logoAlt": "የኢትዮጵያ ግብርናና ገጠር ትራንስፎርሜሽን ኢንስቲትዩት",
     "product": "የብድር ተደራሽነት",
     "headline": "የኢትዮጵያን<br></br>ግብርና<br></br>ማብቃት",
     "tagline": "በመረጃ በሚመራ የፋይናንስ መሠረተ ልማት ለሚሊዮኖች አርሶ አደሮች ቀላል የብድር ተደራሽነትን ማመቻቸት። ደህንነቱ የተጠበቀ፣ ግልጽ እና ጠንካራ።",
@@ -1214,6 +1214,7 @@
     "prop8": "ምርት"
   },
   "farmer": {
+    "toggleMenu": "የአሰሳ ምናሌን ክፈት/ዝጋ",
     "availableLoanTypes": "የሚገኙ የብድር ዓይነቶች",
     "discoverLoans": "ብድሮችን ያግኙ",
     "viewOptions": "አማራጮችን ይመልከቱ",
@@ -1335,7 +1336,6 @@
     "deleteNotification": "ማሳወቂያ ሰርዝ",
     "markAllAsRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
     "clearAllNotifications": "ሁሉንም ማሳወቂያዎች አጽዳ",
-    "oariLogo": "የOARI አርማ",
     "accessToCredit": "የብድር ተደራሽነት",
     "accessToCreditTitle": "የብድር ተደራሽነት",
     "productNavigation": "የምርት ማውጫ",

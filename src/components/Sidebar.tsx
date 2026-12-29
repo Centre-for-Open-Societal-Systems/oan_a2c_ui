@@ -34,6 +34,7 @@ export interface SidebarProps {
 function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarProps) {
   const known = useKnownText();
   const tf = useTranslations('farmer');
+  const ts = useTranslations('shell');
   const pathname = usePathname();
 
   // Find the single most-specifically matched nav item for the current path.
@@ -73,20 +74,20 @@ function Sidebar({ isCollapsed, isMobileOpen = false, sections = [] }: SidebarPr
       ].join(' ')}
     >
       {/* ── Logo ─────────────────────────────────────────────────────────
-          White like the header and the same height (h-20), holds the portal logo. */}
+          White like the header and the same height (h-16), holds the portal logo. */}
       <div
         data-slot="sidebar-logo"
         className={[
-          'flex shrink-0 items-center justify-center h-20 bg-white border-b border-line',
+          'flex shrink-0 items-center justify-center h-16 bg-white border-b border-line',
           'px-4',
           isCollapsed ? 'min-[900px]:justify-center min-[900px]:px-0' : '',
         ].join(' ')}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small same-origin logo; next/image adds nothing here */}
         <img
           src={isCollapsed ? "/brand/logo-mark.png" : "/brand/logo-full.png"}
-          alt="Ethiopian ARTI"
-          className="h-11 w-auto max-w-full object-contain"
+          alt={ts('logoAlt')}
+          className="h-9 w-auto max-w-full object-contain"
         />
       </div>
 

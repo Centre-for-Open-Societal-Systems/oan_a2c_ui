@@ -86,7 +86,7 @@ export function LanguageSelector() {
         aria-label={t('ariaLabel', { language: activeLanguage.label })}
         aria-busy={isSaving}
         onClick={() => setIsLanguageMenuOpen(!isLanguageMenuOpen)}
-        className={`flex items-center gap-2 border rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 cursor-pointer shadow-xs focus:outline-none ${isLanguageMenuOpen ? 'border-brand-green bg-brand-green/5 text-brand-green' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}
+        className={`flex items-center gap-2 border rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 cursor-pointer shadow-xs focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green ${isLanguageMenuOpen ? 'border-brand-green bg-brand-green/5 text-brand-green' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}
       >
         <span className="flex items-center justify-center w-5 h-3.5 shrink-0 overflow-hidden rounded-xs">
           {/* eslint-disable-next-line @next/next/no-img-element */}

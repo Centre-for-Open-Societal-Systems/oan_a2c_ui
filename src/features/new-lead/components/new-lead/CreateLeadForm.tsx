@@ -96,9 +96,9 @@ export function CreateLeadForm() {
         {/* Title Banner */}
         <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
           <div className="flex flex-col items-start gap-1">
-            <h1 className="font-roboto font-bold text-2xl leading-8 text-ink">
+            <h2 className="font-roboto font-bold text-2xl leading-8 text-ink">
               {tx('createNewLead')}
-            </h1>
+            </h2>
             <p className="font-roboto font-normal text-sm leading-5 text-muted">
               {tx('manuallyEnterLeadDetailsToBeginThe')}
             </p>

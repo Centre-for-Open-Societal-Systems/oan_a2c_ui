@@ -110,7 +110,7 @@ export default function CatalogCard({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-emerald-600/30 select-none pointer-events-none z-0">
           <Landmark className="w-14 h-14 mb-1 stroke-1" />
           {displayBank ? (
-            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-emerald-700/40">
+            <span className="max-w-full px-4 truncate text-xs font-semibold uppercase tracking-wider text-muted">
               {displayBank}
             </span>
           ) : null}

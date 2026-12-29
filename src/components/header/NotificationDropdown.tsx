@@ -135,7 +135,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
       {/* Content */}
       <div className="max-h-[340px] overflow-y-auto divide-y divide-gray-100">
         {error && items.length > 0 && (
-          <div role="alert" className="bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+          <div role="alert" className="bg-red-50 px-4 py-3 text-xs font-medium text-danger-ink">
             {known(error)}
           </div>
         )}
@@ -147,11 +147,11 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOp
         ) : error && items.length === 0 ? (
           <div role="alert" className="flex flex-col items-center gap-3 px-5 py-8 text-center">
             <XCircle className="h-6 w-6 text-red-500" aria-hidden="true" />
-            <p className="text-xs font-medium text-red-700">{known(error)}</p>
+            <p className="text-xs font-medium text-danger-ink">{known(error)}</p>
             <button
               type="button"
               onClick={loadNotifications}
-              className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+              className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger-ink hover:bg-red-50"
             >
               {tf('tryAgain')}
             </button>

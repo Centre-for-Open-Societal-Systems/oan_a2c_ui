@@ -38,8 +38,8 @@ const VERIFICATION_STYLE: StageStyle = {
 };
 
 const DEFAULT_STYLE: StageStyle = {
-  badge: 'bg-cyan-50 text-icon-cyan border border-icon-cyan/25',
-  dot: 'bg-cyan-500',
+  badge: 'bg-info-wash text-icon-cyan border border-icon-cyan/25',
+  dot: 'bg-icon-cyan',
   color: 'bg-cyan-500',
   tone: 'info',
 };

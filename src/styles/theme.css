@@ -11,7 +11,6 @@
   /* Text and control boundaries on light surfaces. */
   --color-control: #737d87;
   --color-danger-ink: #aa1919;
-  --color-warning-tint: #ffdb00;
   /* ATI palette */
   --color-brand-green: #008240;          /* 1 Primary */
   --color-brand-green-dark: #00632f;     /* 2 Primary dark: hover, pressed */
@@ -30,9 +29,10 @@
   --color-warning: #ffdb00;              /* pending / warning surfaces use the Gold accent, background only, with --color-ink text */
   --color-danger: #db2727;               /* 7 */
   --color-info: #6fccdd;                 /* 8 background only, with --color-ink text */
-  --color-sidebar: #ffffff;              /* 10 */
+  --color-sidebar: #008240;              /* 10 */
   --color-page: #f6f7f8;                 /* 11 */
   --color-ink: #1a1d1a;                  /* 12 body text */
+  --color-ink-slate: #1e293b;
   --color-white: #ffffff;
 
   /* Names tailwind.config.mts used, now pointing at the palette */
@@ -57,7 +57,7 @@
   --color-blue-strong: #2563eb;
   --color-blue-wash: #eff6ff;
   --color-blue-line: #dbeafe;
-  --color-danger-wash: #fef2f2;
+  --color-danger-wash: #ffe5e5;
   --color-danger-wash-strong: #fee2e2;
   --color-danger-line: #fecaca;
 
@@ -71,11 +71,9 @@
   --color-legacy-fafafa: #fafafa;
   --color-legacy-bbf7d0: #bbf7d0;
   --color-legacy-86efac: #86efac;
-  --color-legacy-f7fffb: #f7fffb;
   --color-legacy-f8f9fa: #f8f9fa;
   --color-legacy-f5f3ff: #f5f3ff;
   --color-legacy-f4fdf7: #f4fdf7;
-  --color-legacy-c4ea48: #c4ea48;
   --color-legacy-e2e8f0: #e2e8f0;
   --color-legacy-edeff1: #edeff1;
   --color-legacy-bfdbfe: #bfdbfe;
@@ -109,10 +107,6 @@
   --color-legacy-99a1af: #99a1af;
   --color-legacy-c6c6c6: #c6c6c6;
   --color-legacy-d1dace: #d1dace;
-  --color-legacy-0d9488: #0d9488;
-  --color-legacy-14b8a6: #14b8a6;
-  --color-legacy-ffe5e5: #ffe5e5;
-  --color-legacy-ff7676: #ff7676;
   --color-legacy-bababa: #bababa;
   --color-legacy-c1dfcc: #c1dfcc;
   --color-legacy-fca5a5: #fca5a5;
@@ -122,7 +116,6 @@
   --color-legacy-faf5ff: #faf5ff;
   --color-legacy-e9d5ff: #e9d5ff;
   --color-legacy-6b21a8: #6b21a8;
-  --color-legacy-7e22ce: #7e22ce;
   --color-legacy-f8fbff: #f8fbff;
   --color-legacy-6e7684: #6e7684;
   --color-legacy-d8dfea: #d8dfea;

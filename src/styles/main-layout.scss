@@ -1,6 +1,6 @@
 #dashboard-shell {
-  --dashboard-sidebar-width: 20rem;
-  --dashboard-sidebar-width-collapsed: 4.5rem;
+  --dashboard-sidebar-width: 280px;
+  --dashboard-sidebar-width-collapsed: 88px;
   display: grid;
   height: 100vh;
   grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr);

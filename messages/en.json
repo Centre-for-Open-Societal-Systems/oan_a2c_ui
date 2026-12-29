@@ -6,7 +6,7 @@
   },
   "shell": {
     "back": "Back",
-    "logoAlt": "OARI Logo",
+    "logoAlt": "Ethiopian ARTI",
     "product": "Access to Credit",
     "headline": "Empowering<br></br>Ethiopian<br></br>Agriculture",
     "tagline": "Facilitating seamless credit access for millions of farmers through data-driven financial infrastructure. Secure, transparent, and resilient.",
@@ -121,6 +121,7 @@
     "selected": "Country code, {country} {code}"
   },
   "farmer": {
+    "toggleMenu": "Toggle navigation menu",
     "availableLoanTypes": "Available Loan Types",
     "discoverLoans": "Discover Loans",
     "viewOptions": "View Options",
@@ -242,7 +243,6 @@
     "deleteNotification": "Delete notification",
     "markAllAsRead": "Mark all as read",
     "clearAllNotifications": "Clear all notifications",
-    "oariLogo": "OARI Logo",
     "accessToCredit": "Access to Credit",
     "accessToCreditTitle": "Access to Credit",
     "productNavigation": "Product navigation",
