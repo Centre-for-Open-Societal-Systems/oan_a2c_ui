@@ -81,7 +81,18 @@ describe('changing status from the Application List', () => {
     vi.mocked(loanService.getLoans).mockResolvedValue({ status: 'success', message: '', data: [] } as never);
     vi.mocked(loanService.getLoanSummary).mockResolvedValue({ status: 'success', message: '', data: null } as never);
     vi.mocked(loanService.getLoanMetadata).mockResolvedValue({ status: 'success', message: '', data: { statuses: [] } } as never);
-    vi.mocked(loanService.getFullProfile).mockResolvedValue({ status: 'success', message: '', data: null } as never);
+    vi.mocked(loanService.getFullProfile).mockResolvedValue({
+      status: 'success',
+      message: '',
+      data: {
+        application_id: 'APP-1',
+        status: 'Under Review',
+        is_terminal: false,
+        allowed_stages: [
+          { stage_id: 'approved', label: 'Approved', sequence: 2, archetype_state: 'Completed' },
+        ],
+      },
+    } as never);
     vi.mocked(loanStagesService.getStages).mockResolvedValue({ status: 'success', message: '', data: { stages } } as never);
   });
 
@@ -131,7 +142,7 @@ describe('changing status from the Application List', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it('offers only later stages and Rejected, never an earlier one (A2C-605)', async () => {
+  it('renders the backend allowed_stages list unchanged, including earlier stages', async () => {
     const pipeline: LoanStagesData = {
       stages: [
         { stage_id: 'received', label: 'Received', sequence: 1, archetype_state: 'In Transition', application_count: 0 },
@@ -142,18 +153,41 @@ describe('changing status from the Application List', () => {
       ],
     };
     vi.mocked(loanStagesService.getStages).mockResolvedValue({ status: 'success', message: '', data: pipeline });
+    vi.mocked(loanService.getFullProfile).mockResolvedValue({
+      status: 'success',
+      message: '',
+      data: {
+        application_id: 'APP-1',
+        status: 'Under Review',
+        is_terminal: false,
+        allowed_stages: [
+          { stage_id: 'received', label: 'Received', sequence: 1, archetype_state: 'In Transition' },
+          { stage_id: 'visit', label: 'Field Visit', sequence: 3, archetype_state: 'In Transition' },
+          { stage_id: 'approved', label: 'Approved', sequence: 4, archetype_state: 'Completed' },
+          { stage_id: 'declined', label: 'Declined', sequence: 5, archetype_state: 'Rejected' },
+        ],
+      },
+    } as never);
     showList('bank_admin');
     fireEvent.click(screen.getByRole('button', { name: 'View' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Update Status' }, SLOW));
 
     const options = within(screen.getByLabelText('Move to stage')).getAllByRole('option').map((o) => o.textContent);
-    // The application is at "Under Review" (sequence 2): Received is earlier and the
-    // current stage is not a move. Rejected is always offered.
-    expect(options).toEqual(['Select a stage...', 'Field Visit', 'Approved', 'Declined']);
+    expect(options).toEqual(['Select a stage...', 'Received', 'Field Visit', 'Approved', 'Declined']);
   });
 
   it('offers no status change on a completed application', async () => {
     row.status = 'Approved';
+    vi.mocked(loanService.getFullProfile).mockResolvedValue({
+      status: 'success',
+      message: '',
+      data: {
+        application_id: 'APP-1',
+        status: 'Approved',
+        is_terminal: true,
+        allowed_stages: [],
+      },
+    } as never);
     showList('bank_admin');
     fireEvent.click(screen.getByRole('button', { name: 'View' }));
 
