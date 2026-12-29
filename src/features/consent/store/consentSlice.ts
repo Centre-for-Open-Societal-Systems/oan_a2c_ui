@@ -19,6 +19,7 @@ import { formatConsentDate } from '@/features/new-lead/store/helpers';
 export interface VerifyOtpRejectedPayload {
   message: string;
   otpAttemptsLeft?: number | null;
+  otpSendsLeft?: number | null;
   locked?: boolean;
   leadRejected?: boolean;
 }
@@ -33,6 +34,8 @@ interface ConsentState {
   consentDate: string | null;
   /** Remaining OTP verification attempts reported by OpenG2P via the backend. */
   otpAttemptsLeft: number | null;
+  /** Resends the backend still allows on this consent request; null when not reported. */
+  otpSendsLeft: number | null;
   /** True when the backend closed the consent request after exhausting OTP attempts. */
   isOtpLocked: boolean;
   /** True when the backend rejected the lead due to OTP verification failure. */
@@ -50,6 +53,7 @@ const initialState: ConsentState = {
   consentRequestId: null,
   consentDate: null,
   otpAttemptsLeft: null,
+  otpSendsLeft: null,
   isOtpLocked: false,
   leadRejectedOnOtp: false,
   evidenceUploadedFor: null,
@@ -184,6 +188,7 @@ export const verifyOtpThunk = createAsyncThunk<
         return rejectWithValue({
           message,
           ...(attemptsLeft !== undefined ? { otpAttemptsLeft: attemptsLeft } : {}),
+          ...(typeof details?.otp_sends_left === 'number' ? { otpSendsLeft: details.otp_sends_left } : {}),
           locked,
           leadRejected,
         });
@@ -285,6 +290,7 @@ const consentSlice = createSlice({
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
         state.otpAttemptsLeft = null;
+        state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
       })
@@ -292,6 +298,7 @@ const consentSlice = createSlice({
         state.isLoadingConsent = false;
         state.consentRequestId = action.payload.consent_request;
         state.otpAttemptsLeft = action.payload.otp_attempts_left ?? null;
+        state.otpSendsLeft = action.payload.otp_sends_left ?? null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
         state.evidenceUploadedFor = action.payload.isEvidenceUploaded ? action.payload.consent_request : null;
@@ -309,6 +316,7 @@ const consentSlice = createSlice({
         state.isOtpVerified = true;
         state.consentError = null;
         state.otpAttemptsLeft = null;
+        state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
       })
@@ -319,6 +327,9 @@ const consentSlice = createSlice({
           state.consentError = payload.message;
           if (payload.otpAttemptsLeft !== undefined) {
             state.otpAttemptsLeft = payload.otpAttemptsLeft;
+          }
+          if (payload.otpSendsLeft !== undefined) {
+            state.otpSendsLeft = payload.otpSendsLeft;
           }
           state.isOtpLocked = payload.locked === true;
           state.leadRejectedOnOtp = payload.leadRejected === true;
@@ -331,6 +342,7 @@ const consentSlice = createSlice({
         if (action.payload.otp_attempts_left !== undefined) {
           state.otpAttemptsLeft = action.payload.otp_attempts_left ?? null;
         }
+        state.otpSendsLeft = action.payload.otp_sends_left ?? null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
       })
@@ -394,6 +406,7 @@ const consentSlice = createSlice({
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
         state.otpAttemptsLeft = null;
+        state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
       })

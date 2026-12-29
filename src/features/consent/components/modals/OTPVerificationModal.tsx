@@ -39,7 +39,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
   const tc = useTranslations('consent');
   const known = useKnownText();
   const dispatch = useAppDispatch();
-  const { isVerifyingOtp, otpAttemptsLeft, isOtpLocked, leadRejectedOnOtp } = useAppSelector(selectConsentState);
+  const { isVerifyingOtp, otpAttemptsLeft, otpSendsLeft, isOtpLocked, leadRejectedOnOtp } = useAppSelector(selectConsentState);
   const params = useParams();
   const leadId = leadIdProp || (audience === 'agent' ? (params?.id as string) : undefined) || '';
 
@@ -259,7 +259,7 @@ export function OTPVerificationModal({ isOpen, onClose, farmerId: _farmerId, mas
               </button>
 
               {/* Resend */}
-              {!isOtpLocked && (
+              {!isOtpLocked && otpSendsLeft !== 0 && (
               <div className="flex flex-row items-center justify-center gap-1 mt-2">
                 <span className="font-inter font-normal text-[14px] leading-5 text-[#6B7280]">
                   {tc('noCode')}
