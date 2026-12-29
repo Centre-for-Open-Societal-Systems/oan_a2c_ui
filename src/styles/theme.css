@@ -1,0 +1,186 @@
+/*
+ * The only place a colour is written. Components use token classes
+ * (bg-brand-green, text-ink, border-line) or var(--color-*) in code; never a raw hex.
+ * A new colour gets a token here first.
+ *
+ * The ATI palette (12 roles) is applied below. Warning, Info and Gold are used only as a
+ * background with dark text (--color-ink) on top, never as a text colour. Primary,
+ * Success and Danger are used as given.
+ */
+@theme inline static {
+  /* Text and control boundaries on light surfaces. */
+  --color-control: #737d87;
+  --color-danger-ink: #aa1919;
+  --color-warning-tint: #ffdb00;
+  /* ATI palette */
+  --color-brand-green: #008240;          /* 1 Primary */
+  --color-brand-green-dark: #00632f;     /* 2 Primary dark: hover, pressed */
+  --color-brand-tint: #e3f4ea;           /* 3 Light tint */
+  --color-info-wash: #e1f5f9;              /* washed-out Info, icon tile backgrounds */
+  --color-icon-blue: #1e3a8a;
+  --color-icon-violet: #4c1d95;
+  --color-icon-cyan: #0b5f70;
+  --color-icon-gold: #6b5600;
+  --color-icon-red: #8f1d1d;
+  --color-icon-orange: #8a3b00;
+  --color-icon-slate: #334155;
+  --color-gold-wash: #fff8c2;              /* washed-out Gold, icon tile backgrounds */
+  --color-gold: #ffdb00;                 /* 4 Accent: background only (no use yet) */
+  --color-success: #009147;              /* 5 */
+  --color-warning: #ffdb00;              /* pending / warning surfaces use the Gold accent, background only, with --color-ink text */
+  --color-danger: #db2727;               /* 7 */
+  --color-info: #6fccdd;                 /* 8 background only, with --color-ink text */
+  --color-sidebar: #ffffff;              /* 10 */
+  --color-page: #f6f7f8;                 /* 11 */
+  --color-ink: #1a1d1a;                  /* 12 body text */
+  --color-white: #ffffff;
+
+  /* Names tailwind.config.mts used, now pointing at the palette */
+  --color-brand-green-hover: #00632f;
+  --color-brand-green-strong: #00632f;
+  --color-brand-green-surface: #f0fdf4;
+  --color-brand-green-border: #e3f4ea;
+
+  /* Neutrals and washes with no ATI role: values unchanged */
+  --color-ink-mid: #374151;
+  --color-ink-soft: #4b5563;
+  --color-muted: #505b6b;
+  --color-subtle: #525e70;
+  --color-muted-cool: #515e70;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-line-soft: #f1f3f4;
+  --color-surface-soft: #f9fafb;
+  --color-brand-wash: #f0fdf4;
+  --color-navy: #16335a;
+  --color-blue: #3b82f6;
+  --color-blue-strong: #2563eb;
+  --color-blue-wash: #eff6ff;
+  --color-blue-line: #dbeafe;
+  --color-danger-wash: #fef2f2;
+  --color-danger-wash-strong: #fee2e2;
+  --color-danger-line: #fecaca;
+
+  /* One-off values found in the code. Give one a role, or fold it into a token above, when you next touch it */
+  --color-legacy-334155: #334155;
+  --color-legacy-364153: #364153;
+  --color-legacy-414141: #414141;
+  --color-legacy-475569: #475569;
+  --color-legacy-767676: #767676;
+  --color-legacy-f8fafc: #f8fafc;
+  --color-legacy-fafafa: #fafafa;
+  --color-legacy-bbf7d0: #bbf7d0;
+  --color-legacy-86efac: #86efac;
+  --color-legacy-f7fffb: #f7fffb;
+  --color-legacy-f8f9fa: #f8f9fa;
+  --color-legacy-f5f3ff: #f5f3ff;
+  --color-legacy-f4fdf7: #f4fdf7;
+  --color-legacy-c4ea48: #c4ea48;
+  --color-legacy-e2e8f0: #e2e8f0;
+  --color-legacy-edeff1: #edeff1;
+  --color-legacy-bfdbfe: #bfdbfe;
+  --color-legacy-1e3a8a: #1e3a8a;
+  --color-legacy-1e40af: #1e40af;
+  --color-legacy-1677ff: #1677ff;
+  --color-legacy-f0fafa: #f0fafa;
+  --color-legacy-dedede: #dedede;
+  --color-legacy-e0e7ff: #e0e7ff;
+  --color-legacy-a7f3d0: #a7f3d0;
+  --color-legacy-3a474e: #3a474e;
+  --color-legacy-8e9aa0: #8e9aa0;
+  --color-legacy-f3f3f3: #f3f3f3;
+  --color-legacy-e9e9e9: #e9e9e9;
+  --color-legacy-d1d5dc: #d1d5dc;
+  --color-legacy-aeb4ba: #aeb4ba;
+  --color-legacy-f1f5f9: #f1f5f9;
+  --color-legacy-f7fafd: #f7fafd;
+  --color-legacy-f6f8fa: #f6f8fa;
+  --color-legacy-1d4ed8: #1d4ed8;
+  --color-legacy-3b5998: #3b5998;
+  --color-legacy-bfae34: #bfae34;
+  --color-legacy-6366f1: #6366f1;
+  --color-legacy-d4d4d4: #d4d4d4;
+  --color-legacy-eef4fb: #eef4fb;
+  --color-legacy-4f4f58: #4f4f58;
+  --color-legacy-ffefef: #ffefef;
+  --color-legacy-fdd3d3: #fdd3d3;
+  --color-legacy-ccfbf1: #ccfbf1;
+  --color-legacy-2b7fff: #2b7fff;
+  --color-legacy-99a1af: #99a1af;
+  --color-legacy-c6c6c6: #c6c6c6;
+  --color-legacy-d1dace: #d1dace;
+  --color-legacy-0d9488: #0d9488;
+  --color-legacy-14b8a6: #14b8a6;
+  --color-legacy-ffe5e5: #ffe5e5;
+  --color-legacy-ff7676: #ff7676;
+  --color-legacy-bababa: #bababa;
+  --color-legacy-c1dfcc: #c1dfcc;
+  --color-legacy-fca5a5: #fca5a5;
+  --color-legacy-509f6e: #509f6e;
+  --color-legacy-f4f8ff: #f4f8ff;
+  --color-legacy-ecfdf5: #ecfdf5;
+  --color-legacy-faf5ff: #faf5ff;
+  --color-legacy-e9d5ff: #e9d5ff;
+  --color-legacy-6b21a8: #6b21a8;
+  --color-legacy-7e22ce: #7e22ce;
+  --color-legacy-f8fbff: #f8fbff;
+  --color-legacy-6e7684: #6e7684;
+  --color-legacy-d8dfea: #d8dfea;
+  --color-legacy-2f6ce5: #2f6ce5;
+  --color-legacy-eff5ff: #eff5ff;
+  --color-legacy-d6e4ff: #d6e4ff;
+}
+
+/*
+ * Tailwind's own palette classes (text-gray-900, bg-green-600, bg-amber-50 ...) are re-pointed
+ * at the ATI palette here, so their ~1,500 uses follow without touching each one. For Warning
+ * and Info the light and mid shades are the background colour and the dark shades are the dark
+ * text colour.
+ */
+@theme {
+  --color-gray-800: #1a1d1a;
+  --color-gray-900: #1a1d1a;
+  --color-green-100: #e3f4ea;
+  --color-green-200: #e3f4ea;
+  --color-green-500: #008240;
+  --color-green-600: #008240;
+  --color-green-700: #00632f;
+  --color-green-800: #00632f;
+  --color-emerald-100: #e3f4ea;
+  --color-emerald-200: #e3f4ea;
+  --color-emerald-500: #009147;
+  --color-emerald-600: #009147;
+  --color-emerald-700: #009147;
+  --color-emerald-800: #009147;
+  --color-red-500: #db2727;
+  --color-red-600: #db2727;
+  --color-red-700: #db2727;
+  --color-red-800: #db2727;
+  --color-amber-50: #ffdb00;
+  --color-amber-100: #ffdb00;
+  --color-amber-200: #ffdb00;
+  --color-amber-300: #ffdb00;
+  --color-amber-400: #ffdb00;
+  --color-amber-500: #ffdb00;
+  --color-amber-600: #1a1d1a;
+  --color-amber-700: #1a1d1a;
+  --color-amber-800: #1a1d1a;
+  --color-amber-900: #1a1d1a;
+  --color-orange-50: #ffdb00;
+  --color-orange-100: #ffdb00;
+  --color-orange-200: #ffdb00;
+  --color-orange-300: #ffdb00;
+  --color-orange-500: #ffdb00;
+  --color-orange-600: #1a1d1a;
+  --color-orange-700: #1a1d1a;
+  --color-orange-800: #1a1d1a;
+  --color-yellow-100: #ffdb00;
+  --color-yellow-700: #1a1d1a;
+  --color-sky-50: #6fccdd;
+  --color-cyan-50: #6fccdd;
+  --color-cyan-100: #6fccdd;
+  --color-cyan-200: #6fccdd;
+  --color-cyan-500: #6fccdd;
+  --color-cyan-600: #1a1d1a;
+  --color-cyan-700: #1a1d1a;
+}

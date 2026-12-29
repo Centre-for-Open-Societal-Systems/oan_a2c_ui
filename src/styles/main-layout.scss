@@ -4,7 +4,7 @@
   display: grid;
   height: 100vh;
   grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr);
-  background: #F9FAFB;
+  background: var(--color-surface-soft);
   color: var(--text-primary);
   overflow: hidden;
 }
@@ -78,12 +78,12 @@
 
 @keyframes dashboard-profile-status-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(56, 184, 105, 0.45);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 45%, transparent);
   }
   70% {
-    box-shadow: 0 0 0 7px rgba(56, 184, 105, 0);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-success) 0%, transparent);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(56, 184, 105, 0);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 0%, transparent);
   }
 }
