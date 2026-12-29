@@ -1,8 +1,10 @@
 # Values for the oan-a2c-ui chart (helm/oan-a2c-ui) on UAT: ATI's oan-cluster.
 # Release `a2c-ui`, namespace `a2c` (shared with the backend service).
 #
-# Not set here: ui.image. UAT installs the chart staging tested, which pins its image by digest. Which version that is:
-# environments/ati/oan-a2c-ui.chart in oan-helm, the UAT release file.
+# Installed by environments/ati/install/a2c.sh of oan-helm, which reads this file at the commit the chart was built from.
+#
+# Not set here: ui.image. UAT installs a release candidate (<version>-rc.<build>): the chart and image staging tested.
+# Which version that is: environments/ati/oan-a2c-ui.chart in oan-helm, the UAT pin.
 #
 # Namespace a2c needs Secret ecr-creds (private ECR); ATI's ecr-creds-refresh CronJob writes it.
 
