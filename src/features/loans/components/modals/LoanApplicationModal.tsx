@@ -31,10 +31,6 @@ interface LoanApplicationModalProps {
   onStatusChange?: (id: string, status: string, reason?: string) => Promise<unknown>;
 }
 
-/** Stages an application can no longer be moved out of; the API 400s on these. */
-const REJECTED_ARCHETYPE = 'Rejected';
-const TERMINAL_ARCHETYPES = new Set(['Completed', REJECTED_ARCHETYPE, 'Cancelled']);
-
 /** Matches the endpoint's own cap on the audit remark. */
 const REASON_MAX_LENGTH = 2000;
 
@@ -107,19 +103,11 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       stage.label.toLowerCase() === (data.status || '').toLowerCase() ||
       stage.stage_id.toLowerCase() === (data.status || '').toLowerCase()
   );
-  const isTerminal = currentStage ? TERMINAL_ARCHETYPES.has(currentStage.archetype_state) : false;
-  // An application only moves forward: a later stage (higher `sequence`, skipping
-  // allowed) or Rejected, which is open from any stage that is not final. The API
-  // refuses anything else, so offering it would only lead to an error. Moving a
-  // stage to itself is not a transition either, and would still write an audit entry.
-  // With no match for the current stage there is nothing to compare against, so
-  // every other stage is offered and the API decides.
-  const availableStages = stages.filter((stage) => {
-    if (!currentStage) return true;
-    if (stage.stage_id === currentStage.stage_id) return false;
-    return stage.sequence > currentStage.sequence || stage.archetype_state === REJECTED_ARCHETYPE;
-  });
-  const canChangeStatus = Boolean(onStatusChange) && !isTerminal && availableStages.length > 0;
+  // Allowed stage transitions and terminal status come directly from the backend
+  // (`full-profile` -> `allowed_stages` / `is_terminal`), governed by the active workflow.
+  const isTerminal = Boolean(fullProfile?.is_terminal);
+  const availableStages = fullProfile?.allowed_stages ?? [];
+  const canChangeStatus = Boolean(onStatusChange) && availableStages.length > 0;
 
   // Keyed on the archetype, not on the label: 'Approved' and 'Rejected' were the
   // only two labels this recognised, so every stage of a bank that names its
@@ -131,7 +119,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
         ? 'bg-red-50 text-icon-red border-icon-red/25'
         : 'bg-amber-50 text-icon-gold border-icon-gold/25';
 
-  const selectedStage = stages.find((stage) => stage.stage_id === selectedStageId);
+  const selectedStage = availableStages.find((stage) => stage.stage_id === selectedStageId);
   const tone = toneForArchetype(selectedStage?.archetype_state ?? 'In Transition');
 
   const handleConfirmStatusChange = async () => {
