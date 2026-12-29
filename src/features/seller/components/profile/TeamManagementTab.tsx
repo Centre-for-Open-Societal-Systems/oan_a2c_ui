@@ -87,7 +87,7 @@ export default function TeamManagementTab() {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div className="min-w-0">
               <h3 className="text-lg font-bold text-gray-900 truncate">{tx('teamMembers')}</h3>
-              <p className="text-sm text-gray-500 truncate">{tx('manageYourTeamSAccessAndRoles')}</p>
+              <p className="text-sm text-gray-500 sm:truncate">{tx('manageYourTeamSAccessAndRoles')}</p>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
               <div className="relative w-full sm:w-64">
@@ -115,7 +115,7 @@ export default function TeamManagementTab() {
             </p>
           ) : null}
         </div>
-        <div className="overflow-x-auto scrollbar-hide">
+        <div className="@container overflow-x-auto scrollbar-hide">
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-gray-50 text-gray-600 font-medium border-b border-gray-200">
               <tr>
@@ -196,7 +196,7 @@ export default function TeamManagementTab() {
               {users.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                    {tx('noTeamMembersFoundInviteSomeoneTo')}
+                    <div className="sticky left-0 w-[calc(100cqw-3rem)] whitespace-normal">{tx('noTeamMembersFoundInviteSomeoneTo')}</div>
                   </td>
                 </tr>
               )}

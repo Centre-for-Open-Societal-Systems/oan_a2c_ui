@@ -59,7 +59,11 @@ export default function LeadContextBanner({
             <h2 className="font-inter font-bold text-lg md:text-xl leading-7 text-ink max-w-full truncate" title={isVisitScheduled ? farmerName : leadId}>
               {isVisitScheduled ? farmerName : leadId}
             </h2>
-            {!isVisitScheduled && status && <LeadStatusBadge status={status} label={statusLabel} />}
+            {!isVisitScheduled && status && (
+              <div className="min-w-0 max-w-full [&>span]:whitespace-normal [&>span]:rounded-2xl [&>span]:[overflow-wrap:anywhere]">
+                <LeadStatusBadge status={status} label={statusLabel} />
+              </div>
+            )}
           </div>
         </div>
       </div>

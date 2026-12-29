@@ -112,9 +112,9 @@ export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps)
 
   return (
     <>
-      <header className="bg-white shadow-md h-16 shrink-0 flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
+      <header className="bg-white shadow-md h-16 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-6 md:px-10 sticky top-0 z-40">
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           {/* Only render the sidebar toggle when a handler is wired up (i.e. a
             sidebar exists). Contexts without a sidebar, e.g. onboarding, hide it. */}
           {onMenuClick && (
@@ -123,12 +123,12 @@ export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps)
             </button>
           )}
           {/* The product name, fixed — the page's own title lives in the card at the top of the content. */}
-          <span className="text-[22px] font-bold text-ink-slate tracking-tight">
+          <span className="min-w-0 truncate text-base sm:text-[22px] font-bold text-ink-slate tracking-tight">
             {tf('accessToCreditTitle')}
           </span>
         </div>
 
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0 sm:shrink sm:min-w-0">
           <div className="relative">
             <button
               type="button"
@@ -158,7 +158,7 @@ export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps)
             <button
               type="button"
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex items-center gap-3 px-3 py-1.5 bg-white border border-gray-200 rounded-full hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer group"
+              className="flex items-center gap-3 p-0.5 sm:px-3 sm:py-1.5 bg-white border border-gray-200 rounded-full hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer group"
             >
               <div className="relative w-9 h-9 rounded-full bg-brand-green flex items-center justify-center border-2 border-emerald-100 shadow-sm shrink-0 group-hover:scale-105 transition-all duration-300 overflow-hidden">
                 {userImage ? (
@@ -184,7 +184,7 @@ export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps)
                 <p className="text-sm font-bold text-gray-900 leading-tight truncate" title={userName}>{userName}</p>
                 <p className="text-xs font-medium text-gray-500 leading-tight mt-0.5 truncate" title={institutionName}>{institutionName}</p>
               </div>
-              <ChevronDown className={`w-4 h-4 text-gray-700 shrink-0 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`hidden sm:block w-4 h-4 text-gray-700 shrink-0 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Profile Dropdown Menu */}

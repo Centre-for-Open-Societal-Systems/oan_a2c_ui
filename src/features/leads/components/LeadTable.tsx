@@ -186,7 +186,7 @@ function LeadTable({
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); navigate(getLeadRoute(l)); }}
-              className="text-xs font-semibold text-brand-green hover:underline text-left"
+              className="text-xs font-semibold text-brand-green hover:underline text-left whitespace-nowrap"
             >
               <span className='font-semibold'>{l.id}</span>
             </button>
@@ -241,7 +241,7 @@ function LeadTable({
       <div
         ref={tableContainerRef}
         onScroll={handleTableScroll}
-        className="overflow-x-auto w-full flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-2"
+        className="@container overflow-x-auto w-full flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-2"
       >
         <table className="w-full table-auto border-collapse">
           <thead>

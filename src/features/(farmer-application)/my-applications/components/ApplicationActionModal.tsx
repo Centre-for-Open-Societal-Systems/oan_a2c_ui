@@ -121,7 +121,7 @@ export default function ApplicationActionModal({
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
         <div
           ref={dialogRef}
           role="dialog"
@@ -171,7 +171,7 @@ export default function ApplicationActionModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
                   <h4 className={`text-sm font-bold mb-1 ${theme.statValue}`}>{maxAmount}</h4>
                   <p className="text-[10px] text-gray-400 font-medium leading-tight">{tf('requested')}</p>

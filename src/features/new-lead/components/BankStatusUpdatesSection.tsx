@@ -96,7 +96,7 @@ export function BankStatusUpdatesSection() {
       </div>
 
       <div className="w-full px-6 overflow-x-auto">
-        <div className="border border-line rounded-lg overflow-hidden">
+        <div className="border border-line rounded-lg overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-soft border-b border-line">
