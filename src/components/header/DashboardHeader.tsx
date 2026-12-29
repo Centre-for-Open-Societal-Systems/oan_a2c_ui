@@ -114,7 +114,7 @@ export function DashboardHeader({ onMenuClick, subtitle }: DashboardHeaderProps)
     <>
       <header className="bg-white shadow-md h-16 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-6 md:px-10 sticky top-0 z-40">
 
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0 md:shrink-0">
           {/* Only render the sidebar toggle when a handler is wired up (i.e. a
             sidebar exists). Contexts without a sidebar, e.g. onboarding, hide it. */}
           {onMenuClick && (

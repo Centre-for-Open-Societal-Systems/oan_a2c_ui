@@ -252,7 +252,7 @@ export default function CatalogBrowser({
         </div>
 
         {/* Main Content - Right */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="@container flex-1 min-w-0 flex flex-col">
           <CatalogTopBar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -265,7 +265,7 @@ export default function CatalogBrowser({
               <Loader label={tf('loadingLoans')} />
             </div>
           ) : products.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 @min-[36rem]:grid-cols-2 gap-6">
               {products.map((product) => renderCard(product, cardControls))}
             </div>
           ) : (
