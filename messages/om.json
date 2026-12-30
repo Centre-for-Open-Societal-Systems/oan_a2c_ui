@@ -702,7 +702,7 @@
     "auditHistory": "Seenaa Odiitii",
     "noHistoryLogsAvailableYet": "Galmeen seenaa hanga ammaatti hin jiru.",
     "missingLeadId": "ID Lead hin jiru",
-    "youCanTAssignThisLeadIt": "Lead kana ramaduu hin dandeessan. Nama biraatiif ramadamee ta’uu danda’a.",
+    "youDonTHavePermissionToAssign": "Lead kana ramaduuf eeyyama hin qabdan.",
     "leadAssignment": "Ramaddii Lead",
     "agentId": "ID Bakka Bu’aa",
     "changeAssignee": "Kan Ramadame Jijjiiri",

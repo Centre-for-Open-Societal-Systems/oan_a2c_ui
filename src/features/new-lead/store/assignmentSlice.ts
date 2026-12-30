@@ -1,4 +1,7 @@
 import type { RootState } from '@/store';
+import { ApiErrorCode } from '@/lib/api/apiErrors';
+import { extractErrorMessage } from '@/lib/api/authEnvelope';
+import { ApiError } from '@/lib/api/fetchApi';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { AgentSource, AssignableUserAPI, AssignLeadResponse, newLeadService } from '../api/newLead.service';
 import { clearForm, initializeLead } from './actions';
@@ -39,6 +42,9 @@ export const assignLeadThunk = createAsyncThunk<
       const response = await newLeadService.assignLead(payload);
       return response;
     } catch (error) {
+      if (error instanceof ApiError && error.status === 403) {
+        return rejectWithValue(extractErrorMessage(error.responseData) || ApiErrorCode.Forbidden);
+      }
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to assign lead');
     }
   }

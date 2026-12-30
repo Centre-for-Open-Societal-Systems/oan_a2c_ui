@@ -702,7 +702,7 @@
     "auditHistory": "የኦዲት ታሪክ",
     "noHistoryLogsAvailableYet": "እስካሁን የታሪክ መዝገብ የለም።",
     "missingLeadId": "የሊድ መለያ የለም",
-    "youCanTAssignThisLeadIt": "ይህን ሊድ መመደብ አይችሉም። ለሌላ ሰው ተመድቦ ሊሆን ይችላል።",
+    "youDonTHavePermissionToAssign": "ይህን ሊድ ለመመደብ ፈቃድ የለዎትም።",
     "leadAssignment": "የሊድ ምደባ",
     "agentId": "የወኪል መለያ",
     "changeAssignee": "ተመዳቢ ቀይር",

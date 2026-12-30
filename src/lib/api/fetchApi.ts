@@ -210,8 +210,14 @@ export async function fetchApi(path: string, { timeoutMs, ...options }: FetchApi
     // 401 = unauthenticated (expired/invalid session) → triggers global logout.
     // 403 = authenticated but not permitted → surfaced as an error, NOT a logout.
     const authCode = httpStatusToErrorCode(response.status);
-    if (authCode === ApiErrorCode.Auth || authCode === ApiErrorCode.Forbidden) {
+    if (authCode === ApiErrorCode.Auth) {
       throw new Error(authCode);
+    }
+    if (authCode === ApiErrorCode.Forbidden) {
+      // Keep message === 'FORBIDDEN' for callers that classify 403 by code, while
+      // attaching responseData so UI actions (e.g. lead assignment) can show the
+      // backend's permission reason.
+      throw new ApiError(authCode, responseData, response.status);
     }
     const extracted = extractErrorMessage(responseData);
     const errorMsg = extracted ?? genericMessageForStatus(response.status);
