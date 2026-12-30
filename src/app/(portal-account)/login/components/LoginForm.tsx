@@ -1,6 +1,5 @@
 'use client';
 
-import { PartnerBanks } from '@/app/(portal-account)/components/PartnerBanks';
 import { SessionEndedNotice } from '@/components/SessionEndedNotice';
 import { Button } from '@/components/ui/Button';
 import { MotionEffects } from '@/components/motion/MotionEffect';
@@ -39,8 +38,8 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     id: 'farmer',
     href: '/login/farmer',
     icon: Tractor,
-    iconWrapper: 'bg-[#E8F8EE]',
-    iconColor: 'text-[#16A34A]',
+    iconWrapper: 'bg-brand-tint',
+    iconColor: 'text-ink',
     titleKey: 'farmerTitle',
     descriptionKey: 'farmerDescription',
     iamKeys: PORTALS.farmer.iamKeys,
@@ -50,7 +49,7 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     href: '/login/bank-admin',
     icon: Landmark,
     iconWrapper: 'bg-blue-50',
-    iconColor: 'text-blue-600',
+    iconColor: 'text-icon-blue',
     titleKey: 'bankTitle',
     descriptionKey: 'bankDescription',
     iamKeys: PORTALS['bank-admin'].iamKeys,
@@ -59,8 +58,8 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
     id: 'dev-agent',
     href: '/login/development-agent',
     icon: Users,
-    iconWrapper: 'bg-[#FFF4E5]',
-    iconColor: 'text-orange-500',
+    iconWrapper: 'bg-gold-wash',
+    iconColor: 'text-icon-gold',
     titleKey: 'devAgentTitle',
     descriptionKey: 'devAgentDescription',
     iamKeys: PORTALS['development-agent'].iamKeys,
@@ -72,8 +71,8 @@ const ROLE_CHOICES: readonly RoleChoice[] = [
   //   id: 'admin',
   //   href: '/login/administrator',
   //   icon: Settings,
-  //   iconWrapper: 'bg-[#F5F3FF]',
-  //   iconColor: 'text-purple-600',
+  //   iconWrapper: 'bg-legacy-f5f3ff',
+  //   iconColor: 'text-ink',
   //   title: 'Administrator',
   //   description: 'Monitor activity and manage system access',
   // },
@@ -111,8 +110,8 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
       <SessionEndedNotice />
 
       <div className="w-full flex flex-col items-center text-center mb-8">
-        <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">{t('title')}</h2>
-        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal mx-auto">{t('subtitle')}</p>
+        <h2 className="text-[28px] sm:text-[32px] font-bold text-ink mb-2 tracking-tight">{t('title')}</h2>
+        <p className="text-muted text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto sm:whitespace-nowrap md:whitespace-normal mx-auto">{t('subtitle')}</p>
       </div>
 
       {/* Role Selectors */}
@@ -125,7 +124,7 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
             return (
               <label
                 key={choice.id}
-                className={`flex items-center p-4 border rounded-xl cursor-pointer transition-all group focus-within:border-[#16A34A] focus-within:ring-1 focus-within:ring-[#16A34A] ${isSelected ? 'border-[#16A34A] bg-white ring-1 ring-[#16A34A]' : 'border-gray-200 hover:border-gray-300 bg-white'}`}
+                className={`flex items-center p-4 border rounded-xl cursor-pointer transition-all group focus-within:border-brand-green focus-within:ring-1 focus-within:ring-brand-green ${isSelected ? 'border-brand-green bg-white ring-1 ring-brand-green' : 'border-gray-200 hover:border-gray-300 bg-white'}`}
               >
                 <div className={`w-12 h-12 rounded-full ${choice.iconWrapper} flex items-center justify-center mr-4 shrink-0 overflow-hidden`}>
                   <Icon className={`w-6 h-6 ${choice.iconColor}`} aria-hidden="true" />
@@ -146,7 +145,7 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
                   <AnimatePresence initial={false}>
                     {isSelected ? (
                       <motion.div key="checked" className="absolute inset-0 flex items-center justify-center" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 25 }}>
-                        <CheckCircle className="w-6 h-6 text-[#16A34A]" />
+                        <CheckCircle className="w-6 h-6 text-brand-green" />
                       </motion.div>
                     ) : (
                       <motion.div key="unchecked" className="absolute inset-0 flex items-center justify-center" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 25 }}>
@@ -167,8 +166,6 @@ export function LoginForm({ providers = null }: { providers?: LoginProvider[] | 
           {!isRedirecting && <ArrowRight size={18} strokeWidth={2.5} />}
         </Button>
       </form>
-
-      <PartnerBanks />
     </div>
   );
 }

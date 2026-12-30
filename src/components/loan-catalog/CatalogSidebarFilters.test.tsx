@@ -309,3 +309,32 @@ describe('CatalogSidebarFilters — bank status filter', () => {
     expect(archivedChip()).toBeInTheDocument();
   });
 });
+
+describe('CatalogSidebarFilters — collapsible panel on small screens', () => {
+  // jsdom does not evaluate breakpoints, so these check the state the button
+  // drives; the `lg:` classes that keep the sidebar open are not exercised.
+  const toggle = () => screen.getByRole('button', { name: /^filters/i });
+
+  it('starts closed and opens on request', () => {
+    renderSidebar();
+
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes again once the filters are applied', () => {
+    renderSidebar();
+
+    fireEvent.click(toggle());
+    fireEvent.click(screen.getByRole('button', { name: /apply filters/i }));
+
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows how many filters are applied while closed', () => {
+    renderSidebar({ filters: { is_saved: true } });
+
+    expect(toggle()).toHaveTextContent('1');
+  });
+});

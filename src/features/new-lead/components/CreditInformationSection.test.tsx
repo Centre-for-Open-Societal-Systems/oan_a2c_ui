@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { newLeadService } from '../api/newLead.service';
-import { newLeadReducer, setLeadStatus } from '../store/newLeadSlice';
+import { newLeadReducer, setLeadVerificationOutcome } from '../store/newLeadSlice';
 import { CreditInformationSection } from './CreditInformationSection';
 
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'LD-1' }) }));
@@ -31,9 +31,9 @@ const entry = {
   loan_product: 'P-1',
 };
 
-function renderSection(status = 'New') {
+function renderSection(status = 'New', isTerminal = false) {
   const store = configureStore({ reducer: { newLead: newLeadReducer } });
-  store.dispatch(setLeadStatus(status));
+  store.dispatch(setLeadVerificationOutcome({ status, isTerminal }));
   render(
     <Provider store={store}>
       <CreditInformationSection />
@@ -77,7 +77,7 @@ describe('CreditInformationSection', () => {
 
   it('removes Edit and Add once the lead is finalized', async () => {
     vi.mocked(newLeadService.getCreditInfo).mockResolvedValue([entry]);
-    renderSection('Rejected');
+    renderSection('Rejected', true);
     expect(await screen.findByText('Crop Loan — Demo Bank')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Edit credit information' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '+ Add' })).not.toBeInTheDocument();

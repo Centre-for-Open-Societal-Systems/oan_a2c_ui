@@ -9,14 +9,14 @@ import type { TopOffer } from './topOffers';
 export type { TopOffer };
 
 const FALLBACK_COLOR_PALETTES = [
-  'bg-emerald-100 text-emerald-800 border-emerald-200',
-  'bg-blue-100 text-blue-800 border-blue-200',
-  'bg-amber-100 text-amber-800 border-amber-200',
-  'bg-purple-100 text-purple-800 border-purple-200',
-  'bg-rose-100 text-rose-800 border-rose-200',
-  'bg-teal-100 text-teal-800 border-teal-200',
-  'bg-indigo-100 text-indigo-800 border-indigo-200',
-  'bg-orange-100 text-orange-800 border-orange-200',
+  'bg-emerald-100 text-brand-green-dark border-brand-green-dark/25',
+  'bg-blue-100 text-icon-blue border-icon-blue/25',
+  'bg-amber-100 text-icon-gold border-icon-gold/25',
+  'bg-purple-100 text-icon-violet border-icon-violet/25',
+  'bg-rose-100 text-icon-red border-icon-red/25',
+  'bg-teal-100 text-icon-cyan border-icon-cyan/25',
+  'bg-indigo-100 text-icon-violet border-icon-violet/25',
+  'bg-orange-100 text-icon-orange border-icon-orange/25',
 ];
 
 function getBankColorClass(bankName: string): string {
@@ -26,7 +26,7 @@ function getBankColorClass(bankName: string): string {
     hash |= 0;
   }
   const index = Math.abs(hash) % FALLBACK_COLOR_PALETTES.length;
-  return FALLBACK_COLOR_PALETTES[index] ?? 'bg-emerald-100 text-emerald-800 border-emerald-200';
+  return FALLBACK_COLOR_PALETTES[index] ?? 'bg-emerald-100 text-brand-green-dark border-brand-green-dark/25';
 }
 
 function getBankInitials(bankName: string): string {
@@ -67,21 +67,21 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
 
   if (offers.length === 0) {
     return (
-      <div className="bg-white rounded-2xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] border border-[#F1F3F4] p-6 flex flex-col h-full items-center justify-center">
+      <div className="bg-white rounded-2xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] border border-line-soft p-6 flex flex-col h-full items-center justify-center">
         <p className="text-gray-400 font-medium">{tf('noLoanOffersAvailable')}</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] border border-[#F1F3F4] p-6 flex flex-col h-full hover:-translate-y-1 hover:shadow-lg transition-all">
+    <div className="bg-white rounded-2xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] border border-line-soft p-6 flex flex-col h-full hover:-translate-y-1 hover:shadow-lg transition-all">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-gray-900">{tf('topLoanOffers')}</h3>
         {/* The rest of the catalogue, for a farmer who would rather compare than
             take the pick at the top. */}
         <Link
           href="/discover-loans"
-          className="inline-flex items-center gap-0.5 text-[13px] font-bold text-[#16A34A] hover:text-[#15803d] transition-colors"
+          className="inline-flex items-center gap-0.5 text-[13px] font-bold text-brand-green hover:text-brand-green-dark transition-colors"
         >
           {tf('seeAll')}
           <ChevronRight className="w-4 h-4" />
@@ -125,7 +125,7 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                 aria-hidden={!isActive}
                 tabIndex={isActive ? 0 : -1}
                 aria-label={tf('applyFor', { product: offer.loan_product_name ?? '', bank: offer.bank ?? '' })}
-                className={`group w-full shrink-0 flex flex-col justify-between p-4 h-full rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset ${
+                className={`group w-full shrink-0 flex flex-col justify-between p-4 h-full rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset ${
                   isActive ? '' : 'pointer-events-none'
                 }`}
               >
@@ -162,7 +162,7 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
                   {/* The position, not a decoration. These are ranked by rate,
                       then amount, then tenure, and "#1" says so where a "Top"
                       pill on every slide said nothing. */}
-                  <span className="text-[12px] font-bold px-2 py-1 rounded-full text-green-700 bg-green-50 shrink-0">
+                  <span className="text-[12px] font-bold px-2 py-1 rounded-full text-brand-green-dark border border-brand-green-dark/25 bg-green-50 shrink-0">
                     #{index + 1}
                   </span>
                 </div>
@@ -186,7 +186,7 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
 
                 {/* Sits above the dots, which are absolutely positioned over the
                     bottom of the track. */}
-                <div className="flex items-center justify-center gap-1.5 mt-3 mb-2 text-[13px] font-bold text-[#16A34A] opacity-80 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center justify-center gap-1.5 mt-3 mb-2 text-[13px] font-bold text-brand-green opacity-80 group-hover:opacity-100 transition-opacity">
                   {tf('applyNow')}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>

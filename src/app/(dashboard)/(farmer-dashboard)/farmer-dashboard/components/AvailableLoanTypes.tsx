@@ -8,7 +8,7 @@ function getTypeStyling(type: string) {
   const t = type.toLowerCase();
   if (t.includes('seed') || t.includes('crop')) {
     return {
-      icon: <Sprout className="w-7 h-7 text-green-600" />,
+      icon: <Sprout className="w-7 h-7 text-brand-green-dark" />,
       bg: 'bg-green-50',
       border: 'border-green-100',
       text: 'text-green-700',
@@ -17,7 +17,7 @@ function getTypeStyling(type: string) {
   }
   if (t.includes('input') || t.includes('fertilizer')) {
     return {
-      icon: <Wheat className="w-7 h-7 text-orange-600" />,
+      icon: <Wheat className="w-7 h-7 text-icon-orange" />,
       bg: 'bg-orange-50',
       border: 'border-orange-100',
       text: 'text-orange-700',
@@ -26,7 +26,7 @@ function getTypeStyling(type: string) {
   }
   if (t.includes('equipment') || t.includes('machinery') || t.includes('tractor')) {
     return {
-      icon: <Tractor className="w-7 h-7 text-blue-600" />,
+      icon: <Tractor className="w-7 h-7 text-icon-blue" />,
       bg: 'bg-blue-50',
       border: 'border-blue-100',
       text: 'text-blue-700',
@@ -34,7 +34,7 @@ function getTypeStyling(type: string) {
     };
   }
   return {
-    icon: <CreditCard className="w-7 h-7 text-purple-600" />,
+    icon: <CreditCard className="w-7 h-7 text-icon-violet" />,
     bg: 'bg-purple-50',
     border: 'border-purple-100',
     text: 'text-purple-700',
@@ -47,7 +47,7 @@ export default function AvailableLoanTypes({ types = [] }: { types?: string[] })
   if (types.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#F1F3F4] overflow-hidden shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
+    <div className="bg-white rounded-2xl shadow-sm border border-line-soft overflow-hidden shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all">
       <div className="px-6 py-5 flex items-center justify-between border-b border-gray-200 min-h-[72px]">
         <h3 className="text-lg font-bold text-gray-900">{tf('availableLoanTypes')}</h3>
         <Button as={Link} href="/discover-loans" variant="primary" size="md" className="gap-1">

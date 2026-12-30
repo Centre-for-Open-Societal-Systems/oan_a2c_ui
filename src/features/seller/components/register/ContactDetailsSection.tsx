@@ -58,13 +58,13 @@ export function ContactDetailsSection({
   };
 
   const lockedFieldClass =
-    'w-full px-3 py-2.5 bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg text-[14px] text-[#6B7280] cursor-not-allowed';
+    'w-full px-3 py-2.5 bg-page border border-line rounded-lg text-[14px] text-muted cursor-not-allowed';
 
   return (
     <FormCard title={tx('contactDetails')} bodyClassName="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-1.5">
-          <label htmlFor="register-work-email" className="text-[14px] font-semibold text-[#374151]">
+          <label htmlFor="register-work-email" className="text-[14px] font-semibold text-ink-mid">
             {tx('workEmail')} <span className="text-red-500">*</span>
           </label>
           <input
@@ -80,20 +80,20 @@ export function ContactDetailsSection({
             className={
               isEmailLocked || isLoading
                 ? lockedFieldClass
-                : `w-full px-3 py-2.5 bg-white border ${errors.registered_email ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`
+                : `w-full px-3 py-2.5 bg-white border ${errors.registered_email ? 'border-red-500' : 'border-line-strong'} rounded-lg text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle`
             }
           />
           {errors.registered_email ? (
             <span id="register-work-email-error" className="text-[12px] text-red-500">{errors.registered_email}</span>
           ) : isEmailLocked ? (
-            <span className="text-[12px] text-[#6B7280]">{tx('theEmailYouCreatedYourAccountWith')}</span>
+            <span className="text-[12px] text-muted">{tx('theEmailYouCreatedYourAccountWith')}</span>
           ) : (
-            <span className="text-[12px] text-[#6B7280]">{tx('useYourWorkEmailThisWillBe')}</span>
+            <span className="text-[12px] text-muted">{tx('useYourWorkEmailThisWillBe')}</span>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="register-phone" className="text-[14px] font-semibold text-[#374151]">
+          <label htmlFor="register-phone" className="text-[14px] font-semibold text-ink-mid">
             {tx('phone')} <span className="text-red-500">*</span>
           </label>
           {isPhoneLocked || isLoading ? (
@@ -119,7 +119,7 @@ export function ContactDetailsSection({
               }}
               options={phoneCountries}
               showChevron
-              triggerClassName="flex items-center justify-between gap-2 w-[100px] px-3 py-2.5 bg-white border border-[#D1D5DB] rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/20 transition-all cursor-pointer"
+              triggerClassName="flex items-center justify-between gap-2 w-[100px] px-3 py-2.5 bg-white border border-line-strong rounded-lg text-[14px] text-ink focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all cursor-pointer"
             />
             <input
               id="register-phone"
@@ -136,7 +136,7 @@ export function ContactDetailsSection({
                 propagatePhone(selectedPhoneCode, digits);
               }}
               onBlur={() => setIsPhoneTouched(true)}
-              className={`flex-1 px-3 py-2.5 bg-white border ${errors.registered_phone || phoneLengthError ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`}
+              className={`flex-1 px-3 py-2.5 bg-white border ${errors.registered_phone || phoneLengthError ? 'border-red-500' : 'border-line-strong'} rounded-lg text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle`}
             />
           </div>
           )}
@@ -153,14 +153,14 @@ export function ContactDetailsSection({
             type="checkbox"
             checked={isAgreed}
             onChange={(e) => setIsAgreed(e.target.checked)}
-            className="w-4 h-4 border border-[#D1D5DB] rounded bg-white checked:bg-[#16A34A] checked:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/20 cursor-pointer accent-[#16A34A] transition-transform duration-200 ease-in-out hover:scale-110 active:scale-95"
+            className="w-4 h-4 border border-line-strong rounded bg-white checked:bg-brand-green checked:border-brand-green focus:ring-2 focus:ring-brand-green/20 cursor-pointer accent-brand-green transition-transform duration-200 ease-in-out hover:scale-110 active:scale-95"
           />
         </div>
-        <label htmlFor="terms" className="text-[14px] text-[#4B5563] leading-relaxed cursor-pointer">
+        <label htmlFor="terms" className="text-[14px] text-ink-soft leading-relaxed cursor-pointer">
           {tx('iConfirmIAmAuthorisedToRegister')}{' '}
-          <a href="#" className="text-[#16A34A] hover:underline font-medium">{tx('oanPrivacyPolicy')}</a>
+          <a href="#" className="text-brand-green hover:underline font-medium">{tx('oanPrivacyPolicy')}</a>
           {tx('iUnderstandThatNetworkParticipationIsSubject')}{' '}
-          <a href="#" className="text-[#16A34A] hover:underline font-medium">{tx('oanNetworkParticipationAgreement')}</a>
+          <a href="#" className="text-brand-green hover:underline font-medium">{tx('oanNetworkParticipationAgreement')}</a>
           {tx('whichIWillReviewAndAcceptBefore')}
         </label>
       </div>

@@ -26,18 +26,18 @@ export function InputField({
   const known = useKnownText();
   return (
     <div className={`space-y-1.5 flex flex-col ${className}`}>
-      <label className="text-[14px] font-semibold text-[#374151]">
+      <label className="text-[14px] font-semibold text-ink-mid">
         {known(label)} {required && <span className="text-red-500">*</span>}
       </label>
       <input
         autoComplete="off"
         {...props}
-        className={`w-full px-3 py-2.5 bg-white border ${error ? 'border-red-500' : 'border-[#D1D5DB]'} rounded-lg text-[14px] text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all placeholder:text-[#9CA3AF]`}
+        className={`w-full px-3 py-2.5 bg-white border ${error ? 'border-red-500' : 'border-line-strong'} rounded-lg text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-subtle`}
       />
       {error ? (
         <span className="text-[12px] text-red-500">{known(error)}</span>
       ) : (
-        hint && <span className="text-[12px] text-[#6B7280]">{known(hint)}</span>
+        hint && <span className="text-[12px] text-muted">{known(hint)}</span>
       )}
     </div>
   );

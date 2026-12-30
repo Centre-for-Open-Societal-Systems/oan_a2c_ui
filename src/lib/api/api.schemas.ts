@@ -19,6 +19,7 @@ export const consentOtpSentResponseSchema = z.object({
   masked_phone: z.string().nullable().optional(),
   otp_expires_at: z.string().nullable().optional(),
   otp_attempts_left: z.number().int().nullable().optional(),
+  otp_sends_left: z.number().int().nullable().optional(),
 });
 export type ConsentOtpSentResponse = z.infer<typeof consentOtpSentResponseSchema>;
 
@@ -39,6 +40,10 @@ export const fetchFarmerDataResponseSchema = z.object({
   lead_id: z.string().nullable().optional(),
   consent_request: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
+  lead_status: z.string().nullable().optional(),
+  is_terminal: z.boolean().nullable().optional(),
+  duplicate_of: z.string().nullable().optional(),
+  warning: z.string().nullable().optional(),
   openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),
   consent_receipt: z.string().nullable().optional(),
   data_fetched_at: z.string().nullable().optional(),
@@ -75,6 +80,14 @@ export const loanApplicationFullSchema = z.object({
   lead_id: z.string().nullable().optional(),
   status: loanApplicationStatusSchema,
   stage_id: z.string().nullable().optional(),
+  is_terminal: z.boolean().optional(),
+  allowed_stages: z.array(z.object({
+    stage_id: z.string(),
+    label: z.string(),
+    archetype_state: z.string(),
+    sequence: z.number().nullable().optional(),
+    description: z.string().nullable().optional(),
+  })).optional(),
   creation: z.string().nullable().optional(),
   farmer_profile: z.string().nullish().transform(val => val ?? undefined),
   phone_number: z.string().nullish().transform(val => val ?? ''),

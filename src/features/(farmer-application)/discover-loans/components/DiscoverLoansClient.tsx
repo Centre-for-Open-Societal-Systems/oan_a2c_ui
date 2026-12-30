@@ -65,7 +65,7 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
             showApply ? (
               <Link
                 href={applyHrefFor(portal, product, { leadId, creditInfoId })}
-                className="w-full bg-[#16A34A] hover:bg-green-700 !text-white font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
+                className="w-full bg-brand-green hover:bg-green-700 !text-white font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
               >
                 {tf('applyNowAlt')} <ArrowRight className="w-4 h-4" />
               </Link>

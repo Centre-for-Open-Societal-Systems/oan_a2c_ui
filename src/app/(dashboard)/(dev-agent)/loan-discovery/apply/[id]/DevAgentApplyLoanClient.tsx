@@ -147,9 +147,9 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
   if (!leadId) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col p-6">
-        <div className="w-full max-w-4xl mx-auto p-8 bg-white rounded-2xl border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
+        <div className="w-full max-w-4xl mx-auto p-8 bg-white rounded-2xl border border-line-soft flex flex-col items-center text-center gap-3">
           <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
-            <AlertCircle className="w-6 h-6 text-red-500" />
+            <AlertCircle className="w-6 h-6 text-icon-red" />
           </div>
           <h2 className="text-xl font-bold text-gray-900">{tx('selectALeadFirst')}</h2>
           <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
@@ -157,7 +157,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
           </p>
           <Link
             href="/leads"
-            className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+            className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
           >
             {tx('goToLeads')}
           </Link>
@@ -177,7 +177,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
         </Link>
 
         {isLoadingProduct ? (
-          <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-[#F1F3F4]">
+          <div className="mb-6 p-6 bg-white rounded-2xl flex items-center justify-center min-h-[160px] border border-line-soft">
             <Loader label={tx('loadingLoanDetails')} />
           </div>
         ) : loanProduct ? (
@@ -186,7 +186,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
 
             <form
               onSubmit={handleSubmit}
-              className="bg-white rounded-2xl p-6 mb-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]"
+              className="bg-white rounded-2xl p-6 mb-6 border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]"
             >
               <div className="border-b border-gray-200 pb-4 mb-6 -mx-6 px-6">
                 <h3 className="text-lg font-bold text-gray-900">
@@ -212,7 +212,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                     value={loanAmount}
                     onChange={(e) => setTypedAmount(e.target.value)}
                     placeholder="e.g. 150000"
-                    className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] placeholder:text-gray-400 transition-all"
+                    className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green placeholder:text-gray-400 transition-all"
                   />
                   {loanProduct.min_amount !== undefined && loanProduct.max_amount !== undefined && (
                     <p className="text-[11px] text-gray-400 mt-1">
@@ -239,7 +239,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                     value={purposeMessage}
                     onChange={(e) => setTypedPurpose(e.target.value)}
                     placeholder={tx('describeHowTheLoanWillBeUsed')}
-                    className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] placeholder:text-gray-400 transition-all"
+                    className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green placeholder:text-gray-400 transition-all"
                   />
                   {(fieldErrors.purposeMessage || fieldErrors.purpose_message) && (
                     <p className="text-xs text-red-600 mt-1">
@@ -259,7 +259,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-green hover:bg-green-700 text-white text-sm font-bold transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -277,9 +277,9 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
             </form>
           </>
         ) : (
-          <div className="p-8 bg-white rounded-2xl border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
+          <div className="p-8 bg-white rounded-2xl border border-line-soft flex flex-col items-center text-center gap-3">
             <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-red-500" />
+              <AlertCircle className="w-6 h-6 text-icon-red" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">{tx('weCouldNotOpenThisLoan')}</h2>
             <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
@@ -289,7 +289,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
             </p>
             <Link
               href={backHref}
-              className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+              className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
             >
               {tx('browseLoans')}
             </Link>

@@ -204,10 +204,10 @@ export default function AdvancedFiltersDrawer({
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center">
               <svg width="24" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M4 6H20M4 12H20M4 18H20" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="8" cy="6" r="2" fill="white" stroke="#16A34A" strokeWidth="2" />
-                <circle cx="16" cy="12" r="2" fill="white" stroke="#16A34A" strokeWidth="2" />
-                <circle cx="10" cy="18" r="2" fill="white" stroke="#16A34A" strokeWidth="2" />
+                <path d="M4 6H20M4 12H20M4 18H20" stroke="var(--color-brand-green)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="8" cy="6" r="2" fill="white" stroke="var(--color-brand-green)" strokeWidth="2" />
+                <circle cx="16" cy="12" r="2" fill="white" stroke="var(--color-brand-green)" strokeWidth="2" />
+                <circle cx="10" cy="18" r="2" fill="white" stroke="var(--color-brand-green)" strokeWidth="2" />
               </svg>
             </div>
             <h2 className="text-[18px] font-bold text-gray-800">{tx('advancedFilters')}</h2>
@@ -236,12 +236,12 @@ export default function AdvancedFiltersDrawer({
                     key={status.value}
                     onClick={() => toggleStatus(status.value)}
                     className={`flex items-center justify-between p-3 rounded-lg border text-[14px] font-semibold transition-all ${isSelected
-                      ? 'border-[#16A34A] bg-[#16A34A]/8 text-gray-700'
-                      : 'border-gray-300 bg-white text-gray-700 hover:border-[#10883c]/50'
+                      ? 'border-brand-green bg-brand-green/8 text-gray-700'
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-brand-green-dark/50'
                       }`}
                   >
                     <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${isSelected ? 'bg-[#16A34A] border-[#16A34A]' : 'border-gray-300'
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${isSelected ? 'bg-brand-green border-brand-green' : 'border-gray-300'
                         }`}>
                         {isSelected && <Check size={16} className="text-white font-semibold" />}
                       </div>
@@ -261,7 +261,7 @@ export default function AdvancedFiltersDrawer({
               <button
                 type="button"
                 onClick={() => setIsAmountOpen(!isAmountOpen)}
-                className={`w-full flex items-center justify-between p-3 rounded-lg border text-[14px] font-medium transition-colors ${isAmountOpen ? 'border-[#16A34A] text-gray-700' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}`}
+                className={`w-full flex items-center justify-between p-3 rounded-lg border text-[14px] font-medium transition-colors ${isAmountOpen ? 'border-brand-green text-gray-700' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}`}
               >
                 {filters.loanAmount.length === 0
                   ? tx('selectLoanAmount')
@@ -270,7 +270,7 @@ export default function AdvancedFiltersDrawer({
                     : filters.loanAmount.length === 1
                       ? `ETB ${filters.loanAmount[0]}`
                       : `${filters.loanAmount.length} selected`}
-                <ChevronDown size={18} className={`transition-transform duration-200 ${isAmountOpen ? 'rotate-180 text-[#16A34A]' : 'text-gray-500'}`} />
+                <ChevronDown size={18} className={`transition-transform duration-200 ${isAmountOpen ? 'rotate-180 text-brand-green' : 'text-gray-500'}`} />
               </button>
 
               {isAmountOpen && (
@@ -292,32 +292,32 @@ export default function AdvancedFiltersDrawer({
                       }}
                     >
                       <div
-                        className="absolute top-0 left-0 h-full bg-[#16A34A] rounded-full transition-all duration-75"
+                        className="absolute top-0 left-0 h-full bg-brand-green rounded-full transition-all duration-75"
                         style={{ width: `${maxPercent}%` }}
                       ></div>
                       <div
-                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 bg-white border-4 border-[#16A34A] rounded-full shadow-sm cursor-grab active:cursor-grabbing transition-all duration-75 z-10"
+                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 bg-white border-4 border-brand-green rounded-full shadow-sm cursor-grab active:cursor-grabbing transition-all duration-75 z-10"
                         style={{ left: `${maxPercent}%` }}
                       ></div>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div className="flex flex-col items-start min-w-[50px]">
-                        <span className="text-[11px] font-bold text-[#64748B] uppercase">ETB</span>
-                        <span className="text-[14px] font-bold text-[#1E293B]">0</span>
+                        <span className="text-[11px] font-bold text-muted-cool uppercase">ETB</span>
+                        <span className="text-[14px] font-bold text-ink">0</span>
                       </div>
 
                       <button
                         onClick={toggleAllLoanAmounts}
-                        className={`px-4 py-1.5 rounded-lg text-[14px] font-semibold transition-colors whitespace-nowrap ${filters.loanAmount.length === loanAmountOptions.length || filters.loanAmount.length === 0 ? 'bg-emerald-50 text-[#16A34A]' : 'bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-[#16A34A]'
+                        className={`px-4 py-1.5 rounded-lg text-[14px] font-semibold transition-colors whitespace-nowrap ${filters.loanAmount.length === loanAmountOptions.length || filters.loanAmount.length === 0 ? 'bg-emerald-50 text-brand-green' : 'bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-brand-green'
                           }`}
                       >
                         {filters.loanAmount.length === loanAmountOptions.length || filters.loanAmount.length === 0 ? tx('allAmounts') : `ETB ${maxLabel}`}
                       </button>
 
                       <div className="flex flex-col items-end min-w-[50px]">
-                        <span className="text-[11px] font-bold text-[#64748B] uppercase">ETB</span>
-                        <span className="text-[14px] font-bold text-[#1E293B]">{known(OPEN_ENDED_LABEL)}</span>
+                        <span className="text-[11px] font-bold text-muted-cool uppercase">ETB</span>
+                        <span className="text-[14px] font-bold text-ink">{known(OPEN_ENDED_LABEL)}</span>
                       </div>
                     </div>
                   </div>
@@ -329,7 +329,7 @@ export default function AdvancedFiltersDrawer({
                       onClick={toggleAllLoanAmounts}
                       className="flex items-center gap-4 px-5 py-3 hover:bg-gray-50 text-[14px] font-medium text-gray-700 transition-colors text-left"
                     >
-                      <div className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${filters.loanAmount.length === loanAmountOptions.length ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'}`}>
+                      <div className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${filters.loanAmount.length === loanAmountOptions.length ? 'border-brand-green bg-brand-green' : 'border-gray-300 bg-white'}`}>
                         {filters.loanAmount.length === loanAmountOptions.length && <Check size={16} className="text-white" strokeWidth={3} />}
                       </div>
                       {tx('all')}
@@ -341,7 +341,7 @@ export default function AdvancedFiltersDrawer({
                         onClick={() => toggleLoanAmount(option)}
                         className="flex items-center gap-4 px-5 py-3 hover:bg-gray-50 text-[14px] font-medium text-gray-700 transition-colors text-left"
                       >
-                        <div className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${filters.loanAmount.includes(option) ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'}`}>
+                        <div className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${filters.loanAmount.includes(option) ? 'border-brand-green bg-brand-green' : 'border-gray-300 bg-white'}`}>
                           {filters.loanAmount.includes(option) && <Check size={16} className="text-white" strokeWidth={3} />}
                         </div>
                         {option}
@@ -376,7 +376,7 @@ export default function AdvancedFiltersDrawer({
                       onClick={() => toggleLoanType(option)}
                       className="flex items-center gap-3 p-2 rounded-md hover:bg-gray-50 text-[13px] font-medium text-gray-700 transition-colors text-left"
                     >
-                      <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${filters.loanType.includes(option) ? 'bg-[#16A34A] border-[#16A34A]' : 'border-[#16A34A]/30'
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${filters.loanType.includes(option) ? 'bg-brand-green border-brand-green' : 'border-brand-green/30'
                         }`}>
                         {filters.loanType.includes(option) && <Check size={12} className="text-white" />}
                       </div>
@@ -396,7 +396,7 @@ export default function AdvancedFiltersDrawer({
               value={filters.region}
               onChange={(e) => setFilters(prev => ({ ...prev, region: e.target.value }))}
               placeholder={tx('enterRegion')}
-              className="w-full p-3 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+              className="w-full p-3 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:outline-none focus:border-brand-green focus:ring-1 focus:ring-brand-green"
             />
             {/* Region only. The old placeholder invited a Woreda or Kebele and sent it
                 as one free-text `location` — there is no such column, and no single
@@ -440,13 +440,13 @@ export default function AdvancedFiltersDrawer({
         <div className="flex gap-3 border-t border-gray-300 px-5 py-6 bg-gray-100 font-bold font-semibold">
           <button
             onClick={handleReset}
-            className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-[#232F34] transition hover:bg-slate-50"
+            className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-ink transition hover:bg-slate-50"
           >
             {tx('resetFilters')}
           </button>
           <button
             onClick={handleApply}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] mb-3 py-3 text-sm font-semibold text-white transition hover:bg-[#10883c]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green mb-3 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark"
           >
             {tx('applyFilters')}
             {(filters.status.length > 0 || filters.loanAmount.length > 0 || filters.loanType.length > 0 || filters.region || filters.dateRange.from || filters.dateRange.to) && (

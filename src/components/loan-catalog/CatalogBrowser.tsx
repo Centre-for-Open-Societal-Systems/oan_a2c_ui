@@ -238,7 +238,7 @@ export default function CatalogBrowser({
 
       <div className="flex flex-col lg:flex-row gap-6 w-full lg:items-start">
         {/* Sidebar - Left */}
-        <div className="w-full lg:w-[320px] shrink-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-112px)] lg:overflow-y-auto lg:rounded-2xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
+        <div className="w-full lg:w-[260px] 2xl:w-[320px] shrink-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-112px)] lg:overflow-y-auto lg:rounded-2xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
           <CatalogSidebarFilters
             facets={facets}
             hasFailed={facetsFailed}
@@ -252,7 +252,7 @@ export default function CatalogBrowser({
         </div>
 
         {/* Main Content - Right */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="@container flex-1 min-w-0 flex flex-col">
           <CatalogTopBar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -265,13 +265,13 @@ export default function CatalogBrowser({
               <Loader label={tf('loadingLoans')} />
             </div>
           ) : products.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 @min-[36rem]:grid-cols-2 gap-6">
               {products.map((product) => renderCard(product, cardControls))}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 bg-white rounded-2xl text-center px-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out hover:-translate-y-1 hover:shadow-lg transition-all">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 bg-white rounded-2xl text-center px-6 border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out hover:-translate-y-1 hover:shadow-lg transition-all">
               <div className="bg-green-50 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <Search className="w-7 h-7 text-[#16A34A]" strokeWidth={2} />
+                <Search className="w-7 h-7 text-brand-green-dark" strokeWidth={2} />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">
                 {known(

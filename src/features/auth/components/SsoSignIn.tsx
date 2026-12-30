@@ -66,10 +66,10 @@ export function SsoSignIn({ loginPath, providers, form }: SsoSignInProps) {
   return (
     <div className="flex-1 flex flex-col items-center justify-center h-full px-0 sm:px-0 max-w-lg mx-auto w-full">
       <div className="w-full flex flex-col items-center text-center mb-8">
-        <h2 className="text-[28px] sm:text-[32px] font-bold text-[#1F2937] mb-2 tracking-tight">
+        <h2 className="text-[28px] sm:text-[32px] font-bold text-ink mb-2 tracking-tight">
           {known(form.heading ?? 'Welcome Back')}
         </h2>
-        <p className="text-[#6B7280] text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto md:max-w-[280px] mx-auto">
+        <p className="text-muted text-[14px] sm:text-[15px] font-medium px-2 sm:px-0 w-full sm:w-auto md:max-w-[280px] mx-auto">
           {known(form.subtitle)}
         </p>
       </div>
@@ -129,7 +129,7 @@ function IamOptions({ loginPath, buttons, notice, withDivider, standalone = fals
 
       {showSwitch && (
         <div className="w-full mb-6 flex flex-col gap-3">
-          <p className="text-[13px] text-[#6B7280]">
+          <p className="text-[13px] text-muted">
             {t('switchExplain')}
           </p>
           <Button
@@ -181,10 +181,10 @@ function IamOptions({ loginPath, buttons, notice, withDivider, standalone = fals
       </div>
 
       {withDivider && (
-        <div className="w-full flex items-center gap-3 my-6 text-[13px] font-medium text-[#9CA3AF]">
-          <span className="h-px flex-1 bg-[#E5E7EB]" />
+        <div className="w-full flex items-center gap-3 my-6 text-[13px] font-medium text-subtle">
+          <span className="h-px flex-1 bg-line" />
           {t('or')}
-          <span className="h-px flex-1 bg-[#E5E7EB]" />
+          <span className="h-px flex-1 bg-line" />
         </div>
       )}
     </div>

@@ -36,6 +36,7 @@ export type LeadStatus =
   | 'Assigned to Bank Agent'
   | 'Assigned to Development Agent'
   | 'Rejected'
+  | 'Duplicate'
   | (string & {}); // "Loan <state>" follows the loan workflow
 
 // the lead object in the output of Get Leads API 
@@ -64,6 +65,8 @@ export interface Lead {
   consentDate?: string | null | undefined;
   consentRequestId?: string | null | undefined;
   external_id?: string | null | undefined;
+  duplicateOf?: string | null | undefined;
+  isTerminal?: boolean | undefined;
   actionType?: string | undefined;
 }
 // small trend under summary in Leads
@@ -89,6 +92,7 @@ export interface LeadSummaryResponse {
     Active?: number;
     Verified?: number;
     Rejected?: number;
+    Duplicate?: number;
     [key: string]: number | undefined;
   };
   tab_counts?: {
@@ -120,6 +124,8 @@ export interface RawLead {
   farmer_id?: string | null;
   consent_date?: string | null;
   consentRequestId?: string | null;
+  duplicate_of?: string | null;
+  is_terminal?: boolean;
 }
 
 export interface AssignableUser {

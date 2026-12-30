@@ -11,27 +11,31 @@ export interface StatusStyle {
 
 export const STATUS_STYLE_MAP: Record<string, StatusStyle> = {
   Active: {
-    badgeClass: "bg-green-50 text-green-600 border border-green-200",
+    badgeClass: "bg-green-50 text-brand-green-dark border border-brand-green-dark/25",
     dotClass: "bg-green-500"
   },
   Verified: {
-    badgeClass: "bg-teal-50 text-teal-600 border border-teal-200",
+    badgeClass: "bg-teal-50 text-icon-cyan border border-icon-cyan/25",
     dotClass: "bg-teal-500"
   },
   "Assigned to Bank Agent": {
-    badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    badgeClass: "bg-indigo-50 text-icon-violet border border-icon-violet/25",
     dotClass: "bg-indigo-600"
   },
   "Assigned to Development Agent": {
-    badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    badgeClass: "bg-indigo-50 text-icon-violet border border-icon-violet/25",
     dotClass: "bg-indigo-600"
   },
   Rejected: {
-    badgeClass: "bg-red-50 text-red-500 border border-red-200",
+    badgeClass: "bg-red-50 text-icon-red border border-icon-red/25",
     dotClass: "bg-red-500"
   },
+  Duplicate: {
+    badgeClass: "bg-gold-wash text-icon-gold border border-icon-gold/25",
+    dotClass: "bg-icon-gold"
+  },
   Unknown: {
-    badgeClass: "bg-gray-100 text-gray-600 border border-gray-200",
+    badgeClass: "bg-gray-100 text-icon-slate border border-icon-slate/25",
     dotClass: "bg-gray-400"
   }
 };

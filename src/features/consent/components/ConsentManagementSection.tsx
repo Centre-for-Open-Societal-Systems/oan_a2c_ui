@@ -4,13 +4,15 @@ import { useKnownText } from '@/i18n/useKnownText';
 import { selectUser } from '@/features/auth/store/authSlice';
 // eslint-disable-next-line boundaries/dependencies -- same auth coupling as selectUser above
 import { useCan } from '@/features/auth/hooks/useCan';
+import { Portal } from '@/components/Portal';
 import { logger } from '@/lib/logger';
-import { maskSensitiveId } from '@/lib/utils';
+import { maskSensitiveId, normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConsentRequestOptionsPayload } from '../api/consent.service';
 import { ConsentEvidence, ConsentRequestOptions } from './ConsentRequestOptions';
 import { createConsentRequestThunk, resendOtpThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
@@ -18,7 +20,9 @@ import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { searchFarmerThunk, selectFarmerState, setFarmerId } from '@/features/new-lead/store/farmerSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectIsLeadFinalized, selectVerificationBlocked } from '@/features/new-lead/store/newLeadSlice';
+import { selectIsLeadFinalized, selectVerificationBlocked, setLeadVerificationOutcome, updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
+// eslint-disable-next-line boundaries/dependencies -- refresh lead details after marking duplicate
+import { fetchLeadDetailsThunk } from '@/features/new-lead/store/farmerSlice';
 
 const OTPVerificationModal = dynamic(() => import('./modals/OTPVerificationModal').then(mod => mod.OTPVerificationModal), {
   ssr: false,
@@ -42,7 +46,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const known = useKnownText();
   const dispatch = useAppDispatch();
   const { farmerId: storedFarmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
-  const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
+  const { isLoadingConsent, consentError, isOtpVerified, consentDate, duplicateWarning, duplicateOf } = useAppSelector(selectConsentState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
@@ -67,6 +71,16 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
+  const [isMarkDuplicateOpen, setIsMarkDuplicateOpen] = useState(false);
+  const [isMarkingDuplicate, setIsMarkingDuplicate] = useState(false);
+  const [markDuplicateError, setMarkDuplicateError] = useState<string | null>(null);
+  const markDuplicateDialogRef = useRef<HTMLDivElement | null>(null);
+  const markDuplicateTriggerRef = useRef<HTMLElement | null>(null);
+  const sectionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const isMarkingDuplicateRef = useRef(isMarkingDuplicate);
+  useEffect(() => {
+    isMarkingDuplicateRef.current = isMarkingDuplicate;
+  }, [isMarkingDuplicate]);
   const [maskedPhone, setMaskedPhone] = useState<string>('');
   const [evidenceState, setEvidenceState] = useState<{ farmerId: string; file: ConsentEvidence } | undefined>();
   const [consentOptions, setConsentOptions] = useState<ConsentRequestOptionsPayload>({});
@@ -159,56 +173,253 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       : maskSensitiveId(rawFaydaId)
     : '***********';
 
+  const activeDuplicateOf = duplicateOf || farmerDetails?.duplicateOf || '';
+  const canMarkDuplicate =
+    !isFarmer &&
+    !isLeadFrozen &&
+    farmerDetails?.canMarkDuplicate === true &&
+    Boolean(activeDuplicateOf) &&
+    Boolean(leadId);
+
+  const handleConfirmMarkDuplicate = async () => {
+    if (!leadId || !activeDuplicateOf) return;
+    setIsMarkingDuplicate(true);
+    setMarkDuplicateError(null);
+    try {
+      const resultAction = await dispatch(
+        updateLeadStatusThunk({
+          leadId,
+          status: 'Duplicate',
+          reason: `Marked as duplicate of ${activeDuplicateOf}`,
+          duplicateOf: activeDuplicateOf,
+        })
+      );
+      if (updateLeadStatusThunk.fulfilled.match(resultAction)) {
+        setIsMarkDuplicateOpen(false);
+        dispatch(
+          setLeadVerificationOutcome({
+            status: resultAction.payload.response?.new_status,
+            isTerminal: true,
+            duplicateOf: activeDuplicateOf,
+          })
+        );
+        dispatch(fetchLeadDetailsThunk(leadId));
+      } else {
+        setMarkDuplicateError(
+          (resultAction.payload as string) || tc('markDuplicateError')
+        );
+      }
+    } catch (e) {
+      logger.error('Failed to mark lead as duplicate', e);
+      setMarkDuplicateError(tc('markDuplicateError'));
+    } finally {
+      setIsMarkingDuplicate(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isMarkDuplicateOpen) return;
+
+    const dialogEl = markDuplicateDialogRef.current;
+    const getFocusable = () =>
+      dialogEl
+        ? Array.from(
+            dialogEl.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          )
+        : [];
+
+    const focusable = getFocusable();
+    (focusable[0] ?? dialogEl)?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isMarkingDuplicateRef.current) {
+        setIsMarkDuplicateOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogEl) return;
+      const items = getFocusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey) {
+        if (!active || active === first || !dialogEl.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !dialogEl.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      const trigger = markDuplicateTriggerRef.current;
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+      } else {
+        sectionHeadingRef.current?.focus();
+      }
+    };
+  }, [isMarkDuplicateOpen]);
+
   return (
-    <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-[#EF4444] border-l-4' : 'border-[#F1F3F4]'}`}>
-      <div className="flex flex-row items-center justify-between p-5 w-full border-b border-[#dedede]">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
-          <ShieldCheck size={20} className="text-[#6B7280]" />
+    <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'}`}>
+      <div className="flex flex-row items-center justify-between p-5 w-full border-b border-legacy-dedede">
+        <h2 ref={sectionHeadingRef} tabIndex={-1} className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink focus:outline-none">
+          <ShieldCheck size={20} className="text-muted" />
           {tc('management')}
           {isMissingForVerification && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FEF2F2] border border-[#FECACA] rounded-md text-[#DC2626] text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-danger-wash border border-icon-red/25 rounded-md text-icon-red text-xs font-medium">
               <AlertCircle size={12} />
               {tc('requiredForVerification')}
             </span>
           )}
         </h2>
         {isApproved && !isRedoingConsent && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-full">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-brand-green-dark/25 text-brand-green-dark text-xs font-bold rounded-full">
             <CheckCircle2 size={13} /> {tc('active')}
           </span>
         )}
         {!isApproved && isOtpVerifiedReady && !isRedoingConsent && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-full">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-icon-gold/25 text-icon-gold text-xs font-bold rounded-full">
             <CheckCircle2 size={13} /> {tc('approvedPending')}
           </span>
         )}
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
-        <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-[#374151] mb-1">
+        {!isFarmer && !isLeadFrozen && (duplicateWarning || farmerDetails?.duplicateWarning) && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3 mb-3 w-full rounded-lg bg-gold-wash border border-icon-gold/25 text-ink"
+          >
+            <AlertTriangle size={16} className="text-icon-gold shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex flex-col gap-1 text-[13px] leading-5 min-w-0 flex-1">
+              <span className="font-semibold">{tc('possibleDuplicateTitle')}</span>
+              <span>
+                {activeDuplicateOf
+                  ? tc('possibleDuplicateBody', { leadId: activeDuplicateOf })
+                  : (duplicateWarning || farmerDetails?.duplicateWarning)}
+              </span>
+              <div className="flex flex-wrap items-center gap-3 mt-1">
+                {activeDuplicateOf && (
+                  <Link
+                    href={`/leads/${encodeURIComponent(normalizeLeadId(activeDuplicateOf))}`}
+                    className="font-semibold text-brand-green hover:underline w-fit"
+                  >
+                    {tc('viewOtherLead', { leadId: activeDuplicateOf })}
+                  </Link>
+                )}
+                {canMarkDuplicate && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      markDuplicateTriggerRef.current = e.currentTarget;
+                      setMarkDuplicateError(null);
+                      setIsMarkDuplicateOpen(true);
+                    }}
+                    className="inline-flex items-center px-3 py-1 rounded-md border border-danger/30 bg-danger-wash text-icon-red text-xs font-semibold hover:bg-danger/10 transition-colors cursor-pointer"
+                  >
+                    {tc('markAsDuplicate')}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        {isMarkDuplicateOpen && (
+          <Portal>
+            <div
+              className="fixed inset-0 z-modal flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mark-duplicate-title"
+              onClick={() => {
+                if (!isMarkingDuplicate) setIsMarkDuplicateOpen(false);
+              }}
+            >
+              <div
+                ref={markDuplicateDialogRef}
+                tabIndex={-1}
+                className="w-full max-w-md rounded-xl bg-white border border-line-soft shadow-xl p-5 flex flex-col gap-4 focus:outline-none"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3 id="mark-duplicate-title" className="text-base font-semibold text-ink">
+                    {tc('markDuplicateTitle')}
+                  </h3>
+                  <button
+                    type="button"
+                    aria-label={tc('markDuplicateCancel')}
+                    disabled={isMarkingDuplicate}
+                    onClick={() => setIsMarkDuplicateOpen(false)}
+                    className="text-muted hover:text-ink cursor-pointer disabled:opacity-50"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <p className="text-sm text-ink-mid leading-5">
+                  {tc('markDuplicateBody', { leadId: activeDuplicateOf })}
+                </p>
+                {markDuplicateError && (
+                  <p role="alert" className="text-xs text-icon-red bg-danger-wash border border-danger/25 rounded-md px-3 py-2">
+                    {markDuplicateError}
+                  </p>
+                )}
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={isMarkingDuplicate}
+                    onClick={() => setIsMarkDuplicateOpen(false)}
+                    className="px-4 py-2 rounded-md border border-line-strong text-ink-mid text-sm font-medium hover:bg-surface-soft cursor-pointer disabled:opacity-50"
+                  >
+                    {tc('markDuplicateCancel')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isMarkingDuplicate}
+                    onClick={handleConfirmMarkDuplicate}
+                    className="px-4 py-2 rounded-md bg-danger text-white text-sm font-semibold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                  >
+                    {isMarkingDuplicate ? tc('markingDuplicate') : tc('markDuplicateConfirm')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Portal>
+        )}
+        <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-ink-mid mb-1">
           {isFarmer ? tc('yourFaydaId') : tc('farmerFaydaId')} <span className="text-red-500">*</span>
         </label>
         {isVerified ? (
           <div className="w-full flex flex-col gap-3">
-            <div className="w-full bg-[#F9FAFB] border border-[#D1D5DB] rounded-md shadow-sm h-[42px] px-4 flex items-center justify-between">
+            <div className="w-full bg-surface-soft border border-line-strong rounded-md shadow-sm h-[42px] px-4 flex items-center justify-between">
               <span className="text-[14px] font-medium text-gray-700">{displayFaydaId}</span>
-              <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+              <span className="text-xs text-brand-green-dark font-semibold flex items-center gap-1">
                 <CheckCircle2 size={14} /> {isApproved ? tc('verified') : tc('approved')}
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={18} className="text-[#16A34A] shrink-0" fill="#16A34A" color="white" />
+                <CheckCircle2 size={18} className="text-brand-green shrink-0" fill="var(--color-brand-green)" color="white" />
                 {isApproved && farmerDetails?.requested_data_fields && farmerDetails.requested_data_fields.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setIsConsentModalOpen(true)}
-                    className="text-[14px] font-bold text-[#16A34A] leading-[20px] hover:underline cursor-pointer focus:outline-none"
+                    className="text-[14px] font-bold text-brand-green leading-[20px] hover:underline cursor-pointer focus:outline-none"
                   >
                     {tc('viewDetails')}
                   </button>
                 )}
-                <span className="text-[13px] font-medium text-[#6B7280]">
+                <span className="text-[13px] font-medium text-muted">
                   {isApproved
                     ? consentDate
                       ? tc('providedOn', { date: consentDate })
@@ -273,14 +484,14 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                     }
                   }}
                   disabled={isLeadFrozen || !farmerId?.trim() || isLoadingConsent || isSearchingFarmer}
-                  className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-[#16A34A] text-[15px] font-bold text-[#16A34A] hover:bg-[#F0FDFA] transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
+                  className="w-full sm:w-auto h-[44px] min-h-[42px] px-6 rounded-md border border-brand-green text-[15px] font-bold text-brand-green hover:bg-brand-wash transition-colors bg-white shadow-sm flex items-center justify-center shrink-0 disabled:opacity-50"
                 >
                   {isSearchingFarmer ? tc('searching') : tc('search')}
                 </button>
                 )}
               </div>
               {!isFarmer && searchedFarmer?.firstName && (
-                <div className="text-[13px] text-green-600 font-medium bg-[#F0FDFA] border border-[#DCFCE7] rounded px-3 py-1.5 w-full break-all">
+                <div className="text-[13px] text-green-600 font-medium bg-brand-wash border border-brand-tint rounded px-3 py-1.5 w-full break-all">
                   {isFarmer ? tc('matched') : tc('farmerPrefix')}{searchedFarmer.firstName} {searchedFarmer.lastName} ({searchedFarmer.phoneNumber})
                 </div>
               )}
@@ -312,7 +523,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                   type="button"
                   onClick={handleSendOtp}
                   disabled={!isOptionsReady || isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
-                  className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-[#16A34A] text-[15px] font-bold text-white hover:bg-[#15803d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
+                  className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-brand-green text-[15px] font-bold text-white hover:bg-brand-green-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
                 >
                   <span className='font-semibold'>{isLoadingConsent ? tc('sending') : tc('submitRequest')}</span>
 
@@ -320,7 +531,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
               </>
             )}
             {(consentError || searchError) && (
-              <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-[#FEF2F2] text-[#DC2626] p-3 rounded-md border border-[#FECACA]">
+              <div role="alert" aria-live="assertive" className="flex items-start gap-2 w-full mt-1 bg-danger-wash text-danger-ink p-3 rounded-md border border-danger-line">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
                 <p className="text-[14px] font-medium leading-[20px]">{known(consentError || searchError || '')}</p>
               </div>

@@ -41,10 +41,9 @@ export function LeadAssignmentCard() {
     }));
     if (assignLeadThunk.rejected.match(result)) {
       setIsModalOpen(false);
-      // fetchApi turns every 403 into the bare code FORBIDDEN and drops the backend message.
       setErrorFeedback(
         result.payload === 'FORBIDDEN'
-          ? "You can't assign this lead. It may already be assigned to someone else."
+          ? "You don't have permission to assign this lead."
           : typeof result.payload === 'string'
             ? result.payload
             : result.error?.message || 'Failed to assign lead'
@@ -59,17 +58,17 @@ export function LeadAssignmentCard() {
   const canAssignOrReassign = canWrite;
 
   return (
-    <section className="flex flex-col items-start pb-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
-      <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
-          <Edit size={18} className="text-[#16335A]" />
+    <section className="flex flex-col items-start pb-6 w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
+      <div className="flex flex-row items-center p-5 px-6 w-full border-b border-line-soft">
+        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink">
+          <Edit size={18} className="text-navy" />
           {tx('leadAssignment')}
         </h2>
       </div>
 
       <div className="flex flex-col items-start px-6 pt-6 gap-6 w-full">
-        <div className="flex flex-row items-center pb-1 w-full min-w-0 border-b border-[#F1F3F4]">
-          <h4 className="font-roboto font-bold text-[16px] leading-8 text-[#16335A] min-w-0 w-full break-words [overflow-wrap:anywhere]">
+        <div className="flex flex-row items-center pb-1 w-full min-w-0 border-b border-line-soft">
+          <h4 className="font-roboto font-bold text-[16px] leading-8 text-navy min-w-0 w-full break-words [overflow-wrap:anywhere]">
             {assignment?.assigneeName || tx('unassigned')}
           </h4>
         </div>
@@ -78,20 +77,20 @@ export function LeadAssignmentCard() {
           <div className="flex flex-col items-start gap-4 w-full">
             {assignment.agentId && (
               <div className="flex flex-row justify-between items-start gap-4 w-full">
-                <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
+                <span className="font-roboto font-normal text-base leading-6 text-ink-soft shrink-0 whitespace-nowrap">
                   {tx('agentId')}
                 </span>
-                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words [overflow-wrap:anywhere]">
+                <span className="font-roboto font-bold text-base leading-6 text-navy min-w-0 text-right break-words [overflow-wrap:anywhere]">
                   {assignment.agentId}
                 </span>
               </div>
             )}
             {assignment.region && (
               <div className="flex flex-row justify-between items-start gap-4 w-full">
-                <span className="font-roboto font-normal text-base leading-6 text-[#4B5563] shrink-0 whitespace-nowrap">
+                <span className="font-roboto font-normal text-base leading-6 text-ink-soft shrink-0 whitespace-nowrap">
                   {tx('region')}
                 </span>
-                <span className="font-roboto font-bold text-base leading-6 text-[#16335A] min-w-0 text-right break-words [overflow-wrap:anywhere]">
+                <span className="font-roboto font-bold text-base leading-6 text-navy min-w-0 text-right break-words [overflow-wrap:anywhere]">
                   {assignment.region}
                 </span>
               </div>
@@ -106,8 +105,8 @@ export function LeadAssignmentCard() {
             disabled={isFinalized}
             onClick={() => setIsModalOpen(true)}
             className={`flex flex-row justify-center items-center px-4 py-3 gap-2 w-full rounded-lg font-roboto font-bold text-base transition-colors mt-2 ${isFinalized
-              ? 'bg-[#E5E7EB] border border-[#D1D5DB] text-[#9CA3AF] cursor-not-allowed'
-              : 'bg-[#16A34A] text-white hover:bg-[#15803d]'
+              ? 'bg-line border border-line-strong text-subtle cursor-not-allowed'
+              : 'bg-brand-green text-white hover:bg-brand-green-dark'
               }`}
           >
             {hasAssignment ? tx('changeAssignee') : tx('assignOwner')}

@@ -48,7 +48,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
     : data?.applicant;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm overflow-y-auto">
       <div
         ref={dialogRef}
         role="dialog"
@@ -59,7 +59,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-[#16A34A] px-5 sm:px-8 py-5 flex justify-between items-start gap-4 shrink-0">
+        <div className="bg-brand-green px-5 sm:px-8 py-5 flex justify-between items-start gap-4 shrink-0">
           <div className="min-w-0 flex-1">
             <h2 id="loan-application-legacy-modal-title" className="text-xl font-bold text-white mb-1">{tx('applicationSummary')}</h2>
             <p className="text-emerald-100 text-[13px] font-medium tracking-wide break-words [overflow-wrap:anywhere]">
@@ -83,7 +83,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
         <div className="bg-emerald-50/80 px-8 py-4 flex items-center gap-3 border-b border-emerald-100/50">
           <CheckCircle2 size={24} className="text-emerald-500 fill-emerald-100 shrink-0" />
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-[#16A34A] break-words [overflow-wrap:anywhere]">{data?.status ?? fullProfile?.status}</h3>
+            <h3 className="text-sm font-bold text-brand-green break-words [overflow-wrap:anywhere]">{data?.status ?? fullProfile?.status}</h3>
           </div>
         </div>
 
@@ -94,12 +94,12 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           {/* Section 1: Farmer Information */}
           <section>
             <div className="flex items-center gap-2 mb-4">
-              <User size={18} className="text-[#3b5998]" fill="#3b5998" />
+              <User size={18} className="text-legacy-3b5998" fill="var(--color-legacy-3b5998)" />
               <h4 className="text-[15px] font-bold text-gray-900">{tx('farmerInformation')}</h4>
             </div>
             {isLoading ? (
               <div className="flex items-center justify-center py-6">
-                <Loader2 className="w-6 h-6 animate-spin text-[#387f50]" />
+                <Loader2 className="w-6 h-6 animate-spin text-brand-green-dark" />
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
@@ -116,12 +116,12 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           {/* Section 2: Loan Details */}
           <section>
             <div className="flex items-center gap-2 mb-4">
-              <Lock size={18} className="text-[#bfae34]" fill="#bfae34" />
+              <Lock size={18} className="text-legacy-bfae34" fill="var(--color-legacy-bfae34)" />
               <h4 className="text-[15px] font-bold text-gray-900">{tx('loanDetailsAlt')}</h4>
             </div>
             {isLoading ? (
               <div className="flex items-center justify-center py-6">
-                <Loader2 className="w-6 h-6 animate-spin text-[#387f50]" />
+                <Loader2 className="w-6 h-6 animate-spin text-brand-green-dark" />
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
@@ -145,7 +145,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           {extraEntries.length > 0 && (
             <section>
               <div className="flex items-center gap-2 mb-4">
-                <Info size={18} className="text-[#6366f1]" fill="#6366f1" />
+                <Info size={18} className="text-legacy-6366f1" fill="var(--color-legacy-6366f1)" />
                 <h4 className="text-[15px] font-bold text-gray-900">{tx('additionalInformation')}</h4>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
@@ -176,7 +176,7 @@ export default function LoanApplicationModalLegacy({ isOpen, onClose, data, appl
           </span>
           <button
             onClick={onClose}
-            className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors active:scale-95 cursor-pointer"
+            className="bg-brand-green hover:bg-brand-green-dark text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors active:scale-95 cursor-pointer"
           >
             <span className='font-semibold'>{tx('close')}</span>
           </button>

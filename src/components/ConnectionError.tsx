@@ -20,7 +20,7 @@ export function ConnectionError({ title, message, onRetry }: ConnectionErrorProp
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] w-full p-6 text-center">
       <div className="w-16 h-16 mb-6 rounded-full bg-red-100 flex items-center justify-center">
-        <ServerCrash className="w-8 h-8 text-red-600" />
+        <ServerCrash className="w-8 h-8 text-icon-red" />
       </div>
       <h2 className="text-2xl font-bold text-gray-900 mb-2 font-display">
         {title || tx('weCouldnTLoadThisRightNow')}

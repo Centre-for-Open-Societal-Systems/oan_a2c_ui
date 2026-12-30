@@ -140,7 +140,7 @@ export function ViewDocumentModal({
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         ref={dialogRef}
         role="dialog"
@@ -153,17 +153,17 @@ export function ViewDocumentModal({
         {/* Header */}
         <div className="px-8 pt-8 pb-6 text-center">
           <div className="relative w-20 h-20 mx-auto mb-6">
-            <div className="absolute inset-0 bg-[#DBEAFE] rounded-full opacity-50 animate-ping"></div>
-            <div className="relative w-full h-full bg-[#EFF6FF] rounded-full flex items-center justify-center shadow-sm border-[6px] border-[#DBEAFE] transform transition-transform hover:scale-110 duration-300">
-              <FileText className="w-10 h-10 text-[#3B82F6] animate-pulse" />
+            <div className="absolute inset-0 bg-blue-line rounded-full opacity-50 animate-ping"></div>
+            <div className="relative w-full h-full bg-blue-wash rounded-full flex items-center justify-center shadow-sm border-[6px] border-blue-line transform transition-transform hover:scale-110 duration-300">
+              <FileText className="w-10 h-10 text-blue animate-pulse" />
             </div>
           </div>
-          <h2 id={titleId} className="text-[22px] font-bold text-[#111827] mb-3">
+          <h2 id={titleId} className="text-[22px] font-bold text-ink mb-3">
             {tx('documentPreview')}
           </h2>
-          <p className="text-[15px] text-[#6B7280] leading-relaxed">
+          <p className="text-[15px] text-muted leading-relaxed">
             {tx('youAreViewingTheUploadedDocument')} <br />
-            <span className="font-bold text-[#374151]">&quot;{resolvedName}&quot;</span>
+            <span className="font-bold text-ink-mid">&quot;{resolvedName}&quot;</span>
           </p>
         </div>
 
@@ -178,14 +178,14 @@ export function ViewDocumentModal({
         <div className="px-8 pb-8 flex items-center space-x-3 w-full">
           <button 
             onClick={onClose} 
-            className="flex-1 py-3.5 border border-[#E5E7EB] rounded-2xl text-[15px] font-bold text-[#374151] hover:bg-gray-50 transition-colors"
+            className="flex-1 py-3.5 border border-line rounded-2xl text-[15px] font-bold text-ink-mid hover:bg-gray-50 transition-colors"
           >
             {tx('close')}
           </button>
           <a 
             href={resolvedDownloadUrl || '#'}
             download={resolvedName}
-            className="flex-1 py-3.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center space-x-2 shadow-sm shadow-blue-200"
+            className="flex-1 py-3.5 bg-blue hover:bg-blue-strong text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center space-x-2 shadow-sm shadow-blue-200"
           >
             <Download size={18} />
             <span>{tx('download')}</span>

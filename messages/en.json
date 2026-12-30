@@ -6,15 +6,12 @@
   },
   "shell": {
     "back": "Back",
-    "logoAlt": "OARI Logo",
+    "logoAlt": "Ethiopian ARTI",
     "product": "Access to Credit",
     "headline": "Empowering<br></br>Ethiopian<br></br>Agriculture",
     "tagline": "Facilitating seamless credit access for millions of farmers through data-driven financial infrastructure. Secure, transparent, and resilient.",
-    "agentAlt": "Agent {number}",
-    "activeAgents": "Active agents in the field today",
     "login": "Login",
-    "createAccount": "Create Account",
-    "partnerBanks": "Partner Banks"
+    "createAccount": "Create Account"
   },
   "chooser": {
     "title": "Welcome to the Portal",
@@ -124,6 +121,7 @@
     "selected": "Country code, {country} {code}"
   },
   "farmer": {
+    "toggleMenu": "Toggle navigation menu",
     "availableLoanTypes": "Available Loan Types",
     "discoverLoans": "Discover Loans",
     "viewOptions": "View Options",
@@ -200,6 +198,7 @@
     "bank": "Bank",
     "requestedAmount": "Requested Amount",
     "createdOn": "Created on {date}",
+    "createdOnLabel": "Created on",
     "purposeReason": "Purpose / Reason",
     "close": "Close",
     "continueEditing": "Continue editing",
@@ -244,8 +243,9 @@
     "deleteNotification": "Delete notification",
     "markAllAsRead": "Mark all as read",
     "clearAllNotifications": "Clear all notifications",
-    "oariLogo": "OARI Logo",
     "accessToCredit": "Access to Credit",
+    "accessToCreditTitle": "Access to Credit",
+    "productNavigation": "Product navigation",
     "dashboardNavigation": "Dashboard navigation",
     "farmerId": "Farmer ID: <b>{id}</b>",
     "landSize": "Land: {size} ha",
@@ -354,7 +354,17 @@
     "demographicSyncHint": "Fetching validated demographic profile (In Progress)",
     "finalization": "Finalization",
     "finalizationHint": "Activating lead for credit eligibility assessment",
-    "doNotClose": "Please do not close or refresh this page. The system is actively waiting for the registry response and will proceed automatically."
+    "doNotClose": "Please do not close or refresh this page. The system is actively waiting for the registry response and will proceed automatically.",
+    "possibleDuplicateTitle": "Possible duplicate lead",
+    "possibleDuplicateBody": "Possible duplicate of {leadId}, which already has a loan application. Please review this lead and reject it by hand if it is a duplicate.",
+    "viewOtherLead": "View {leadId}",
+    "markAsDuplicate": "Mark as Duplicate",
+    "markDuplicateTitle": "Mark lead as duplicate?",
+    "markDuplicateBody": "This will mark this lead as a duplicate of {leadId} and close it. Further actions on this lead will be disabled.",
+    "markDuplicateConfirm": "Mark as Duplicate",
+    "markDuplicateCancel": "Cancel",
+    "markingDuplicate": "Marking…",
+    "markDuplicateError": "Failed to mark this lead as a duplicate."
   },
   "app": {
     "youDonTHavePermissionToView": "You don't have permission to view your bank's applications.",
@@ -901,6 +911,14 @@
     "exportSelected": "Export Selected ({count})",
     "missedOn": "Missed: {date}",
     "voiceRecordingAt": "Voice recording, {time}",
+    "voiceNote": "Voice Note",
+    "farmerInquiryAudio": "Farmer Inquiry Audio",
+    "recordedViaSourceDate": "Recorded via {source} · {date}",
+    "playVoiceNote": "Play voice note",
+    "pauseVoiceNote": "Pause voice note",
+    "voiceNoteProgress": "Voice note playback progress",
+    "playbackSpeed": "Playback speed {speed}",
+    "voiceNoteLoadError": "Unable to play this voice note.",
     "upTo": "Up to {amount}",
     "fromAmount": "From {amount}",
     "selectLevel": "Select {level}",
@@ -917,6 +935,7 @@
     "amountReportedByBank": "Amount reported by bank",
     "loanPurpose": "Loan Purpose",
     "changed": "Changed",
-    "changedFrom": "Changed from {value}"
+    "changedFrom": "Changed from {value}",
+    "duplicateOf": "Duplicate of {leadId}"
   }
 }

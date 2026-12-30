@@ -155,7 +155,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
   return (
     <div className="flex flex-col w-full">
       {/* Toolbar */}
-      <div className="p-4 border-b border-[#F1F3F4] flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+      <div className="p-4 border-b border-line-soft flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div className="flex items-center gap-3 w-full max-w-lg">
           <div className="relative flex-1">
             <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -167,12 +167,12 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                 if (e.key === 'Enter') applySearch();
               }}
               placeholder={tx('searchApplications')}
-              className="w-full pl-10 pr-4 py-2.5 text-[14px] bg-[#F8FAFC] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] text-gray-800 placeholder-gray-400 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 text-[14px] bg-legacy-f8fafc border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green text-gray-800 placeholder-gray-400 transition-all"
             />
           </div>
           <button
             onClick={applySearch}
-            className="bg-[#16A34A] hover:bg-[#15803d] text-white px-6 py-2.5 rounded-lg text-[14px]  transition-colors shadow-sm shrink-0"
+            className="bg-brand-green hover:bg-brand-green-dark text-white px-6 py-2.5 rounded-lg text-[14px]  transition-colors shadow-sm shrink-0"
           >
             <span className='font-semibold'>{tx('search')}</span>
           </button>
@@ -188,16 +188,16 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
           </button>
           <button
             onClick={handleClearAllFilters}
-            className="text-[14px] font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors"
+            className="text-[14px] font-semibold text-brand-green hover:text-brand-green-dark transition-colors"
           >
             <span className='font-semibold'>{tx('clearFilters')}</span>
           </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto custom-scrollbar pb-2">
+      <div className="@container overflow-x-auto custom-scrollbar pb-2">
         <table className="w-full min-w-[1000px] border-collapse bg-white text-left text-base text-gray-500 whitespace-nowrap">
-          <thead className="bg-[#fafafa] text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
+          <thead className="bg-legacy-fafafa text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
             <tr>
               <th className="px-6 py-4 font-semibold text-center w-[56px]">
                 <input
@@ -231,7 +231,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                   {tx('appliedOn')}
                   <span className="flex items-center justify-center text-gray-400 group-hover:text-gray-600 transition-colors">
                     {sortBy === 'creation' ? (
-                      sortOrder === 'asc' ? <ArrowUp size={14} className="text-[#16A34A]" /> : <ArrowDown size={14} className="text-[#16A34A]" />
+                      sortOrder === 'asc' ? <ArrowUp size={14} className="text-brand-green" /> : <ArrowDown size={14} className="text-brand-green" />
                     ) : (
                       <ArrowUpDown size={14} />
                     )}
@@ -251,43 +251,44 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
           {rows.length === 0 ? (
             <tbody>
               <tr>
-                <td colSpan={8} className="h-[700px]">
-                  <div className="flex-1 flex flex-col">
+                <td colSpan={8} className="h-[700px] max-sm:h-[360px]">
+                  {/* The table is wider than a phone; pin the message to the visible width. */}
+                  <div className="sticky left-0 w-[100cqw] whitespace-normal flex-1 flex flex-col">
                     <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-500 h-full">
                       {isLoading ? (
                         <>
-                          <Loader2 className="w-8 h-8 mb-6 text-[#00C48C] animate-spin" />
-                          <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">{tx('loadingApplications')}</h3>
+                          <Loader2 className="w-8 h-8 mb-6 text-success animate-spin" />
+                          <h3 className="text-ink text-[18px] font-bold mb-2 text-center">{tx('loadingApplications')}</h3>
                         </>
                       ) : (
                         <>
                           <div className="relative w-20 h-20 mb-6 flex items-center justify-center">
                             <div
-                              className="absolute inset-0 bg-[#00C48C]/20 rounded-full animate-ping opacity-75"
+                              className="absolute inset-0 bg-success/20 rounded-full animate-ping opacity-75"
                               style={{ animationDuration: '3s' }}
                             />
-                            <div className="relative w-16 h-16 bg-[#E6F9F3] rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
-                              <Inbox className="w-8 h-8 text-[#00C48C] animate-bounce" style={{ animationDuration: '2s' }} />
+                            <div className="relative w-16 h-16 bg-brand-tint rounded-full flex items-center justify-center border-4 border-white shadow-sm z-10">
+                              <Inbox className="w-8 h-8 text-brand-green-dark animate-bounce" style={{ animationDuration: '2s' }} />
                             </div>
                           </div>
                           {hasFilters ? (
                             <>
-                              <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">{tx('noMatchingApplications')}</h3>
-                              <p className="text-[#6B7280] text-[14px] text-center leading-relaxed mb-4">
+                              <h3 className="text-ink text-[18px] font-bold mb-2 text-center">{tx('noMatchingApplications')}</h3>
+                              <p className="text-muted text-[14px] text-center leading-relaxed mb-4">
                                 {tx('noApplicationInYourBankMatchesThe')}
                               </p>
                               <button
                                 type="button"
                                 onClick={handleClearAllFilters}
-                                className="text-[14px] font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors"
+                                className="text-[14px] font-semibold text-brand-green hover:text-brand-green-dark transition-colors"
                               >
                                 {tx('clearFilters')}
                               </button>
                             </>
                           ) : (
                             <>
-                              <h3 className="text-[#1F2937] text-[18px] font-bold mb-2 text-center">{tx('noApplicationsYet')}</h3>
-                              <p className="text-[#6B7280] text-[14px] text-center leading-relaxed">
+                              <h3 className="text-ink text-[18px] font-bold mb-2 text-center">{tx('noApplicationsYet')}</h3>
+                              <p className="text-muted text-[14px] text-center leading-relaxed">
                                 {tx('routedApplications')}
                               </p>
                             </>
@@ -321,7 +322,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
                           {row.initials}
                         </div>
                         <div className="flex flex-col min-w-0">
-                          <strong className="block text-[16px] font-semibold text-[#16A34A]">
+                          <strong className="block text-[16px] font-semibold text-brand-green">
                             <ApplicationIdValue internalId={row.id} externalId={row.external_id} />
                           </strong>
                           <span className="mt-1 block max-w-[220px] truncate text-sm font-medium text-gray-700" title={row.applicant}>{row.applicant}</span>

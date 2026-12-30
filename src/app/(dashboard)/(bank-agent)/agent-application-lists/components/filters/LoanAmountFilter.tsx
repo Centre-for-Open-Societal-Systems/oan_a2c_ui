@@ -128,11 +128,11 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
                 }}
               >
                 <div
-                  className="absolute top-0 left-0 h-full bg-[#16A34A] rounded-full transition-all duration-75"
+                  className="absolute top-0 left-0 h-full bg-brand-green rounded-full transition-all duration-75"
                   style={{ width: `${maxPercent}%` }}
                 ></div>
                 <div
-                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 bg-white border-2 border-[#16A34A] rounded-full shadow-sm cursor-grab active:cursor-grabbing transition-all duration-75 z-10 hover:scale-110"
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 bg-white border-2 border-brand-green rounded-full shadow-sm cursor-grab active:cursor-grabbing transition-all duration-75 z-10 hover:scale-110"
                   style={{ left: `${maxPercent}%` }}
                 ></div>
               </div>
@@ -145,7 +145,7 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
 
                 <button
                   onClick={() => toggleOption('All')}
-                  className={`px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap ${tempSelected.length === rangeOptions.length || tempSelected.length === 0 ? 'bg-emerald-50 text-[#16A34A]' : 'bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-[#16A34A]'
+                  className={`px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap ${tempSelected.length === rangeOptions.length || tempSelected.length === 0 ? 'bg-emerald-50 text-brand-green' : 'bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-brand-green'
                     }`}
                 >
                   {tx('allAmounts')}
@@ -190,7 +190,7 @@ export default function LoanAmountFilter({ selectedValues, onChange }: LoanAmoun
               </button>
               <button
                 onClick={handleApply}
-                className="bg-[#16A34A] hover:bg-[#10883c] text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
+                className="bg-brand-green hover:bg-brand-green-dark text-white px-6 py-2 rounded-lg text-[14px] font-semibold transition-colors shadow-sm"
               >
                 <span className='font-semibold'>{tx('apply')}</span>
               </button>

@@ -10,12 +10,12 @@ export function VisitHistoryCard() {
     const { visitHistory } = useAppSelector(selectVisitState);
 
     return (
-        <div className="flex flex-col items-start p-5 gap-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
+        <div className="flex flex-col items-start p-5 gap-6 w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
 
             {/* Header */}
             <div className="flex flex-row items-center pb-3 w-full border-b border-black/10">
                 <div className="flex flex-row items-center gap-2">
-                    <History size={16} className="text-[#16335A]" />
+                    <History size={16} className="text-navy" />
                     <h2 className="font-roboto font-semibold text-base leading-6 text-gray-900">
                         {tx('visitHistory')}
                     </h2>
@@ -37,17 +37,17 @@ export function VisitHistoryCard() {
 
                         if (isCompleted) {
                             Icon = Check;
-                            iconColorClass = "text-green-600";
+                            iconColorClass = "text-brand-green-dark";
                             bgClass = "bg-green-50";
                             borderColorClass = "border-green-200";
                         } else if (isMissed) {
                             Icon = XCircle;
-                            iconColorClass = "text-red-500";
+                            iconColorClass = "text-icon-red";
                             bgClass = "bg-red-50";
                             borderColorClass = "border-red-200";
                         } else if (isScheduled) {
                             Icon = Clock;
-                            iconColorClass = "text-blue-500";
+                            iconColorClass = "text-icon-blue";
                             bgClass = "bg-blue-50";
                             borderColorClass = "border-blue-200";
                         }

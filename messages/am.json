@@ -6,15 +6,12 @@
   },
   "shell": {
     "back": "ተመለስ",
-    "logoAlt": "የOARI አርማ",
+    "logoAlt": "የኢትዮጵያ ግብርናና ገጠር ትራንስፎርሜሽን ኢንስቲትዩት",
     "product": "የብድር ተደራሽነት",
     "headline": "የኢትዮጵያን<br></br>ግብርና<br></br>ማብቃት",
     "tagline": "በመረጃ በሚመራ የፋይናንስ መሠረተ ልማት ለሚሊዮኖች አርሶ አደሮች ቀላል የብድር ተደራሽነትን ማመቻቸት። ደህንነቱ የተጠበቀ፣ ግልጽ እና ጠንካራ።",
-    "agentAlt": "ወኪል {number}",
-    "activeAgents": "ዛሬ በመስክ ላይ ያሉ ወኪሎች",
     "login": "ግባ",
-    "createAccount": "መለያ ፍጠር",
-    "partnerBanks": "አጋር ባንኮች"
+    "createAccount": "መለያ ፍጠር"
   },
   "chooser": {
     "title": "ወደ ፖርታሉ እንኳን በደህና መጡ",
@@ -124,7 +121,7 @@
     "selected": "የአገር መለያ ኮድ፣ {country} {code}"
   },
   "known": {
-    "badgeDefault": "የብድር ተደራሽነት ፖርታል",
+    "badgeDefault": "የብድር ተደራሽነት",
     "badgeFarmer": "የአርሶ አደር ፖርታል",
     "badgeBank": "የባንክ ፖርታል",
     "badgeFieldAgent": "የመስክ ወኪል ፖርታል",
@@ -705,7 +702,7 @@
     "auditHistory": "የኦዲት ታሪክ",
     "noHistoryLogsAvailableYet": "እስካሁን የታሪክ መዝገብ የለም።",
     "missingLeadId": "የሊድ መለያ የለም",
-    "youCanTAssignThisLeadIt": "ይህን ሊድ መመደብ አይችሉም። ለሌላ ሰው ተመድቦ ሊሆን ይችላል።",
+    "youDonTHavePermissionToAssign": "ይህን ሊድ ለመመደብ ፈቃድ የለዎትም።",
     "leadAssignment": "የሊድ ምደባ",
     "agentId": "የወኪል መለያ",
     "changeAssignee": "ተመዳቢ ቀይር",
@@ -1214,9 +1211,11 @@
     "prop3": "ሂደቱን ለመጀመር የመጀመሪያውን ሊድ ይፍጠሩ።",
     "prop4": "ከማጣሪያዎችዎ ጋር የሚዛመድ ሊድ የለም",
     "prop5": "ከማጣሪያዎችዎ ጋር የሚዛመድ ብድር የለም",
-    "prop8": "ምርት"
+    "prop8": "ምርት",
+    "duplicate": "ድግግሞሽ"
   },
   "farmer": {
+    "toggleMenu": "የአሰሳ ምናሌን ክፈት/ዝጋ",
     "availableLoanTypes": "የሚገኙ የብድር ዓይነቶች",
     "discoverLoans": "ብድሮችን ያግኙ",
     "viewOptions": "አማራጮችን ይመልከቱ",
@@ -1293,6 +1292,7 @@
     "bank": "ባንክ",
     "requestedAmount": "የተጠየቀ መጠን",
     "createdOn": "የተፈጠረው {date}",
+    "createdOnLabel": "የተፈጠረው",
     "purposeReason": "ዓላማ / ምክንያት",
     "close": "ዝጋ",
     "continueEditing": "ማስተካከል ይቀጥሉ",
@@ -1337,8 +1337,9 @@
     "deleteNotification": "ማሳወቂያ ሰርዝ",
     "markAllAsRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
     "clearAllNotifications": "ሁሉንም ማሳወቂያዎች አጽዳ",
-    "oariLogo": "የOARI አርማ",
     "accessToCredit": "የብድር ተደራሽነት",
+    "accessToCreditTitle": "የብድር ተደራሽነት",
+    "productNavigation": "የምርት ማውጫ",
     "dashboardNavigation": "የዳሽቦርድ ማውጫ",
     "farmerId": "የአርሶ አደር መለያ፦ <b>{id}</b>",
     "landSize": "መሬት፦ {size} ሄክታር",
@@ -1447,7 +1448,17 @@
     "demographicSyncHint": "የተረጋገጠ የስነ-ሕዝብ መገለጫ በማምጣት ላይ (በሂደት ላይ)",
     "finalization": "ማጠናቀቅ",
     "finalizationHint": "ለብድር ብቁነት ግምገማ ሊዱን በማንቃት ላይ",
-    "doNotClose": "እባክዎ ይህን ገጽ አይዝጉ ወይም አያድሱ። ሥርዓቱ የመዝገቡን ምላሽ እየጠበቀ ነው፤ በራሱ ይቀጥላል።"
+    "doNotClose": "እባክዎ ይህን ገጽ አይዝጉ ወይም አያድሱ። ሥርዓቱ የመዝገቡን ምላሽ እየጠበቀ ነው፤ በራሱ ይቀጥላል።",
+    "possibleDuplicateTitle": "ሊሆን የሚችል ድግግሞሽ መረጃ",
+    "possibleDuplicateBody": "ቀድሞውኑ የብድር ማመልከቻ ያለው የ{leadId} ድግግሞሽ ሊሆን ይችላል። እባክዎ ይህንን መረጃ ይገምግሙ እና ድግግሞሽ ከሆነ በእጅ ውድቅ ያድርጉት።",
+    "viewOtherLead": "{leadId} ይመልከቱ",
+    "markAsDuplicate": "እንደ ድግግሞሽ ምልክት አድርግ",
+    "markDuplicateTitle": "ይህ መረጃ ድግግሞሽ እንደሆነ ምልክት ይደረግ?",
+    "markDuplicateBody": "ይህ መረጃ የ{leadId} ድግግሞሽ እንደሆነ ምልክት ተደርጎ ይዘጋል። በዚህ መረጃ ላይ ተጨማሪ እርምጃዎች ይሰናከላሉ።",
+    "markDuplicateConfirm": "እንደ ድግግሞሽ ምልክት አድርግ",
+    "markDuplicateCancel": "ሰርዝ",
+    "markingDuplicate": "ምልክት እየተደረገ ነው…",
+    "markDuplicateError": "ይህን መረጃ እንደ ድግግሞሽ ምልክት ማድረግ አልተቻለም።"
   },
   "app": {
     "youDonTHavePermissionToView": "የባንክዎን ማመልከቻዎች ለማየት ፈቃድ የለዎትም።",
@@ -1994,6 +2005,14 @@
     "exportSelected": "የተመረጡትን ላክ ({count})",
     "missedOn": "ያመለጠ፦ {date}",
     "voiceRecordingAt": "የድምፅ ቅጂ፣ {time}",
+    "voiceNote": "የድምፅ ማስታወሻ",
+    "farmerInquiryAudio": "የአርሶ አደር ጥያቄ ድምፅ",
+    "recordedViaSourceDate": "በ{source} የተቀዳ · {date}",
+    "playVoiceNote": "የድምፅ ማስታወሻውን አጫውት",
+    "pauseVoiceNote": "የድምፅ ማስታወሻውን አቁም",
+    "voiceNoteProgress": "የድምፅ ማስታወሻ ሂደት",
+    "playbackSpeed": "የማጫወቻ ፍጥነት {speed}",
+    "voiceNoteLoadError": "ይህን የድምፅ ማስታወሻ ማጫወት አልተቻለም።",
     "upTo": "እስከ {amount}",
     "fromAmount": "ከ{amount} ጀምሮ",
     "selectLevel": "{level} ይምረጡ",
@@ -2010,6 +2029,7 @@
     "amountReportedByBank": "በባንኩ የተገለጸ መጠን",
     "loanPurpose": "የብድር ዓላማ",
     "changed": "ተቀይሯል",
-    "changedFrom": "ከ{value} ተቀይሯል"
+    "changedFrom": "ከ{value} ተቀይሯል",
+    "duplicateOf": "የ{leadId} ድግግሞሽ"
   }
 }

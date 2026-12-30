@@ -174,15 +174,15 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                         toggleStatus(label);
                       }
                     }}
-                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2 ${sel ? 'border-[#16A34A] bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'
+                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${sel ? 'border-brand-green bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${sel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'
+                      <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${sel ? 'border-brand-green bg-brand-green' : 'border-gray-300 bg-white'
                         }`}>
                         {sel && <Check size={12} strokeWidth={3} className="text-white" />}
                       </div>
-                      <span className={`text-base font-medium ${sel ? 'text-[#10883c]' : 'text-text-primary'}`}>{known(label)}</span>
+                      <span className={`text-base font-medium ${sel ? 'text-brand-green-dark' : 'text-text-primary'}`}>{known(label)}</span>
                     </div>
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} />
                   </div>
@@ -200,15 +200,15 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
               <button
                 type="button"
                 onClick={() => setIsAmountOpen(prev => !prev)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isAmountOpen
-                  ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15'
-                  : 'border-gray-200 bg-white hover:border-[#16A34A]/50'
+                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 ${isAmountOpen
+                  ? 'border-brand-green bg-white ring-2 ring-brand-green/15'
+                  : 'border-gray-200 bg-white hover:border-brand-green/50'
                   }`}
               >
-                <span className={selectedAmountSummary ? 'text-[#232F34] font-medium' : 'text-[#8E9AA0]'}>
+                <span className={selectedAmountSummary ? 'text-ink font-medium' : 'text-legacy-8e9aa0'}>
                   {selectedAmountSummary || tx('selectLoanAmount')}
                 </span>
-                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isAmountOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
+                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isAmountOpen ? 'rotate-180 text-brand-green' : ''}`} />
               </button>
 
               {isAmountOpen && (
@@ -221,9 +221,9 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                   <div className="flex flex-col gap-6 px-2 pt-4 pb-2">
                     {/* Slider UI */}
                     <div className="relative w-full">
-                      <div className="h-3 w-full bg-[#D1D5DB] rounded-full relative">
+                      <div className="h-3 w-full bg-line-strong rounded-full relative">
                         <div
-                          className="absolute left-0 top-0 h-full bg-[#16A34A] rounded-full"
+                          className="absolute left-0 top-0 h-full bg-brand-green rounded-full"
                           style={{ width: `${(tempIndex / ALL_AMOUNTS_INDEX) * 100}%` }}
                         />
                         <input
@@ -236,7 +236,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                           className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
                         />
                         <div
-                          className="absolute w-7 h-7 bg-white border-[4px] border-[#16A34A] rounded-full -top-2 -ml-3.5 pointer-events-none transition-all shadow-sm"
+                          className="absolute w-7 h-7 bg-white border-[4px] border-brand-green rounded-full -top-2 -ml-3.5 pointer-events-none transition-all shadow-sm"
                           style={{ left: `${(tempIndex / ALL_AMOUNTS_INDEX) * 100}%` }}
                         />
                       </div>
@@ -249,8 +249,8 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                         <span className="text-sm font-bold text-gray-700">0</span>
                       </div>
 
-                      <div className="absolute left-1/2 -translate-x-1/2 bg-[#D1FAE5] border border-[#A7F3D0] px-3 py-1.5 rounded-lg flex items-center justify-center min-w-[120px]">
-                        <span className="text-[13px] font-bold text-[#16A34A]">
+                      <div className="absolute left-1/2 -translate-x-1/2 bg-brand-tint border border-legacy-a7f3d0 px-3 py-1.5 rounded-lg flex items-center justify-center min-w-[120px]">
+                        <span className="text-[13px] font-bold text-brand-green">
                           {getRangeStep(tempIndex).display}
                         </span>
                       </div>
@@ -263,7 +263,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                     </div>
                   </div>
 
-                  <hr className="border-t border-[#F3F3F3] -mx-4" />
+                  <hr className="border-t border-legacy-f3f3f3 -mx-4" />
 
                   <div className="flex flex-col -mx-4 -mb-4">
                     {RANGE_STEPS.slice(0, ALL_AMOUNTS_INDEX).map((opt, idx) => {
@@ -281,12 +281,12 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                               setTempIndex(isSel ? ALL_AMOUNTS_INDEX : idx);
                             }
                           }}
-                          className="flex items-center gap-4 py-4 px-6 border-b border-[#F3F3F3] last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset"
+                          className="flex items-center gap-4 py-4 px-6 border-b border-legacy-f3f3f3 last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset"
                         >
-                          <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-400 bg-white'}`}>
+                          <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-brand-green bg-brand-green' : 'border-gray-400 bg-white'}`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{known(opt.label)}</span>
+                          <span className="text-[15px] font-medium text-ink-soft tracking-wide">{known(opt.label)}</span>
                         </div>
                       );
                     })}
@@ -304,18 +304,18 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
               <button
                 type="button"
                 onClick={() => setIsLoanTypeOpen(prev => !prev)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isLoanTypeOpen
-                  ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15'
-                  : 'border-[#EDEFF1] bg-white hover:border-[#16A34A]/50'
+                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 ${isLoanTypeOpen
+                  ? 'border-brand-green bg-white ring-2 ring-brand-green/15'
+                  : 'border-legacy-edeff1 bg-white hover:border-brand-green/50'
                   }`}
                 style={{
                   boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
                 }}
               >
-                <span className={tempLoanTypes.length > 0 ? 'text-[#232F34] font-medium font-sans' : 'text-[#8E9AA0] font-sans'}>
+                <span className={tempLoanTypes.length > 0 ? 'text-ink font-medium font-sans' : 'text-legacy-8e9aa0 font-sans'}>
                   {tempLoanTypes.length > 0 ? `${tempLoanTypes.length} Selected` : tx('selectLoanType')}
                 </span>
-                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLoanTypeOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
+                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLoanTypeOpen ? 'rotate-180 text-brand-green' : ''}`} />
               </button>
 
               {isLoanTypeOpen && (
@@ -341,16 +341,16 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                               setTempLoanTypes(prev => isSel ? prev.filter(x => x !== opt) : [...prev, opt]);
                             }
                           }}
-                          className={`flex items-center gap-4 py-4 px-6 border-b border-[#F3F3F3] last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset ${idx === loanTypesOptions.length - 1 ? 'rounded-b-lg' : ''
+                          className={`flex items-center gap-4 py-4 px-6 border-b border-legacy-f3f3f3 last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset ${idx === loanTypesOptions.length - 1 ? 'rounded-b-lg' : ''
                             }`}
                         >
                           <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel
-                            ? 'border-[#16A34A] bg-[#16A34A]'
+                            ? 'border-brand-green bg-brand-green'
                             : 'border-gray-400 bg-white'
                             }`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide font-sans">{opt}</span>
+                          <span className="text-[15px] font-medium text-ink-soft tracking-wide font-sans">{opt}</span>
                         </div>
                       );
                     })}
@@ -367,18 +367,18 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
               <button
                 type="button"
                 onClick={() => setIsSourcesOpen(prev => !prev)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isSourcesOpen
-                  ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15'
-                  : 'border-[#EDEFF1] bg-white hover:border-[#16A34A]/50'
+                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 ${isSourcesOpen
+                  ? 'border-brand-green bg-white ring-2 ring-brand-green/15'
+                  : 'border-legacy-edeff1 bg-white hover:border-brand-green/50'
                   }`}
                 style={{
                   boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
                 }}
               >
-                <span className={tempSources.length > 0 ? 'text-[#232F34] font-medium font-sans' : 'text-[#8E9AA0] font-sans'}>
+                <span className={tempSources.length > 0 ? 'text-ink font-medium font-sans' : 'text-legacy-8e9aa0 font-sans'}>
                   {tempSources.length > 0 ? `${tempSources.length} Selected` : tx('selectLeadSource')}
                 </span>
-                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isSourcesOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
+                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isSourcesOpen ? 'rotate-180 text-brand-green' : ''}`} />
               </button>
 
               {/* Dropdown List */}
@@ -405,16 +405,16 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                               toggleSource(opt);
                             }
                           }}
-                          className={`flex items-center gap-4 py-4 px-6 border-b border-[#F3F3F3] last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset ${idx === leadSourcesOptions.length - 1 ? 'rounded-b-lg' : ''
+                          className={`flex items-center gap-4 py-4 px-6 border-b border-legacy-f3f3f3 last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset ${idx === leadSourcesOptions.length - 1 ? 'rounded-b-lg' : ''
                             }`}
                         >
                           <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel
-                            ? 'border-[#16A34A] bg-[#16A34A]'
+                            ? 'border-brand-green bg-brand-green'
                             : 'border-gray-400 bg-white'
                             }`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide font-sans">{opt}</span>
+                          <span className="text-[15px] font-medium text-ink-soft tracking-wide font-sans">{opt}</span>
                         </div>
                       );
                     })}
@@ -433,14 +433,14 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                 value={region}
                 onChange={e => setRegion(e.target.value)}
                 placeholder={tx('enterRegion')}
-                className="w-full rounded-xl border border-[#EDEFF1] bg-white py-3 px-4 text-sm text-[#232F34] placeholder:text-[#8E9AA0] focus:border-[#16A34A] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 font-sans shadow-sm"
+                className="w-full rounded-xl border border-legacy-edeff1 bg-white py-3 px-4 text-sm text-ink placeholder:text-legacy-8e9aa0 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/20 font-sans shadow-sm"
               />
               {/* One field, and it says which one. The dropdown that used to hang off
                   this box offered the strings 'Region', 'Woreda' and 'Kebele' — the
                   names of the levels, not values — so picking one filtered for a lead
                   whose region was literally "Woreda". The value went out appended to
                   `search_query` besides, which only ORs over name/phone/external_id. */}
-              <p className="mt-2 text-[13px] text-[#8E9AA0]">{tx('matchedFromTheStartOfTheRegion')}</p>
+              <p className="mt-2 text-[13px] text-legacy-8e9aa0">{tx('matchedFromTheStartOfTheRegion')}</p>
             </div>
           </section>
 
@@ -474,7 +474,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
               setTempLoanTypes([]);
               setTempSources([]);
             }}
-            className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-[#232F34] transition hover:bg-slate-50"
+            className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-ink transition hover:bg-slate-50"
           >
             {tx('resetFilters')}
           </button>
@@ -498,7 +498,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
               }));
               onClose();
             }}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] mb-3 py-3 text-sm font-semibold text-white transition hover:bg-[#10883c]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green mb-3 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark"
           >
             {tx('applyFilters')}
             {activeCount > 0 && (

@@ -121,7 +121,7 @@ export default function ApplicationActionModal({
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-modal flex items-center justify-center p-4 sm:p-6 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
         <div
           ref={dialogRef}
           role="dialog"
@@ -171,7 +171,7 @@ export default function ApplicationActionModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div className="bg-white rounded-lg p-2.5 text-center shadow-sm border border-gray-100">
                   <h4 className={`text-sm font-bold mb-1 ${theme.statValue}`}>{maxAmount}</h4>
                   <p className="text-[10px] text-gray-400 font-medium leading-tight">{tf('requested')}</p>
@@ -220,7 +220,7 @@ export default function ApplicationActionModal({
                   <div className="flex items-start gap-2 min-w-0">
                     <Calendar className="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="text-gray-400 block">{tf('createdOn')}</span>
+                      <span className="text-gray-400 block">{tf('createdOnLabel')}</span>
                       <span className="font-semibold text-gray-800 break-words [overflow-wrap:anywhere]">{formatDateTime(details.creation)}</span>
                     </div>
                   </div>
@@ -255,7 +255,7 @@ export default function ApplicationActionModal({
                 {current.loan_product && !isBankCatalogHidden() && (
                   <Link
                     href={`/discover-loans/apply/${encodeURIComponent(current.loan_product)}?draft=${encodeURIComponent(applicationId ?? current.application_id)}`}
-                    className="px-4 py-2 border border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"
+                    className="px-4 py-2 border border-brand-green text-brand-green hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"
                   >
                     {tf('continueEditing')}
                   </Link>
@@ -264,7 +264,7 @@ export default function ApplicationActionModal({
                   type="button"
                   onClick={handleSubmitDraft}
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold text-sm rounded-lg shadow-sm transition-all disabled:opacity-60 flex items-center gap-2"
+                  className="px-5 py-2 bg-brand-green hover:bg-green-700 text-white font-bold text-sm rounded-lg shadow-sm transition-all disabled:opacity-60 flex items-center gap-2"
                 >
                   {isSubmitting ? (
                     <>

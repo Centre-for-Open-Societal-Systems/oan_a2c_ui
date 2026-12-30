@@ -40,14 +40,14 @@ export function DiscoverLoansCta({
   if (variant === 'empty') {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-12 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E6F9F3] text-[#16A34A]">
-          <Compass className="h-7 w-7" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-tint text-brand-green">
+          <Compass className="text-brand-green-dark h-7 w-7" />
         </div>
         <h3 className="text-[17px] font-bold text-gray-900">{known(title)}</h3>
         <p className="max-w-sm text-[14px] leading-relaxed text-gray-500">{known(description)}</p>
         <Link
           href={href}
-          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-green-700"
+          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand-green px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-green-700"
         >
           {known(actionLabel)} <ArrowRight className="h-4 w-4" />
         </Link>
@@ -56,9 +56,9 @@ export function DiscoverLoansCta({
   }
 
   return (
-    <div className="flex flex-col items-start gap-4 rounded-2xl border border-[#F1F3F4] bg-gradient-to-r from-[#E6F9F3] via-white to-white p-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all hover:-translate-y-1 hover:shadow-lg sm:flex-row sm:items-center sm:justify-between mb-6">
+    <div className="flex flex-col items-start gap-4 rounded-2xl border border-line-soft bg-gradient-to-r from-brand-tint via-white to-white p-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all hover:-translate-y-1 hover:shadow-lg sm:flex-row sm:items-center sm:justify-between mb-6">
       <div className="flex items-center gap-4 flex-1 min-w-0 pr-0 sm:pr-4 w-full">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#16A34A] shadow-sm">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-brand-green shadow-sm">
           <Compass className="h-6 w-6" />
         </div>
         <div className="flex-1 min-w-0">
@@ -68,7 +68,7 @@ export function DiscoverLoansCta({
       </div>
       <Link
         href={href}
-        className="inline-flex w-full sm:w-auto justify-center shrink-0 items-center rounded-lg bg-[#16A34A] px-5 py-3 text-base font-bold text-white shadow-sm transition-colors hover:bg-green-700"
+        className="inline-flex w-full sm:w-auto justify-center shrink-0 items-center rounded-lg bg-brand-green px-5 py-3 text-base font-bold text-white shadow-sm transition-colors hover:bg-green-700"
       >
         <span className="inline-flex items-center gap-2 text-white whitespace-nowrap">{known(actionLabel)} <ArrowRight className="h-4 w-4" /></span>
       </Link>

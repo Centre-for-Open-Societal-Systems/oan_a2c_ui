@@ -57,11 +57,11 @@ function LoanDetails({ details }: { details: LoanDetailsAPI }) {
   if (filled.length === 0) return null;
 
   return (
-    <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F1F3F4]">
+    <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-line-soft">
       {filled.map(([field, label, value]) => (
         <div key={field} className="min-w-0">
-          <dt className="text-xs font-medium text-[#6B7280]">{label}</dt>
-          <dd className="font-medium text-[#232F34] break-words [overflow-wrap:anywhere]">
+          <dt className="text-xs font-medium text-muted">{label}</dt>
+          <dd className="font-medium text-ink break-words [overflow-wrap:anywhere]">
             {value}
             {details.previous && field in details.previous && (
               <span className="block text-xs font-normal text-amber-700">
@@ -87,39 +87,39 @@ export function BankStatusUpdatesSection() {
   }
 
   return (
-    <section className="flex flex-col items-start pb-6 gap-4 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
-      <div className="flex flex-row items-center p-5 w-full border-b border-[#dedede]">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
-          <Landmark size={20} className="text-[#6B7280]" />
+    <section className="flex flex-col items-start pb-6 gap-4 w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
+      <div className="flex flex-row items-center p-5 w-full border-b border-legacy-dedede">
+        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink">
+          <Landmark size={20} className="text-muted" />
           {tx('statusUpdatesFromBanks')}
         </h2>
       </div>
 
       <div className="w-full px-6 overflow-x-auto">
-        <div className="border border-[#E5E7EB] rounded-lg overflow-hidden">
+        <div className="border border-line rounded-lg overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">{tx('timestamp')}</th>
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">{tx('bank')}</th>
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151]">{tx('status')}</th>
-                <th className="py-3 px-4 text-sm font-semibold text-[#374151] w-24"></th>
+              <tr className="bg-surface-soft border-b border-line">
+                <th className="py-3 px-4 text-sm font-semibold text-ink-mid">{tx('timestamp')}</th>
+                <th className="py-3 px-4 text-sm font-semibold text-ink-mid">{tx('bank')}</th>
+                <th className="py-3 px-4 text-sm font-semibold text-ink-mid">{tx('status')}</th>
+                <th className="py-3 px-4 text-sm font-semibold text-ink-mid w-24"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-line">
               {auditEvents.map((event) => (
-                <tr key={event.id} className="hover:bg-[#F9FAFB]/60 transition-colors">
-                  <td className="py-3.5 px-4 text-sm text-[#232F34] whitespace-nowrap">
+                <tr key={event.id} className="hover:bg-surface-soft/60 transition-colors">
+                  <td className="py-3.5 px-4 text-sm text-ink whitespace-nowrap">
                     {formatAuditTimestamp(event.creation)}
                   </td>
-                  <td className="py-3.5 px-4 text-sm text-[#232F34] max-w-[220px] truncate" title={event.bankName}>
+                  <td className="py-3.5 px-4 text-sm text-ink max-w-[220px] truncate" title={event.bankName}>
                     {event.bankName}
                   </td>
-                  <td className="py-3.5 px-4 text-sm text-[#232F34]">
+                  <td className="py-3.5 px-4 text-sm text-ink">
                     <div className="flex flex-wrap items-center gap-2">
                       <span>{known(event.statusLabel)}</span>
                       {event.applicationIdMismatch && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-icon-gold border border-icon-gold/25">
                           <AlertTriangle size={12} />
                           {tx('applicationIdMismatch')}
                         </span>
@@ -130,7 +130,7 @@ export function BankStatusUpdatesSection() {
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(event)}
-                      className="text-sm font-medium text-[#15803D] underline hover:text-[#166534] cursor-pointer"
+                      className="text-sm font-medium text-brand-green-dark underline hover:text-brand-green-dark cursor-pointer"
                     >
                       {tx('details')}
                     </button>
@@ -144,30 +144,30 @@ export function BankStatusUpdatesSection() {
 
       {selectedEvent && (
         <Portal>
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0F172A]/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
             <div
               ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="bank-status-detail-title"
               tabIndex={-1}
-              className="flex flex-col bg-white border border-[#EDEFF1] shadow-xl rounded-xl w-full max-w-[520px] max-h-[90vh] overflow-hidden"
+              className="flex flex-col bg-white border border-legacy-edeff1 shadow-xl rounded-xl w-full max-w-[520px] max-h-[90vh] overflow-hidden"
             >
-              <div className="flex flex-row justify-between items-center gap-3 px-6 py-4 border-b border-[#F1F3F4]">
-                <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-[#232F34] m-0 min-w-0 break-words [overflow-wrap:anywhere]">
+              <div className="flex flex-row justify-between items-center gap-3 px-6 py-4 border-b border-line-soft">
+                <h3 id="bank-status-detail-title" className="font-inter font-bold text-lg text-ink m-0 min-w-0 break-words [overflow-wrap:anywhere]">
                   {known(selectedEvent.statusLabel)}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(null)}
                   aria-label={tx('closeDetails')}
-                  className="flex items-center justify-center shrink-0 w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E2E8F0] transition-colors"
+                  className="flex items-center justify-center shrink-0 w-9 h-9 rounded-full bg-line-soft hover:bg-legacy-e2e8f0 transition-colors"
                 >
-                  <X size={18} className="text-[#64748B]" />
+                  <X size={18} className="text-muted-cool" />
                 </button>
               </div>
 
-              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-[#374151] overflow-y-auto">
+              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-ink-mid overflow-y-auto">
                 {selectedEvent.applicationIdMismatch && (
                   <div
                     role="alert"
@@ -201,17 +201,17 @@ export function BankStatusUpdatesSection() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="min-w-0">
-                    <span className="text-xs font-medium text-[#6B7280] block">{tx('bank')}</span>
-                    <span className="font-semibold text-[#232F34] break-words [overflow-wrap:anywhere]">{selectedEvent.bankName}</span>
+                    <span className="text-xs font-medium text-muted block">{tx('bank')}</span>
+                    <span className="font-semibold text-ink break-words [overflow-wrap:anywhere]">{selectedEvent.bankName}</span>
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs font-medium text-[#6B7280] block">{tx('timestamp')}</span>
-                    <span className="font-medium text-[#232F34] break-words [overflow-wrap:anywhere]">{formatAuditTimestamp(selectedEvent.creation)}</span>
+                    <span className="text-xs font-medium text-muted block">{tx('timestamp')}</span>
+                    <span className="font-medium text-ink break-words [overflow-wrap:anywhere]">{formatAuditTimestamp(selectedEvent.creation)}</span>
                   </div>
                   {selectedEvent.loanApplication && (
                     <div className="min-w-0">
-                      <span className="text-xs font-medium text-[#6B7280] block">{tx('applicationId')}</span>
-                      <span className="font-medium text-[#232F34] break-words [overflow-wrap:anywhere]">
+                      <span className="text-xs font-medium text-muted block">{tx('applicationId')}</span>
+                      <span className="font-medium text-ink break-words [overflow-wrap:anywhere]">
                         <ApplicationIdValue
                           internalId={selectedEvent.loanApplication}
                           externalId={selectedEvent.externalId}
@@ -221,8 +221,8 @@ export function BankStatusUpdatesSection() {
                   )}
                   {selectedEvent.owner && (
                     <div className="min-w-0">
-                      <span className="text-xs font-medium text-[#6B7280] block">{tx('updatedBy')}</span>
-                      <span className="font-medium text-[#232F34] break-all">{selectedEvent.owner}</span>
+                      <span className="text-xs font-medium text-muted block">{tx('updatedBy')}</span>
+                      <span className="font-medium text-ink break-all">{selectedEvent.owner}</span>
                     </div>
                   )}
                 </div>
@@ -231,19 +231,19 @@ export function BankStatusUpdatesSection() {
 
                 {selectedEvent.description && (
                   <div className="mt-1">
-                    <span className="text-xs font-medium text-[#6B7280] block mb-1">{tx('details')}</span>
-                    <div className="p-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] whitespace-pre-line break-words [overflow-wrap:anywhere] text-[#232F34]">
+                    <span className="text-xs font-medium text-muted block mb-1">{tx('details')}</span>
+                    <div className="p-3 rounded-lg bg-surface-soft border border-line whitespace-pre-line break-words [overflow-wrap:anywhere] text-ink">
                       {known(selectedEvent.description)}
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex justify-end px-6 py-3 bg-[#F6F8FA] border-t border-[#F1F3F4]">
+              <div className="flex justify-end px-6 py-3 bg-legacy-f6f8fa border-t border-line-soft">
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(null)}
-                  className="px-4 py-2 bg-white border border-[#E5E7EB] rounded-lg text-sm font-semibold text-[#3A474E] hover:bg-slate-50 transition-colors"
+                  className="px-4 py-2 bg-white border border-line rounded-lg text-sm font-semibold text-legacy-3a474e hover:bg-slate-50 transition-colors"
                 >
                   {tx('close')}
                 </button>

@@ -15,7 +15,7 @@ export function RegisterFooterCard({ isLoading, isAgreed, onBack }: RegisterFoot
       <button
         type="button"
         onClick={onBack}
-        className="px-6 py-2.5 border border-[#D1D5DB] text-[#374151] rounded-lg font-bold text-[14px] hover:bg-gray-50 transition-colors flex items-center space-x-2"
+        className="px-6 py-2.5 border border-line-strong text-ink-mid rounded-lg font-bold text-[14px] hover:bg-gray-50 transition-colors flex items-center space-x-2"
       >
         <ArrowLeft size={16} />
         <span>{tx('back')}</span>
@@ -24,7 +24,7 @@ export function RegisterFooterCard({ isLoading, isAgreed, onBack }: RegisterFoot
       <button
         type="submit"
         disabled={isLoading || !isAgreed}
-        className="px-6 py-2.5 bg-[#16A34A] hover:bg-[#15803d] text-white rounded-lg font-bold text-[14px] transition-all duration-300 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#16A34A] shadow-sm"
+        className="px-6 py-2.5 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg font-bold text-[14px] transition-all duration-300 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-green shadow-sm"
       >
         {isLoading ? (
           <>

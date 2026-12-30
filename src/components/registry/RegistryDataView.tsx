@@ -51,7 +51,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
       {registries.map((registry) => (
         <section key={registry.code} className="space-y-6">
           <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
-            <Database size={16} className="text-[#16335A] shrink-0" />
+            <Database size={16} className="text-navy shrink-0" />
             <h3 className="text-sm font-bold text-gray-900">{known(registry.title)}</h3>
           </div>
 
@@ -59,7 +59,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
             <div key={`${registry.code}-${regIdx}`} className="space-y-6">
               {register.sections.map((section) => (
                 <div key={section.key}>
-                  <h4 className="mb-3 text-[13px] font-semibold text-[#16335A] uppercase tracking-wide">
+                  <h4 className="mb-3 text-[13px] font-semibold text-navy uppercase tracking-wide">
                     {known(section.title)}
                   </h4>
                   <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -107,7 +107,7 @@ export function RegistryDataView({ view, bare = false, title = 'Registry Data' }
 
   if (bare) return body;
   return (
-    <div className="rounded-xl bg-white p-4 sm:p-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
+    <div className="rounded-xl bg-white p-4 sm:p-6 border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)]">
       <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">{known(title)}</h2>
       {body}
     </div>
@@ -126,7 +126,7 @@ function RegistryTable({
   const known = useKnownText();
   return (
     <div>
-      <h4 className="mb-3 text-[13px] font-semibold text-[#16335A] uppercase tracking-wide">
+      <h4 className="mb-3 text-[13px] font-semibold text-navy uppercase tracking-wide">
         {known(table.title)} <span className="text-gray-400 normal-case font-medium">({table.rows.length})</span>
       </h4>
       <div className="overflow-x-auto rounded-lg border border-gray-200">

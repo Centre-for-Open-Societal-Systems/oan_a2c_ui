@@ -134,15 +134,15 @@ export default function AssignOwnerModal({
         >
 
           {/* Header */}
-          <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-[#E5E7EB]">
-            <h2 id="assign-owner-modal-title" className="w-full font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-[#0A0A0A]">
+          <div className="box-border flex flex-row justify-between items-center p-6 w-full h-[77px] border-b border-line">
+            <h2 id="assign-owner-modal-title" className="w-full font-inter font-semibold text-[18px] leading-[28px] tracking-[-0.439453px] text-ink">
               {tx('assignOwner')}
             </h2>
             <button
               onClick={onClose}
               className="flex flex-col items-start p-[4px_4px_0px] w-[28px] h-[28px] rounded-[4px] hover:bg-gray-100 transition-colors"
             >
-              <X size={20} color="#0A0A0A" strokeWidth={1.66667} />
+              <X size={20} color="var(--color-ink)" strokeWidth={1.66667} />
             </button>
           </div>
 
@@ -151,11 +151,11 @@ export default function AssignOwnerModal({
 
             {/* Current Owner Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-auto">
-              <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
+              <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-legacy-364153">
                 {tx('currentOwner')}
               </label>
-              <div className="flex flex-row items-center p-[4px_16px] w-full h-[36px] min-w-0 bg-[#F3F4F6] rounded-[8px]">
-                <span className="min-w-0 truncate font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]" title={currentOwnerName}>
+              <div className="flex flex-row items-center p-[4px_16px] w-full h-[36px] min-w-0 bg-page rounded-[8px]">
+                <span className="min-w-0 truncate font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-ink" title={currentOwnerName}>
                   {currentOwnerName}
                 </span>
               </div>
@@ -176,8 +176,8 @@ export default function AssignOwnerModal({
                         setSelectedUser(null);
                       }}
                       className={`flex-1 h-[36px] rounded-[8px] font-inter font-medium text-[14px] border transition-colors ${active
-                        ? 'bg-[#16A34A]/5 border-[#16A34A] text-[#16A34A]'
-                        : 'bg-white border-[#E5E7EB] text-[#364153] hover:bg-gray-50'
+                        ? 'bg-brand-green/5 border-brand-green text-brand-green'
+                        : 'bg-white border-line text-legacy-364153 hover:bg-gray-50'
                         }`}
                     >
                       {SOURCE_LABELS[s]}
@@ -189,36 +189,36 @@ export default function AssignOwnerModal({
 
             {/* Search Input Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-auto">
-              <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
+              <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-legacy-364153">
                 {tx('searchUsers')}
               </label>
               <div className="relative w-full h-[42px]">
                 <div className="absolute left-[12px] top-[13px] w-[16px] h-[16px]">
-                  <Search size={16} color="#99A1AF" strokeWidth={1.33333} />
+                  <Search size={16} color="var(--color-legacy-99a1af)" strokeWidth={1.33333} />
                 </div>
                 <input
                   type="text"
                   placeholder={tx('searchByNameOrRole')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="box-border flex flex-row items-center p-[8px_12px_8px_40px] absolute w-full h-[42px] left-0 top-0 border border-[#D1D5DC] rounded-[10px] outline-none focus:border-[#2B7FFF] font-inter font-normal text-[16px] leading-[19px] tracking-[-0.3125px] text-[#0A0A0A] placeholder:text-[rgba(10,10,10,0.5)]"
+                  className="box-border flex flex-row items-center p-[8px_12px_8px_40px] absolute w-full h-[42px] left-0 top-0 border border-legacy-d1d5dc rounded-[10px] outline-none focus:border-legacy-2b7fff font-inter font-normal text-[16px] leading-[19px] tracking-[-0.3125px] text-ink placeholder:text-[rgba(10,10,10,0.5)]"
                 />
               </div>
             </div>
 
             {/* Users List Section */}
             <div className="flex flex-col items-start p-0 gap-[8px] w-full h-[284px]">
-              <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#364153]">
+              <label className="w-full h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-legacy-364153">
                 {tx('changeAssignmentTo')}
               </label>
               <div className="flex flex-col items-start gap-[8px] w-full h-[256px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {isLoading ? (
-                  <div className="flex flex-row items-center justify-center w-full py-12 gap-2 text-[#4B5563]">
+                  <div className="flex flex-row items-center justify-center w-full py-12 gap-2 text-ink-soft">
                     <Loader2 className="animate-spin" size={18} />
                     <span className="font-inter font-normal text-sm">{tx('searchingUsers')}</span>
                   </div>
                 ) : users.length === 0 && nextStart === null ? (
-                  <div className="flex flex-row items-center justify-center w-full py-12 text-[#4B5563]">
+                  <div className="flex flex-row items-center justify-center w-full py-12 text-ink-soft">
                     <span className="font-inter font-normal text-sm">{tx('noUsersFound')}</span>
                   </div>
                 ) : (
@@ -231,12 +231,12 @@ export default function AssignOwnerModal({
                         key={user.id}
                         onClick={() => setSelectedUser(user)}
                         className={`box-border flex flex-row items-center p-[12px] gap-[12px] w-full h-[54px] rounded-[10px] transition-colors shrink-0 ${isSelected
-                          ? 'bg-[#16A34A]/5 border border-[#16A34A]'
-                          : 'bg-white border border-[#E5E7EB] hover:bg-gray-50'
+                          ? 'bg-brand-green/5 border border-brand-green'
+                          : 'bg-white border border-line hover:bg-gray-50'
                           }`}
                       >
                         <div className="flex flex-row items-center p-0 w-full min-w-0 h-[28px]">
-                          <span className="min-w-0 truncate font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-[#101828]" title={user.name}>
+                          <span className="min-w-0 truncate font-inter font-medium text-[14px] leading-[20px] tracking-[-0.150391px] text-ink" title={user.name}>
                             {user.name}
                           </span>
                         </div>
@@ -248,7 +248,7 @@ export default function AssignOwnerModal({
                       type="button"
                       onClick={loadMore}
                       disabled={isLoadingMore}
-                      className="flex flex-row items-center justify-center gap-2 w-full py-2 shrink-0 rounded-[10px] text-[14px] font-medium text-[#16A34A] hover:bg-gray-50 disabled:opacity-50"
+                      className="flex flex-row items-center justify-center gap-2 w-full py-2 shrink-0 rounded-[10px] text-[14px] font-medium text-brand-green hover:bg-gray-50 disabled:opacity-50"
                     >
                       {isLoadingMore && <Loader2 className="animate-spin" size={16} />}
                       {tx('loadMoreAgents')}
@@ -262,13 +262,13 @@ export default function AssignOwnerModal({
           </div>
 
           {/* Footer */}
-          <div className="box-border flex flex-row justify-end items-center p-[24px] gap-[12px] w-full h-[87px] border-t border-[#E5E7EB] bg-white">
+          <div className="box-border flex flex-row justify-end items-center p-[24px] gap-[12px] w-full h-[87px] border-t border-line bg-white">
             <div className="flex flex-row items-center p-0 gap-[12px] w-[224.86px] h-[40px] ml-auto">
               <button
                 onClick={onClose}
-                className="box-border flex flex-col justify-center items-center p-[8px_16px] w-[76.86px] h-[40px] bg-[rgba(255,255,255,0.002)] border border-[#D4D4D4] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-[8px] hover:bg-gray-50 transition-colors"
+                className="box-border flex flex-col justify-center items-center p-[8px_16px] w-[76.86px] h-[40px] bg-[rgba(255,255,255,0.002)] border border-legacy-d4d4d4 shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-[8px] hover:bg-gray-50 transition-colors"
               >
-                <span className="w-[42.86px] h-[20px] font-roboto font-medium text-[14px] leading-[20px] flex items-center text-center text-[#111827]">
+                <span className="w-[42.86px] h-[20px] font-roboto font-medium text-[14px] leading-[20px] flex items-center text-center text-ink">
                   {tx('cancel')}
                 </span>
               </button>
@@ -276,7 +276,7 @@ export default function AssignOwnerModal({
               <button
                 onClick={handleAssign}
                 disabled={!selectedUser}
-                className="flex flex-row items-center p-[10px_24px] gap-[8px] w-[136px] h-[40px] bg-[#16A34A] rounded-[8px] relative overflow-hidden transition-colors hover:bg-[#15803d] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex flex-row items-center p-[10px_24px] gap-[8px] w-[136px] h-[40px] bg-brand-green rounded-[8px] relative overflow-hidden transition-colors hover:bg-brand-green-dark disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <div className="absolute left-0 right-[0.17px] top-0 bottom-0 bg-[rgba(255,255,255,0.002)] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),_0px_2px_4px_-2px_rgba(0,0,0,0.1)] rounded-[8px] z-0" />
                 <span className="w-[88px] h-[20px] font-roboto font-semibold text-[14px] leading-[20px] flex items-center justify-center text-center text-white z-10">

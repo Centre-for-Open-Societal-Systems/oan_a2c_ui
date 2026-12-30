@@ -40,7 +40,7 @@ export function TableEmptyState({
   return (
     <tr>
       <td colSpan={colSpan}>
-        <div className="flex flex-col items-center gap-4 py-16">
+        <div className="sticky left-0 flex w-[100cqw] flex-col items-center gap-4 whitespace-normal px-4 py-16">
           <div className="relative flex h-32 w-32 items-center justify-center">
             <span className="absolute inset-0 rounded-full bg-slate-100 animate-ping opacity-30" style={{ animationDuration: '2.4s' }} />
             <span className="absolute inset-3 rounded-full bg-slate-100 animate-ping opacity-25" style={{ animationDuration: '2.4s', animationDelay: '0.4s' }} />

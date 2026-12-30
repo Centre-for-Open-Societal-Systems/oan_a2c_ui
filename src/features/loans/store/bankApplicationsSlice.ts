@@ -50,7 +50,7 @@ const AVATAR_TINTS = [
   'bg-blue-100 text-blue-700',
   'bg-orange-100 text-orange-700',
   'bg-purple-100 text-purple-700',
-  'bg-red-100 text-red-700',
+  'bg-red-100 text-danger-ink',
   'bg-teal-100 text-teal-700',
 ] as const;
 

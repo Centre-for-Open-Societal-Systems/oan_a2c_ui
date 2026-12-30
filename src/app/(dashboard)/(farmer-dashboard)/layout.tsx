@@ -56,7 +56,7 @@ export default function FarmerLayout({ children }: { children: React.ReactNode }
     <DashboardShell
       sections={navigationSections}
       pageTitle={pageTitle}
-      innerContentClassName="p-6 md:p-10"
+      innerContentClassName="p-0"
     >
       {children}
     </DashboardShell>

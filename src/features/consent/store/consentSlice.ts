@@ -19,6 +19,7 @@ import { formatConsentDate } from '@/features/new-lead/store/helpers';
 export interface VerifyOtpRejectedPayload {
   message: string;
   otpAttemptsLeft?: number | null;
+  otpSendsLeft?: number | null;
   locked?: boolean;
   leadRejected?: boolean;
 }
@@ -33,12 +34,18 @@ interface ConsentState {
   consentDate: string | null;
   /** Remaining OTP verification attempts reported by OpenG2P via the backend. */
   otpAttemptsLeft: number | null;
+  /** Resends the backend still allows on this consent request; null when not reported. */
+  otpSendsLeft: number | null;
   /** True when the backend closed the consent request after exhausting OTP attempts. */
   isOtpLocked: boolean;
   /** True when the backend rejected the lead due to OTP verification failure. */
   leadRejectedOnOtp: boolean;
   /** The consent request the signed PDF has already gone to the Consent Manager for. */
   evidenceUploadedFor: string | null;
+  /** Other open lead referenced during duplicate detection on verification. */
+  duplicateOf: string | null;
+  /** Possible-duplicate warning returned when the other open lead already has a loan application. */
+  duplicateWarning: string | null;
 }
 
 const initialState: ConsentState = {
@@ -50,9 +57,12 @@ const initialState: ConsentState = {
   consentRequestId: null,
   consentDate: null,
   otpAttemptsLeft: null,
+  otpSendsLeft: null,
   isOtpLocked: false,
   leadRejectedOnOtp: false,
   evidenceUploadedFor: null,
+  duplicateOf: null,
+  duplicateWarning: null,
 };
 
 export const createConsentRequestThunk = createAsyncThunk<
@@ -184,6 +194,7 @@ export const verifyOtpThunk = createAsyncThunk<
         return rejectWithValue({
           message,
           ...(attemptsLeft !== undefined ? { otpAttemptsLeft: attemptsLeft } : {}),
+          ...(typeof details?.otp_sends_left === 'number' ? { otpSendsLeft: details.otp_sends_left } : {}),
           locked,
           leadRejected,
         });
@@ -242,6 +253,17 @@ export const fetchFarmerDataThunk = createAsyncThunk<
         consent_request: consentRequestId,
       });
 
+      if (response?.lead_status || typeof response?.is_terminal === 'boolean' || response?.duplicate_of) {
+        dispatch({
+          type: 'newLead/setLeadVerificationOutcome',
+          payload: {
+            status: response.lead_status ?? undefined,
+            isTerminal: typeof response.is_terminal === 'boolean' ? response.is_terminal : undefined,
+            duplicateOf: response.duplicate_of ?? undefined,
+          },
+        });
+      }
+
       if (signal.aborted) {
         // Cancelled while fetchFarmerData itself was still in flight — don't start polling.
         throw new DOMException('Aborted', 'AbortError');
@@ -285,13 +307,17 @@ const consentSlice = createSlice({
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
         state.otpAttemptsLeft = null;
+        state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
+        state.duplicateOf = null;
+        state.duplicateWarning = null;
       })
       .addCase(createConsentRequestThunk.fulfilled, (state, action) => {
         state.isLoadingConsent = false;
         state.consentRequestId = action.payload.consent_request;
         state.otpAttemptsLeft = action.payload.otp_attempts_left ?? null;
+        state.otpSendsLeft = action.payload.otp_sends_left ?? null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
         state.evidenceUploadedFor = action.payload.isEvidenceUploaded ? action.payload.consent_request : null;
@@ -309,8 +335,11 @@ const consentSlice = createSlice({
         state.isOtpVerified = true;
         state.consentError = null;
         state.otpAttemptsLeft = null;
+        state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
+        state.duplicateOf = null;
+        state.duplicateWarning = null;
       })
       .addCase(verifyOtpThunk.rejected, (state, action) => {
         state.isVerifyingOtp = false;
@@ -319,6 +348,9 @@ const consentSlice = createSlice({
           state.consentError = payload.message;
           if (payload.otpAttemptsLeft !== undefined) {
             state.otpAttemptsLeft = payload.otpAttemptsLeft;
+          }
+          if (payload.otpSendsLeft !== undefined) {
+            state.otpSendsLeft = payload.otpSendsLeft;
           }
           state.isOtpLocked = payload.locked === true;
           state.leadRejectedOnOtp = payload.leadRejected === true;
@@ -331,8 +363,11 @@ const consentSlice = createSlice({
         if (action.payload.otp_attempts_left !== undefined) {
           state.otpAttemptsLeft = action.payload.otp_attempts_left ?? null;
         }
+        state.otpSendsLeft = action.payload.otp_sends_left ?? null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
+        state.duplicateOf = null;
+        state.duplicateWarning = null;
       })
       .addCase(resendOtpThunk.rejected, (state, action) => {
         state.consentError = action.payload as string;
@@ -340,10 +375,14 @@ const consentSlice = createSlice({
       .addCase(fetchFarmerDataThunk.pending, (state) => {
         state.isSubmittingConsent = true;
         state.consentError = null;
+        state.duplicateOf = null;
+        state.duplicateWarning = null;
       })
-      .addCase(fetchFarmerDataThunk.fulfilled, (state) => {
+      .addCase(fetchFarmerDataThunk.fulfilled, (state, action) => {
         state.isSubmittingConsent = false;
         state.consentDate = formatConsentDate();
+        state.duplicateOf = action.payload?.duplicate_of ?? null;
+        state.duplicateWarning = action.payload?.warning ?? null;
       })
       .addCase(fetchFarmerDataThunk.rejected, (state, action) => {
         state.isSubmittingConsent = false;
@@ -394,8 +433,11 @@ const consentSlice = createSlice({
         state.isOtpVerified = false;
         state.isSubmittingConsent = false;
         state.otpAttemptsLeft = null;
+        state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
+        state.duplicateOf = null;
+        state.duplicateWarning = null;
       })
       .addCase(clearForm, () => {
         return initialState;

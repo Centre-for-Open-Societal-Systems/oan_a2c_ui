@@ -158,8 +158,8 @@ export default function LoanAdvancedFilters({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 ">
           <div className="flex items-center gap-2.5 ">
-            <SlidersHorizontal size={20} className="text-[#232F34]" strokeWidth={2} />
-            <h3 className="text-lg font-semibold text-[#232F34]">{tx('advancedFilters')}</h3>
+            <SlidersHorizontal size={20} className="text-ink" strokeWidth={2} />
+            <h3 className="text-lg font-semibold text-ink">{tx('advancedFilters')}</h3>
           </div>
           <button
             type="button"
@@ -175,7 +175,7 @@ export default function LoanAdvancedFilters({
 
           {/* Status */}
           <section>
-            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('status')}</p>
+            <p className="mb-3 text-base font-semibold text-ink">{tx('status')}</p>
             <div className="grid grid-cols-2 gap-2">
               {statusOptions.map(opt => {
                 const sel = selStatuses.includes(opt.value);
@@ -192,13 +192,13 @@ export default function LoanAdvancedFilters({
                         toggleStatus(opt.value);
                       }
                     }}
-                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2 ${sel ? 'border-[#16A34A] bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
+                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${sel ? 'border-brand-green bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${sel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'}`}>
+                      <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${sel ? 'border-brand-green bg-brand-green' : 'border-gray-300 bg-white'}`}>
                         {sel && <Check size={12} strokeWidth={3} className="text-white" />}
                       </div>
-                      <span className={`text-base font-medium ${sel ? 'text-[#10883c]' : 'text-[#232F34]'}`}>{known(opt.label)}</span>
+                      <span className={`text-base font-medium ${sel ? 'text-brand-green-dark' : 'text-ink'}`}>{known(opt.label)}</span>
                     </div>
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${opt.dot}`} />
                   </div>
@@ -209,17 +209,17 @@ export default function LoanAdvancedFilters({
 
           {/* Loan Amount */}
           <section ref={amountRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('loanAmount')}</p>
+            <p className="mb-3 text-base font-semibold text-ink">{tx('loanAmount')}</p>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsAmountOpen(prev => !prev)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isAmountOpen ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15' : 'border-gray-200 bg-white hover:border-[#16A34A]/50'}`}
+                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 ${isAmountOpen ? 'border-brand-green bg-white ring-2 ring-brand-green/15' : 'border-gray-200 bg-white hover:border-brand-green/50'}`}
               >
-                <span className={selectedAmountSummary ? 'text-[#232F34] font-medium' : 'text-[#8E9AA0]'}>
+                <span className={selectedAmountSummary ? 'text-ink font-medium' : 'text-legacy-8e9aa0'}>
                   {selectedAmountSummary || tx('selectLoanAmount')}
                 </span>
-                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isAmountOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
+                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isAmountOpen ? 'rotate-180 text-brand-green' : ''}`} />
               </button>
 
               {isAmountOpen && (
@@ -230,9 +230,9 @@ export default function LoanAdvancedFilters({
                   <div className="flex flex-col gap-6 px-2 pt-4 pb-2">
                     {/* Slider UI */}
                     <div className="relative w-full">
-                      <div className="h-3 w-full bg-[#D1D5DB] rounded-full relative">
+                      <div className="h-3 w-full bg-line-strong rounded-full relative">
                         <div
-                          className="absolute left-0 top-0 h-full bg-[#16A34A] rounded-full"
+                          className="absolute left-0 top-0 h-full bg-brand-green rounded-full"
                           style={{ width: `${(tempIndex / ALL_AMOUNTS_INDEX) * 100}%` }}
                         />
                         <input
@@ -245,7 +245,7 @@ export default function LoanAdvancedFilters({
                           className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
                         />
                         <div
-                          className="absolute w-7 h-7 bg-white border-[4px] border-[#16A34A] rounded-full -top-2 -ml-3.5 pointer-events-none transition-all shadow-sm"
+                          className="absolute w-7 h-7 bg-white border-[4px] border-brand-green rounded-full -top-2 -ml-3.5 pointer-events-none transition-all shadow-sm"
                           style={{ left: `${(tempIndex / ALL_AMOUNTS_INDEX) * 100}%` }}
                         />
                       </div>
@@ -258,8 +258,8 @@ export default function LoanAdvancedFilters({
                         <span className="text-sm font-bold text-gray-700">0</span>
                       </div>
 
-                      <div className="absolute left-1/2 -translate-x-1/2 bg-[#D1FAE5] border border-[#A7F3D0] px-3 py-1.5 rounded-lg flex items-center justify-center min-w-[120px]">
-                        <span className="text-[13px] font-bold text-[#16A34A]">
+                      <div className="absolute left-1/2 -translate-x-1/2 bg-brand-tint border border-legacy-a7f3d0 px-3 py-1.5 rounded-lg flex items-center justify-center min-w-[120px]">
+                        <span className="text-[13px] font-bold text-brand-green">
                           {loanAmountRange(tempIndex).display}
                         </span>
                       </div>
@@ -272,7 +272,7 @@ export default function LoanAdvancedFilters({
                     </div>
                   </div>
 
-                  <hr className="border-t border-[#F3F3F3] -mx-4" />
+                  <hr className="border-t border-legacy-f3f3f3 -mx-4" />
 
                   <div className="flex flex-col -mx-4 -mb-4">
                     {LOAN_AMOUNT_RANGES.slice(0, ALL_AMOUNTS_INDEX).map((opt, idx) => {
@@ -290,12 +290,12 @@ export default function LoanAdvancedFilters({
                               setTempIndex(isSel ? ALL_AMOUNTS_INDEX : idx);
                             }
                           }}
-                          className="flex items-center gap-4 py-4 px-6 border-b border-[#F3F3F3] last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset"
+                          className="flex items-center gap-4 py-4 px-6 border-b border-legacy-f3f3f3 last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset"
                         >
-                          <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-400 bg-white'}`}>
+                          <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-brand-green bg-brand-green' : 'border-gray-400 bg-white'}`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{known(opt.label)}</span>
+                          <span className="text-[15px] font-medium text-ink-soft tracking-wide">{known(opt.label)}</span>
                         </div>
                       );
                     })}
@@ -307,24 +307,24 @@ export default function LoanAdvancedFilters({
 
           {/* Loan Type */}
           <section ref={loanTypeRef} className="relative">
-            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('loanType')}</p>
+            <p className="mb-3 text-base font-semibold text-ink">{tx('loanType')}</p>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsLoanTypeOpen(prev => !prev)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-1 ${isLoanTypeOpen ? 'border-[#16A34A] bg-white ring-2 ring-[#16A34A]/15' : 'border-[#EDEFF1] bg-white hover:border-[#16A34A]/50'}`}
+                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 ${isLoanTypeOpen ? 'border-brand-green bg-white ring-2 ring-brand-green/15' : 'border-legacy-edeff1 bg-white hover:border-brand-green/50'}`}
               >
-                <span className={tempLoanTypes.length > 0 ? 'text-[#232F34] font-medium' : 'text-[#8E9AA0]'}>
+                <span className={tempLoanTypes.length > 0 ? 'text-ink font-medium' : 'text-legacy-8e9aa0'}>
                   {tempLoanTypes.length > 0 ? `${tempLoanTypes.length} Selected` : tx('selectLoanType')}
                 </span>
-                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLoanTypeOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
+                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLoanTypeOpen ? 'rotate-180 text-brand-green' : ''}`} />
               </button>
 
               {isLoanTypeOpen && (
                 <div className="absolute left-0 right-0 z-30 mt-1 rounded-b-lg border border-gray-200 bg-white shadow-xl flex flex-col">
                   <div className="flex flex-col">
                     {loanTypeOptions.length === 0 ? (
-                      <p className="px-6 py-4 text-[13px] text-[#8E9AA0]">
+                      <p className="px-6 py-4 text-[13px] text-legacy-8e9aa0">
                         {tx('noLoanTypesSeenYetTheyAppear')}
                       </p>
                     ) : loanTypeOptions.map((opt, idx) => {
@@ -342,12 +342,12 @@ export default function LoanAdvancedFilters({
                               setTempLoanTypes(prev => isSel ? prev.filter(x => x !== opt) : [...prev, opt]);
                             }
                           }}
-                          className={`flex items-center gap-4 py-4 px-6 border-b border-[#F3F3F3] last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-inset ${idx === loanTypeOptions.length - 1 ? 'rounded-b-lg' : ''}`}
+                          className={`flex items-center gap-4 py-4 px-6 border-b border-legacy-f3f3f3 last:border-0 hover:bg-slate-50 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset ${idx === loanTypeOptions.length - 1 ? 'rounded-b-lg' : ''}`}
                         >
-                          <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-400 bg-white'}`}>
+                          <div className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${isSel ? 'border-brand-green bg-brand-green' : 'border-gray-400 bg-white'}`}>
                             {isSel && <Check size={14} strokeWidth={4} className="text-white" />}
                           </div>
-                          <span className="text-[15px] font-medium text-[#4B5563] tracking-wide">{opt}</span>
+                          <span className="text-[15px] font-medium text-ink-soft tracking-wide">{opt}</span>
                         </div>
                       );
                     })}
@@ -359,19 +359,19 @@ export default function LoanAdvancedFilters({
 
           {/* Region */}
           <section>
-            <p className="mb-3 text-base font-semibold text-[#232F34]">{tx('region')}</p>
+            <p className="mb-3 text-base font-semibold text-ink">{tx('region')}</p>
             <div className="relative">
               <input
                 type="text"
                 value={region}
                 onChange={e => setRegion(e.target.value)}
                 placeholder={tx('enterRegion')}
-                className="w-full rounded-md border border-[#EDEFF1] bg-white py-3 px-4 text-[16px] md:text-sm text-[#232F34] placeholder:text-[#8E9AA0] focus:border-[#16A34A] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 shadow-sm"
+                className="w-full rounded-md border border-legacy-edeff1 bg-white py-3 px-4 text-[16px] md:text-sm text-ink placeholder:text-legacy-8e9aa0 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/20 shadow-sm"
               />
               {/* One field, and it says which one. It used to invite "Region, Woreda
                   or Kebele" and send the lot as a `location` param that matches no
                   column on A2C Loan Application — a 500 rather than a filter. */}
-              <p className="mt-2 text-[13px] text-[#8E9AA0]">{tx('matchedFromTheStartOfTheRegion')}</p>
+              <p className="mt-2 text-[13px] text-legacy-8e9aa0">{tx('matchedFromTheStartOfTheRegion')}</p>
             </div>
           </section>
 
@@ -392,14 +392,14 @@ export default function LoanAdvancedFilters({
           <button
             type="button"
             onClick={handleReset}
-            className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-[#232F34] transition hover:bg-slate-50"
+            className="flex-1 rounded-xl border border-gray-200 bg-white py-4 mb-3 text-base font-semibold text-ink transition hover:bg-slate-50"
           >
             <span className='font-semibold'>{tx('resetFilters')}</span>
           </button>
           <button
             type="button"
             onClick={handleApply}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] mb-3 py-3 text-sm font-semibold text-white transition hover:bg-[#10883c]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green mb-3 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark"
           >
             <span className='font-semibold'>{tx('applyFilters')}</span>
             {activeCount > 0 && (

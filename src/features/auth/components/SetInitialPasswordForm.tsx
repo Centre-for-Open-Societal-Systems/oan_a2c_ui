@@ -28,7 +28,7 @@ interface SetInitialPasswordFormProps {
 import { PasswordRequirements } from '@/components/ui/PasswordRequirements';
 
 const INPUT_CLASSES =
-  'w-full pl-10 py-3 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-gray-400 font-medium shadow-sm';
+  'w-full pl-10 py-3 bg-white border border-control rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all placeholder:text-muted font-medium shadow-sm';
 
 /**
  * Shown in place of the login form when the password the user just signed in
@@ -142,7 +142,7 @@ export function SetInitialPasswordForm({
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? t('hide') : t('show')}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted hover:text-ink transition-colors"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

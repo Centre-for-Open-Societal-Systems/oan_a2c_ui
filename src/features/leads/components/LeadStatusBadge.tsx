@@ -9,7 +9,7 @@ const BADGE_BASE = "inline-flex items-center gap-2 whitespace-nowrap rounded-ful
 const DOT_BASE = "h-2 w-2 shrink-0 rounded-full";
 
 const UNKNOWN_STYLE: StatusStyle = {
-  badgeClass: "bg-gray-100 text-gray-600 border border-gray-200",
+  badgeClass: "bg-gray-100 text-icon-slate border border-icon-slate/25",
   dotClass: "bg-gray-400",
 };
 

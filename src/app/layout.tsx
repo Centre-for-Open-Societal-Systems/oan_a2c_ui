@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   title: 'Access to Credit System',
   description: 'Manage, filter, and process your lead and loan pipelines.',
   icons: {
-    icon: '/favicon.ico',
+    icon: '/favicon.png',
     shortcut: '/favicon.png',
     apple: '/favicon.png',
   },

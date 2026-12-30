@@ -61,7 +61,7 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4 text-sm font-bold text-gray-500 uppercase tracking-wide">
-        <Filter size={16} className="text-[#16A34A]" />
+        <Filter size={16} className="text-brand-green" />
         {col === 'CALL START TIME' ? tx('filterByDateAlt') : `FILTER BY ${col}`}
       </div>
       <div className="flex min-h-0 flex-col max-h-[300px] overflow-y-auto font-medium">
@@ -72,9 +72,9 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
               key={o}
               type="button"
               onClick={e => { e.stopPropagation(); toggle(o); }}
-              className={`flex items-center gap-4 px-5 py-3 text-[15px] font-medium transition-colors hover:bg-gray-50 text-[#4B5563] text-left ${idx !== opts.length - 1 ? 'border-b border-[#F3F3F3]' : ''}`}
+              className={`flex items-center gap-4 px-5 py-3 text-[15px] font-medium transition-colors hover:bg-gray-50 text-ink-soft text-left ${idx !== opts.length - 1 ? 'border-b border-legacy-f3f3f3' : ''}`}
             >
-              <span className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[2px] border transition-all duration-200 ease-in-out rounded-sm ${sel ? 'border-[#16A34A] bg-[#16A34A] text-white' : 'border-[#9CA3AF] bg-white'}`}>
+              <span className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[2px] border transition-all duration-200 ease-in-out rounded-sm ${sel ? 'border-brand-green bg-brand-green text-white' : 'border-subtle bg-white'}`}>
                 <Check size={12} strokeWidth={3} className={`transition-all duration-200 ease-in-out rounded-sm  ${sel ? 'scale-100 opacity-100' : 'scale-50 opacity-0 rounded-sm'}`} />
               </span>
               <span className="flex-1 text-[15px] whitespace-normal">{o}</span>
@@ -93,7 +93,7 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
         <button
           type="button"
           onClick={() => { onApply(selected); onClose(); }}
-          className="rounded-lg bg-[#16A34A] px-5 py-2.5 text-[17px] font-bold text-white shadow-sm transition hover:bg-[#10883c]"
+          className="rounded-lg bg-brand-green px-5 py-2.5 text-[17px] font-bold text-white shadow-sm transition hover:bg-brand-green-dark"
         >
           {tx('apply')}
         </button>

@@ -9,13 +9,13 @@ interface LeadActionCellProps {
 }
 
 // 1.  to prevent re-allocation on every render
-const BASE_CLASS = "inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#EDEFF1] bg-white px-4 py-2 text-sm font-semibold text-[#3A474E] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] min-w-[120px] w-auto h-[40px] whitespace-nowrap select-none outline-none";
+const BASE_CLASS = "inline-flex items-center justify-center gap-2 rounded-[4px] border border-legacy-edeff1 bg-white px-4 py-2 text-sm font-semibold text-legacy-3a474e shadow-[0px_1px_2px_rgba(0,0,0,0.05)] min-w-[120px] w-auto h-[40px] whitespace-nowrap select-none outline-none";
 
 const BADGE_CLASS = `${BASE_CLASS} cursor-default`;
 
 const ICON_PROPS = {
   size: 16,
-  className: "text-[#3A474E] shrink-0"
+  className: "text-legacy-3a474e shrink-0"
 } as const;
 
 // Visit state logic
@@ -107,7 +107,7 @@ const LeadActionCell = memo(({ lead, navigate }: LeadActionCellProps) => {
           onClick={() => navigate(getLeadRoute(lead))}
           className={`${BADGE_CLASS} cursor-pointer hover:bg-slate-50 transition-all`}
         >
-          <CheckCircle {...ICON_PROPS} className="text-[#10B981] shrink-0" />
+          <CheckCircle {...ICON_PROPS} className="text-success shrink-0" />
           <span className='text-[14px] font-semibold'>{tx('granted')}</span>
         </button>
       );

@@ -11,30 +11,30 @@ import { MotionEffect } from '@/components/motion/MotionEffect';
 function getStageCardIcon(label: string, archetype?: string): { icon: LucideIcon; iconBgColor: string; iconColor: string } {
   const lower = label.toLowerCase();
   if (lower.includes('submit')) {
-    return { icon: FileText, iconBgColor: 'bg-blue-100', iconColor: 'text-blue-500' };
+    return { icon: FileText, iconBgColor: 'bg-blue-100', iconColor: 'text-icon-blue' };
   }
   if (lower.includes('verif') || lower.includes('doc') || lower.includes('kyc')) {
-    return { icon: FileCheck, iconBgColor: 'bg-indigo-100', iconColor: 'text-indigo-500' };
+    return { icon: FileCheck, iconBgColor: 'bg-indigo-100', iconColor: 'text-icon-violet' };
   }
   if (lower.includes('underwrit') || lower.includes('review') || lower.includes('process')) {
-    return { icon: Clock, iconBgColor: 'bg-cyan-100', iconColor: 'text-cyan-500' };
+    return { icon: Clock, iconBgColor: 'bg-info-wash', iconColor: 'text-icon-cyan' };
   }
   if (lower.includes('approv') || lower.includes('grant') || lower.includes('sanction')) {
-    return { icon: CheckCircle2, iconBgColor: 'bg-emerald-100', iconColor: 'text-emerald-500' };
+    return { icon: CheckCircle2, iconBgColor: 'bg-emerald-100', iconColor: 'text-brand-green-dark' };
   }
   if (lower.includes('disburs') || lower.includes('complet')) {
-    return { icon: Award, iconBgColor: 'bg-green-100', iconColor: 'text-green-500' };
+    return { icon: Award, iconBgColor: 'bg-green-100', iconColor: 'text-brand-green-dark' };
   }
   if (lower.includes('reject') || lower.includes('declin') || lower.includes('cancel')) {
-    return { icon: XCircle, iconBgColor: 'bg-red-100', iconColor: 'text-red-500' };
+    return { icon: XCircle, iconBgColor: 'bg-red-100', iconColor: 'text-icon-red' };
   }
   if (archetype === 'Completed') {
-    return { icon: Award, iconBgColor: 'bg-green-100', iconColor: 'text-green-500' };
+    return { icon: Award, iconBgColor: 'bg-green-100', iconColor: 'text-brand-green-dark' };
   }
   if (archetype === 'Rejected' || archetype === 'Cancelled') {
-    return { icon: XCircle, iconBgColor: 'bg-red-100', iconColor: 'text-red-500' };
+    return { icon: XCircle, iconBgColor: 'bg-red-100', iconColor: 'text-icon-red' };
   }
-  return { icon: FileText, iconBgColor: 'bg-cyan-100', iconColor: 'text-cyan-500' };
+  return { icon: FileText, iconBgColor: 'bg-info-wash', iconColor: 'text-icon-cyan' };
 }
 
 /**
@@ -51,7 +51,7 @@ export default function StatCards() {
   const hasStages = stageCards && stageCards.length > 0;
   const cardsData = hasStages
     ? [
-      { key: 'total_applications', label: 'Total Applications', value: metrics.total, icon: Users, iconBgColor: 'bg-blue-100', iconColor: 'text-blue-500' },
+      { key: 'total_applications', label: 'Total Applications', value: metrics.total, icon: Users, iconBgColor: 'bg-blue-100', iconColor: 'text-icon-blue' },
       ...stageCards.map((card) => {
         const { icon, iconBgColor, iconColor } = getStageCardIcon(card.label, card.archetype);
         return {
@@ -65,10 +65,10 @@ export default function StatCards() {
       })
     ]
     : [
-      { key: 'total_applications', label: 'Total Applications', value: metrics.total, icon: Users, iconBgColor: 'bg-blue-100', iconColor: 'text-blue-500' },
-      { key: 'in_progress', label: 'In Progress', value: metrics.inTransition, icon: FileText, iconBgColor: 'bg-cyan-100', iconColor: 'text-cyan-500' },
-      { key: 'completed', label: 'Completed', value: metrics.completed, icon: Award, iconBgColor: 'bg-green-100', iconColor: 'text-green-500' },
-      { key: 'cancelled', label: 'Cancelled', value: metrics.cancelled, icon: XCircle, iconBgColor: 'bg-red-100', iconColor: 'text-red-500' },
+      { key: 'total_applications', label: 'Total Applications', value: metrics.total, icon: Users, iconBgColor: 'bg-blue-100', iconColor: 'text-icon-blue' },
+      { key: 'in_progress', label: 'In Progress', value: metrics.inTransition, icon: FileText, iconBgColor: 'bg-info-wash', iconColor: 'text-icon-cyan' },
+      { key: 'completed', label: 'Completed', value: metrics.completed, icon: Award, iconBgColor: 'bg-green-100', iconColor: 'text-brand-green-dark' },
+      { key: 'cancelled', label: 'Cancelled', value: metrics.cancelled, icon: XCircle, iconBgColor: 'bg-red-100', iconColor: 'text-icon-red' },
     ];
 
   const totalCards = cardsData.length;
@@ -90,11 +90,11 @@ export default function StatCards() {
             key={card.key || `${card.label}-${index}`}
             delay={index * 70}
             slide={{ direction: 'up', offset: 14 }}
-            className="group w-[85vw] sm:w-[280px] shrink-0 snap-center bg-white border border-[#F1F3F4] rounded-xl p-5 flex items-center justify-between shadow-sm shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+            className="group w-[85vw] sm:w-[280px] shrink-0 snap-center bg-white border border-line-soft rounded-xl p-5 flex items-center justify-between shadow-sm shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
           >
             <div>
-              <p className="text-[14px] font-semibold text-[#6B7280] mb-1">{known(card.label)}</p>
-              <h4 className="text-[32px] font-bold text-[#1F2937] leading-none">{card.value}</h4>
+              <p className="text-[14px] font-semibold text-muted mb-1">{known(card.label)}</p>
+              <h4 className="text-[32px] font-bold text-ink leading-none">{card.value}</h4>
             </div>
             <div className={`w-16 h-16 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:shadow-md ${card.iconBgColor}`}>
               <card.icon size={32} className={`${card.iconColor} transition-transform duration-300`} />
@@ -117,7 +117,7 @@ export default function StatCards() {
               type="button"
               onClick={() => scrollTo(dotIndex * chunkSize)}
               className={`transition-all duration-300 rounded-full ${isActive
-                ? 'bg-[#16A34A] w-6 h-2'
+                ? 'bg-brand-green w-6 h-2'
                 : 'bg-gray-300 w-2 h-2 hover:bg-gray-400'
                 }`}
               aria-label={tx('goToPage', { page: dotIndex + 1 })}

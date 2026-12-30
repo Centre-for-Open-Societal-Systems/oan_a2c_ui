@@ -124,7 +124,7 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
   const isSaving = mutationStatus === 'loading' && isOwnMutation;
 
   return (
-    <div className="flex h-full w-full flex-col rounded-xl border border-[#F1F3F4] bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <div className="flex h-full w-full flex-col rounded-xl border border-line-soft bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="flex items-center gap-4 border-b border-gray-200 p-6">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
           <UserCheck size={20} />
@@ -210,14 +210,14 @@ export function OrganizationContactsCard({ profile }: OrganizationContactsCardPr
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="flex items-center gap-2 rounded-lg bg-[#16A34A] px-5 py-2.5 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
+              className="flex items-center gap-2 rounded-lg bg-brand-green px-5 py-2.5 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-80"
             >
               {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} strokeWidth={2.5} />}
               <span>{isSaving ? tx('saving') : tx('saveContactAndKyc')}</span>
             </button>
             {isSaved ? (
-              <div className="flex items-center gap-2 text-[14px] font-bold text-[#16A34A]">
-                <div className="h-2 w-2 rounded-full bg-[#16A34A]" />
+              <div className="flex items-center gap-2 text-[14px] font-bold text-brand-green">
+                <div className="h-2 w-2 rounded-full bg-brand-green" />
                 {tx('contactsSaved')}
               </div>
             ) : null}

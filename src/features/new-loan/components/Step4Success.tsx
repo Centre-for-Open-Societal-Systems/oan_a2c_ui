@@ -101,12 +101,12 @@ export function Step4Success() {
     <>
       <div className="animate-in fade-in zoom-in duration-500 flex flex-col items-center w-full shadow-lg rounded-2xl">
         {/* Top Green Banner */}
-        <div className="w-full bg-[#16A34A] rounded-t-2xl px-6 py-12 flex flex-col items-center text-center text-white relative overflow-hidden">
+        <div className="w-full bg-brand-green rounded-t-2xl px-6 py-12 flex flex-col items-center text-center text-white relative overflow-hidden">
           {/* Abstract circles */}
           <div className="absolute top-0 left-0 w-64 h-64 bg-green-500 rounded-full mix-blend-multiply filter blur-2xl opacity-50 -translate-x-1/2 -translate-y-1/2"></div>
           <div className="absolute bottom-0 right-0 w-64 h-64 bg-green-700 rounded-full mix-blend-multiply filter blur-2xl opacity-50 translate-x-1/2 translate-y-1/2"></div>
 
-          <div className="relative z-10 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#1bc65b] mb-6 border-4 border-[#32cd6d] shadow-sm">
+          <div className="relative z-10 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-success mb-6 border-4 border-success shadow-sm">
             <Check className="h-8 w-8 text-white" strokeWidth={4} />
           </div>
 
@@ -115,7 +115,7 @@ export function Step4Success() {
             {tx('theLoanApplicationFor')} <span className="font-bold text-white">{farmerName}</span> {tx('hasBeenSecurelyTransmitted')}{lenderName ? <> {tx('toLender', { lender: lenderName })}</> : null}.
           </p>
 
-          <div className="relative z-10 flex items-center gap-1.5 rounded-full bg-[#117b38] px-4 py-1.5 text-xs font-bold text-white shadow-inner">
+          <div className="relative z-10 flex items-center gap-1.5 rounded-full bg-brand-green-dark px-4 py-1.5 text-xs font-bold text-white shadow-inner">
             <Check size={14} strokeWidth={3} /> {tx('verifiedAndSubmitted')}
           </div>
         </div>
@@ -138,7 +138,7 @@ export function Step4Success() {
 
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 pr-6 shadow-sm min-w-[200px]">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-green-50 text-[#16A34A]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-green-50 text-brand-green">
                   <FileText size={16} strokeWidth={2.5} />
                 </div>
                 <div>
@@ -150,7 +150,7 @@ export function Step4Success() {
               </div>
 
               <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 pr-6 shadow-sm min-w-[200px]">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-green-50 text-[#16A34A]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-green-50 text-brand-green">
                   <Calendar size={16} strokeWidth={2.5} />
                 </div>
                 <div>
@@ -172,13 +172,13 @@ export function Step4Success() {
             </button>
             <button
               onClick={() => setShowSummaryPopup(true)}
-              className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-[#16A34A] bg-white px-6 py-2.5 text-sm font-bold text-[#16A34A] shadow-sm hover:bg-green-50 transition-colors"
+              className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-brand-green bg-white px-6 py-2.5 text-sm font-bold text-brand-green shadow-sm hover:bg-green-50 transition-colors"
             >
               {tx('viewSummary')}
             </button>
             <button
               onClick={handleReturnToDashboard}
-              className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-[#16A34A] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#15803d] transition-colors"
+              className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-brand-green px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-green-dark transition-colors"
             >
               <LayoutDashboard size={16} /> {tx('returnToDashboard')}
             </button>

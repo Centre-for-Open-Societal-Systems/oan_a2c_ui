@@ -37,6 +37,7 @@ export interface CallDetail {
   id: string;
   status: string;
   timing: string;
+  receivedAt?: string | undefined;
   voiceNoteUrl?: string | undefined;
 }
 
@@ -92,6 +93,8 @@ interface NewLeadState {
   leadFirstName: string;
   leadLastName: string;
   verificationBlocked: boolean;
+  duplicateOf: string | null;
+  isTerminal: boolean | null;
 }
 
 const getInitialDraft = (): NewLeadDraft => ({
@@ -119,6 +122,8 @@ const getInitialState = (): NewLeadState => ({
   leadFirstName: '',
   leadLastName: '',
   verificationBlocked: false,
+  duplicateOf: null,
+  isTerminal: null,
 });
 
 const initialState: NewLeadState = getInitialState();
@@ -343,8 +348,8 @@ export const submitNewLeadThunk = createAsyncThunk<
 );
 
 export const updateLeadStatusThunk = createAsyncThunk<
-  { response: UpdateLeadStatusResponse; payload: { leadId: string; status: string; reason: string } },
-  { leadId: string; status: string; reason: string }
+  { response: UpdateLeadStatusResponse; payload: { leadId: string; status: string; reason: string; duplicateOf?: string | undefined } },
+  { leadId: string; status: string; reason: string; duplicateOf?: string | undefined }
 >(
   'newLead/updateLeadStatus',
   async (payload, { rejectWithValue }) => {
@@ -352,7 +357,8 @@ export const updateLeadStatusThunk = createAsyncThunk<
       const response = await newLeadService.updateLeadStatus({
         lead_id: payload.leadId,
         status: payload.status,
-        reason: payload.reason
+        reason: payload.reason,
+        ...(payload.duplicateOf ? { duplicate_of: payload.duplicateOf } : {}),
       });
       return { response, payload };
     } catch (error) {
@@ -386,6 +392,14 @@ const newLeadSlice = createSlice({
     },
     setVerificationBlocked(state, action: PayloadAction<boolean>) {
       state.verificationBlocked = action.payload;
+    },
+    setLeadVerificationOutcome(
+      state,
+      action: PayloadAction<{ status?: string | undefined; isTerminal?: boolean | undefined; duplicateOf?: string | null | undefined }>
+    ) {
+      if (action.payload.status) state.leadStatus = action.payload.status;
+      if (typeof action.payload.isTerminal === 'boolean') state.isTerminal = action.payload.isTerminal;
+      if (action.payload.duplicateOf !== undefined) state.duplicateOf = action.payload.duplicateOf;
     }
   },
   extraReducers: (builder) => {
@@ -405,6 +419,8 @@ const newLeadSlice = createSlice({
           state.leadFirstName = '';
           state.leadLastName = '';
           state.verificationBlocked = false;
+          state.duplicateOf = null;
+          state.isTerminal = null;
         }
         state.isSubmitting = false;
       })
@@ -424,6 +440,7 @@ const newLeadSlice = createSlice({
           id: log.ref_id ? `${log.ref_id}-${index}` : `call-${index}`,
           status: log.source || 'Unknown',
           timing: formatTiming(log.received || '', ' • ', true),
+          receivedAt: log.received || log.timestamp || undefined,
           // The file is private: it plays through the API, not from its stored path.
           voiceNoteUrl: log.voice_note
             ? `/api/proxy/v1/leads/${encodeURIComponent(action.payload.lead_id)}/voice-notes/${encodeURIComponent(log.voice_note.split('/').pop() ?? '')}`
@@ -479,6 +496,8 @@ const newLeadSlice = createSlice({
             if (lead.phone_number) state.leadPhoneNumber = lead.phone_number;
             if (lead.first_name) state.leadFirstName = lead.first_name;
             if (lead.last_name) state.leadLastName = lead.last_name;
+            if (lead.duplicate_of !== undefined) state.duplicateOf = lead.duplicate_of ?? null;
+            if (typeof lead.is_terminal === 'boolean') state.isTerminal = lead.is_terminal;
           }
         }
       })
@@ -488,6 +507,8 @@ const newLeadSlice = createSlice({
           if (payload.firstName) state.leadFirstName = payload.firstName;
           if (payload.lastName) state.leadLastName = payload.lastName;
           if (payload.phoneNumber && !state.leadPhoneNumber) state.leadPhoneNumber = payload.phoneNumber;
+          if (payload.duplicateOf) state.duplicateOf = payload.duplicateOf;
+          if (typeof payload.isTerminal === 'boolean') state.isTerminal = payload.isTerminal;
         }
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {
@@ -527,7 +548,8 @@ export const {
   addCreditInfo,
   updateNewLeadDraft,
   resetNewLeadDraft,
-  setVerificationBlocked
+  setVerificationBlocked,
+  setLeadVerificationOutcome
 } = newLeadSlice.actions;
 
 export { initializeLead, clearForm };
@@ -550,16 +572,19 @@ export const selectNewLeadDraft = (state: RootState) => state.newLead.draft;
 export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPhoneNumber;
 export const selectLeadFirstName = (state: RootState) => state.newLead.leadFirstName;
 export const selectLeadLastName = (state: RootState) => state.newLead.leadLastName;
+export const selectLeadDuplicateOf = (state: RootState) => state.newLead.duplicateOf;
+export const selectIsLeadTerminal = (state: RootState) => state.newLead.isTerminal;
 
-// Lead is frozen only once rejected or its loan application reaches a terminal state
-// (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
+// Lead is frozen when the backend marks it terminal (`is_terminal`, derived from
+// `terminal_lead_statuses()`). Treat as not finalized until `is_terminal` is known true
+// so a loading or failed details request does not silently freeze the lead.
 export const selectIsLeadFinalized = (state: RootState) => {
-  const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
+  return state.newLead.isTerminal === true;
 };
 
-// From Verified onward the backend refuses a new credit entry (A2C-561).
+// From Verified onward (or any terminal status reported by the backend) no new credit entry is allowed (A2C-561).
 export const selectIsLeadVerifiedOrLater = (state: RootState) => {
+  if (state.newLead.isTerminal === true) return true;
   const status = state.newLead.leadStatus?.toLowerCase() || '';
   return (
     status === 'verified' || status === 'rejected' || status.startsWith('assigned to ') || status.startsWith('loan ')

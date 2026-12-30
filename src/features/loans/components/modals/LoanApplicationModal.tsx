@@ -31,10 +31,6 @@ interface LoanApplicationModalProps {
   onStatusChange?: (id: string, status: string, reason?: string) => Promise<unknown>;
 }
 
-/** Stages an application can no longer be moved out of; the API 400s on these. */
-const REJECTED_ARCHETYPE = 'Rejected';
-const TERMINAL_ARCHETYPES = new Set(['Completed', REJECTED_ARCHETYPE, 'Cancelled']);
-
 /** Matches the endpoint's own cap on the audit remark. */
 const REASON_MAX_LENGTH = 2000;
 
@@ -45,20 +41,20 @@ function toneForArchetype(archetype: string): { border: string; ring: string; bu
     return {
       border: 'border-red-200 bg-red-50/30',
       ring: 'focus:ring-red-500/20 focus:border-red-500',
-      button: 'bg-[#DC2626] hover:bg-[#B91C1C]',
+      button: 'bg-danger hover:bg-danger',
     };
   }
   if (archetype === 'Completed') {
     return {
       border: 'border-emerald-200 bg-emerald-50/30',
       ring: 'focus:ring-emerald-500/20 focus:border-emerald-500',
-      button: 'bg-[#16A34A] hover:bg-[#15803d]',
+      button: 'bg-brand-green hover:bg-brand-green-dark',
     };
   }
   return {
     border: 'border-blue-200 bg-blue-50/30',
     ring: 'focus:ring-blue-500/20 focus:border-blue-500',
-    button: 'bg-[#2563EB] hover:bg-[#1D4ED8]',
+    button: 'bg-blue-strong hover:bg-legacy-1d4ed8',
   };
 }
 
@@ -107,31 +103,23 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
       stage.label.toLowerCase() === (data.status || '').toLowerCase() ||
       stage.stage_id.toLowerCase() === (data.status || '').toLowerCase()
   );
-  const isTerminal = currentStage ? TERMINAL_ARCHETYPES.has(currentStage.archetype_state) : false;
-  // An application only moves forward: a later stage (higher `sequence`, skipping
-  // allowed) or Rejected, which is open from any stage that is not final. The API
-  // refuses anything else, so offering it would only lead to an error. Moving a
-  // stage to itself is not a transition either, and would still write an audit entry.
-  // With no match for the current stage there is nothing to compare against, so
-  // every other stage is offered and the API decides.
-  const availableStages = stages.filter((stage) => {
-    if (!currentStage) return true;
-    if (stage.stage_id === currentStage.stage_id) return false;
-    return stage.sequence > currentStage.sequence || stage.archetype_state === REJECTED_ARCHETYPE;
-  });
-  const canChangeStatus = Boolean(onStatusChange) && !isTerminal && availableStages.length > 0;
+  // Allowed stage transitions and terminal status come directly from the backend
+  // (`full-profile` -> `allowed_stages` / `is_terminal`), governed by the active workflow.
+  const isTerminal = Boolean(fullProfile?.is_terminal);
+  const availableStages = fullProfile?.allowed_stages ?? [];
+  const canChangeStatus = Boolean(onStatusChange) && availableStages.length > 0;
 
   // Keyed on the archetype, not on the label: 'Approved' and 'Rejected' were the
   // only two labels this recognised, so every stage of a bank that names its
   // pipeline anything else rendered in the same amber "pending" badge.
   const statusBadgeColor =
     currentStage?.archetype_state === 'Completed'
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      ? 'bg-emerald-50 text-brand-green-dark border-brand-green-dark/25'
       : currentStage?.archetype_state === 'Rejected' || currentStage?.archetype_state === 'Cancelled'
-        ? 'bg-red-50 text-red-700 border-red-200'
-        : 'bg-amber-50 text-amber-700 border-amber-200';
+        ? 'bg-red-50 text-icon-red border-icon-red/25'
+        : 'bg-amber-50 text-icon-gold border-icon-gold/25';
 
-  const selectedStage = stages.find((stage) => stage.stage_id === selectedStageId);
+  const selectedStage = availableStages.find((stage) => stage.stage_id === selectedStageId);
   const tone = toneForArchetype(selectedStage?.archetype_state ?? 'In Transition');
 
   const handleConfirmStatusChange = async () => {
@@ -193,7 +181,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
         <div className="px-4 sm:px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-white gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-              <Package className="w-5 h-5 text-emerald-600" />
+              <Package className="w-5 h-5 text-brand-green-dark" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -232,7 +220,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               {/* Section 1: LOAN DETAILS */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('loanDetails')}</h3>
-                <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-gray-100 space-y-4">
+                <div className="bg-surface-soft rounded-2xl p-5 border border-gray-100 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('applicationIdAlt')}</p>
@@ -265,7 +253,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               {/* Section 2: FARMER DETAILS */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('farmerDetails')}</h3>
-                <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-gray-100 space-y-4">
+                <div className="bg-surface-soft rounded-2xl p-5 border border-gray-100 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{tx('fullName')}</p>
@@ -313,7 +301,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tx('internalNotes')}</h3>
                   <div className="space-y-2">
                     {fullProfile.internal_notes.map((note, idx: number) => (
-                      <div key={idx} className="bg-[#F9FAFB] rounded-2xl p-4 border border-gray-100 flex items-start gap-3">
+                      <div key={idx} className="bg-surface-soft rounded-2xl p-4 border border-gray-100 flex items-start gap-3">
                         <div className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                           {note.author?.[0]?.toUpperCase() || 'N'}
                         </div>
@@ -436,7 +424,7 @@ export default function LoanApplicationModal({ isOpen, onClose, data, stages = [
               <button
                 type="button"
                 onClick={handleOpenStatusChange}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#16A34A] hover:bg-[#15803d] text-white font-bold rounded-lg text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="w-full sm:w-auto px-6 py-2.5 bg-brand-green hover:bg-brand-green-dark text-white font-bold rounded-lg text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span className="font-semibold">{tx('updateStatus')}</span>

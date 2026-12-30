@@ -68,8 +68,8 @@ export function FeedbackModal({
           onClick={handleAction} 
           className={`w-full py-2.5 font-medium rounded-lg transition-colors text-white ${
             isSuccess 
-              ? 'bg-[#16A34A] hover:bg-[#15803d]' 
-              : 'bg-red-600 hover:bg-red-700'
+              ? 'bg-brand-green hover:bg-brand-green-dark' 
+              : 'bg-red-600 hover:brightness-90'
           }`}
         >
           {known(buttonText) || (isSuccess ? tx('okay') : tx('close'))}

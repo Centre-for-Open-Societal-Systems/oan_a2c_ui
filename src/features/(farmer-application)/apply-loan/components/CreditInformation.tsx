@@ -160,7 +160,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 mb-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+    <div className="bg-white rounded-2xl p-6 mb-6 border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
       <div className="border-b border-gray-200 pb-4 mb-6 -mx-6 px-6 flex items-center justify-between">
         <div>
           <h3 className="text-lg font-bold text-gray-900">{tf('creditInformation')}</h3>
@@ -179,7 +179,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
             value={requestedAmount}
             onChange={(e) => setRequestedAmount(e.target.value)}
             placeholder="e.g. 150000"
-            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] placeholder:text-gray-400 transition-all"
+            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green placeholder:text-gray-400 transition-all"
           />
           {product.min_amount !== undefined && product.max_amount !== undefined && (
             <p className="text-[11px] text-gray-400 mt-1">
@@ -196,7 +196,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
             onChange={(e) => setLoanPurpose(e.target.value)}
             placeholder={tf('eGSeedsFertilizerAndIrrigationEquipment')}
             rows={3}
-            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A] focus:border-[#16A34A] placeholder:text-gray-400 transition-all resize-y"
+            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green placeholder:text-gray-400 transition-all resize-y"
           />
         </div>
       </div>
@@ -211,7 +211,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
               <AlertCircle size={14} /> {tf('consentAuthorizationPending')}
             </span>
           ) : (
-            <span className="text-emerald-600 font-medium">
+            <span className="text-brand-green-dark font-medium">
               {tf('readyForSubmission')}
             </span>
           )}
@@ -232,7 +232,7 @@ export default function CreditInformation({ product, draft = null }: CreditInfor
             type="button"
             onClick={handleSubmitApplication}
             disabled={isSubmitting || isSavingDraft}
-            className="flex-1 sm:flex-none px-6 py-2.5 bg-[#16A34A] hover:bg-green-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 sm:flex-none px-6 py-2.5 bg-brand-green hover:bg-green-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isSubmitting ? (
               <>

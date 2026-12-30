@@ -150,7 +150,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
 
   return (
     <>
-      <div className="flex h-full w-full flex-col rounded-xl border border-[#F1F3F4] bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div className="flex h-full w-full flex-col rounded-xl border border-line-soft bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
         <div className="flex items-center gap-4 border-b border-gray-200 p-6">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600">
             <FileText size={20} />
@@ -187,19 +187,19 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
               <span className="text-[12px] text-gray-500">{tx('pdfOnlyMax', { size: MAX_PDF_MB })}</span>
             </button>
           ) : (
-            <div className="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-4">
+            <div className="rounded-xl border border-brand-tint bg-brand-wash p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#DCFCE7]">
-                    <FileText size={24} className="text-[#16A34A]" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-tint">
+                    <FileText size={24} className="text-brand-green-dark" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-[15px] font-bold leading-tight text-gray-900 truncate">
                       {uploadedFile?.name || existingFileName}
                     </span>
                     <div className="mt-1 flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                      <span className="text-[14px] font-medium text-[#16A34A]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
+                      <span className="text-[14px] font-medium text-brand-green">
                         {uploadedFile && !hasExistingDoc ? tx('readyToUpload') : tx('uploadedToBackend')}
                       </span>
                     </div>
@@ -239,7 +239,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                     type="button"
                     onClick={handleUpload}
                     disabled={isUploading}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#16A34A] px-4 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-80"
+                    className="inline-flex items-center gap-2 rounded-lg bg-brand-green px-4 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-80"
                   >
                     {isUploading ? <Loader2 size={18} className="animate-spin" /> : null}
                     <span>{isUploading ? tx('uploading') : tx('uploadPdf')}</span>
@@ -253,7 +253,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
                   <button
                     type="button"
                     onClick={handleBoxClick}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#16A34A] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#16A34A] transition-colors hover:bg-green-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-green bg-white px-3.5 py-1.5 text-[13px] font-semibold text-brand-green transition-colors hover:bg-green-50"
                   >
                     <Upload size={14} />
                     <span>{tx('replacePdf')}</span>
@@ -264,7 +264,7 @@ export function OrganisationDocumentsCard({ profile }: OrganisationDocumentsCard
           )}
 
           {localError || mutationError ? (
-            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-danger-ink">
               {localError ?? (mutationError ? friendlyUploadError(mutationError) : null)}
             </div>
           ) : null}

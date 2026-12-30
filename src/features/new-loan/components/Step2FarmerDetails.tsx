@@ -82,10 +82,10 @@ export function Step2FarmerDetails() {
   return (
     <form onSubmit={handleSubmit} className="animate-in fade-in slide-in-from-right-8 duration-500 space-y-6">
       {LOAN_SECTIONS.map((section, sectionIdx) => (
-        <div key={section.title} className="rounded-xl bg-white p-4 sm:p-6 shadow-sm relative border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
+        <div key={section.title} className="rounded-xl bg-white p-4 sm:p-6 shadow-sm relative border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
           {sectionIdx === 0 && isLoadingProfile && (
             <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10 rounded-xl">
-              <Loader2 className="h-6 w-6 animate-spin text-[#16335A]" />
+              <Loader2 className="h-6 w-6 animate-spin text-navy" />
             </div>
           )}
           <h2 className="mb-6 text-sm font-bold text-gray-900 border-b border-gray-200 pb-4">{known(section.title)}</h2>
@@ -109,7 +109,7 @@ export function Step2FarmerDetails() {
                 const listItems = rawValue ? rawValue.split(',').map(s => s.trim()).filter(Boolean) : [];
                 return (
                   <div key={field.key} className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-[#16335A] uppercase tracking-wide">{known(field.label)}</label>
+                    <label className="text-[13px] font-semibold text-navy uppercase tracking-wide">{known(field.label)}</label>
                     {listItems.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {listItems.map((item, idx) => (
@@ -153,18 +153,18 @@ export function Step2FarmerDetails() {
       <RegistryDataView view={registryView} />
 
       {/* Bottom Actions */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0 border border-[#F1F3F4] rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-white px-4 sm:px-6 py-6 shadow-sm mt-8 relative z-0 gap-6 sm:gap-0 border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6">
-          <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-[#16335A]">
-            <Check className="h-5 w-5 text-[#16335A]" /> {tx('yourProgressIsSavedAutomatically')}
+          <div className="flex items-center justify-center sm:justify-start gap-2 text-[15px] font-normal text-navy">
+            <Check className="h-5 w-5 text-navy" /> {tx('yourProgressIsSavedAutomatically')}
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 font-semibold">
-          <button type="button" onClick={() => dispatch(prevStepAPI())} className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-gray-300 bg-white px-6 py-2.5 text-sm font-bold text-[#16335A] shadow-sm hover:bg-gray-50 transition-colors">
+          <button type="button" onClick={() => dispatch(prevStepAPI())} className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md border border-gray-300 bg-white px-6 py-2.5 text-sm font-bold text-navy shadow-sm hover:bg-gray-50 transition-colors">
             <ArrowLeft className="h-4 w-4" /> {tx('previousStep')}
           </button>
-          <button type="submit" className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-[#16A34A] px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-[#15803d] transition-colors">
+          <button type="submit" className="flex flex-1 sm:flex-none justify-center items-center gap-2 rounded-md bg-brand-green px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm hover:bg-brand-green-dark transition-colors">
             {tx('nextStep')} <ArrowRight className="h-4 w-4" />
           </button>
         </div>

@@ -197,7 +197,7 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
               <button key={y} type="button" onClick={() => { setViewYear(y); setMode('day'); }}
                 role="option" aria-selected={y === viewYear}
                 className={`rounded-lg py-2 text-sm font-medium transition-colors
-                  ${y === viewYear ? 'bg-[#16A34A] text-white' : 'text-gray-700 hover:bg-gray-100'}`}>
+                  ${y === viewYear ? 'bg-brand-green text-white' : 'text-gray-700 hover:bg-gray-100'}`}>
                 {y}
               </button>
             ))}
@@ -226,9 +226,9 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
                   aria-pressed={!!selected} aria-current={isTodayCell ? 'date' : undefined}
                   aria-label={`${cell.day} ${MONTH_FULL[viewMonth]} ${viewYear}`}
                   className={`mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-sm transition-all
-                    ${selected ? 'font-medium bg-[#16A34A] text-white'
+                    ${selected ? 'font-medium bg-brand-green text-white'
                       : disabled ? 'cursor-not-allowed text-gray-300'
-                        : isTodayCell ? 'font-bold text-[#16A34A] border border-[#16A34A] hover:bg-green-50'
+                        : isTodayCell ? 'font-bold text-brand-green border border-brand-green hover:bg-green-50'
                           : 'text-gray-900 hover:bg-gray-100'}`}>
                   {cell.day}
                 </button>
@@ -250,18 +250,18 @@ export function DatePickerField({ id, label, value, onChange, required, error, d
     <div className="relative flex flex-col gap-1.5 w-full">
       <input type="text" className="absolute opacity-0 w-0 h-0 p-0 m-0 border-0" value={value} onChange={() => { }} required={required} tabIndex={-1} aria-hidden="true" />
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-[#374151]">
-          {known(label)} {required && <span className="text-[#EF4444]">*</span>}
+        <label htmlFor={id} className="text-sm font-medium text-ink-mid">
+          {known(label)} {required && <span className="text-danger">*</span>}
         </label>
       )}
       <button ref={ref} id={id} type="button" onClick={() => { if (disabled) return; setIsOpen(o => !o); setMode('day'); }}
         aria-haspopup="dialog" aria-expanded={isOpen}
-        className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 border-[#EDEFF1] bg-white hover:border-green-600/50
+        className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-1 border-legacy-edeff1 bg-white hover:border-green-600/50
           ${disabled ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
             : error ? 'border-red-400 bg-red-50/40'
               : isOpen ? 'border-green-600 bg-white ring-0 ring-green-600'
-                : 'border-[#16A34A] bg-white hover:border-green-600/50'}`}>
-        <span className={`flex items-center gap-2 ${disabled ? 'text-gray-500' : displayValue ? 'text-[#111827]' : 'text-gray-400'}`}>
+                : 'border-brand-green bg-white hover:border-green-600/50'}`}>
+        <span className={`flex items-center gap-2 ${disabled ? 'text-gray-500' : displayValue ? 'text-ink' : 'text-gray-400'}`}>
           <Calendar size={16} className="shrink-0 text-gray-400" />
           {displayValue || placeholder}
         </span>

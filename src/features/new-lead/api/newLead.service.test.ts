@@ -169,6 +169,7 @@ describe('newLeadService', () => {
         consent_request_status: undefined,
         consent_request_otp_verified: undefined,
         faydaId: '',
+        canMarkDuplicate: false,
       });
     });
 

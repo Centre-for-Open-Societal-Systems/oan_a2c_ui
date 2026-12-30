@@ -90,10 +90,6 @@ export default function MyApplicationsPage() {
 
     return (
         <div className="w-full mx-auto pb-8 space-y-4">
-            <div className="bg-white p-6 border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
-                <h1 className="text-xl font-bold text-gray-900">{tf('myApplications')}</h1>
-            </div>
-
             {!isBankCatalogHidden() && (
                 <DiscoverLoansCta
                     href="/discover-loans"
@@ -105,14 +101,14 @@ export default function MyApplicationsPage() {
             {isLoading ? (
                 <PanelLoader label={tf('loadingYourApplications')} />
             ) : loadFailed ? (
-                <div className="bg-white rounded-2xl p-10 border border-[#F1F3F4] flex flex-col items-center text-center gap-3">
+                <div className="bg-white rounded-2xl p-10 border border-line-soft flex flex-col items-center text-center gap-3">
                     <h2 className="text-xl font-bold text-gray-900">{tf('weCouldNotLoadYourApplications')}</h2>
                     <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
                         {tf('thisIsAProblemOnOurSide')}
                     </p>
                     <button
                         onClick={retry}
-                        className="mt-2 bg-[#16A34A] hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+                        className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
                     >
                         {tf('tryAgain')}
                     </button>
