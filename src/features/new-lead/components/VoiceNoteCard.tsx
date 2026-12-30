@@ -23,7 +23,7 @@ function isIvrOrMissedCall(status: string): boolean {
 }
 
 function pickLatestVoiceNote(callDetails: CallDetail[]): CallDetail | null {
-  const candidates = callDetails.filter((call) => isIvrOrMissedCall(call.status));
+  const candidates = callDetails.filter((call) => isIvrOrMissedCall(call.status) && Boolean(call.voiceNoteUrl));
   if (candidates.length === 0) return null;
 
   let latest = candidates[0]!;
@@ -40,7 +40,7 @@ function pickLatestVoiceNote(callDetails: CallDetail[]): CallDetail | null {
     }
   }
 
-  return latest.voiceNoteUrl ? latest : null;
+  return latest;
 }
 
 export function VoiceNoteCard() {
