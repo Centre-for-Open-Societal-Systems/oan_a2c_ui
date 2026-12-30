@@ -44,13 +44,21 @@ function pickLatestVoiceNote(callDetails: CallDetail[]): CallDetail | null {
 }
 
 export function VoiceNoteCard() {
+  const callDetails = useAppSelector(selectCallDetails);
+  const latestVoiceNote = useMemo(() => pickLatestVoiceNote(callDetails), [callDetails]);
+
+  if (!latestVoiceNote?.voiceNoteUrl) {
+    return null;
+  }
+
+  return <VoiceNotePlayer key={latestVoiceNote.voiceNoteUrl} note={latestVoiceNote} />;
+}
+
+function VoiceNotePlayer({ note }: { note: CallDetail }) {
   const tx = useTranslations('app');
   const known = useKnownText();
   const locale = useLocale();
-  const callDetails = useAppSelector(selectCallDetails);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const latestVoiceNote = useMemo(() => pickLatestVoiceNote(callDetails), [callDetails]);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -63,27 +71,15 @@ export function VoiceNoteCard() {
   const progressPercent = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   useEffect(() => {
-    setIsPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
-    setHasError(false);
-    setSpeedIndex(0);
-  }, [latestVoiceNote?.voiceNoteUrl]);
-
-  useEffect(() => {
     if (audioRef.current) {
       audioRef.current.playbackRate = speed;
     }
-  }, [speed, latestVoiceNote?.voiceNoteUrl]);
-
-  if (!latestVoiceNote?.voiceNoteUrl) {
-    return null;
-  }
+  }, [speed]);
 
   const formattedDate = (() => {
-    if (!latestVoiceNote.receivedAt) return latestVoiceNote.timing;
-    const parsed = Date.parse(latestVoiceNote.receivedAt);
-    if (!Number.isFinite(parsed)) return latestVoiceNote.timing;
+    if (!note.receivedAt) return note.timing;
+    const parsed = Date.parse(note.receivedAt);
+    if (!Number.isFinite(parsed)) return note.timing;
     try {
       return new Intl.DateTimeFormat(locale, {
         day: 'numeric',
@@ -91,7 +87,7 @@ export function VoiceNoteCard() {
         year: 'numeric',
       }).format(new Date(parsed));
     } catch {
-      return latestVoiceNote.timing;
+      return note.timing;
     }
   })();
 
@@ -134,13 +130,13 @@ export function VoiceNoteCard() {
           {tx('voiceNote')}
         </h2>
         <span className="font-inter text-xs sm:text-sm text-muted">
-          {tx('recordedViaSourceDate', { source: known(latestVoiceNote.status), date: formattedDate })}
+          {tx('recordedViaSourceDate', { source: known(note.status), date: formattedDate })}
         </span>
       </div>
 
       <audio
         ref={audioRef}
-        src={latestVoiceNote.voiceNoteUrl}
+        src={note.voiceNoteUrl}
         preload="metadata"
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
