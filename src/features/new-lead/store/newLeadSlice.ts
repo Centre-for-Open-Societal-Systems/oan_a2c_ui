@@ -574,11 +574,11 @@ export const selectLeadDuplicateOf = (state: RootState) => state.newLead.duplica
 export const selectIsLeadTerminal = (state: RootState) => state.newLead.isTerminal;
 
 // Lead is frozen when the backend marks it terminal (`is_terminal`, derived from
-// `terminal_lead_statuses()`). Falls back to legacy check only before `is_terminal` is loaded.
+// `terminal_lead_statuses()`). While an existing lead's `is_terminal` has not loaded yet,
+// treat it as not yet known (disable actions) rather than guessing from status names.
 export const selectIsLeadFinalized = (state: RootState) => {
   if (state.newLead.isTerminal !== null) return state.newLead.isTerminal;
-  const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
+  return Boolean(state.newLead.activeLeadId);
 };
 
 // From Verified onward (or any terminal status reported by the backend) no new credit entry is allowed (A2C-561).

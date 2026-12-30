@@ -11,7 +11,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, RotateCcw, ShieldCheck, X } f
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConsentRequestOptionsPayload } from '../api/consent.service';
 import { ConsentEvidence, ConsentRequestOptions } from './ConsentRequestOptions';
 import { createConsentRequestThunk, resendOtpThunk, selectConsentState, type ConsentAudience } from '../store/consentSlice';
@@ -73,6 +73,12 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [isMarkDuplicateOpen, setIsMarkDuplicateOpen] = useState(false);
   const [isMarkingDuplicate, setIsMarkingDuplicate] = useState(false);
   const [markDuplicateError, setMarkDuplicateError] = useState<string | null>(null);
+  const markDuplicateDialogRef = useRef<HTMLDivElement | null>(null);
+  const markDuplicateTriggerRef = useRef<HTMLElement | null>(null);
+  const isMarkingDuplicateRef = useRef(isMarkingDuplicate);
+  useEffect(() => {
+    isMarkingDuplicateRef.current = isMarkingDuplicate;
+  }, [isMarkingDuplicate]);
   const [maskedPhone, setMaskedPhone] = useState<string>('');
   const [evidenceState, setEvidenceState] = useState<{ farmerId: string; file: ConsentEvidence } | undefined>();
   const [consentOptions, setConsentOptions] = useState<ConsentRequestOptionsPayload>({});
@@ -211,14 +217,51 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
 
   useEffect(() => {
     if (!isMarkDuplicateOpen) return;
+
+    const dialogEl = markDuplicateDialogRef.current;
+    const getFocusable = () =>
+      dialogEl
+        ? Array.from(
+            dialogEl.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          )
+        : [];
+
+    const focusable = getFocusable();
+    (focusable[0] ?? dialogEl)?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isMarkingDuplicate) {
+      if (event.key === 'Escape' && !isMarkingDuplicateRef.current) {
         setIsMarkDuplicateOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogEl) return;
+      const items = getFocusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey) {
+        if (!active || active === first || !dialogEl.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !dialogEl.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMarkDuplicateOpen, isMarkingDuplicate]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      markDuplicateTriggerRef.current?.focus();
+    };
+  }, [isMarkDuplicateOpen]);
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'}`}>
@@ -271,7 +314,8 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 {canMarkDuplicate && (
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      markDuplicateTriggerRef.current = e.currentTarget;
                       setMarkDuplicateError(null);
                       setIsMarkDuplicateOpen(true);
                     }}
@@ -286,7 +330,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         )}
         {isMarkDuplicateOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="mark-duplicate-title"
@@ -295,7 +339,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
             }}
           >
             <div
-              className="w-full max-w-md rounded-xl bg-white border border-line-soft shadow-xl p-5 flex flex-col gap-4"
+              ref={markDuplicateDialogRef}
+              tabIndex={-1}
+              className="w-full max-w-md rounded-xl bg-white border border-line-soft shadow-xl p-5 flex flex-col gap-4 focus:outline-none"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
