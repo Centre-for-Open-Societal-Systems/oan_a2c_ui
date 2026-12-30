@@ -83,7 +83,7 @@ export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?:
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full overflow-hidden">
-        <div className="w-full overflow-x-auto">
+        <div className="@container w-full overflow-x-auto">
           <div className="w-full min-w-max sm:min-w-0">
             <div className="w-full bg-legacy-eef4fb/50 border-b border-legacy-d4d4d4 flex flex-row">
               <div className="p-3 px-4 w-[140px] sm:w-[177px] shrink-0">
@@ -137,7 +137,7 @@ export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?:
                 </div>
               ))}
               {creditInfo.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-12 w-full animate-in fade-in zoom-in duration-500">
+                <div className="sticky left-0 flex w-[100cqw] flex-col items-center justify-center px-4 py-12 text-center animate-in fade-in zoom-in duration-500">
                   <div className="bg-brand-wash rounded-full p-4 mb-3 border border-legacy-ccfbf1 shadow-sm">
                     <CreditCard size={32} className="text-brand-green animate-pulse" />
                   </div>

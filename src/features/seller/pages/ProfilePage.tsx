@@ -45,7 +45,7 @@ function ProfilePageInner() {
 
       {/* Header Card & Tabs */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm">
-        <div className="flex items-center gap-6 border-b border-gray-200 px-6 pt-4 pb-0 overflow-x-auto scrollbar-hide">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 px-6 pt-4 pb-0">
           {canViewOrganization && (
             <button
               onClick={() => handleTabChange('organization')}

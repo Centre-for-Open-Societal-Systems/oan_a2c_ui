@@ -76,7 +76,7 @@ export default function ApplyLoanClient({ productId, draftId }: ApplyLoanClientP
     !!draftId && !isLoadingDraft && (draftLoadFailed || !draft || (!!draft.loan_product && draft.loan_product !== productId));
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col p-6">
+    <div className="min-h-screen bg-gray-50 flex flex-col p-3 sm:p-6">
       <div className="w-full max-w-4xl mx-auto">
         <Link href="/discover-loans" className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> {tf('back')}

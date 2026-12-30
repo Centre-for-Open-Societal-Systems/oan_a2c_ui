@@ -180,10 +180,10 @@ export default function CatalogCard({
       </div>
 
       {/* Bottom Half: Content & Financial Terms */}
-      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-4 sm:gap-5">
+      <div className="@container p-4 sm:p-5 flex flex-col flex-1 justify-between gap-4 sm:gap-5">
         {/* Title and Actions Row */}
-        <div className="flex items-start justify-between gap-3 sm:gap-4">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+          <div className="min-w-0 flex-1 basis-36">
             <h3 className="text-base font-bold text-gray-900 group-hover:text-brand-green transition-colors line-clamp-1">
               {product.product_name}
             </h3>
@@ -202,15 +202,15 @@ export default function CatalogCard({
         </div>
 
         {/* Terms Grid */}
-        <div className="grid grid-cols-3 gap-1 sm:gap-2 bg-surface-soft border border-gray-100 rounded-xl p-2.5 sm:p-3 text-center">
+        <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)] gap-1 @min-[18rem]:gap-2 bg-surface-soft border border-gray-100 rounded-xl p-2 @min-[18rem]:p-3 text-center">
           <div className="min-w-0">
-            <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
+            <div className="text-sm @min-[18rem]:text-base font-bold text-gray-900 truncate">
               {formatAmount(product.max_amount)}
             </div>
             <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">{tf('maxAmount')}</div>
           </div>
           <div className="border-l border-r border-gray-200/60 px-1 min-w-0">
-            <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
+            <div className="text-sm @min-[18rem]:text-base font-bold text-gray-900 truncate">
               {showRateRange
                 ? formatRateRange(product.min_interest_rate, product.max_interest_rate)
                 : formatRate(product.min_interest_rate)}
@@ -218,7 +218,7 @@ export default function CatalogCard({
             <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">{tf('interestPA')}</div>
           </div>
           <div className="min-w-0">
-            <div className="text-sm sm:text-base font-bold text-gray-900 truncate">{formatTenure(product.tenure_months)}</div>
+            <div className="text-sm @min-[18rem]:text-base font-bold text-gray-900 truncate">{formatTenure(product.tenure_months)}</div>
             <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-0.5">{tf('tenure')}</div>
           </div>
         </div>

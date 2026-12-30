@@ -274,7 +274,7 @@ const LoanTable = memo(({ onView, stageOptions }: LoanTableProps) => {
 
   return (
     <div className="flex flex-col min-h-[515px]">
-      <div className="overflow-x-auto custom-scrollbar flex-1">
+      <div className="@container overflow-x-auto custom-scrollbar flex-1">
         <table className="w-full border-collapse text-left text-base text-gray-500 whitespace-nowrap">
           <thead className="bg-legacy-fafafa text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
             <tr>

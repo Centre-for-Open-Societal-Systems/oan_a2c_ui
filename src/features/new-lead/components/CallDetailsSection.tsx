@@ -30,7 +30,7 @@ export function CallDetailsSection() {
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full overflow-hidden">
-        <div className="w-full overflow-x-auto">
+        <div className="@container w-full overflow-x-auto">
           <div className="min-w-[640px] w-full">
             <div className="w-full bg-legacy-eef4fb/50 border-b border-legacy-d4d4d4 flex flex-row ">
               <div className="p-3 px-4 flex-1">
@@ -77,7 +77,7 @@ export function CallDetailsSection() {
                 </div>
               ))}
               {callDetails.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-12 w-full animate-in fade-in zoom-in duration-500">
+                <div className="sticky left-0 flex w-[100cqw] flex-col items-center justify-center px-4 py-12 text-center animate-in fade-in zoom-in duration-500">
                   <div className="bg-blue-wash rounded-full p-4 mb-3 border border-blue-line shadow-sm">
                     <PhoneCall size={32} className="text-blue animate-bounce" />
                   </div>

@@ -195,7 +195,7 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
         </div>
       </div>
 
-      <div className="overflow-x-auto custom-scrollbar pb-2">
+      <div className="@container overflow-x-auto custom-scrollbar pb-2">
         <table className="w-full min-w-[1000px] border-collapse bg-white text-left text-base text-gray-500 whitespace-nowrap">
           <thead className="bg-legacy-fafafa text-[13px] font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200">
             <tr>
@@ -251,8 +251,9 @@ export default function AgentApplicationTable({ onView }: AgentApplicationTableP
           {rows.length === 0 ? (
             <tbody>
               <tr>
-                <td colSpan={8} className="h-[700px]">
-                  <div className="flex-1 flex flex-col">
+                <td colSpan={8} className="h-[700px] max-sm:h-[360px]">
+                  {/* The table is wider than a phone; pin the message to the visible width. */}
+                  <div className="sticky left-0 w-[100cqw] whitespace-normal flex-1 flex flex-col">
                     <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-500 h-full">
                       {isLoading ? (
                         <>

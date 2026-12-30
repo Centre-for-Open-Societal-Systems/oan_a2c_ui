@@ -120,6 +120,11 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
   // farmer commits. Seeded from the applied filters so reopening shows the truth.
   const [draft, setDraft] = useState<CatalogFilters>(filters);
 
+  // Below `lg` the panel sits above the results, so it starts closed there to
+  // keep the loans on screen. From `lg` up it is a sidebar and always open.
+  const [isExpanded, setIsExpanded] = useState(false);
+  const appliedCount = Object.values(filters).filter((v) => v !== undefined).length;
+
   // The applied filters can also change from outside this component — a reset on
   // the results side, or a future URL-driven filter — and the controls must not
   // keep showing selections that are no longer in effect. Adjusting state during
@@ -153,7 +158,23 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
   return (
     <div className="h-fit bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-5 border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all text-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">{tf('filters')}</h2>
+        <h2 className="text-lg font-semibold text-gray-900">
+          <span className="hidden lg:inline">{tf('filters')}</span>
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded}
+            className="flex items-center gap-2 py-1 lg:hidden"
+          >
+            {tf('filters')}
+            {appliedCount > 0 && (
+              <span className="min-w-5 h-5 px-1 rounded-full bg-brand-green text-white text-xs flex items-center justify-center">
+                {appliedCount}
+              </span>
+            )}
+            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+        </h2>
         <button
           onClick={() => {
             setDraft({});
@@ -165,6 +186,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
         </button>
       </div>
 
+      <div className={`${isExpanded ? 'flex' : 'hidden'} lg:flex flex-col gap-5`}>
       <hr className="border-gray-200 -mx-6" />
 
       {/* Farmer-only. Gated on the host's ability to *set* a bookmark rather
@@ -433,10 +455,17 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
           with an empty catalog — the one filter that finds its archived
           products must stay applicable. */}
       {(hasAnyFacet || showBookmarkFilter || statusOptions.length > 0) && (
-        <Button onClick={() => onApply(draft)} className="w-full rounded-lg">
+        <Button
+          onClick={() => {
+            onApply(draft);
+            setIsExpanded(false);
+          }}
+          className="w-full rounded-lg"
+        >
           <span className='font-semibold'>{tf('applyFilters')}</span>
         </Button>
       )}
+      </div>
     </div>
   );
 }
