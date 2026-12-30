@@ -20,8 +20,8 @@
     "farmerDescription": "Ethiopia OAN Farmer Portal",
     "bankTitle": "Bank",
     "bankDescription": "Manage system setting and user access",
-    "devAgentTitle": "Development Agent",
-    "devAgentDescription": "Support farmer outreach and data collection",
+    "devAgentTitle": "Agent",
+    "devAgentDescription": "Support farmers, leads and applications",
     "next": "Next Step",
     "redirecting": "Redirecting…"
   },
