@@ -186,25 +186,25 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
-        {!isFarmer && duplicateWarning && (
+        {!isFarmer && (duplicateWarning || farmerDetails?.duplicateWarning) && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 p-3 mb-3 w-full rounded-lg bg-amber-50 border border-amber-200 text-amber-900"
+            className="flex items-start gap-2.5 p-3 mb-3 w-full rounded-lg bg-gold-wash border border-icon-gold/25 text-ink"
           >
-            <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertTriangle size={16} className="text-icon-gold shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex flex-col gap-1 text-[13px] leading-5 min-w-0">
               <span className="font-semibold">{tc('possibleDuplicateTitle')}</span>
               <span>
-                {duplicateOf
-                  ? tc('possibleDuplicateBody', { leadId: duplicateOf })
-                  : duplicateWarning}
+                {(duplicateOf || farmerDetails?.duplicateOf)
+                  ? tc('possibleDuplicateBody', { leadId: duplicateOf || farmerDetails?.duplicateOf || '' })
+                  : (duplicateWarning || farmerDetails?.duplicateWarning)}
               </span>
-              {duplicateOf && (
+              {(duplicateOf || farmerDetails?.duplicateOf) && (
                 <Link
-                  href={`/leads/${encodeURIComponent(normalizeLeadId(duplicateOf))}`}
+                  href={`/leads/${encodeURIComponent(normalizeLeadId(duplicateOf || farmerDetails?.duplicateOf || ''))}`}
                   className="font-semibold text-brand-green hover:underline w-fit"
                 >
-                  {tc('viewOtherLead', { leadId: duplicateOf })}
+                  {tc('viewOtherLead', { leadId: duplicateOf || farmerDetails?.duplicateOf || '' })}
                 </Link>
               )}
             </div>

@@ -66,6 +66,7 @@ export interface Lead {
   consentRequestId?: string | null | undefined;
   external_id?: string | null | undefined;
   duplicateOf?: string | null | undefined;
+  isTerminal?: boolean | undefined;
   actionType?: string | undefined;
 }
 // small trend under summary in Leads
@@ -124,6 +125,7 @@ export interface RawLead {
   consent_date?: string | null;
   consentRequestId?: string | null;
   duplicate_of?: string | null;
+  is_terminal?: boolean;
 }
 
 export interface AssignableUser {

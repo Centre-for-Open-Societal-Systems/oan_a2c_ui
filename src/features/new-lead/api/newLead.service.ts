@@ -48,6 +48,10 @@ export interface FarmerDetails {
   dataAccess?: 'consent' | 'none' | undefined;
   /** The open lead this lead was marked a duplicate of during verification. */
   duplicateOf?: string | null | undefined;
+  /** Backend-derived terminal flag computed from terminal_lead_statuses(). */
+  isTerminal?: boolean | undefined;
+  /** Possible-duplicate warning derived when another open lead has an active loan application. */
+  duplicateWarning?: string | null | undefined;
 }
 
 export interface ConsentReason {
@@ -127,6 +131,7 @@ export interface SpecificLeadAPI {
   first_name?: string | undefined;
   last_name?: string | undefined;
   duplicate_of?: string | null | undefined;
+  is_terminal?: boolean | undefined;
 }
 
 export interface CallLogAPI {
@@ -289,6 +294,8 @@ export interface BasicProfileBackendData {
   registry_view?: RegistryView | null;
   farmer_data_access?: 'consent' | 'none';
   duplicate_of?: string | null;
+  is_terminal?: boolean;
+  warning?: string | null;
 }
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
@@ -390,6 +397,8 @@ export const newLeadService = {
       registryView: lead.registry_view ?? undefined,
       dataAccess: lead.farmer_data_access,
       duplicateOf: lead.duplicate_of ?? undefined,
+      isTerminal: lead.is_terminal,
+      duplicateWarning: lead.warning ?? undefined,
     };
   },
 
@@ -409,6 +418,7 @@ export const newLeadService = {
       first_name?: string;
       last_name?: string;
       duplicate_of?: string | null;
+      is_terminal?: boolean;
     }>>;
     const rawResults = response.data || [];
 
@@ -422,6 +432,7 @@ export const newLeadService = {
       first_name: lead.first_name,
       last_name: lead.last_name,
       duplicate_of: lead.duplicate_of ?? undefined,
+      is_terminal: lead.is_terminal,
     }));
   },
 

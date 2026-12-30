@@ -240,6 +240,8 @@ const farmerSlice = createSlice({
           consent_request_name: action.payload.consent_request_name,
           dataAccess: action.payload.dataAccess,
           duplicateOf: action.payload.duplicateOf ?? state.farmerDetails.duplicateOf ?? null,
+          isTerminal: action.payload.isTerminal ?? state.farmerDetails.isTerminal,
+          duplicateWarning: action.payload.duplicateWarning ?? state.farmerDetails.duplicateWarning ?? null,
         };
         state.detailsError = null;
       })

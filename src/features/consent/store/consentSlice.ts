@@ -256,6 +256,17 @@ export const fetchFarmerDataThunk = createAsyncThunk<
         consent_request: consentRequestId,
       });
 
+      if (response?.lead_status || typeof response?.is_terminal === 'boolean' || response?.duplicate_of) {
+        dispatch({
+          type: 'newLead/setLeadVerificationOutcome',
+          payload: {
+            status: response.lead_status ?? undefined,
+            isTerminal: typeof response.is_terminal === 'boolean' ? response.is_terminal : undefined,
+            duplicateOf: response.duplicate_of ?? undefined,
+          },
+        });
+      }
+
       if (signal.aborted) {
         // Cancelled while fetchFarmerData itself was still in flight — don't start polling.
         throw new DOMException('Aborted', 'AbortError');
