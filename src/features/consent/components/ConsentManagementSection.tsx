@@ -4,6 +4,7 @@ import { useKnownText } from '@/i18n/useKnownText';
 import { selectUser } from '@/features/auth/store/authSlice';
 // eslint-disable-next-line boundaries/dependencies -- same auth coupling as selectUser above
 import { useCan } from '@/features/auth/hooks/useCan';
+import { Portal } from '@/components/Portal';
 import { logger } from '@/lib/logger';
 import { maskSensitiveId, normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -295,7 +296,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
-        {!isFarmer && (duplicateWarning || farmerDetails?.duplicateWarning) && (
+        {!isFarmer && !isLeadFrozen && (duplicateWarning || farmerDetails?.duplicateWarning) && (
           <div
             role="alert"
             className="flex items-start gap-2.5 p-3 mb-3 w-full rounded-lg bg-gold-wash border border-icon-gold/25 text-ink"
@@ -335,63 +336,65 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
           </div>
         )}
         {isMarkDuplicateOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mark-duplicate-title"
-            onClick={() => {
-              if (!isMarkingDuplicate) setIsMarkDuplicateOpen(false);
-            }}
-          >
+          <Portal>
             <div
-              ref={markDuplicateDialogRef}
-              tabIndex={-1}
-              className="w-full max-w-md rounded-xl bg-white border border-line-soft shadow-xl p-5 flex flex-col gap-4 focus:outline-none"
-              onClick={(e) => e.stopPropagation()}
+              className="fixed inset-0 z-modal flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mark-duplicate-title"
+              onClick={() => {
+                if (!isMarkingDuplicate) setIsMarkDuplicateOpen(false);
+              }}
             >
-              <div className="flex items-start justify-between gap-3">
-                <h3 id="mark-duplicate-title" className="text-base font-semibold text-ink">
-                  {tc('markDuplicateTitle')}
-                </h3>
-                <button
-                  type="button"
-                  aria-label={tc('markDuplicateCancel')}
-                  disabled={isMarkingDuplicate}
-                  onClick={() => setIsMarkDuplicateOpen(false)}
-                  className="text-muted hover:text-ink cursor-pointer disabled:opacity-50"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <p className="text-sm text-ink-mid leading-5">
-                {tc('markDuplicateBody', { leadId: activeDuplicateOf })}
-              </p>
-              {markDuplicateError && (
-                <p role="alert" className="text-xs text-icon-red bg-danger-wash border border-danger/25 rounded-md px-3 py-2">
-                  {markDuplicateError}
+              <div
+                ref={markDuplicateDialogRef}
+                tabIndex={-1}
+                className="w-full max-w-md rounded-xl bg-white border border-line-soft shadow-xl p-5 flex flex-col gap-4 focus:outline-none"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3 id="mark-duplicate-title" className="text-base font-semibold text-ink">
+                    {tc('markDuplicateTitle')}
+                  </h3>
+                  <button
+                    type="button"
+                    aria-label={tc('markDuplicateCancel')}
+                    disabled={isMarkingDuplicate}
+                    onClick={() => setIsMarkDuplicateOpen(false)}
+                    className="text-muted hover:text-ink cursor-pointer disabled:opacity-50"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <p className="text-sm text-ink-mid leading-5">
+                  {tc('markDuplicateBody', { leadId: activeDuplicateOf })}
                 </p>
-              )}
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={isMarkingDuplicate}
-                  onClick={() => setIsMarkDuplicateOpen(false)}
-                  className="px-4 py-2 rounded-md border border-line-strong text-ink-mid text-sm font-medium hover:bg-surface-soft cursor-pointer disabled:opacity-50"
-                >
-                  {tc('markDuplicateCancel')}
-                </button>
-                <button
-                  type="button"
-                  disabled={isMarkingDuplicate}
-                  onClick={handleConfirmMarkDuplicate}
-                  className="px-4 py-2 rounded-md bg-danger text-white text-sm font-semibold hover:opacity-90 cursor-pointer disabled:opacity-50"
-                >
-                  {isMarkingDuplicate ? tc('markingDuplicate') : tc('markDuplicateConfirm')}
-                </button>
+                {markDuplicateError && (
+                  <p role="alert" className="text-xs text-icon-red bg-danger-wash border border-danger/25 rounded-md px-3 py-2">
+                    {markDuplicateError}
+                  </p>
+                )}
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={isMarkingDuplicate}
+                    onClick={() => setIsMarkDuplicateOpen(false)}
+                    className="px-4 py-2 rounded-md border border-line-strong text-ink-mid text-sm font-medium hover:bg-surface-soft cursor-pointer disabled:opacity-50"
+                  >
+                    {tc('markDuplicateCancel')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isMarkingDuplicate}
+                    onClick={handleConfirmMarkDuplicate}
+                    className="px-4 py-2 rounded-md bg-danger text-white text-sm font-semibold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                  >
+                    {isMarkingDuplicate ? tc('markingDuplicate') : tc('markDuplicateConfirm')}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </Portal>
         )}
         <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-ink-mid mb-1">
           {isFarmer ? tc('yourFaydaId') : tc('farmerFaydaId')} <span className="text-red-500">*</span>
