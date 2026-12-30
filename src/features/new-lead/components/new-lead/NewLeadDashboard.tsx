@@ -8,7 +8,7 @@ import { useLeadInitialization } from '@/features/leads/hooks/useLeadInitializat
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectLeads } from '@/features/leads/store/leadSlice';
 import {
-    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectLeadDuplicateOf, selectLeadFirstName,
+    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectIsLeadTerminal, selectLeadDuplicateOf, selectLeadFirstName,
     selectLeadLastName, selectLeadPhoneNumber, selectLeadStatus, selectVisitState
 } from '@/features/new-lead';
 import { ActivitySection } from '@/features/new-lead/components/ActivitySection';
@@ -51,6 +51,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
 
     const leads = useAppSelector(selectLeads);
     const leadStatus = useAppSelector(selectLeadStatus);
+    const isLeadTerminal = useAppSelector(selectIsLeadTerminal);
     const leadDuplicateOf = useAppSelector(selectLeadDuplicateOf);
     const { farmerDetails } = useAppSelector(selectFarmerState);
     const { visitSchedule } = useAppSelector(selectVisitState);
@@ -73,6 +74,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             status={leadStatus}
             statusLabel={farmerDetails?.statusLabel}
             duplicateOf={effectiveDuplicateOf}
+            isTerminal={isLeadTerminal}
             actions={canWorkLead ? <LeadDashboardActions leadId={`#${id}`} status={leadStatus} /> : undefined}
         />
     ) : (

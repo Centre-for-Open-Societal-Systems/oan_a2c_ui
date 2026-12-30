@@ -13,6 +13,7 @@ interface LeadContextBannerProps {
   status?: string | undefined;
   statusLabel?: string | null | undefined;
   duplicateOf?: string | null | undefined;
+  isTerminal?: boolean | null | undefined;
   createdAt?: string | undefined;
   actionType?: string | null | undefined;
   actions?: React.ReactNode;
@@ -24,6 +25,7 @@ export default function LeadContextBanner({
   status,
   statusLabel,
   duplicateOf,
+  isTerminal,
   actionType = 'view',
   actions,
 }: LeadContextBannerProps) {
@@ -70,7 +72,7 @@ export default function LeadContextBanner({
                 <LeadStatusBadge status={status} label={statusLabel} />
               </div>
             )}
-            {!isVisitScheduled && status?.toLowerCase() === 'duplicate' && duplicateOf && (
+            {!isVisitScheduled && isTerminal === true && duplicateOf && (
               <Link
                 href={`/leads/${encodeURIComponent(normalizeLeadId(duplicateOf))}`}
                 className="text-sm font-medium text-brand-green hover:underline whitespace-nowrap"
