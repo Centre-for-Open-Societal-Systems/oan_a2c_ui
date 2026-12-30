@@ -42,8 +42,6 @@ interface ConsentState {
   leadRejectedOnOtp: boolean;
   /** The consent request the signed PDF has already gone to the Consent Manager for. */
   evidenceUploadedFor: string | null;
-  /** Lead status returned by verification after farmer data is fetched. */
-  verifiedLeadStatus: string | null;
   /** Other open lead referenced during duplicate detection on verification. */
   duplicateOf: string | null;
   /** Possible-duplicate warning returned when the other open lead already has a loan application. */
@@ -63,7 +61,6 @@ const initialState: ConsentState = {
   isOtpLocked: false,
   leadRejectedOnOtp: false,
   evidenceUploadedFor: null,
-  verifiedLeadStatus: null,
   duplicateOf: null,
   duplicateWarning: null,
 };
@@ -313,7 +310,6 @@ const consentSlice = createSlice({
         state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
-        state.verifiedLeadStatus = null;
         state.duplicateOf = null;
         state.duplicateWarning = null;
       })
@@ -342,7 +338,6 @@ const consentSlice = createSlice({
         state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
-        state.verifiedLeadStatus = null;
         state.duplicateOf = null;
         state.duplicateWarning = null;
       })
@@ -371,7 +366,6 @@ const consentSlice = createSlice({
         state.otpSendsLeft = action.payload.otp_sends_left ?? null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
-        state.verifiedLeadStatus = null;
         state.duplicateOf = null;
         state.duplicateWarning = null;
       })
@@ -381,14 +375,12 @@ const consentSlice = createSlice({
       .addCase(fetchFarmerDataThunk.pending, (state) => {
         state.isSubmittingConsent = true;
         state.consentError = null;
-        state.verifiedLeadStatus = null;
         state.duplicateOf = null;
         state.duplicateWarning = null;
       })
       .addCase(fetchFarmerDataThunk.fulfilled, (state, action) => {
         state.isSubmittingConsent = false;
         state.consentDate = formatConsentDate();
-        state.verifiedLeadStatus = action.payload?.lead_status ?? null;
         state.duplicateOf = action.payload?.duplicate_of ?? null;
         state.duplicateWarning = action.payload?.warning ?? null;
       })
@@ -444,7 +436,6 @@ const consentSlice = createSlice({
         state.otpSendsLeft = null;
         state.isOtpLocked = false;
         state.leadRejectedOnOtp = false;
-        state.verifiedLeadStatus = null;
         state.duplicateOf = null;
         state.duplicateWarning = null;
       })
