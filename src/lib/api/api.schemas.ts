@@ -42,6 +42,7 @@ export const fetchFarmerDataResponseSchema = z.object({
   status: z.string().nullable().optional(),
   lead_status: z.string().nullable().optional(),
   is_terminal: z.boolean().nullable().optional(),
+  possible_duplicate: z.boolean().nullable().optional(),
   duplicate_of: z.string().nullable().optional(),
   warning: z.string().nullable().optional(),
   openg2p_consent_id: z.union([z.number(), z.string()]).nullable().optional(),

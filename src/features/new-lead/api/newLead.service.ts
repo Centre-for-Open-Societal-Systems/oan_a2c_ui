@@ -50,6 +50,8 @@ export interface FarmerDetails {
   duplicateOf?: string | null | undefined;
   /** Backend-derived terminal flag computed from terminal_lead_statuses(). */
   isTerminal?: boolean | undefined;
+  /** True when another open lead for the same farmer has an active loan application. */
+  possibleDuplicate?: boolean | undefined;
   /** Possible-duplicate warning derived when another open lead has an active loan application. */
   duplicateWarning?: string | null | undefined;
 }
@@ -295,6 +297,7 @@ export interface BasicProfileBackendData {
   farmer_data_access?: 'consent' | 'none';
   duplicate_of?: string | null;
   is_terminal?: boolean;
+  possible_duplicate?: boolean;
   warning?: string | null;
 }
 
@@ -398,6 +401,7 @@ export const newLeadService = {
       dataAccess: lead.farmer_data_access,
       duplicateOf: lead.duplicate_of ?? undefined,
       isTerminal: lead.is_terminal,
+      possibleDuplicate: lead.possible_duplicate,
       duplicateWarning: lead.warning ?? undefined,
     };
   },

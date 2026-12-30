@@ -46,6 +46,8 @@ interface ConsentState {
   verifiedLeadStatus: string | null;
   /** Other open lead referenced during duplicate detection on verification. */
   duplicateOf: string | null;
+  /** True when another open lead for the same farmer has an active loan application. */
+  possibleDuplicate: boolean;
   /** Possible-duplicate warning returned when the other open lead already has a loan application. */
   duplicateWarning: string | null;
 }
@@ -65,6 +67,7 @@ const initialState: ConsentState = {
   evidenceUploadedFor: null,
   verifiedLeadStatus: null,
   duplicateOf: null,
+  possibleDuplicate: false,
   duplicateWarning: null,
 };
 
@@ -315,6 +318,7 @@ const consentSlice = createSlice({
         state.leadRejectedOnOtp = false;
         state.verifiedLeadStatus = null;
         state.duplicateOf = null;
+        state.possibleDuplicate = false;
         state.duplicateWarning = null;
       })
       .addCase(createConsentRequestThunk.fulfilled, (state, action) => {
@@ -344,6 +348,7 @@ const consentSlice = createSlice({
         state.leadRejectedOnOtp = false;
         state.verifiedLeadStatus = null;
         state.duplicateOf = null;
+        state.possibleDuplicate = false;
         state.duplicateWarning = null;
       })
       .addCase(verifyOtpThunk.rejected, (state, action) => {
@@ -373,6 +378,7 @@ const consentSlice = createSlice({
         state.leadRejectedOnOtp = false;
         state.verifiedLeadStatus = null;
         state.duplicateOf = null;
+        state.possibleDuplicate = false;
         state.duplicateWarning = null;
       })
       .addCase(resendOtpThunk.rejected, (state, action) => {
@@ -383,6 +389,7 @@ const consentSlice = createSlice({
         state.consentError = null;
         state.verifiedLeadStatus = null;
         state.duplicateOf = null;
+        state.possibleDuplicate = false;
         state.duplicateWarning = null;
       })
       .addCase(fetchFarmerDataThunk.fulfilled, (state, action) => {
@@ -390,6 +397,7 @@ const consentSlice = createSlice({
         state.consentDate = formatConsentDate();
         state.verifiedLeadStatus = action.payload?.lead_status ?? null;
         state.duplicateOf = action.payload?.duplicate_of ?? null;
+        state.possibleDuplicate = action.payload?.possible_duplicate === true;
         state.duplicateWarning = action.payload?.warning ?? null;
       })
       .addCase(fetchFarmerDataThunk.rejected, (state, action) => {
@@ -446,6 +454,7 @@ const consentSlice = createSlice({
         state.leadRejectedOnOtp = false;
         state.verifiedLeadStatus = null;
         state.duplicateOf = null;
+        state.possibleDuplicate = false;
         state.duplicateWarning = null;
       })
       .addCase(clearForm, () => {
