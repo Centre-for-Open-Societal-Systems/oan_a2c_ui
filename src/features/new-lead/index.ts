@@ -11,7 +11,7 @@ export {
 } from './store/farmerSlice';
 export type { FarmerDetails } from './store/farmerSlice';
 export {
-    addActivityNoteThunk, addCreditInfo, addCreditInfoThunk, clearForm, fetchActivitiesThunk, fetchCallDetailsThunk, fetchCreditInfoThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, initializeLead, selectActiveLeadId, selectActivities, selectCallDetails, selectCreditInfo, selectIsLeadFinalized, selectIsLeadVerifiedOrLater, selectIsSubmitting, selectLeadFirstName,
+    addActivityNoteThunk, addCreditInfo, addCreditInfoThunk, clearForm, fetchActivitiesThunk, fetchCallDetailsThunk, fetchCreditInfoThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, initializeLead, selectActiveLeadId, selectActivities, selectCallDetails, selectCreditInfo, selectIsLeadFinalized, selectIsLeadTerminal, selectIsLeadVerifiedOrLater, selectIsSubmitting, selectLeadDuplicateOf, selectLeadFirstName,
     selectLeadLastName, selectLeadPhoneNumber, selectLeadSource, selectLeadSourcesOptions, selectLeadStatus, selectLeadStatusesOptions,
     selectLoanApplicationAudit, selectLoanTypesOptions, selectNewLeadState, selectVerificationBlocked, setLeadSource,
     setLeadStatus, submitNewLeadThunk,

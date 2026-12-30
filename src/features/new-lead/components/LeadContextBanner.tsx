@@ -1,6 +1,9 @@
 "use client";
 
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { LeadStatusBadge } from '@/features/leads/components/LeadStatusBadge';
+import { normalizeLeadId } from '@/lib/utils';
 
 interface LeadContextBannerProps {
   leadId: string;
@@ -9,6 +12,8 @@ interface LeadContextBannerProps {
   phoneNumber?: string | undefined;
   status?: string | undefined;
   statusLabel?: string | null | undefined;
+  duplicateOf?: string | null | undefined;
+  isTerminal?: boolean | null | undefined;
   createdAt?: string | undefined;
   actionType?: string | null | undefined;
   actions?: React.ReactNode;
@@ -19,9 +24,12 @@ export default function LeadContextBanner({
   farmerName = 'Unknown Farmer',
   status,
   statusLabel,
+  duplicateOf,
+  isTerminal,
   actionType = 'view',
   actions,
 }: LeadContextBannerProps) {
+  const tx = useTranslations('app');
   const isVisitScheduled = actionType === 'visit-scheduled';
 
   // Extract initials for visit-scheduled
@@ -63,6 +71,14 @@ export default function LeadContextBanner({
               <div className="min-w-0 max-w-full [&>span]:whitespace-normal [&>span]:rounded-2xl [&>span]:[overflow-wrap:anywhere]">
                 <LeadStatusBadge status={status} label={statusLabel} />
               </div>
+            )}
+            {!isVisitScheduled && isTerminal === true && duplicateOf && (
+              <Link
+                href={`/leads/${encodeURIComponent(normalizeLeadId(duplicateOf))}`}
+                className="text-sm font-medium text-brand-green hover:underline whitespace-nowrap"
+              >
+                {tx('duplicateOf', { leadId: duplicateOf })}
+              </Link>
             )}
           </div>
         </div>

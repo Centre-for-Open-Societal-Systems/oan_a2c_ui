@@ -74,6 +74,8 @@ export const leadService = {
         farmerId: item.farmer_id || null,
         consentDate: item.consent_date || null,
         consentRequestId: item.consentRequestId || null,
+        duplicateOf: item.duplicate_of || null,
+        isTerminal: item.is_terminal,
       };
     });
 

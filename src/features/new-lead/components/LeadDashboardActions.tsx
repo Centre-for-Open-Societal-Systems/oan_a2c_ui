@@ -8,7 +8,7 @@ import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { ASSIGNED_LEAD_STATUSES } from '@/features/leads/constants/leads.constants';
 import { loanService } from '@/features/loans/api/loan.service';
 import LeadStatusModal, { LeadStatusOutcome } from '@/features/new-lead/components/modals/LeadStatusModal';
-import { updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
+import { selectIsLeadTerminal, updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { createAndVerifyLoanApplicationThunk, setApplicationId } from '@/features/new-loan/store/newLoanFormSlice';
 import { usePermission } from '@/features/auth/hooks/usePermission';
@@ -16,7 +16,7 @@ import { ApiError } from '@/lib/api/fetchApi';
 import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { normalizeLeadId } from '@/lib/utils';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -38,6 +38,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     const canCreateApp = usePermission('loan_applications.create');
     const canReadApp = usePermission('loan_applications.view');
     const canReject = usePermission('leads.reject');
+    const isLeadTerminal = useAppSelector(selectIsLeadTerminal);
     const dispatch = useAppDispatch();
     const router = useRouter();
 
@@ -112,9 +113,11 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
 
     const normalizedStatus = status?.toLowerCase() || '';
     const isFinalized =
-        normalizedStatus === 'rejected' ||
-        normalizedStatus.startsWith('loan ') ||
-        ['processed', 'granted'].includes(normalizedStatus);
+        isLeadTerminal !== null
+            ? isLeadTerminal
+            : normalizedStatus === 'rejected' ||
+              normalizedStatus.startsWith('loan ') ||
+              ['processed', 'granted'].includes(normalizedStatus);
     const canHaveApplication =
         isFinalized ||
         ['Verified', ...ASSIGNED_LEAD_STATUSES].some((s) => s.toLowerCase() === normalizedStatus);
