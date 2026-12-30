@@ -354,7 +354,17 @@
     "demographicSyncHint": "Fetching validated demographic profile (In Progress)",
     "finalization": "Finalization",
     "finalizationHint": "Activating lead for credit eligibility assessment",
-    "doNotClose": "Please do not close or refresh this page. The system is actively waiting for the registry response and will proceed automatically."
+    "doNotClose": "Please do not close or refresh this page. The system is actively waiting for the registry response and will proceed automatically.",
+    "possibleDuplicateTitle": "Possible duplicate lead",
+    "possibleDuplicateBody": "Possible duplicate of {leadId}, which already has a loan application. Please review this lead and reject it by hand if it is a duplicate.",
+    "viewOtherLead": "View {leadId}",
+    "markAsDuplicate": "Mark as Duplicate",
+    "markDuplicateTitle": "Mark lead as duplicate?",
+    "markDuplicateBody": "This will mark this lead as a duplicate of {leadId} and close it. Further actions on this lead will be disabled.",
+    "markDuplicateConfirm": "Mark as Duplicate",
+    "markDuplicateCancel": "Cancel",
+    "markingDuplicate": "Marking…",
+    "markDuplicateError": "Failed to mark this lead as a duplicate."
   },
   "app": {
     "youDonTHavePermissionToView": "You don't have permission to view your bank's applications.",
@@ -925,6 +935,7 @@
     "amountReportedByBank": "Amount reported by bank",
     "loanPurpose": "Loan Purpose",
     "changed": "Changed",
-    "changedFrom": "Changed from {value}"
+    "changedFrom": "Changed from {value}",
+    "duplicateOf": "Duplicate of {leadId}"
   }
 }

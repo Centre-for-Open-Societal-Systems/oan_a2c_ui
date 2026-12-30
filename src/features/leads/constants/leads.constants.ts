@@ -30,6 +30,10 @@ export const STATUS_STYLE_MAP: Record<string, StatusStyle> = {
     badgeClass: "bg-red-50 text-icon-red border border-icon-red/25",
     dotClass: "bg-red-500"
   },
+  Duplicate: {
+    badgeClass: "bg-gold-wash text-icon-gold border border-icon-gold/25",
+    dotClass: "bg-icon-gold"
+  },
   Unknown: {
     badgeClass: "bg-gray-100 text-icon-slate border border-icon-slate/25",
     dotClass: "bg-gray-400"

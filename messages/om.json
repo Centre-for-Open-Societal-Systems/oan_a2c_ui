@@ -1211,7 +1211,8 @@
     "prop3": "Adeemsa jalqabuuf lead keessan jalqabaa uumaa.",
     "prop4": "Leadiin calaltuuwwan keessan waliin walsimu hin jiru",
     "prop5": "Liqiin calaltuuwwan keessan waliin walsimu hin jiru",
-    "prop8": "Oomisha"
+    "prop8": "Oomisha",
+    "duplicate": "Irra-deebii"
   },
   "farmer": {
     "toggleMenu": "Baafata sirna ol/gadi qabi",
@@ -1447,7 +1448,17 @@
     "demographicSyncHint": "Eenyummaa dimoogiraafii mirkanaa’e fidaa jira (Adeemsa irra)",
     "finalization": "Xumura",
     "finalizationHint": "Madaallii ulaagaa liqiif lead hojiirra oolchaa jira",
-    "doNotClose": "Maaloo fuula kana hin cufinaa yookiin hin haaromsinaa. Sirnichi deebii galmee eegaa jira; ofumaan itti fufa."
+    "doNotClose": "Maaloo fuula kana hin cufinaa yookiin hin haaromsinaa. Sirnichi deebii galmee eegaa jira; ofumaan itti fufa.",
+    "possibleDuplicateTitle": "Liidii irra-deebii ta'uu danda'u",
+    "possibleDuplicateBody": "Irra-deebii {leadId}, kan duraan iyyannoo liqii qabu ta'uu danda'a. Mee liidii kana gamaaggamaatii irra-deebii yoo ta'e harkaan kufaa godhaa.",
+    "viewOtherLead": "{leadId} ilaali",
+    "markAsDuplicate": "Akka Irra-deebiitti Mallatteessi",
+    "markDuplicateTitle": "Liidii kana akka irra-deebiitti mallatteessuu?",
+    "markDuplicateBody": "Kun liidii kana akka irra-deebii {leadId}tti mallatteessee cufa. Tarkaanfiiwwan dabalataa liidii kana irratti cufamu.",
+    "markDuplicateConfirm": "Akka Irra-deebiitti Mallatteessi",
+    "markDuplicateCancel": "Haqi",
+    "markingDuplicate": "Mallatteessaa jira…",
+    "markDuplicateError": "Liidii kana akka irra-deebiitti mallatteessuun hin danda'amne."
   },
   "app": {
     "youDonTHavePermissionToView": "Iyyannoowwan baankii keessanii ilaaluuf eeyyama hin qabdan.",
@@ -2018,6 +2029,7 @@
     "amountReportedByBank": "Hanga baankiin gabaafame",
     "loanPurpose": "Kaayyoo Liqii",
     "changed": "Jijjiirameera",
-    "changedFrom": "{value} irraa jijjiirame"
+    "changedFrom": "{value} irraa jijjiirame",
+    "duplicateOf": "Irra-deebii {leadId}"
   }
 }

@@ -1089,5 +1089,6 @@
   "prop3": "Create your first lead to get started with the pipeline.",
   "prop4": "No leads match your filters",
   "prop5": "No loans match your filters",
-  "prop8": "Product"
+  "prop8": "Product",
+  "duplicate": "Duplicate"
 }

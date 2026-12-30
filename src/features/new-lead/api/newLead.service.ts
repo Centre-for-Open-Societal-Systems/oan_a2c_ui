@@ -46,6 +46,14 @@ export interface FarmerDetails {
   registryView?: RegistryView | null | undefined;
   /** Set for bank users only: 'none' when no valid consent shares the farmer's data with them. */
   dataAccess?: 'consent' | 'none' | undefined;
+  /** The open lead this lead was marked a duplicate of during verification. */
+  duplicateOf?: string | null | undefined;
+  /** Backend-derived terminal flag computed from terminal_lead_statuses(). */
+  isTerminal?: boolean | undefined;
+  /** Possible-duplicate warning derived when another open lead has an active loan application. */
+  duplicateWarning?: string | null | undefined;
+  /** Backend permission flag: true when caller may mark this lead as Duplicate. */
+  canMarkDuplicate?: boolean | undefined;
 }
 
 export interface ConsentReason {
@@ -124,6 +132,8 @@ export interface SpecificLeadAPI {
   assignee_name?: string | undefined;
   first_name?: string | undefined;
   last_name?: string | undefined;
+  duplicate_of?: string | null | undefined;
+  is_terminal?: boolean | undefined;
 }
 
 export interface CallLogAPI {
@@ -285,6 +295,10 @@ export interface BasicProfileBackendData {
   fayda_id?: string;
   registry_view?: RegistryView | null;
   farmer_data_access?: 'consent' | 'none';
+  duplicate_of?: string | null;
+  is_terminal?: boolean;
+  warning?: string | null;
+  can_mark_duplicate?: boolean;
 }
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
@@ -384,7 +398,11 @@ export const newLeadService = {
       consent_request_name: lead.consent_request?.name,
       faydaId: lead.fayda_id ?? lead.consent_request?.farmer_fayda_id ?? '',
       registryView: lead.registry_view ?? undefined,
-      dataAccess: lead.farmer_data_access
+      dataAccess: lead.farmer_data_access,
+      duplicateOf: lead.duplicate_of ?? undefined,
+      isTerminal: lead.is_terminal,
+      duplicateWarning: lead.warning ?? undefined,
+      canMarkDuplicate: lead.can_mark_duplicate === true,
     };
   },
 
@@ -403,6 +421,8 @@ export const newLeadService = {
       phone_number?: string;
       first_name?: string;
       last_name?: string;
+      duplicate_of?: string | null;
+      is_terminal?: boolean;
     }>>;
     const rawResults = response.data || [];
 
@@ -414,7 +434,9 @@ export const newLeadService = {
       assigned_to: lead.assigned_to,
       assignee_name: lead.assignee_name || undefined,
       first_name: lead.first_name,
-      last_name: lead.last_name
+      last_name: lead.last_name,
+      duplicate_of: lead.duplicate_of ?? undefined,
+      is_terminal: lead.is_terminal,
     }));
   },
 
@@ -588,14 +610,15 @@ export const newLeadService = {
     return response.data;
   },
 
-  // Update lead status (e.g. Processed, Rejected)
-  async updateLeadStatus(data: { lead_id: string; status: string; reason?: string }): Promise<UpdateLeadStatusResponse> {
+  // Update lead status (e.g. Rejected, Duplicate)
+  async updateLeadStatus(data: { lead_id: string; status: string; reason?: string; duplicate_of?: string }): Promise<UpdateLeadStatusResponse> {
     const cleanLeadId = cleanId(data.lead_id);
     const response = await fetchApi(`v1/leads/${cleanLeadId}/status`, {
       method: 'PATCH',
       body: JSON.stringify({
         status: data.status,
-        ...(data.reason ? { reason: data.reason } : {})
+        ...(data.reason ? { reason: data.reason } : {}),
+        ...(data.duplicate_of ? { duplicate_of: data.duplicate_of } : {}),
       }),
     }) as ApiResponse<UpdateLeadStatusResponse>;
     return response.data;

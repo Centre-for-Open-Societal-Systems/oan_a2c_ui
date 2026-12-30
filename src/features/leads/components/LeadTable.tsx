@@ -209,8 +209,20 @@ function LeadTable({
         );
       case 'STATUS':
         return (
-          <div className="flex justify-center w-full">
+          <div className="flex flex-col items-center justify-center gap-1 w-full">
             <LeadStatusBadge status={l.status} />
+            {l.duplicateOf && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/leads/${encodeURIComponent(l.duplicateOf!.replace(/^#/, ''))}`);
+                }}
+                className="text-xs font-medium text-brand-green hover:underline whitespace-nowrap"
+              >
+                {tx('duplicateOf', { leadId: l.duplicateOf })}
+              </button>
+            )}
           </div>
         );
       case 'LOAN TYPE':
