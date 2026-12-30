@@ -8,6 +8,10 @@ this file only holds the constants of this repository and loads that file at OAN
     package_chart.py package   develop: writes built-chart/oan-a2c-ui-<version>.tgz with the image pinned by digest
     package_chart.py promote   staging: the develop chart of this source tree, its image also tagged for staging
     package_chart.py publish   adds built-chart/ to repository/<branch>/ of oan-helm
+    package_chart.py release-uat   main: opens the oan-helm pull request that points UAT at the release candidate
+
+On main the version is <version>-rc.<BUILD_NUMBER>, a release candidate for UAT: promote takes the staging chart of this
+source tree, and publish adds it to the channel oan-helm keeps release candidates in (config entry "release_candidate").
 
 See the docstring of app_chart.py for the environment each action needs.
 """
@@ -35,6 +39,10 @@ CONFIG = {
         "release_name": "a2c-ui",
         "release_namespace": "a2c",
         "values_overlay": "helm/environments/staging/oan-a2c-ui.yaml",
+    },
+    "release_candidate": {
+        "values_overlay": "helm/environments/uat/oan-a2c-ui.yaml",
+        "install": "Then run environments/ati/install/a2c.sh with ONLY=a2c-ui from an up-to-date oan-helm main.",
     },
 }
 

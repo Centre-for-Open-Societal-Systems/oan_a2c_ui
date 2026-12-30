@@ -10,8 +10,11 @@
 //                   tree <version>-staging.<build>, repackages its chart, and ci/deploy-helm-dev.sh (DEPLOY_ENV=staging,
 //                   helm/environments/staging) installs it on the QA cluster (qa.oanstaging.com) with oan-qa-kubeconfig.
 //                   The chart is published to repository/staging of oan-helm.
-//    main        -> builds and deploys nothing: ci/release-uat.sh finds the staging chart of this same source tree and
-//                   opens the oan-helm pull request that moves the UAT release file (environments/ati/oan-a2c-ui.chart).
+//    main        -> builds and deploys nothing: staging's chart of this same source tree and its image get the version
+//                   <package.json version>-rc.<build>, the chart is published to oan-helm, and ci/package_chart.py
+//                   release-uat opens the oan-helm pull request that moves the UAT pin (environments/ati/oan-a2c-ui.chart).
+//                   An operator then runs oan-helm's environments/ati/install/a2c.sh, which uses helm/environments/uat of
+//                   this repository. Merge staging into main with a merge commit, not squash.
 //
 //  develop: the VPN deploy agent (oan-ci-deploy) runs ci/deploy-helm-dev.sh with the
 //  `oan-dev-kubeconfig` Secret file credential (same kubeconfig used by the oan_a2c backend).
@@ -22,6 +25,7 @@
 //
 //  Tags:  develop: <package.json version>-develop.<build>, e.g. 0.0.1-develop.57 (= chart version)
 //         staging: <package.json version>-staging.<build> (= chart version), the develop image promoted
+//         main:    <package.json version>-rc.<build> (= chart version), the same image, release candidate for UAT
 //
 //  Agent needs: docker(+buildx), aws cli v2, git.
 //  Credentials: AWS_ACCOUNT_ID; oan-dev-kubeconfig (develop); oan-qa-kubeconfig (staging).
@@ -50,7 +54,7 @@ pipeline {
           env.ECR_REPO      = 'eoan/oan-a2c-ui/a2c-ui'
           env.API_BASE_URL  = env.DEV_API_BASE_URL
           env.IMMUTABLE_TAG = "${env.BRANCH_NAME}-${env.BUILD_NUMBER}"
-          if (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'staging') {
+          if (env.BRANCH_NAME in ['develop', 'staging', 'main']) {  // main: <version>-rc.<build>
             env.IMMUTABLE_TAG = sh(returnStdout: true, script: 'python3 ci/package_chart.py version').trim()
           }
           env.MOVING_TAG    = "${env.BRANCH_NAME}-latest"
@@ -205,13 +209,35 @@ pipeline {
     }
 
     // ---------------------- UAT release ----------------------
-    // main equals staging, so its image and chart exist already. Merging the pull request approves the release;
-    // ci/deploy-helm-uat.sh then installs it with helm/environments/uat.
+    // main equals staging, so its image and chart exist already: they only get the -rc version.
+    stage('main → release candidate chart') {
+      when { branch 'main' }
+      steps {
+        withCredentials([string(credentialsId: 'AWS_ACCOUNT_ID', variable: 'AWS_ACCOUNT_ID')]) {
+          script {
+            env.IMAGE_TAG = env.IMMUTABLE_TAG
+            env.SOURCE_COMMIT = sh(returnStdout: true, script: 'git rev-parse --verify HEAD').trim()
+            env.COMMIT_SUBJECT = sh(returnStdout: true, script: 'git log -1 --pretty=%s').trim()
+            env.IMAGE_REPOSITORY = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
+            // The workspace holds main only; promote needs the staging and develop commits the chart index names.
+            withCredentials([gitUsernamePassword(credentialsId: scm.userRemoteConfigs[0].credentialsId, gitToolName: 'Default')]) {
+              sh 'git fetch --quiet --no-tags origin +refs/heads/staging:refs/remotes/origin/staging +refs/heads/develop:refs/remotes/origin/develop'
+            }
+          }
+          sh 'python3 ci/package_chart.py promote'
+        }
+        withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+          sh 'python3 ci/package_chart.py publish'
+        }
+      }
+    }
+
+    // Merging that pull request approves the release; nothing is deployed until an operator runs oan-helm's a2c.sh.
     stage('main → UAT release PR (oan-helm)') {
       when { branch 'main' }
       steps {
         withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
-          sh 'bash ci/release-uat.sh'
+          sh 'python3 ci/package_chart.py release-uat'
         }
       }
     }
