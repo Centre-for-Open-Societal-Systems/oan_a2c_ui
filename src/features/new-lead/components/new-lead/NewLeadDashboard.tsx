@@ -8,7 +8,7 @@ import { useLeadInitialization } from '@/features/leads/hooks/useLeadInitializat
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectLeads } from '@/features/leads/store/leadSlice';
 import {
-    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectIsLeadTerminal, selectLeadDuplicateOf, selectLeadFirstName,
+    fetchActivitiesThunk, fetchCallDetailsThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectIsLeadTerminal, selectLeadDuplicateOf, selectLeadFirstName,
     selectLeadLastName, selectLeadPhoneNumber, selectLeadStatus, selectVisitState
 } from '@/features/new-lead';
 import { ActivitySection } from '@/features/new-lead/components/ActivitySection';
@@ -23,6 +23,7 @@ import LeadContextBanner from '@/features/new-lead/components/LeadContextBanner'
 import { LeadDashboardActions } from '@/features/new-lead/components/LeadDashboardActions';
 import { LeadInfoSection } from '@/features/new-lead/components/LeadInfoSection';
 import { ScheduleVisitCard } from '@/features/new-lead/components/ScheduleVisitCard';
+import { VoiceNoteCard } from '@/features/new-lead/components/VoiceNoteCard';
 import { useCanWorkLead } from '@/features/new-lead/hooks/useCanWorkLead';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useEffect } from 'react';
@@ -46,6 +47,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             dispatch(fetchVisitSchedulesThunk(id));
             dispatch(fetchLeadProfileThunk(id));
             dispatch(fetchActivitiesThunk(id));
+            dispatch(fetchCallDetailsThunk(id));
         }
     }, [dispatch, id]);
 
@@ -106,6 +108,7 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
 
     return (
         <LeadLayoutGrid titleBanner={titleBanner} sidebar={sidebar} isViewMode={Boolean(id)}>
+            {id && <VoiceNoteCard />}
             <LeadInfoSection />
             {id && <BankStatusUpdatesSection />}
             <fieldset disabled={Boolean(id) && !canWorkLead} className="contents">
