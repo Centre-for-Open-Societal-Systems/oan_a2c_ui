@@ -198,7 +198,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
         setIsMarkDuplicateOpen(false);
         dispatch(
           setLeadVerificationOutcome({
-            status: 'Duplicate',
+            status: resultAction.payload.response?.new_status,
             isTerminal: true,
             duplicateOf: activeDuplicateOf,
           })
