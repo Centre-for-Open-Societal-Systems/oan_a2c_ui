@@ -347,8 +347,8 @@ export const submitNewLeadThunk = createAsyncThunk<
 );
 
 export const updateLeadStatusThunk = createAsyncThunk<
-  { response: UpdateLeadStatusResponse; payload: { leadId: string; status: string; reason: string } },
-  { leadId: string; status: string; reason: string }
+  { response: UpdateLeadStatusResponse; payload: { leadId: string; status: string; reason: string; duplicateOf?: string | undefined } },
+  { leadId: string; status: string; reason: string; duplicateOf?: string | undefined }
 >(
   'newLead/updateLeadStatus',
   async (payload, { rejectWithValue }) => {
@@ -356,7 +356,8 @@ export const updateLeadStatusThunk = createAsyncThunk<
       const response = await newLeadService.updateLeadStatus({
         lead_id: payload.leadId,
         status: payload.status,
-        reason: payload.reason
+        reason: payload.reason,
+        ...(payload.duplicateOf ? { duplicate_of: payload.duplicateOf } : {}),
       });
       return { response, payload };
     } catch (error) {
@@ -573,11 +574,10 @@ export const selectLeadDuplicateOf = (state: RootState) => state.newLead.duplica
 export const selectIsLeadTerminal = (state: RootState) => state.newLead.isTerminal;
 
 // Lead is frozen when the backend marks it terminal (`is_terminal`, derived from
-// `terminal_lead_statuses()`). Falls back to legacy check only before `is_terminal` is loaded.
+// `terminal_lead_statuses()`). Treat as not finalized until `is_terminal` is known true
+// so a loading or failed details request does not silently freeze the lead.
 export const selectIsLeadFinalized = (state: RootState) => {
-  if (state.newLead.isTerminal !== null) return state.newLead.isTerminal;
-  const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
+  return state.newLead.isTerminal === true;
 };
 
 // From Verified onward (or any terminal status reported by the backend) no new credit entry is allowed (A2C-561).

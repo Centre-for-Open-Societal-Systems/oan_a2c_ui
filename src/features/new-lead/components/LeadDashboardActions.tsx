@@ -112,12 +112,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     };
 
     const normalizedStatus = status?.toLowerCase() || '';
-    const isFinalized =
-        isLeadTerminal !== null
-            ? isLeadTerminal
-            : normalizedStatus === 'rejected' ||
-              normalizedStatus.startsWith('loan ') ||
-              ['processed', 'granted'].includes(normalizedStatus);
+    const isFinalized = isLeadTerminal === true;
     const canHaveApplication =
         isFinalized ||
         ['Verified', ...ASSIGNED_LEAD_STATUSES].some((s) => s.toLowerCase() === normalizedStatus);

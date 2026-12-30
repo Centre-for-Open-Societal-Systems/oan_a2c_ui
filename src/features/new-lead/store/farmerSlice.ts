@@ -241,7 +241,7 @@ const farmerSlice = createSlice({
           dataAccess: action.payload.dataAccess,
           duplicateOf: action.payload.duplicateOf ?? state.farmerDetails.duplicateOf ?? null,
           isTerminal: action.payload.isTerminal ?? state.farmerDetails.isTerminal,
-          duplicateWarning: action.payload.duplicateWarning ?? state.farmerDetails.duplicateWarning ?? null,
+          duplicateWarning: action.payload.duplicateWarning ?? null,
         };
         state.detailsError = null;
       })
