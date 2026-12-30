@@ -347,8 +347,8 @@ export const submitNewLeadThunk = createAsyncThunk<
 );
 
 export const updateLeadStatusThunk = createAsyncThunk<
-  { response: UpdateLeadStatusResponse; payload: { leadId: string; status: string; reason: string } },
-  { leadId: string; status: string; reason: string }
+  { response: UpdateLeadStatusResponse; payload: { leadId: string; status: string; reason: string; duplicateOf?: string | undefined } },
+  { leadId: string; status: string; reason: string; duplicateOf?: string | undefined }
 >(
   'newLead/updateLeadStatus',
   async (payload, { rejectWithValue }) => {
@@ -356,7 +356,8 @@ export const updateLeadStatusThunk = createAsyncThunk<
       const response = await newLeadService.updateLeadStatus({
         lead_id: payload.leadId,
         status: payload.status,
-        reason: payload.reason
+        reason: payload.reason,
+        ...(payload.duplicateOf ? { duplicate_of: payload.duplicateOf } : {}),
       });
       return { response, payload };
     } catch (error) {

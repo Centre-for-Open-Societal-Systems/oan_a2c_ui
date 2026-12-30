@@ -7,7 +7,7 @@ import { useCan } from '@/features/auth/hooks/useCan';
 import { logger } from '@/lib/logger';
 import { maskSensitiveId, normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { AlertCircle, AlertTriangle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -19,7 +19,9 @@ import { isConsentApproved } from '../utils/isConsentApproved';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { searchFarmerThunk, selectFarmerState, setFarmerId } from '@/features/new-lead/store/farmerSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { selectIsLeadFinalized, selectVerificationBlocked } from '@/features/new-lead/store/newLeadSlice';
+import { selectIsLeadFinalized, selectVerificationBlocked, setLeadVerificationOutcome, updateLeadStatusThunk } from '@/features/new-lead/store/newLeadSlice';
+// eslint-disable-next-line boundaries/dependencies -- refresh lead details after marking duplicate
+import { fetchLeadDetailsThunk } from '@/features/new-lead/store/farmerSlice';
 
 const OTPVerificationModal = dynamic(() => import('./modals/OTPVerificationModal').then(mod => mod.OTPVerificationModal), {
   ssr: false,
@@ -68,6 +70,9 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [isRedoingConsent, setIsRedoingConsent] = useState(false);
+  const [isMarkDuplicateOpen, setIsMarkDuplicateOpen] = useState(false);
+  const [isMarkingDuplicate, setIsMarkingDuplicate] = useState(false);
+  const [markDuplicateError, setMarkDuplicateError] = useState<string | null>(null);
   const [maskedPhone, setMaskedPhone] = useState<string>('');
   const [evidenceState, setEvidenceState] = useState<{ farmerId: string; file: ConsentEvidence } | undefined>();
   const [consentOptions, setConsentOptions] = useState<ConsentRequestOptionsPayload>({});
@@ -160,6 +165,61 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       : maskSensitiveId(rawFaydaId)
     : '***********';
 
+  const activeDuplicateOf = duplicateOf || farmerDetails?.duplicateOf || '';
+  const canMarkDuplicate =
+    !isFarmer &&
+    !isLeadFrozen &&
+    farmerDetails?.canMarkDuplicate === true &&
+    Boolean(activeDuplicateOf) &&
+    Boolean(leadId);
+
+  const handleConfirmMarkDuplicate = async () => {
+    if (!leadId || !activeDuplicateOf) return;
+    setIsMarkingDuplicate(true);
+    setMarkDuplicateError(null);
+    try {
+      const resultAction = await dispatch(
+        updateLeadStatusThunk({
+          leadId,
+          status: 'Duplicate',
+          reason: `Marked as duplicate of ${activeDuplicateOf}`,
+          duplicateOf: activeDuplicateOf,
+        })
+      );
+      if (updateLeadStatusThunk.fulfilled.match(resultAction)) {
+        setIsMarkDuplicateOpen(false);
+        dispatch(
+          setLeadVerificationOutcome({
+            status: 'Duplicate',
+            isTerminal: true,
+            duplicateOf: activeDuplicateOf,
+          })
+        );
+        dispatch(fetchLeadDetailsThunk(leadId));
+      } else {
+        setMarkDuplicateError(
+          (resultAction.payload as string) || tc('markDuplicateError')
+        );
+      }
+    } catch (e) {
+      logger.error('Failed to mark lead as duplicate', e);
+      setMarkDuplicateError(tc('markDuplicateError'));
+    } finally {
+      setIsMarkingDuplicate(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isMarkDuplicateOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isMarkingDuplicate) {
+        setIsMarkDuplicateOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMarkDuplicateOpen, isMarkingDuplicate]);
+
   return (
     <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'}`}>
       <div className="flex flex-row items-center justify-between p-5 w-full border-b border-legacy-dedede">
@@ -192,21 +252,92 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
             className="flex items-start gap-2.5 p-3 mb-3 w-full rounded-lg bg-gold-wash border border-icon-gold/25 text-ink"
           >
             <AlertTriangle size={16} className="text-icon-gold shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="flex flex-col gap-1 text-[13px] leading-5 min-w-0">
+            <div className="flex flex-col gap-1 text-[13px] leading-5 min-w-0 flex-1">
               <span className="font-semibold">{tc('possibleDuplicateTitle')}</span>
               <span>
-                {(duplicateOf || farmerDetails?.duplicateOf)
-                  ? tc('possibleDuplicateBody', { leadId: duplicateOf || farmerDetails?.duplicateOf || '' })
+                {activeDuplicateOf
+                  ? tc('possibleDuplicateBody', { leadId: activeDuplicateOf })
                   : (duplicateWarning || farmerDetails?.duplicateWarning)}
               </span>
-              {(duplicateOf || farmerDetails?.duplicateOf) && (
-                <Link
-                  href={`/leads/${encodeURIComponent(normalizeLeadId(duplicateOf || farmerDetails?.duplicateOf || ''))}`}
-                  className="font-semibold text-brand-green hover:underline w-fit"
+              <div className="flex flex-wrap items-center gap-3 mt-1">
+                {activeDuplicateOf && (
+                  <Link
+                    href={`/leads/${encodeURIComponent(normalizeLeadId(activeDuplicateOf))}`}
+                    className="font-semibold text-brand-green hover:underline w-fit"
+                  >
+                    {tc('viewOtherLead', { leadId: activeDuplicateOf })}
+                  </Link>
+                )}
+                {canMarkDuplicate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMarkDuplicateError(null);
+                      setIsMarkDuplicateOpen(true);
+                    }}
+                    className="inline-flex items-center px-3 py-1 rounded-md border border-danger/30 bg-danger-wash text-icon-red text-xs font-semibold hover:bg-danger/10 transition-colors cursor-pointer"
+                  >
+                    {tc('markAsDuplicate')}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        {isMarkDuplicateOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mark-duplicate-title"
+            onClick={() => {
+              if (!isMarkingDuplicate) setIsMarkDuplicateOpen(false);
+            }}
+          >
+            <div
+              className="w-full max-w-md rounded-xl bg-white border border-line-soft shadow-xl p-5 flex flex-col gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h3 id="mark-duplicate-title" className="text-base font-semibold text-ink">
+                  {tc('markDuplicateTitle')}
+                </h3>
+                <button
+                  type="button"
+                  aria-label={tc('markDuplicateCancel')}
+                  disabled={isMarkingDuplicate}
+                  onClick={() => setIsMarkDuplicateOpen(false)}
+                  className="text-muted hover:text-ink cursor-pointer disabled:opacity-50"
                 >
-                  {tc('viewOtherLead', { leadId: duplicateOf || farmerDetails?.duplicateOf || '' })}
-                </Link>
+                  <X size={18} />
+                </button>
+              </div>
+              <p className="text-sm text-ink-mid leading-5">
+                {tc('markDuplicateBody', { leadId: activeDuplicateOf })}
+              </p>
+              {markDuplicateError && (
+                <p role="alert" className="text-xs text-icon-red bg-danger-wash border border-danger/25 rounded-md px-3 py-2">
+                  {markDuplicateError}
+                </p>
               )}
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={isMarkingDuplicate}
+                  onClick={() => setIsMarkDuplicateOpen(false)}
+                  className="px-4 py-2 rounded-md border border-line-strong text-ink-mid text-sm font-medium hover:bg-surface-soft cursor-pointer disabled:opacity-50"
+                >
+                  {tc('markDuplicateCancel')}
+                </button>
+                <button
+                  type="button"
+                  disabled={isMarkingDuplicate}
+                  onClick={handleConfirmMarkDuplicate}
+                  className="px-4 py-2 rounded-md bg-danger text-white text-sm font-semibold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                >
+                  {isMarkingDuplicate ? tc('markingDuplicate') : tc('markDuplicateConfirm')}
+                </button>
+              </div>
             </div>
           </div>
         )}

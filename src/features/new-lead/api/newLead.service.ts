@@ -52,6 +52,8 @@ export interface FarmerDetails {
   isTerminal?: boolean | undefined;
   /** Possible-duplicate warning derived when another open lead has an active loan application. */
   duplicateWarning?: string | null | undefined;
+  /** Backend permission flag: true when caller may mark this lead as Duplicate. */
+  canMarkDuplicate?: boolean | undefined;
 }
 
 export interface ConsentReason {
@@ -296,6 +298,7 @@ export interface BasicProfileBackendData {
   duplicate_of?: string | null;
   is_terminal?: boolean;
   warning?: string | null;
+  can_mark_duplicate?: boolean;
 }
 
 const cleanId = (id: string): string => encodeURIComponent(normalizeLeadId(id));
@@ -399,6 +402,7 @@ export const newLeadService = {
       duplicateOf: lead.duplicate_of ?? undefined,
       isTerminal: lead.is_terminal,
       duplicateWarning: lead.warning ?? undefined,
+      canMarkDuplicate: lead.can_mark_duplicate === true,
     };
   },
 
@@ -606,14 +610,15 @@ export const newLeadService = {
     return response.data;
   },
 
-  // Update lead status (e.g. Processed, Rejected)
-  async updateLeadStatus(data: { lead_id: string; status: string; reason?: string }): Promise<UpdateLeadStatusResponse> {
+  // Update lead status (e.g. Rejected, Duplicate)
+  async updateLeadStatus(data: { lead_id: string; status: string; reason?: string; duplicate_of?: string }): Promise<UpdateLeadStatusResponse> {
     const cleanLeadId = cleanId(data.lead_id);
     const response = await fetchApi(`v1/leads/${cleanLeadId}/status`, {
       method: 'PATCH',
       body: JSON.stringify({
         status: data.status,
-        ...(data.reason ? { reason: data.reason } : {})
+        ...(data.reason ? { reason: data.reason } : {}),
+        ...(data.duplicate_of ? { duplicate_of: data.duplicate_of } : {}),
       }),
     }) as ApiResponse<UpdateLeadStatusResponse>;
     return response.data;
