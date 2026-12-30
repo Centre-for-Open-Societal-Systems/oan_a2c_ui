@@ -75,6 +75,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const [markDuplicateError, setMarkDuplicateError] = useState<string | null>(null);
   const markDuplicateDialogRef = useRef<HTMLDivElement | null>(null);
   const markDuplicateTriggerRef = useRef<HTMLElement | null>(null);
+  const sectionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const isMarkingDuplicateRef = useRef(isMarkingDuplicate);
   useEffect(() => {
     isMarkingDuplicateRef.current = isMarkingDuplicate;
@@ -259,14 +260,19 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      markDuplicateTriggerRef.current?.focus();
+      const trigger = markDuplicateTriggerRef.current;
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+      } else {
+        sectionHeadingRef.current?.focus();
+      }
     };
   }, [isMarkDuplicateOpen]);
 
   return (
     <section className={`flex flex-col items-center pb-6 gap-4 w-full bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'}`}>
       <div className="flex flex-row items-center justify-between p-5 w-full border-b border-legacy-dedede">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink">
+        <h2 ref={sectionHeadingRef} tabIndex={-1} className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink focus:outline-none">
           <ShieldCheck size={20} className="text-muted" />
           {tc('management')}
           {isMissingForVerification && (

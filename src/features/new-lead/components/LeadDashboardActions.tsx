@@ -112,17 +112,13 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     };
 
     const normalizedStatus = status?.toLowerCase() || '';
-    const isFinalized =
-        isLeadTerminal !== null
-            ? isLeadTerminal
-            : normalizedStatus === 'rejected' ||
-              normalizedStatus.startsWith('loan ') ||
-              ['processed', 'granted'].includes(normalizedStatus);
+    const isTerminalUnknown = isLeadTerminal === null;
+    const isFinalized = isLeadTerminal === true;
     const canHaveApplication =
         isFinalized ||
         ['Verified', ...ASSIGNED_LEAD_STATUSES].some((s) => s.toLowerCase() === normalizedStatus);
     const canShowApplicationButton =
-        canHaveApplication && (existingAppId || isFinalized ? canReadApp : canCreateApp);
+        !isTerminalUnknown && canHaveApplication && (existingAppId || isFinalized ? canReadApp : canCreateApp);
 
     const actions = [
         {
@@ -130,9 +126,9 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
             label: '✕ Reject',
             variant: 'outline' as const,
             size: 'default' as const,
-            disabled: isFinalized,
+            disabled: isFinalized || isTerminalUnknown,
             onClick: () => setModalAction('reject'),
-            visible: canReject && !isFinalized,
+            visible: canReject && !isFinalized && !isTerminalUnknown,
         },
         {
             key: 'application',
@@ -145,7 +141,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
             ),
             variant: 'success' as const,
             size: 'wide' as const,
-            disabled: !(isFinalized || existingAppId) && (isCreatingApp || checkingExisting),
+            disabled: isTerminalUnknown || (!(isFinalized || existingAppId) && (isCreatingApp || checkingExisting)),
             onClick: () => {
                 if (isFinalized || existingAppId) {
                     if (existingAppId) {
