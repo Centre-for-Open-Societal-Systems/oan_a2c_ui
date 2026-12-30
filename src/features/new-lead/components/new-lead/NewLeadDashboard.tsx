@@ -8,7 +8,7 @@ import { useLeadInitialization } from '@/features/leads/hooks/useLeadInitializat
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectLeads } from '@/features/leads/store/leadSlice';
 import {
-    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectLeadFirstName,
+    fetchActivitiesThunk, fetchLeadDetailsThunk, fetchLeadMetadataThunk, fetchLeadProfileThunk, fetchVisitSchedulesThunk, selectFarmerState, selectLeadDuplicateOf, selectLeadFirstName,
     selectLeadLastName, selectLeadPhoneNumber, selectLeadStatus, selectVisitState
 } from '@/features/new-lead';
 import { ActivitySection } from '@/features/new-lead/components/ActivitySection';
@@ -51,15 +51,18 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
 
     const leads = useAppSelector(selectLeads);
     const leadStatus = useAppSelector(selectLeadStatus);
+    const leadDuplicateOf = useAppSelector(selectLeadDuplicateOf);
     const { farmerDetails } = useAppSelector(selectFarmerState);
     const { visitSchedule } = useAppSelector(selectVisitState);
-    const { isOtpVerified, consentDate } = useAppSelector(selectConsentState);
+    const { isOtpVerified, consentDate, verifiedLeadStatus, duplicateOf: consentDuplicateOf } = useAppSelector(selectConsentState);
     const leadPhoneNumber = useAppSelector(selectLeadPhoneNumber);
     const leadFirstName = useAppSelector(selectLeadFirstName);
     const leadLastName = useAppSelector(selectLeadLastName);
 
     const currentLead = id ? leads.find(l => l.id.replace('#', '') === id.replace('#', '')) : null;
     const hasScheduledVisit = Boolean(currentLead?.visitDate) || Boolean(visitSchedule?.id);
+    const effectiveStatus = verifiedLeadStatus || leadStatus;
+    const effectiveDuplicateOf = leadDuplicateOf || currentLead?.duplicateOf || farmerDetails?.duplicateOf || consentDuplicateOf || null;
 
     const titleBanner = id ? (
         <LeadContextBanner
@@ -68,9 +71,10 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             farmerName={leadFirstName ? `${leadFirstName} ${leadLastName}` : undefined}
             location={farmerDetails?.location || undefined}
             phoneNumber={leadPhoneNumber || undefined}
-            status={leadStatus}
-            statusLabel={farmerDetails?.statusLabel}
-            actions={canWorkLead ? <LeadDashboardActions leadId={`#${id}`} status={leadStatus} /> : undefined}
+            status={effectiveStatus}
+            statusLabel={effectiveStatus === leadStatus ? farmerDetails?.statusLabel : undefined}
+            duplicateOf={effectiveDuplicateOf}
+            actions={canWorkLead ? <LeadDashboardActions leadId={`#${id}`} status={effectiveStatus} /> : undefined}
         />
     ) : (
         <div className="flex flex-row justify-between items-center p-6 w-full bg-white border border-line-soft rounded-xl shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">

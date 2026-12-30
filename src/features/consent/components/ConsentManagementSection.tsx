@@ -5,10 +5,11 @@ import { selectUser } from '@/features/auth/store/authSlice';
 // eslint-disable-next-line boundaries/dependencies -- same auth coupling as selectUser above
 import { useCan } from '@/features/auth/hooks/useCan';
 import { logger } from '@/lib/logger';
-import { maskSensitiveId } from '@/lib/utils';
+import { maskSensitiveId, normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ConsentRequestOptionsPayload } from '../api/consent.service';
@@ -42,7 +43,7 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
   const known = useKnownText();
   const dispatch = useAppDispatch();
   const { farmerId: storedFarmerId, isSearchingFarmer, searchedFarmer, farmerDetails, searchError } = useAppSelector(selectFarmerState);
-  const { isLoadingConsent, consentError, isOtpVerified, consentDate } = useAppSelector(selectConsentState);
+  const { isLoadingConsent, consentError, isOtpVerified, consentDate, duplicateWarning, duplicateOf } = useAppSelector(selectConsentState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
@@ -185,6 +186,30 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
       </div>
 
       <div className="flex flex-col items-start px-4 sm:px-6 w-full gap-1">
+        {!isFarmer && duplicateWarning && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3 mb-3 w-full rounded-lg bg-amber-50 border border-amber-200 text-amber-900"
+          >
+            <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex flex-col gap-1 text-[13px] leading-5 min-w-0">
+              <span className="font-semibold">{tc('possibleDuplicateTitle')}</span>
+              <span>
+                {duplicateOf
+                  ? tc('possibleDuplicateBody', { leadId: duplicateOf })
+                  : duplicateWarning}
+              </span>
+              {duplicateOf && (
+                <Link
+                  href={`/leads/${encodeURIComponent(normalizeLeadId(duplicateOf))}`}
+                  className="font-semibold text-brand-green hover:underline w-fit"
+                >
+                  {tc('viewOtherLead', { leadId: duplicateOf })}
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
         <label htmlFor="consent-farmer-id" className="text-[14px] font-medium text-ink-mid mb-1">
           {isFarmer ? tc('yourFaydaId') : tc('farmerFaydaId')} <span className="text-red-500">*</span>
         </label>

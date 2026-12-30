@@ -113,6 +113,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     const normalizedStatus = status?.toLowerCase() || '';
     const isFinalized =
         normalizedStatus === 'rejected' ||
+        normalizedStatus === 'duplicate' ||
         normalizedStatus.startsWith('loan ') ||
         ['processed', 'granted'].includes(normalizedStatus);
     const canHaveApplication =

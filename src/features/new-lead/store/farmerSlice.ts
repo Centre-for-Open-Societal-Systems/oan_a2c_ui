@@ -239,6 +239,7 @@ const farmerSlice = createSlice({
           consent_request_data_fetched: action.payload.consent_request_data_fetched,
           consent_request_name: action.payload.consent_request_name,
           dataAccess: action.payload.dataAccess,
+          duplicateOf: action.payload.duplicateOf ?? state.farmerDetails.duplicateOf ?? null,
         };
         state.detailsError = null;
       })

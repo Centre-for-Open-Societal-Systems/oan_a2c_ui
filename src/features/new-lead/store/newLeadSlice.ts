@@ -92,6 +92,7 @@ interface NewLeadState {
   leadFirstName: string;
   leadLastName: string;
   verificationBlocked: boolean;
+  duplicateOf: string | null;
 }
 
 const getInitialDraft = (): NewLeadDraft => ({
@@ -119,6 +120,7 @@ const getInitialState = (): NewLeadState => ({
   leadFirstName: '',
   leadLastName: '',
   verificationBlocked: false,
+  duplicateOf: null,
 });
 
 const initialState: NewLeadState = getInitialState();
@@ -405,6 +407,7 @@ const newLeadSlice = createSlice({
           state.leadFirstName = '';
           state.leadLastName = '';
           state.verificationBlocked = false;
+          state.duplicateOf = null;
         }
         state.isSubmitting = false;
       })
@@ -479,6 +482,7 @@ const newLeadSlice = createSlice({
             if (lead.phone_number) state.leadPhoneNumber = lead.phone_number;
             if (lead.first_name) state.leadFirstName = lead.first_name;
             if (lead.last_name) state.leadLastName = lead.last_name;
+            if (lead.duplicate_of !== undefined) state.duplicateOf = lead.duplicate_of ?? null;
           }
         }
       })
@@ -488,6 +492,7 @@ const newLeadSlice = createSlice({
           if (payload.firstName) state.leadFirstName = payload.firstName;
           if (payload.lastName) state.leadLastName = payload.lastName;
           if (payload.phoneNumber && !state.leadPhoneNumber) state.leadPhoneNumber = payload.phoneNumber;
+          if (payload.duplicateOf) state.duplicateOf = payload.duplicateOf;
         }
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {
@@ -550,19 +555,20 @@ export const selectNewLeadDraft = (state: RootState) => state.newLead.draft;
 export const selectLeadPhoneNumber = (state: RootState) => state.newLead.leadPhoneNumber;
 export const selectLeadFirstName = (state: RootState) => state.newLead.leadFirstName;
 export const selectLeadLastName = (state: RootState) => state.newLead.leadLastName;
+export const selectLeadDuplicateOf = (state: RootState) => state.newLead.duplicateOf;
 
-// Lead is frozen only once rejected or its loan application reaches a terminal state
-// (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
+// Lead is frozen only once rejected, marked duplicate, or its loan application reaches a terminal
+// state (Loan Disbursed or Loan Rejected). Verified and intermediate loan states stay editable.
 export const selectIsLeadFinalized = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
-  return ['rejected', 'loan disbursed', 'loan rejected'].includes(status);
+  return ['rejected', 'duplicate', 'loan disbursed', 'loan rejected'].includes(status);
 };
 
-// From Verified onward the backend refuses a new credit entry (A2C-561).
+// From Verified onward (or Duplicate) the backend refuses a new credit entry (A2C-561).
 export const selectIsLeadVerifiedOrLater = (state: RootState) => {
   const status = state.newLead.leadStatus?.toLowerCase() || '';
   return (
-    status === 'verified' || status === 'rejected' || status.startsWith('assigned to ') || status.startsWith('loan ')
+    status === 'verified' || status === 'rejected' || status === 'duplicate' || status.startsWith('assigned to ') || status.startsWith('loan ')
   );
 };
 

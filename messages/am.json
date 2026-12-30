@@ -1211,7 +1211,8 @@
     "prop3": "ሂደቱን ለመጀመር የመጀመሪያውን ሊድ ይፍጠሩ።",
     "prop4": "ከማጣሪያዎችዎ ጋር የሚዛመድ ሊድ የለም",
     "prop5": "ከማጣሪያዎችዎ ጋር የሚዛመድ ብድር የለም",
-    "prop8": "ምርት"
+    "prop8": "ምርት",
+    "duplicate": "ድግግሞሽ"
   },
   "farmer": {
     "toggleMenu": "የአሰሳ ምናሌን ክፈት/ዝጋ",
@@ -1447,7 +1448,10 @@
     "demographicSyncHint": "የተረጋገጠ የስነ-ሕዝብ መገለጫ በማምጣት ላይ (በሂደት ላይ)",
     "finalization": "ማጠናቀቅ",
     "finalizationHint": "ለብድር ብቁነት ግምገማ ሊዱን በማንቃት ላይ",
-    "doNotClose": "እባክዎ ይህን ገጽ አይዝጉ ወይም አያድሱ። ሥርዓቱ የመዝገቡን ምላሽ እየጠበቀ ነው፤ በራሱ ይቀጥላል።"
+    "doNotClose": "እባክዎ ይህን ገጽ አይዝጉ ወይም አያድሱ። ሥርዓቱ የመዝገቡን ምላሽ እየጠበቀ ነው፤ በራሱ ይቀጥላል።",
+    "possibleDuplicateTitle": "ሊሆን የሚችል ድግግሞሽ መረጃ",
+    "possibleDuplicateBody": "ቀድሞውኑ የብድር ማመልከቻ ያለው የ{leadId} ድግግሞሽ ሊሆን ይችላል። እባክዎ ይህንን መረጃ ይገምግሙ እና ድግግሞሽ ከሆነ በእጅ ውድቅ ያድርጉት።",
+    "viewOtherLead": "{leadId} ይመልከቱ"
   },
   "app": {
     "youDonTHavePermissionToView": "የባንክዎን ማመልከቻዎች ለማየት ፈቃድ የለዎትም።",
@@ -2010,6 +2014,7 @@
     "amountReportedByBank": "በባንኩ የተገለጸ መጠን",
     "loanPurpose": "የብድር ዓላማ",
     "changed": "ተቀይሯል",
-    "changedFrom": "ከ{value} ተቀይሯል"
+    "changedFrom": "ከ{value} ተቀይሯል",
+    "duplicateOf": "የ{leadId} ድግግሞሽ"
   }
 }
