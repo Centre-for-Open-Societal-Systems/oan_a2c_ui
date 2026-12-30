@@ -580,7 +580,7 @@
   "auditHistory": "Audit History",
   "noHistoryLogsAvailableYet": "No history logs available yet.",
   "missingLeadId": "Missing Lead ID",
-  "youCanTAssignThisLeadIt": "You can't assign this lead. It may already be assigned to someone else.",
+  "youDonTHavePermissionToAssign": "You don't have permission to assign this lead.",
   "leadAssignment": "Lead Assignment",
   "agentId": "Agent ID",
   "changeAssignee": "Change Assignee",
