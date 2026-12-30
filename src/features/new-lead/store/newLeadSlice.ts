@@ -37,6 +37,7 @@ export interface CallDetail {
   id: string;
   status: string;
   timing: string;
+  receivedAt?: string | undefined;
   voiceNoteUrl?: string | undefined;
 }
 
@@ -424,6 +425,7 @@ const newLeadSlice = createSlice({
           id: log.ref_id ? `${log.ref_id}-${index}` : `call-${index}`,
           status: log.source || 'Unknown',
           timing: formatTiming(log.received || '', ' • ', true),
+          receivedAt: log.received || log.timestamp || undefined,
           // The file is private: it plays through the API, not from its stored path.
           voiceNoteUrl: log.voice_note
             ? `/api/proxy/v1/leads/${encodeURIComponent(action.payload.lead_id)}/voice-notes/${encodeURIComponent(log.voice_note.split('/').pop() ?? '')}`
