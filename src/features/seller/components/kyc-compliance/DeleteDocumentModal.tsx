@@ -21,7 +21,7 @@ export function DeleteDocumentModal({ isOpen, onClose, onConfirm, fileName }: De
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         ref={dialogRef}
         role="dialog"
