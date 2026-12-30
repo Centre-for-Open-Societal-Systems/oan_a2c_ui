@@ -1,13 +1,15 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import type { LoanStage } from '@/lib/api/api.schemas';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { LoanApplicationFull, LoanStage } from '@/lib/api/api.schemas';
 import LoanApplicationModal from './LoanApplicationModal';
 import type { LoanTableRow } from '../LoanTable';
+
+const mockFullProfile = vi.hoisted(() => ({ value: null as Partial<LoanApplicationFull> | null }));
 
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('./useLoanApplicationModal', () => ({
   PINNED_OR_META_KEYS: new Set<string>(),
-  useLoanApplicationModal: () => ({ isLoading: false, fullProfile: null, error: null }),
+  useLoanApplicationModal: () => ({ isLoading: false, fullProfile: mockFullProfile.value, error: null }),
 }));
 
 const stage = (stage_id: string, label: string, sequence: number, archetype_state: string): LoanStage => ({
@@ -60,23 +62,34 @@ const optionLabels = (select: HTMLElement) =>
     .filter((text) => text !== 'Select a stage...');
 
 describe('LoanApplicationModal status picker', () => {
-  it('offers only later stages and Rejected', () => {
-    const select = openPicker('Processed');
-    expect(optionLabels(select)).toEqual(['Approved', 'Rejected']);
+  beforeEach(() => {
+    mockFullProfile.value = null;
   });
 
-  it('never lists an earlier stage or the current one', () => {
-    const labels = optionLabels(openPicker('Under Review'));
-    expect(labels).not.toContain('Received');
-    expect(labels).not.toContain('Under Review');
-    expect(labels).toEqual(['Processed', 'Approved', 'Rejected']);
+  it('renders the backend allowed_stages list unchanged, including earlier stages', () => {
+    mockFullProfile.value = {
+      is_terminal: false,
+      allowed_stages: [
+        { stage_id: 's1', label: 'Received', sequence: 1, archetype_state: 'In Transition' },
+        { stage_id: 's3', label: 'Processed', sequence: 3, archetype_state: 'In Transition' },
+        { stage_id: 's4', label: 'Approved', sequence: 4, archetype_state: 'Completed' },
+        { stage_id: 's5', label: 'Rejected', sequence: 5, archetype_state: 'Rejected' },
+      ],
+    };
+    const select = openPicker('Under Review');
+    expect(optionLabels(select)).toEqual(['Received', 'Processed', 'Approved', 'Rejected']);
   });
 
-  it('lets a stage skip forward and be rejected from the first stage', () => {
-    expect(optionLabels(openPicker('Received'))).toEqual(['Under Review', 'Processed', 'Approved', 'Rejected']);
+  it('hides Update Status when allowed_stages is empty', () => {
+    mockFullProfile.value = { is_terminal: false, allowed_stages: [] };
+    render(
+      <LoanApplicationModal isOpen onClose={() => {}} data={row('Under Review')} stages={STAGES} onStatusChange={() => Promise.resolve()} />
+    );
+    expect(screen.queryByRole('button', { name: /update status/i })).toBeNull();
   });
 
-  it('offers nothing for a Completed application', () => {
+  it('offers nothing and shows terminal notice when backend marks is_terminal true', () => {
+    mockFullProfile.value = { is_terminal: true, allowed_stages: [] };
     render(
       <LoanApplicationModal isOpen onClose={() => {}} data={row('Approved')} stages={STAGES} onStatusChange={() => Promise.resolve()} />
     );
@@ -84,7 +97,8 @@ describe('LoanApplicationModal status picker', () => {
     expect(screen.getByText(/can no longer be moved/i)).toBeTruthy();
   });
 
-  it('offers nothing for a Rejected application', () => {
+  it('offers nothing when backend marks a Rejected application terminal', () => {
+    mockFullProfile.value = { is_terminal: true, allowed_stages: [] };
     render(
       <LoanApplicationModal isOpen onClose={() => {}} data={row('Rejected')} stages={STAGES} onStatusChange={() => Promise.resolve()} />
     );
