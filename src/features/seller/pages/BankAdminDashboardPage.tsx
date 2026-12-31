@@ -4,6 +4,7 @@ import { KycAlertBanner } from '@/features/seller/components/dashboard/KycAlertB
 import { LoanApplicationsTable } from '@/features/seller/components/dashboard/LoanApplicationsTable';
 import { MetricCards } from '@/features/seller/components/dashboard/MetricCards';
 import { fetchDashboardStats, selectSellerStats } from '@/features/seller/store/loanProductsSlice';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useEffect } from 'react';
 
@@ -27,7 +28,7 @@ export default function BankAdminDashboardPage() {
         pendingLabel="Pending Approvals"
         pendingValue={String(stats?.pending_products ?? 0)}
       />
-      <LoanApplicationsTable />
+      {!isLoanApplicationsHidden() && <LoanApplicationsTable />}
     </div>
   );
 }

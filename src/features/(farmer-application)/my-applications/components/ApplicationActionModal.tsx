@@ -7,7 +7,7 @@ import { Building2, Calendar, DollarSign, FileText, Loader2, Send, X } from 'luc
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { formatDateTime } from '@/lib/format/dateTime';
 import { getApplication, submitApplication } from '../../api/farmerApi';
@@ -243,7 +243,7 @@ export default function ApplicationActionModal({
                 stage — not for the label 'Draft', which this API never sends:
                 the pre-submission status is called `Active`, so this gate was
                 never true and the Submit button never appeared. */}
-            {canSubmit && (
+            {canSubmit && !isLoanApplicationsHidden() && (
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
@@ -252,7 +252,7 @@ export default function ApplicationActionModal({
                 >
                   {tf('close')}
                 </button>
-                {current.loan_product && !isBankCatalogHidden() && (
+                {current.loan_product && (
                   <Link
                     href={`/discover-loans/apply/${encodeURIComponent(current.loan_product)}?draft=${encodeURIComponent(applicationId ?? current.application_id)}`}
                     className="px-4 py-2 border border-brand-green text-brand-green hover:bg-green-50 font-bold text-sm rounded-lg transition-colors"

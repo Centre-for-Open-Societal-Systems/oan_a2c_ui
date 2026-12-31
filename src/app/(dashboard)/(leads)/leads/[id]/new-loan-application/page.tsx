@@ -1,6 +1,6 @@
 import { AccessDenied } from '@/components/AccessDenied';
 import { NewLoanOrchestrator } from '@/features/new-loan/components/NewLoanOrchestrator';
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function NewLoanApplicationPage({ params }: { params: Promise<{ id: string }> }) {
-  if (isBankCatalogHidden()) {
+  if (isLoanApplicationsHidden()) {
     return <AccessDenied />;
   }
   const resolvedParams = await params;

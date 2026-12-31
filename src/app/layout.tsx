@@ -1,4 +1,4 @@
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isBankCatalogHidden, isLoanApplicationsHidden } from '@/lib/featureFlags';
 import '@/styles/main.scss';
 // Statically bundled so it loads as a same-origin <link>, not sonner's
 // runtime-injected <style> tag — the latter has no way to carry our
@@ -54,7 +54,7 @@ export default async function RootLayout({
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={`${roboto.variable} ${spaceGrotesk.variable} ${notoEthiopic.variable} h-full antialiased`} data-hide-bank-catalog={isBankCatalogHidden()} suppressHydrationWarning>
+    <html lang={locale} className={`${roboto.variable} ${spaceGrotesk.variable} ${notoEthiopic.variable} h-full antialiased`} data-hide-bank-catalog={isBankCatalogHidden()} data-hide-loan-applications={isLoanApplicationsHidden()} suppressHydrationWarning>
       <body className="font-body min-h-full flex flex-col antialiased" suppressHydrationWarning>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

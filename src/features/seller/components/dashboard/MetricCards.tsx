@@ -5,6 +5,7 @@ import { useKnownText } from '@/i18n/useKnownText';
 import { useCarouselScroll } from '@/hooks/useCarouselScroll';
 import { CountingNumber } from '@/components/motion/CountingNumber';
 import { MotionEffect } from '@/components/motion/MotionEffect';
+import { isBankCatalogHidden, isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { CheckCircle2, FileCheck, FileText, LucideIcon, Package } from 'lucide-react';
 
 interface MetricCard {
@@ -45,16 +46,40 @@ export function MetricCards({
 }: MetricCardsProps) {
   const tx = useTranslations('app');
   const known = useKnownText();
+  const hideProducts = isBankCatalogHidden();
+  const hideApplications = isLoanApplicationsHidden();
   const metrics: MetricCard[] = [
-    { label: 'Active Products', value: activeProducts.toString(), icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-brand-green-dark' },
-    { label: 'Total Products', value: totalProducts.toString(), icon: Package, iconBg: 'bg-blue-100', iconColor: 'text-icon-blue' },
-    { label: 'Total Applications', value: totalApplications.toString(), icon: FileText, iconBg: 'bg-indigo-100', iconColor: 'text-icon-violet' },
-    { label: pendingLabel, value: pendingValue ?? '0', icon: FileCheck, iconBg: 'bg-gold-wash', iconColor: 'text-icon-gold' },
+    ...(hideProducts
+      ? []
+      : [
+          { label: 'Active Products', value: activeProducts.toString(), icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-brand-green-dark' },
+          { label: 'Total Products', value: totalProducts.toString(), icon: Package, iconBg: 'bg-blue-100', iconColor: 'text-icon-blue' },
+        ]),
+    ...(hideApplications
+      ? []
+      : [
+          { label: 'Total Applications', value: totalApplications.toString(), icon: FileText, iconBg: 'bg-indigo-100', iconColor: 'text-icon-violet' },
+        ]),
+    ...(hideProducts
+      ? []
+      : [
+          { label: pendingLabel, value: pendingValue ?? '0', icon: FileCheck, iconBg: 'bg-gold-wash', iconColor: 'text-icon-gold' },
+        ]),
   ];
 
   const { scrollRef, activeIndex, scrollTo } = useCarouselScroll({ enableWheelScroll: true });
 
-  // Four cards: on xl and up they are a grid. On smaller screens, they are a snap-scrolling flex container.
+  if (metrics.length === 0) return null;
+
+  const gridColsClass =
+    metrics.length >= 4
+      ? 'xl:grid-cols-4'
+      : metrics.length === 3
+        ? 'xl:grid-cols-3'
+        : metrics.length === 2
+          ? 'xl:grid-cols-2'
+          : 'xl:grid-cols-1';
+
   return (
     <div className="relative">
 
@@ -66,7 +91,7 @@ export function MetricCards({
       `}</style>
       <div
         ref={scrollRef}
-        className="flex xl:grid xl:grid-cols-4 gap-4 xl:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar pb-2 xl:pb-1 px-1 xl:px-0"
+        className={`flex xl:grid ${gridColsClass} gap-4 xl:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar pb-2 xl:pb-1 px-1 xl:px-0`}
       >
         {/* The animated element *is* the card — no wrapper. */}
         {metrics.map((metric, index) => {

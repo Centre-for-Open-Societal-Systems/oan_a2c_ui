@@ -6,7 +6,7 @@ import {
 } from '@/features/auth/rbac';
 import { isSessionIdle, readAppIamSession } from '@/lib/activeSession';
 import { buildCsp } from '@/lib/csp';
-import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
+import { isLoanRouteHidden } from '@/lib/featureFlags';
 import { getClientIp } from '@/lib/clientIp';
 import { applyIamCookies, canRefreshIamSession, clearLoginOptionCookie, revokeIamSession } from '@/lib/iamSession';
 import {
@@ -114,7 +114,7 @@ export async function proxy(request: NextRequest) {
   const access = iam ? iam.option : readSessionAccess(request);
   const rawHome = access?.home ?? '/profile';
   const home =
-    isBankCatalogHidden() && isLoanRoutePath(rawHome)
+    isLoanRouteHidden(rawHome)
       ? access?.routes?.includes('/leads')
         ? '/leads'
         : access?.routes?.includes('/farmer-dashboard')

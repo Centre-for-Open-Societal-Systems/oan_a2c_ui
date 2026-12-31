@@ -1,5 +1,5 @@
 import type { NavItem, NavSection } from '@/components/Sidebar';
-import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
+import { isLoanRouteHidden } from '@/lib/featureFlags';
 import { ClipboardCheck, FileText, LayoutDashboard, Package, ShieldCheck, Users } from 'lucide-react';
 
 export interface BankNavInput {
@@ -27,12 +27,10 @@ export function bankSections(input: BankNavInput): NavSection[] {
   const applications = isBankAdmin ? '/application-lists' : '/agent-application-lists';
 
   const items: NavItem[] = [
-    ...(input.canReadApplications
+    ...(input.canReadApplications || input.canReadProducts
       ? [{ path: home, activePaths: [home], label: 'Dashboard', icon: LayoutDashboard }]
       : []),
-    // Reading products alone is not enough: the product pages are part of the application surface
-    // and the route guard keeps a helpdesk out of them.
-    ...(input.canReadProducts && input.canReadApplications
+    ...(input.canReadProducts
       ? [{ path: products, activePaths: [products], label: 'Loan Products', icon: Package }]
       : []),
     ...(input.canReadApplications
@@ -69,7 +67,7 @@ export function bankSections(input: BankNavInput): NavSection[] {
   return [
     {
       title: 'DASHBOARDS',
-      items: isBankCatalogHidden() ? items.filter((i) => !isLoanRoutePath(i.path)) : items,
+      items: items.filter((i) => !isLoanRouteHidden(i.path)),
     },
   ];
 }

@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { toProxiedFileUrl } from '@/lib/utils';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
@@ -108,27 +109,9 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
             const initials = getBankInitials(offer.bank);
             const hasValidImage = Boolean(proxiedBankLogo && !imgErrors[offer.id]);
             const isActive = index === activeIndex;
-
-            return (
-              /* One click from the dashboard to this loan's application. The
-                 whole slide is the target rather than a button in the corner of
-                 it: the offer is what the farmer is reading, so the offer is
-                 what should be clickable.
-
-                 Off-screen slides are inert. They stay in the DOM because that
-                 is what makes the track slide, and without this a farmer tabbing
-                 past the carousel would walk through four invisible links to
-                 loans they cannot see. */
-              <Link
-                key={offer.id}
-                href={`/discover-loans/apply/${offer.id}`}
-                aria-hidden={!isActive}
-                tabIndex={isActive ? 0 : -1}
-                aria-label={tf('applyFor', { product: offer.loan_product_name ?? '', bank: offer.bank ?? '' })}
-                className={`group w-full shrink-0 flex flex-col justify-between p-4 h-full rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset ${
-                  isActive ? '' : 'pointer-events-none'
-                }`}
-              >
+            const hideApplications = isLoanApplicationsHidden();
+            const slideContent = (
+              <>
                 <div className="flex items-start justify-between gap-2 mb-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
@@ -186,10 +169,50 @@ export default function TopLoanOffersCard({ offers = [] }: { offers?: TopOffer[]
 
                 {/* Sits above the dots, which are absolutely positioned over the
                     bottom of the track. */}
-                <div className="flex items-center justify-center gap-1.5 mt-3 mb-2 text-[13px] font-bold text-brand-green opacity-80 group-hover:opacity-100 transition-opacity">
-                  {tf('applyNow')}
-                  <ArrowRight className="w-3.5 h-3.5" />
+                {!hideApplications && (
+                  <div className="flex items-center justify-center gap-1.5 mt-3 mb-2 text-[13px] font-bold text-brand-green opacity-80 group-hover:opacity-100 transition-opacity">
+                    {tf('applyNow')}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                )}
+              </>
+            );
+
+            if (hideApplications) {
+              return (
+                <div
+                  key={offer.id}
+                  aria-hidden={!isActive}
+                  className={`group w-full shrink-0 flex flex-col justify-between p-4 h-full rounded-xl ${
+                    isActive ? '' : 'pointer-events-none'
+                  }`}
+                >
+                  {slideContent}
                 </div>
+              );
+            }
+
+            return (
+              /* One click from the dashboard to this loan's application. The
+                 whole slide is the target rather than a button in the corner of
+                 it: the offer is what the farmer is reading, so the offer is
+                 what should be clickable.
+
+                 Off-screen slides are inert. They stay in the DOM because that
+                 is what makes the track slide, and without this a farmer tabbing
+                 past the carousel would walk through four invisible links to
+                 loans they cannot see. */
+              <Link
+                key={offer.id}
+                href={`/discover-loans/apply/${offer.id}`}
+                aria-hidden={!isActive}
+                tabIndex={isActive ? 0 : -1}
+                aria-label={tf('applyFor', { product: offer.loan_product_name ?? '', bank: offer.bank ?? '' })}
+                className={`group w-full shrink-0 flex flex-col justify-between p-4 h-full rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-inset ${
+                  isActive ? '' : 'pointer-events-none'
+                }`}
+              >
+                {slideContent}
               </Link>
             );
           })}

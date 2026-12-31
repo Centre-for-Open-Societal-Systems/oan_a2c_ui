@@ -1,6 +1,6 @@
 import { can, type LoginKey } from '@/features/auth/permissions';
 import type { NotificationItem } from '@/features/notifications/api/notification.service';
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isBankCatalogHidden, isLoanApplicationsHidden } from '@/lib/featureFlags';
 
 /** Only link to record views the user holds DocPerm grants to open. */
 export function notificationRoute(
@@ -26,7 +26,7 @@ export function notificationRoute(
       return path ? `${path}?${new URLSearchParams({ product: id })}` : null;
     }
     case 'A2C Loan Application': {
-      if (isBankCatalogHidden()) return null;
+      if (isLoanApplicationsHidden()) return null;
       const path = can(permissions, 'bank.admin', loginKey)
         ? '/application-lists'
         : can(permissions, 'bank_staff.portal', loginKey)
