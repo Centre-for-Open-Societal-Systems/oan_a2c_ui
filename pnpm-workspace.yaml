@@ -18,7 +18,7 @@ overrides:
   brace-expansion: "^5.0.12"
   immutable: "^5.1.8"
   sharp: "^0.35.5"
-  js-yaml: "^4.3.2"
+  js-yaml: "^4.3.3"
   # minimatch@3 (an ESLint dependency) needs brace-expansion's old ^1.x API —
   # scoped so the blanket ^5.0.12 fix above still applies to everything else.
   "minimatch@3>brace-expansion": "^1.1.21"
