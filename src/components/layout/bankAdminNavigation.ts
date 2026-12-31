@@ -11,6 +11,13 @@ export interface BankNavInput {
   canReadLeads: boolean;
   canReadApplications: boolean;
   canReadProducts: boolean;
+  /**
+   * Whether the user holds the raw `A2C Loan Application:read` grant before feature-flag hiding.
+   * Defaults to `canReadApplications` so callers without raw grant info still exclude helpdesk
+   * users, while keeping Dashboard and Loan Products visible when only
+   * NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true.
+   */
+  hasApplicationGrant?: boolean;
   /** Product approval is the delete grant on a product; only a bank admin holds it. */
   canApproveProducts: boolean;
 }
@@ -25,12 +32,15 @@ export function bankSections(input: BankNavInput): NavSection[] {
   const home = isBankAdmin ? '/dashboard' : '/agent-dashboard';
   const products = isBankAdmin ? '/loan-products' : '/agent-loan-products';
   const applications = isBankAdmin ? '/application-lists' : '/agent-application-lists';
+  const hasApplicationAccess = input.hasApplicationGrant ?? input.canReadApplications;
 
   const items: NavItem[] = [
-    ...(input.canReadApplications || input.canReadProducts
+    ...(hasApplicationAccess
       ? [{ path: home, activePaths: [home], label: 'Dashboard', icon: LayoutDashboard }]
       : []),
-    ...(input.canReadProducts
+    // Reading products alone is not enough: the product pages are part of the application surface
+    // and the route guard keeps a helpdesk out of them.
+    ...(input.canReadProducts && hasApplicationAccess
       ? [{ path: products, activePaths: [products], label: 'Loan Products', icon: Package }]
       : []),
     ...(input.canReadApplications
