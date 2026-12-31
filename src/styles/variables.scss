@@ -1,18 +1,21 @@
-$page-bg: #f4f7fb;
-$surface: #ffffff;
-$surface-strong: #f8fbff;
-$text-primary: #162033;
-$text-muted: #6e7684;
-$border-subtle: #d8dfea;
-$panel: #087F50;
-$panel-deep: #003416;
-$panel-soft: #166534;
-$accent: #ee7b35;
-$accent-soft: #fff1e6;
-$success: #79ba74;
-$button-bg: #087F50;
-$button-bg-hover: #05774A;
+$page-bg: var(--color-page);
+$surface: var(--color-white);
+$surface-strong: var(--color-legacy-f8fbff);
+$text-primary: var(--color-ink);
+$text-muted: var(--color-legacy-6e7684);
+$border-subtle: var(--color-legacy-d8dfea);
+$panel: var(--color-brand-green);
+$panel-deep: var(--color-brand-green-dark);
+$panel-soft: var(--color-brand-green-dark);
+$accent: var(--color-warning);
+$accent-soft: var(--color-warning);
+$success: var(--color-success);
+$button-bg: var(--color-brand-green);
+$button-bg-hover: var(--color-brand-green-dark);
 
+/* =========================================
+   CSS Custom Properties (For Tailwind / Global)
+   ========================================= */
 :root {
   --page-bg: #{$page-bg};
   --surface: #{$surface};
@@ -29,4 +32,31 @@ $button-bg-hover: #05774A;
   --button-bg: #{$button-bg};
   --button-bg-hover: #{$button-bg-hover};
   --shadow-elevated: 0 30px 80px rgba(18, 31, 54, 0.16);
+
+  /* Brand Greens */
+  --color-green-primary: var(--color-brand-green);
+  --color-green-deep: var(--color-brand-green-dark);
+  --color-green-dark: var(--color-brand-green-dark);
+  --color-green-medium: var(--color-brand-green);
+  --color-green-forest: var(--color-brand-green-dark);
+  --color-green-hover: var(--color-brand-green);
+
+  /* Farmer Card Greens */
+  --color-green-light-bg: var(--color-brand-wash);
+  --color-green-light-hover: var(--color-brand-tint);
+  --color-green-border: var(--color-legacy-86efac);
+  --color-green-text: var(--color-brand-green-dark);
+
+  /* OTP / Bank Blues */
+  --color-blue-primary: var(--color-legacy-2f6ce5);
+  --color-blue-light-bg: var(--color-legacy-eff5ff);
+  --color-blue-light-border: var(--color-legacy-d6e4ff);
+  --color-blue-navy: var(--color-navy);
+
+  /* Neutrals & Grays */
+  --color-gray-offwhite: var(--color-legacy-f8f9fa);
+  --color-gray-border: var(--color-line-soft);
+  --color-gray-light: var(--color-page);
+  --color-gray-medium: var(--color-ink-mid);
+  --color-gray-dark: var(--color-ink);
 }

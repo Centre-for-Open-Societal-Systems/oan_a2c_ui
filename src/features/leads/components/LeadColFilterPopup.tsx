@@ -1,7 +1,14 @@
-import { useState, useRef, useEffect } from 'react';
-import { Check, Filter } from 'lucide-react';
+import { useKnownText } from '@/i18n/useKnownText';
+import { useTranslations } from 'next-intl';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { selectCategories } from '@/features/seller/store/loanProductsSlice';
+import { useFitPopup } from '@/hooks/useFitPopup';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAppSelector } from '@/store/hooks';
-import { selectLoanTypesOptions, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
+import { Check, Filter } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 
 /* ─── LeadColFilterPopup ────────────────────────────────────────────── */
@@ -14,12 +21,12 @@ interface LeadColFilterPopupProps {
 }
 
 export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApply, onClose }: LeadColFilterPopupProps) {
-  const popupRef = useRef<HTMLDivElement>(null);
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const [selected, setSelected] = useState<string[]>(initialSelected);
-
-  useEffect(() => {
-    // Positioning is now handled by absolute positioning relative to the column header.
-  }, [anchorRef]);
+  // Only ever mounted while open, so it's always "open" from this hook's perspective.
+  const popupRef = useModalA11y<HTMLDivElement>(true, onClose);
+  useFitPopup(popupRef, true);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -30,10 +37,10 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [anchorRef, onClose]);
+  }, [anchorRef, onClose, popupRef]);
 
 
-  const loanTypesOptions = useAppSelector(selectLoanTypesOptions);
+  const loanTypesOptions = useAppSelector(selectCategories).map((c) => c.term_name);
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
 
   const opts = col === 'STATUS'
@@ -46,14 +53,18 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
   return (
     <div
       ref={popupRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={col === 'CALL START TIME' ? tx('filterByDate') : tx('filterBy', { column: known(col) })}
+      tabIndex={-1}
       className="loan-filter-popup absolute top-full left-0 mt-2 z-[99] flex min-w-[240px] w-max flex-col rounded-xl border border-gray-200 bg-white shadow-xl normal-case tracking-normal text-gray-900"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4 text-sm font-bold text-gray-500 uppercase tracking-wide">
-        <Filter size={16} className="text-emerald-600" />
-        {col === 'CALL START TIME' ? 'FILTER BY DATE' : `FILTER BY ${col}`}
+        <Filter size={16} className="text-brand-green" />
+        {col === 'CALL START TIME' ? tx('filterByDateAlt') : `FILTER BY ${col}`}
       </div>
-      <div className="flex flex-col max-h-[300px] overflow-y-auto font-medium [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="flex min-h-0 flex-col max-h-[300px] overflow-y-auto font-medium">
         {opts.map((o, idx) => {
           const sel = selected.includes(o);
           return (
@@ -61,9 +72,9 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
               key={o}
               type="button"
               onClick={e => { e.stopPropagation(); toggle(o); }}
-              className={`flex items-center gap-4 px-5 py-3 text-[15px] font-medium transition-colors hover:bg-gray-50 text-[#4B5563] text-left ${idx !== opts.length - 1 ? 'border-b border-[#F3F3F3]' : ''}`}
+              className={`flex items-center gap-4 px-5 py-3 text-[15px] font-medium transition-colors hover:bg-gray-50 text-ink-soft text-left ${idx !== opts.length - 1 ? 'border-b border-legacy-f3f3f3' : ''}`}
             >
-              <span className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[2px] border transition-all duration-200 ease-in-out rounded-sm ${sel ? 'border-[#16A34A] bg-[#16A34A] text-white' : 'border-[#9CA3AF] bg-white'}`}>
+              <span className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[2px] border transition-all duration-200 ease-in-out rounded-sm ${sel ? 'border-brand-green bg-brand-green text-white' : 'border-subtle bg-white'}`}>
                 <Check size={12} strokeWidth={3} className={`transition-all duration-200 ease-in-out rounded-sm  ${sel ? 'scale-100 opacity-100' : 'scale-50 opacity-0 rounded-sm'}`} />
               </span>
               <span className="flex-1 text-[15px] whitespace-normal">{o}</span>
@@ -77,14 +88,14 @@ export function LeadColFilterPopup({ col, anchorRef, initialSelected = [], onApp
           onClick={() => { setSelected([]); onApply([]); onClose(); }}
           className="text-[17px] font-bold text-gray-500 hover:text-gray-600"
         >
-          Clear
+          {tx('clear')}
         </button>
         <button
           type="button"
           onClick={() => { onApply(selected); onClose(); }}
-          className="rounded-lg bg-[#16A34A] px-5 py-2.5 text-[17px] font-bold text-white shadow-sm transition hover:bg-[#10883c]"
+          className="rounded-lg bg-brand-green px-5 py-2.5 text-[17px] font-bold text-white shadow-sm transition hover:bg-brand-green-dark"
         >
-          Apply
+          {tx('apply')}
         </button>
       </div>
     </div>

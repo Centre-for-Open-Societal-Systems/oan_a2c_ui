@@ -1,7 +1,10 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { newLeadService, AssignableUserAPI, AssignLeadResponse } from '../api/newLead.service';
-import { initializeLead, clearForm } from './actions';
 import type { RootState } from '@/store';
+import { ApiErrorCode } from '@/lib/api/apiErrors';
+import { extractErrorMessage } from '@/lib/api/authEnvelope';
+import { ApiError } from '@/lib/api/fetchApi';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { AgentSource, AssignableUserAPI, AssignLeadResponse, newLeadService } from '../api/newLead.service';
+import { clearForm, initializeLead } from './actions';
 
 interface Assignment {
   agentId: string;
@@ -17,11 +20,11 @@ const initialState: AssignmentState = {
   assignment: null,
 };
 
-export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], string>(
+export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], { id: string; name?: string | undefined }>(
   'assignment/fetchAssignmentInfo',
-  async (assigneeEmail: string, { rejectWithValue }) => {
+  async ({ id }, { rejectWithValue }) => {
     try {
-      const response = await newLeadService.getAssignableUsers(assigneeEmail);
+      const response = await newLeadService.getAssignableUsers(id);
       return response;
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to fetch assignment info');
@@ -31,7 +34,7 @@ export const fetchAssignmentInfoThunk = createAsyncThunk<AssignableUserAPI[], st
 
 export const assignLeadThunk = createAsyncThunk<
   AssignLeadResponse,
-  { leadId: string; assigneeName: string; assigneeId?: string; gender?: string; region?: string; date?: string; email?: string }
+  { leadId: string; assigneeName: string; assigneeId?: string; gender?: string; region?: string; date?: string; email?: string; agentKind?: AgentSource }
 >(
   'assignment/assignLead',
   async (payload, { rejectWithValue }) => {
@@ -39,6 +42,9 @@ export const assignLeadThunk = createAsyncThunk<
       const response = await newLeadService.assignLead(payload);
       return response;
     } catch (error) {
+      if (error instanceof ApiError && error.status === 403) {
+        return rejectWithValue(extractErrorMessage(error.responseData) || ApiErrorCode.Forbidden);
+      }
       return rejectWithValue(error instanceof Error ? error.message : 'Unknown Cause: Failed to assign lead');
     }
   }
@@ -50,6 +56,10 @@ const assignmentSlice = createSlice({
   reducers: {
     clearAssignmentState() {
       return initialState;
+    },
+    // A lead held for an agent who has not signed in yet carries only their name.
+    setHeldAssignment(state, action: { payload: string }) {
+      state.assignment = { agentId: '', assigneeName: action.payload, region: '' };
     }
   },
   extraReducers: (builder) => {
@@ -69,14 +79,14 @@ const assignmentSlice = createSlice({
           if (user) {
             state.assignment = {
               agentId: user.agent_id || '',
-              assigneeName: user.full_name || '',
+              assigneeName: user.full_name || action.meta.arg.name || action.meta.arg.id,
               region: user.region || ''
             };
           }
         } else {
           state.assignment = {
             agentId: '',
-            assigneeName: action.meta.arg,
+            assigneeName: action.meta.arg.name || action.meta.arg.id,
             region: ''
           };
         }
@@ -90,7 +100,7 @@ const assignmentSlice = createSlice({
   }
 });
 
-export const { clearAssignmentState } = assignmentSlice.actions;
+export const { clearAssignmentState, setHeldAssignment } = assignmentSlice.actions;
 export const assignmentReducer = assignmentSlice.reducer;
 
 export const selectAssignmentState = (state: RootState) => state.assignment;

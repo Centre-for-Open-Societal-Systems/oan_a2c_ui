@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectActiveTab, setActiveTab, setSearchQuery, selectSearchQuery, clearAdvancedFilters, selectTabCounts } from '../store/loanDashboardSlice';
+import { Search, SlidersHorizontal } from 'lucide-react';
+import React, { useState } from 'react';
+import { resetAllFilters, selectActiveTab, selectSearchQuery, selectTabCounts, setActiveTab, setSearchQuery } from '../store/loanDashboardSlice';
 import LoanAdvancedFilters from './LoanAdvancedFilters';
 
 export default function LoanToolbar() {
+  const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const activeTab = useAppSelector(selectActiveTab);
   const currentSearch = useAppSelector(selectSearchQuery);
@@ -16,6 +18,11 @@ export default function LoanToolbar() {
     dispatch(setSearchQuery(localSearch));
   };
 
+  const handleClearFilters = () => {
+    setLocalSearch('');
+    dispatch(resetAllFilters());
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       handleSearch();
@@ -24,14 +31,14 @@ export default function LoanToolbar() {
 
   const getTabClass = (tabId: string) => {
     return activeTab === tabId
-      ? "relative pb-4 text-base font-semibold text-emerald-600 transition-colors"
-      : "relative pb-4 text-base font-medium text-gray-400 hover:text-gray-600 transition-colors";
+      ? "relative pb-4 text-base font-semibold text-brand-green-dark transition-colors"
+      : "relative pb-4 text-base font-medium text-muted hover:text-ink transition-colors";
   };
 
   const getBadgeClass = (tabId: string) => {
     return activeTab === tabId
-      ? "ml-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm text-emerald-700"
-      : "ml-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-sm text-gray-500";
+      ? "ml-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm text-brand-green-dark border border-brand-green-dark/25"
+      : "ml-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-sm text-icon-slate border border-icon-slate/25";
   };
 
   return (
@@ -42,18 +49,18 @@ export default function LoanToolbar() {
             <Search size={18} className="text-gray-400" />
             <input
               type="text"
-              placeholder="Search by Application ID, Lead ID, or Phone Number"
+              placeholder={tx('searchByApplicationIdLeadIdOr')}
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="ml-3 w-full bg-transparent text-base text-gray-900 outline-none font-normal placeholder:text-gray-400"
+              className="ml-3 w-full bg-transparent text-base text-gray-900 outline-none font-normal placeholder:text-muted"
             />
           </div>
           <button
             onClick={handleSearch}
-            className="w-full sm:w-auto rounded-lg bg-[#16A34A] px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[#10883c] active:scale-95"
+            className="w-full sm:w-auto rounded-lg bg-brand-green px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brand-green-dark active:scale-95"
           >
-            Search
+            {tx('search')}
           </button>
         </div>
 
@@ -63,14 +70,14 @@ export default function LoanToolbar() {
             className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-base font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 active:scale-95"
           >
             <SlidersHorizontal size={18} />
-            <span className="hidden sm:inline">Advanced Filters</span>
-            <span className="sm:hidden">Filters</span>
+            <span className="hidden sm:inline">{tx('advancedFilters')}</span>
+            <span className="sm:hidden">{tx('filters')}</span>
           </button>
           <button
-            onClick={() => dispatch(clearAdvancedFilters())}
-            className="text-base font-semibold text-[#16A34A] transition hover:text-[#10883c] whitespace-nowrap"
+            onClick={handleClearFilters}
+            className="text-base font-semibold text-brand-green transition hover:text-brand-green-dark whitespace-nowrap"
           >
-            Clear Filters
+            {tx('clearFilters')}
           </button>
         </div>
       </div>
@@ -80,7 +87,7 @@ export default function LoanToolbar() {
           className={getTabClass('all')}
           onClick={() => dispatch(setActiveTab('all'))}
         >
-          All Applications <span className={getBadgeClass('all')}>{tabCounts.all > 0 ? tabCounts.all : '—'}</span>
+          {tx('allApplications')} <span className={getBadgeClass('all')}>{tabCounts != null ? tabCounts.all : '—'}</span>
           {activeTab === 'all' && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md " />}
         </button>
 
@@ -88,7 +95,7 @@ export default function LoanToolbar() {
           className={getTabClass('my')}
           onClick={() => dispatch(setActiveTab('my'))}
         >
-          My Applications <span className={getBadgeClass('my')}>{tabCounts.my > 0 ? tabCounts.my : '—'}</span>
+          {tx('myApplications')} <span className={getBadgeClass('my')}>{tabCounts != null ? tabCounts.my : '—'}</span>
           {activeTab === 'my' && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md" />}
         </button>
 
@@ -96,7 +103,7 @@ export default function LoanToolbar() {
           className={getTabClass('unassigned')}
           onClick={() => dispatch(setActiveTab('unassigned'))}
         >
-          Unassigned <span className={getBadgeClass('unassigned')}>{tabCounts.unassigned > 0 ? tabCounts.unassigned : '—'}</span>
+          {tx('unassigned')} <span className={getBadgeClass('unassigned')}>{tabCounts != null ? tabCounts.unassigned : '—'}</span>
           {activeTab === 'unassigned' && <span className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-500 rounded-t-md" />}
         </button>
       </div>

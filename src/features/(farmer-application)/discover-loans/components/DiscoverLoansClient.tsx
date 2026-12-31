@@ -1,0 +1,91 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { AccessDenied } from '@/components/AccessDenied';
+import CatalogBrowser, { type CatalogCardControls } from '@/components/loan-catalog/CatalogBrowser';
+import CatalogCard from '@/components/loan-catalog/CatalogCard';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
+import type { CatalogProduct } from '@/types/loan-catalog';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useCallback } from 'react';
+import { getCatalog, removeBookmark, saveBookmark } from '../../api/farmerApi';
+
+export type DiscoverLoansPortal = 'farmer' | 'development-agent';
+
+export function applyHrefFor(
+  portal: DiscoverLoansPortal,
+  product: CatalogProduct,
+  context?: { leadId?: string | null; creditInfoId?: string | null }
+): string {
+  if (portal !== 'development-agent') {
+    return `/discover-loans/apply/${product.name}`;
+  }
+  if (!context?.leadId) {
+    return '/leads';
+  }
+  const params = new URLSearchParams({ leadId: context.leadId });
+  if (context.creditInfoId) {
+    params.set('creditInfoId', context.creditInfoId);
+  }
+  return `/loan-discovery/apply/${product.name}?${params.toString()}`;
+}
+
+export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: DiscoverLoansPortal }) {
+  const tf = useTranslations('farmer');
+  const searchParams = useSearchParams();
+  const leadId = searchParams?.get('leadId') ?? null;
+  const creditInfoId = searchParams?.get('creditInfoId') ?? null;
+  // Rethrows: the card renders the new state optimistically and needs to know
+  // when the write failed so it can put the bookmark back rather than keep
+  // showing a save that never happened.
+  const handleBookmarkToggle = useCallback(
+    async (product: CatalogProduct, isCurrentlyBookmarked: boolean) => {
+      if (isCurrentlyBookmarked) {
+        await removeBookmark(product.name);
+      } else {
+        await saveBookmark(product.name);
+      }
+    },
+    []
+  );
+
+  const hideCatalog = isBankCatalogHidden();
+
+  const renderCard = useCallback(
+    (product: CatalogProduct, controls: CatalogCardControls) => {
+      const showApply = !hideCatalog && (portal !== 'development-agent' || !!leadId);
+      return (
+        <CatalogCard
+          key={product.name}
+          product={product}
+          {...(controls.onBookmarkToggle ? { onBookmarkToggle: controls.onBookmarkToggle } : {})}
+          actions={
+            showApply ? (
+              <Link
+                href={applyHrefFor(portal, product, { leadId, creditInfoId })}
+                className="w-full bg-brand-green hover:bg-green-700 !text-white font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm"
+              >
+                {tf('applyNowAlt')} <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : null
+          }
+        />
+      );
+    },
+    [hideCatalog, portal, leadId, creditInfoId, tf]
+  );
+
+  if (hideCatalog) {
+    return <AccessDenied />;
+  }
+
+  return (
+    <CatalogBrowser
+      fetchProducts={getCatalog}
+      renderCard={renderCard}
+      onBookmarkToggle={handleBookmarkToggle}
+    />
+  );
+}

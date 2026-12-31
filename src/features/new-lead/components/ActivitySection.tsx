@@ -1,11 +1,15 @@
+import { useTranslations } from 'next-intl';
+import { useKnownText } from '@/i18n/useKnownText';
 import { logger } from '@/lib/logger';
-import { useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectActivities, fetchActivitiesThunk, addActivityNoteThunk } from '../store/newLeadSlice';
+import { Edit, Image as ImageIcon, Paperclip } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { Edit, Paperclip, Image as ImageIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { addActivityNoteThunk, fetchActivitiesThunk, selectActivities } from '../store/newLeadSlice';
 
 export function ActivitySection() {
+  const known = useKnownText();
+  const tx = useTranslations('app');
   const activities = useAppSelector(selectActivities);
   const dispatch = useAppDispatch();
   const params = useParams();
@@ -53,11 +57,11 @@ export function ActivitySection() {
 
 
 
-    <section className="flex flex-col items-center pb-6 gap-6 w-full bg-white border border-[#F1F3F4] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
-      <div className="flex flex-row items-center p-5 px-6 w-full border-b border-[#F1F3F4]">
-        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-[#232F34]">
-          <Edit size={18} className="text-[#16335A]" />
-          Activity
+    <section className="flex flex-col items-center pb-6 gap-6 w-full bg-white border border-line-soft shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl">
+      <div className="flex flex-row items-center p-5 px-6 w-full border-b border-line-soft">
+        <h2 className="font-inter font-semibold text-lg leading-7 flex items-center gap-2 text-ink">
+          <Edit size={18} className="text-navy" />
+          {tx('activity')}
         </h2>
       </div>
 
@@ -65,11 +69,11 @@ export function ActivitySection() {
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note about this lead..."
-          className="w-full h-24 p-3 bg-white border border-[#D4D4D4] rounded-lg text-sm placeholder:text-[#9CA3AF] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] resize-none"
+          placeholder={tx('addANoteAboutThisLead')}
+          className="w-full h-24 p-3 bg-white border border-legacy-d4d4d4 rounded-lg text-sm placeholder:text-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green resize-none"
         />
         <div className="flex flex-row justify-between items-center w-full mt-4">
-          <div className="flex flex-row items-center gap-2 text-[#6B7280]">
+          <div className="flex flex-row items-center gap-2 text-muted">
             <button type="button" onClick={() => document.getElementById('activity-file-upload')?.click()} className="p-1 hover:bg-gray-100 rounded transition-colors">
               <Paperclip size={16} />
             </button>
@@ -83,9 +87,9 @@ export function ActivitySection() {
             type="button"
             onClick={handleAddNote}
             disabled={!note.trim() || !leadId || isSubmitting}
-            className="flex flex-row justify-center items-center px-4 py-1.5 bg-white border border-[#16335A] rounded-lg text-[#16335A] font-roboto font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex flex-row justify-center items-center px-4 py-1.5 bg-white border border-navy rounded-lg text-navy font-roboto font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
           >
-            {isSubmitting ? 'Adding...' : 'Add Note'}
+            <span className='font-semibold'>{isSubmitting ? tx('adding') : tx('addNote')}</span>
           </button>
         </div>
       </div>
@@ -94,33 +98,33 @@ export function ActivitySection() {
         {activities
           .filter((activity) => (activity.title || '').toLowerCase().includes('agent note'))
           .map((activity) => (
-            <div key={activity.id} className="flex flex-col items-start p-4 sm:p-5 gap-3 w-full bg-white border border-[#F1F3F4] rounded-lg">
+            <div key={activity.id} className="flex flex-col items-start p-4 sm:p-5 gap-3 w-full bg-white border border-line-soft rounded-lg">
               <div className="flex flex-row items-start w-full gap-3">
-                <div className="flex justify-center items-center shrink-0 w-10 h-10 bg-[#F1F3F4] rounded-full mt-0.5">
-                  <span className="font-roboto font-bold text-[14px] text-[#111827]">
+                <div className="flex justify-center items-center shrink-0 w-10 h-10 bg-line-soft rounded-full mt-0.5">
+                  <span className="font-roboto font-bold text-[14px] text-ink">
                     {activity.author.substring(0, 2).toUpperCase()}
                   </span>
                 </div>
                 <div className="flex flex-col items-start flex-1 min-w-0">
                   <div className="flex flex-row justify-between items-center w-full gap-2">
-                    <div className="flex flex-row flex-wrap items-center gap-2.5">
-                      <span className="font-roboto font-semibold text-[14px] text-[#111827] break-all">
+                    <div className="flex flex-row flex-wrap items-center gap-2.5 min-w-0">
+                      <span className="font-roboto font-semibold text-[14px] text-ink break-all">
                         {activity.author}
                       </span>
                       <div className={`flex items-center shrink-0 px-2.5 py-1 border rounded font-roboto font-medium text-[12px] ${(() => {
                         const tag = (activity.title || '').toLowerCase();
-                        if (tag.includes('agent note')) return 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]';
-                        return 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]';
+                        if (tag.includes('agent note')) return 'bg-legacy-f8fafc border-legacy-e2e8f0 text-legacy-475569';
+                        return 'bg-legacy-f8fafc border-legacy-e2e8f0 text-legacy-475569';
                       })()
                         }`}>
-                        {activity.title}
+                        {known(activity.title)}
                       </div>
                     </div>
-                    <span className="font-roboto font-normal text-[14px] text-[#6B7280] whitespace-nowrap shrink-0">
+                    <span className="font-roboto font-normal text-[14px] text-muted whitespace-nowrap shrink-0">
                       {activity.timestamp}
                     </span>
                   </div>
-                  <p className="font-roboto font-normal text-[14px] leading-6 text-[#374151] w-full whitespace-pre-line mt-1.5">
+                  <p className="font-roboto font-normal text-[14px] leading-6 text-ink-mid w-full whitespace-pre-line break-words [overflow-wrap:anywhere] mt-1.5">
                     {activity.content}
                   </p>
                 </div>
