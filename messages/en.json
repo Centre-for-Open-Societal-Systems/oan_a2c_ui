@@ -613,6 +613,7 @@
     "visitHistory": "Visit History",
     "completedVisit": "Completed Visit",
     "missedVisit": "Missed Visit",
+    "cancelledVisit": "Cancelled Visit",
     "scheduledVisit": "Scheduled Visit",
     "upcoming": "Upcoming",
     "noVisitHistoryAvailable": "No visit history available.",

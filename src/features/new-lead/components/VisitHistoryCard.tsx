@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useAppSelector } from '@/store/hooks';
-import { Check, Clock, History, MapPin, XCircle } from 'lucide-react';
+import { Ban, Check, Clock, History, MapPin, XCircle } from 'lucide-react';
 import { selectVisitState } from '../store/visitSlice';
 
 export function VisitHistoryCard() {
@@ -26,30 +26,42 @@ export function VisitHistoryCard() {
             <div className="flex flex-col items-start pl-3 gap-6 w-full relative">
                 {visitHistory && visitHistory.length > 0 ? (
                     visitHistory.map((visit, index) => {
-                        const isCompleted = visit.status === 'Completed';
-                        const isMissed = visit.status === 'Missed';
-                        const isScheduled = visit.status === 'Scheduled';
+                        const statusKey = (visit.status ?? '').toLowerCase();
+                        const isCompleted = /complet/.test(statusKey);
+                        const isMissed = /miss/.test(statusKey);
+                        const isCancelled = /cancel/.test(statusKey);
+                        const isOpen = visit.is_terminal === false;
 
                         let Icon = Clock;
                         let iconColorClass = "text-gray-500";
                         let bgClass = "bg-gray-100";
                         let borderColorClass = "border-gray-200";
+                        let label = tx('scheduledVisit');
 
                         if (isCompleted) {
                             Icon = Check;
                             iconColorClass = "text-brand-green-dark";
                             bgClass = "bg-green-50";
                             borderColorClass = "border-green-200";
+                            label = tx('completedVisit');
                         } else if (isMissed) {
                             Icon = XCircle;
                             iconColorClass = "text-icon-red";
                             bgClass = "bg-red-50";
                             borderColorClass = "border-red-200";
-                        } else if (isScheduled) {
+                            label = tx('missedVisit');
+                        } else if (isCancelled) {
+                            Icon = Ban;
+                            iconColorClass = "text-gray-600";
+                            bgClass = "bg-gray-100";
+                            borderColorClass = "border-gray-300";
+                            label = tx('cancelledVisit');
+                        } else if (isOpen) {
                             Icon = Clock;
                             iconColorClass = "text-icon-blue";
                             bgClass = "bg-blue-50";
                             borderColorClass = "border-blue-200";
+                            label = tx('scheduledVisit');
                         }
 
                         // Format date
@@ -78,8 +90,7 @@ export function VisitHistoryCard() {
                                 <div className="flex flex-col items-start pl-6 gap-[2px] w-full min-w-0">
                                     <div className="flex flex-row justify-between items-start w-full gap-2">
                                         <h4 className="font-roboto font-medium text-sm leading-5 text-gray-900 min-w-0 break-words [overflow-wrap:anywhere]">
-                                            {visit.status === 'Completed' ? tx('completedVisit') : 
-                                             visit.status === 'Missed' ? tx('missedVisit') : tx('scheduledVisit')}
+                                            {label}
                                         </h4>
                                         <span className="font-roboto font-normal text-xs leading-4 text-gray-500 whitespace-nowrap shrink-0 pt-[2px]">
                                             {formattedDate} {visit.visit_time?.substring(0, 5)}
@@ -92,7 +103,7 @@ export function VisitHistoryCard() {
                                                 <span className="min-w-0 break-words [overflow-wrap:anywhere]">{locationText}</span>
                                             </div>
                                         )}
-                                        {visit.status === 'Scheduled' && (
+                                        {isOpen && (
                                             <span className="inline-block px-2 py-0.5 mt-1 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
                                                 {tx('upcoming')}
                                             </span>

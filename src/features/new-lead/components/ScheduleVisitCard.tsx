@@ -48,6 +48,11 @@ export function ScheduleVisitCard({
 
   const isPassed = isScheduled && visitDate ? new Date(visitDate) < new Date() : false;
   const isMissingForVerification = Boolean(verificationBlocked) && !isScheduled && !visitSchedule?.date;
+  const canReschedule = visitSchedule?.canReschedule === true;
+  const completeStatus = visitSchedule?.allowedStatuses?.find((s) => /complet/i.test(s));
+  const missedStatus = visitSchedule?.allowedStatuses?.find((s) => /miss/i.test(s));
+  const canComplete = visitSchedule?.canComplete === true && Boolean(completeStatus);
+  const canMarkMissed = visitSchedule?.canMarkMissed === true && Boolean(missedStatus);
 
 
 
@@ -71,7 +76,7 @@ export function ScheduleVisitCard({
 
   const handleCompleteVisit = async () => {
     const scheduleId = visitSchedule?.id;
-    if (!scheduleId) {
+    if (!scheduleId || !completeStatus) {
       setErrorFeedback("Schedule ID not found. Try refreshing the page.");
       return;
     }
@@ -81,7 +86,7 @@ export function ScheduleVisitCard({
       await dispatch(updateVisitScheduleStatusThunk({
         leadId: activeLeadId,
         scheduleId,
-        status: 'Completed'
+        status: completeStatus
       })).unwrap();
 
       // Refresh schedules list to clear the scheduled state live
@@ -96,7 +101,7 @@ export function ScheduleVisitCard({
 
   const handleMissedVisit = async () => {
     const scheduleId = visitSchedule?.id;
-    if (!scheduleId) {
+    if (!scheduleId || !missedStatus) {
       setErrorFeedback("Schedule ID not found. Try refreshing the page.");
       return;
     }
@@ -106,7 +111,7 @@ export function ScheduleVisitCard({
       await dispatch(updateVisitScheduleStatusThunk({
         leadId: activeLeadId,
         scheduleId,
-        status: 'Missed'
+        status: missedStatus
       })).unwrap();
 
       // Refresh schedules list to clear the scheduled state live
@@ -176,8 +181,8 @@ export function ScheduleVisitCard({
 
         <div className="flex flex-col items-start pt-1 gap-2 w-full font-semibold">
           {isScheduled ? (
-            isPassed ? (
-              <div className="flex flex-col gap-2 w-full">
+            <div className="flex flex-col gap-2 w-full">
+              {isPassed && canComplete && (
                 <button
                   onClick={handleCompleteVisit}
                   disabled={isCompleting || isMarkingMissed || isFinalized}
@@ -197,6 +202,8 @@ export function ScheduleVisitCard({
                     </>
                   )}
                 </button>
+              )}
+              {isPassed && canMarkMissed && (
                 <button
                   onClick={handleMissedVisit}
                   disabled={isCompleting || isMarkingMissed || isFinalized}
@@ -216,20 +223,21 @@ export function ScheduleVisitCard({
                     </>
                   )}
                 </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setIsModalOpen(true)}
-                disabled={isFinalized}
-                className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isFinalized
-                  ? 'bg-line border-line-strong text-subtle cursor-not-allowed'
-                  : 'bg-white border-line-strong text-ink-mid hover:bg-slate-50'
-                  }`}
-              >
-                <Pencil size={14} className={isFinalized ? 'text-subtle' : 'text-ink-mid'} />
-                {tx('reschedule')}
-              </button>
-            )
+              )}
+              {canReschedule && (
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  disabled={isFinalized}
+                  className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isFinalized
+                    ? 'bg-line border-line-strong text-subtle cursor-not-allowed'
+                    : 'bg-white border-line-strong text-ink-mid hover:bg-slate-50'
+                    }`}
+                >
+                  <Pencil size={14} className={isFinalized ? 'text-subtle' : 'text-ink-mid'} />
+                  {tx('reschedule')}
+                </button>
+              )}
+            </div>
           ) : (
             <>
               <button

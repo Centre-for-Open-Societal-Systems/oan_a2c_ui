@@ -218,6 +218,11 @@ export interface VisitScheduleAPI {
   status?: string;
   scheduled_by?: string;
   creation?: string;
+  is_terminal?: boolean;
+  can_reschedule?: boolean;
+  can_complete?: boolean;
+  can_mark_missed?: boolean;
+  allowed_statuses?: string[];
 }
 
 export interface ScheduleVisitResponse {
