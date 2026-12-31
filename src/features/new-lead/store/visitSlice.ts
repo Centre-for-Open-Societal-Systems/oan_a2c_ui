@@ -1,7 +1,7 @@
 import { normalizeLeadId } from '@/lib/utils';
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { newLeadService, ScheduleVisitResponse, UpdateVisitScheduleStatusResponse, VisitScheduleAPI } from '../api/newLead.service';
+import { newLeadService, ScheduleVisitResponse, UpdateVisitScheduleStatusResponse, VisitAllowedAction, VisitScheduleAPI, VisitStatusCategory } from '../api/newLead.service';
 import { clearForm, initializeLead } from './actions';
 
 /**
@@ -31,10 +31,9 @@ interface VisitSchedule {
   /** Current visit status label returned by the backend. */
   status?: string;
   isTerminal?: boolean;
+  statusCategory?: VisitStatusCategory;
   canReschedule?: boolean;
-  canComplete?: boolean;
-  canMarkMissed?: boolean;
-  allowedStatuses?: string[];
+  allowedActions?: VisitAllowedAction[];
   date: string;
   /** 'hh:mm AM' — the format TimePickerField reads and writes. */
   time?: string;
@@ -229,10 +228,9 @@ const visitSlice = createSlice({
                 leadId: latest.lead ?? '',
                 status: latest.status ?? '',
                 isTerminal: latest.is_terminal === true,
+                statusCategory: latest.status_category ?? 'unknown',
                 canReschedule: latest.can_reschedule === true,
-                canComplete: latest.can_complete === true,
-                canMarkMissed: latest.can_mark_missed === true,
-                allowedStatuses: latest.allowed_statuses ?? [],
+                allowedActions: latest.allowed_actions ?? [],
                 date: latest.visit_date,
                 time: toDisplayTime(latest.visit_time),
                 location: latest.meeting_location || (latest.region ? `${latest.region}, ${latest.zone}` : ''),
@@ -262,9 +260,7 @@ const visitSlice = createSlice({
           historyItem.status = status;
           historyItem.is_terminal = true;
           historyItem.can_reschedule = false;
-          historyItem.can_complete = false;
-          historyItem.can_mark_missed = false;
-          historyItem.allowed_statuses = [];
+          historyItem.allowed_actions = [];
         }
       })
       .addCase(scheduleVisitThunk.fulfilled, (state, action) => {
@@ -277,10 +273,9 @@ const visitSlice = createSlice({
           leadId: p.leadId,
           status: previousStatus,
           isTerminal: false,
+          statusCategory: 'scheduled',
           canReschedule: false,
-          canComplete: false,
-          canMarkMissed: false,
-          allowedStatuses: [],
+          allowedActions: [],
           date: p.date,
           time: p.time,
           location: p.location || (p.region ? `${p.region}, ${p.zone}` : ''),
@@ -302,10 +297,9 @@ const visitSlice = createSlice({
           kebele: p.kebele,
           status: previousStatus,
           is_terminal: false,
+          status_category: 'scheduled',
           can_reschedule: false,
-          can_complete: false,
-          can_mark_missed: false,
-          allowed_statuses: [],
+          allowed_actions: [],
           creation: new Date().toISOString()
         };
         // A rescheduled visit keeps its id, so it replaces its own history row.

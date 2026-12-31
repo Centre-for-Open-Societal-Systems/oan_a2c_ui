@@ -41,18 +41,14 @@ export function ScheduleVisitCard({
   const isScheduleDisabled = isFinalized || !isFarmerDataFetched;
   const params = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCompleting, setIsCompleting] = useState(false);
-  const [isMarkingMissed, setIsMarkingMissed] = useState(false);
+  const [activeAction, setActiveAction] = useState<string | null>(null);
   const [errorFeedback, setErrorFeedback] = useState<string | null>(null);
   const activeLeadId = normalizeLeadId(params?.id as string);
 
   const isPassed = isScheduled && visitDate ? new Date(visitDate) < new Date() : false;
   const isMissingForVerification = Boolean(verificationBlocked) && !isScheduled && !visitSchedule?.date;
   const canReschedule = visitSchedule?.canReschedule === true;
-  const completeStatus = visitSchedule?.allowedStatuses?.find((s) => /complet/i.test(s));
-  const missedStatus = visitSchedule?.allowedStatuses?.find((s) => /miss/i.test(s));
-  const canComplete = visitSchedule?.canComplete === true && Boolean(completeStatus);
-  const canMarkMissed = visitSchedule?.canMarkMissed === true && Boolean(missedStatus);
+  const allowedActions = visitSchedule?.allowedActions ?? [];
 
 
 
@@ -74,53 +70,28 @@ export function ScheduleVisitCard({
     setIsModalOpen(false);
   };
 
-  const handleCompleteVisit = async () => {
+  const handleOutcomeAction = async (actionKey: string, nextState: string) => {
     const scheduleId = visitSchedule?.id;
-    if (!scheduleId || !completeStatus) {
+    if (!scheduleId) {
       setErrorFeedback("Schedule ID not found. Try refreshing the page.");
       return;
     }
 
-    setIsCompleting(true);
+    setActiveAction(actionKey);
     try {
       await dispatch(updateVisitScheduleStatusThunk({
         leadId: activeLeadId,
         scheduleId,
-        status: completeStatus
+        status: nextState
       })).unwrap();
 
       // Refresh schedules list to clear the scheduled state live
       await dispatch(fetchVisitSchedulesThunk(activeLeadId)).unwrap();
     } catch (err) {
-      logger.error("Failed to complete visit:", err);
-      setErrorFeedback(typeof err === 'string' ? err : (err instanceof Error && err.message) || 'Failed to complete visit');
+      logger.error("Failed to update visit status:", err);
+      setErrorFeedback(typeof err === 'string' ? err : (err instanceof Error && err.message) || 'Failed to update visit status');
     } finally {
-      setIsCompleting(false);
-    }
-  };
-
-  const handleMissedVisit = async () => {
-    const scheduleId = visitSchedule?.id;
-    if (!scheduleId || !missedStatus) {
-      setErrorFeedback("Schedule ID not found. Try refreshing the page.");
-      return;
-    }
-
-    setIsMarkingMissed(true);
-    try {
-      await dispatch(updateVisitScheduleStatusThunk({
-        leadId: activeLeadId,
-        scheduleId,
-        status: missedStatus
-      })).unwrap();
-
-      // Refresh schedules list to clear the scheduled state live
-      await dispatch(fetchVisitSchedulesThunk(activeLeadId)).unwrap();
-    } catch (err) {
-      logger.error("Failed to mark visit as missed:", err);
-      setErrorFeedback(typeof err === 'string' ? err : (err instanceof Error && err.message) || 'Failed to mark visit as missed');
-    } finally {
-      setIsMarkingMissed(false);
+      setActiveAction(null);
     }
   };
 
@@ -182,48 +153,45 @@ export function ScheduleVisitCard({
         <div className="flex flex-col items-start pt-1 gap-2 w-full font-semibold">
           {isScheduled ? (
             <div className="flex flex-col gap-2 w-full">
-              {isPassed && canComplete && (
-                <button
-                  onClick={handleCompleteVisit}
-                  disabled={isCompleting || isMarkingMissed || isFinalized}
-                  className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${isFinalized
+              {allowedActions.map((item) => {
+                const isSuccess = item.category === 'completed';
+                const isBusy = activeAction !== null;
+                const isThisBusy = activeAction === item.action;
+                const Icon = isSuccess ? CheckCircle : XCircle;
+                const label = isSuccess ? tx('completeVisit') : item.category === 'missed' ? tx('markAsMissed') : item.action;
+                const busyLabel = isSuccess ? tx('completing') : tx('updating');
+                const colorClass = isSuccess
+                  ? isFinalized
                     ? 'bg-brand-green border-line-strong text-subtle cursor-not-allowed'
                     : 'bg-brand-green border-brand-green-dark hover:bg-brand-green-dark text-white disabled:opacity-50'
-                    }`}
-                >
-                  {isCompleting ? (
-                    <span className="text-white font-inter font-medium text-sm leading-5">{tx('completing')}</span>
-                  ) : (
-                    <>
-                      <CheckCircle size={14} className={isFinalized ? 'text-legacy-c1dfcc' : 'text-white'} />
-                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-legacy-c1dfcc' : 'text-white'}`}>
-                        {tx('completeVisit')}
-                      </span>
-                    </>
-                  )}
-                </button>
-              )}
-              {isPassed && canMarkMissed && (
-                <button
-                  onClick={handleMissedVisit}
-                  disabled={isCompleting || isMarkingMissed || isFinalized}
-                  className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${isFinalized
+                  : isFinalized
                     ? 'bg-danger border-line-strong text-legacy-fca5a5 cursor-not-allowed'
-                    : 'bg-danger border-danger hover:bg-danger text-white disabled:opacity-50'
-                    }`}
-                >
-                  {isMarkingMissed ? (
-                    <span className="text-white font-inter font-medium text-sm leading-5">{tx('updating')}</span>
-                  ) : (
-                    <>
-                      <XCircle size={14} className={isFinalized ? 'text-legacy-fca5a5' : 'text-white'} />
-                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-legacy-fca5a5' : 'text-white'}`}>
-                        {tx('markAsMissed')}
-                      </span>
-                    </>
-                  )}
-                </button>
-              )}
+                    : 'bg-danger border-danger hover:bg-danger text-white disabled:opacity-50';
+                const iconClass = isSuccess
+                  ? isFinalized ? 'text-legacy-c1dfcc' : 'text-white'
+                  : isFinalized ? 'text-legacy-fca5a5' : 'text-white';
+                const textClass = iconClass;
+
+                return (
+                  <button
+                    key={item.action}
+                    onClick={() => handleOutcomeAction(item.action, item.next_state)}
+                    disabled={isBusy || isFinalized}
+                    className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${colorClass}`}
+                  >
+                    {isThisBusy ? (
+                      <span className="text-white font-inter font-medium text-sm leading-5">{busyLabel}</span>
+                    ) : (
+                      <>
+                        <Icon size={14} className={iconClass} />
+                        <span className={`font-inter font-semibold text-sm leading-5 text-center ${textClass}`}>
+                          {label}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
               {canReschedule && (
                 <button
                   onClick={() => setIsModalOpen(true)}

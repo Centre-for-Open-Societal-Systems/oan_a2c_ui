@@ -26,37 +26,34 @@ export function VisitHistoryCard() {
             <div className="flex flex-col items-start pl-3 gap-6 w-full relative">
                 {visitHistory && visitHistory.length > 0 ? (
                     visitHistory.map((visit, index) => {
-                        const statusKey = (visit.status ?? '').toLowerCase();
-                        const isCompleted = /complet/.test(statusKey);
-                        const isMissed = /miss/.test(statusKey);
-                        const isCancelled = /cancel/.test(statusKey);
+                        const category = visit.status_category ?? 'unknown';
                         const isOpen = visit.is_terminal === false;
 
                         let Icon = Clock;
                         let iconColorClass = "text-gray-500";
                         let bgClass = "bg-gray-100";
                         let borderColorClass = "border-gray-200";
-                        let label = tx('scheduledVisit');
+                        let label = visit.status || tx('scheduledVisit');
 
-                        if (isCompleted) {
+                        if (category === 'completed') {
                             Icon = Check;
                             iconColorClass = "text-brand-green-dark";
                             bgClass = "bg-green-50";
                             borderColorClass = "border-green-200";
                             label = tx('completedVisit');
-                        } else if (isMissed) {
+                        } else if (category === 'missed') {
                             Icon = XCircle;
                             iconColorClass = "text-icon-red";
                             bgClass = "bg-red-50";
                             borderColorClass = "border-red-200";
                             label = tx('missedVisit');
-                        } else if (isCancelled) {
+                        } else if (category === 'cancelled') {
                             Icon = Ban;
                             iconColorClass = "text-gray-600";
                             bgClass = "bg-gray-100";
                             borderColorClass = "border-gray-300";
                             label = tx('cancelledVisit');
-                        } else if (isOpen) {
+                        } else if (category === 'scheduled' || isOpen) {
                             Icon = Clock;
                             iconColorClass = "text-icon-blue";
                             bgClass = "bg-blue-50";

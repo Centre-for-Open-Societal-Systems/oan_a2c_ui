@@ -205,6 +205,14 @@ export interface AddActivityNoteResponse {
   owner?: string | null;
 }
 
+export type VisitStatusCategory = 'scheduled' | 'completed' | 'missed' | 'cancelled' | 'unknown';
+
+export interface VisitAllowedAction {
+  action: string;
+  next_state: string;
+  category: VisitStatusCategory;
+}
+
 export interface VisitScheduleAPI {
   name: string;
   lead?: string;
@@ -219,10 +227,9 @@ export interface VisitScheduleAPI {
   scheduled_by?: string;
   creation?: string;
   is_terminal?: boolean;
+  status_category?: VisitStatusCategory;
   can_reschedule?: boolean;
-  can_complete?: boolean;
-  can_mark_missed?: boolean;
-  allowed_statuses?: string[];
+  allowed_actions?: VisitAllowedAction[];
 }
 
 export interface ScheduleVisitResponse {
