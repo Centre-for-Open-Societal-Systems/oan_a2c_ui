@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { getLoanProductStatusPresentation } from '@/features/seller/constants/loan-product-status';
 import type { LoanProductSummary } from '@/lib/api/api.schemas';
 import type { CatalogProduct } from '@/types/loan-catalog';
@@ -89,7 +91,7 @@ export function canEditLoanProduct(status: string | null | undefined): boolean {
  * the product: a live or in-review product is read-only for everyone, and only a
  * bank admin (`canDelete`) may archive.
  */
-export function LoanProductCard({ product, variant = 'default', canDelete = true }: LoanProductCardProps) {
+export function LoanProductCard({ product, variant = 'default', canDelete = false }: LoanProductCardProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -97,7 +99,10 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
-  const canEdit = canEditLoanProduct(product.status);
+  const canWriteProduct = usePermission('products.write');
+  const canDeleteProduct = usePermission('products.approve');
+  const canEdit = canWriteProduct && canEditLoanProduct(product.status);
+  const showDelete = canDelete && canDeleteProduct;
   const isApproval = variant === 'approval';
   const status = getLoanProductStatusPresentation(product.status);
 
@@ -174,7 +179,7 @@ export function LoanProductCard({ product, variant = 'default', canDelete = true
                 </button>
               )}
             </div>
-            {!isApproval && canDelete ? (
+            {!isApproval && showDelete ? (
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(true)}

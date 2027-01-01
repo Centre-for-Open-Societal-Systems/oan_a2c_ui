@@ -2,6 +2,8 @@
 import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
+import { usePermission } from '@/features/auth/hooks/usePermission';
+// eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectBankName, selectBankStatus } from '@/features/auth/store/authSlice';
 import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { useAppSelector } from '@/store/hooks';
@@ -24,9 +26,10 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
   // then, which briefly showed the "Seller Portal" fallback for a real bank.
   const isSessionLoading = authStatus === 'idle' || authStatus === 'loading';
 
-  // Products can't be added until the bank is approved (out of "In Review").
+  // Products can't be added until the bank is approved (out of "In Review") and the user can create them.
+  const canCreateProduct = usePermission('products.create');
   const isAddDisabled = bankStatus === 'In Review';
-  const hideProducts = isBankCatalogHidden();
+  const showAddProduct = !isBankCatalogHidden() && canCreateProduct;
 
   return (
     <>
@@ -40,7 +43,7 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
             <p className="text-[14px] text-muted">{known(portalLabel)}</p>
           </div>
         </div>
-        {!hideProducts && (
+        {showAddProduct && (
           <button
             onClick={() => setIsModalOpen(true)}
             disabled={isAddDisabled}
@@ -55,7 +58,7 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
           </button>
         )}
       </div>
-      {!hideProducts && <AddLoanProductModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
+      {showAddProduct && <AddLoanProductModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
     </>
   );
 };

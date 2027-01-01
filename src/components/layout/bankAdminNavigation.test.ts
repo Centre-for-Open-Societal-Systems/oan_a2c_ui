@@ -16,8 +16,12 @@ const labels = (input: Partial<BankNavInput>) =>
   bankSections({ ...none, ...input })[0]!.items.map((i) => i.label);
 
 describe('bankSections', () => {
-  it('shows a helpdesk (leads and products, no applications) Leads only', () => {
-    expect(labels({ canReadLeads: true, canReadProducts: true })).toEqual(['Leads']);
+  it('shows a helpdesk (leads and products, no applications) Dashboard, Loan Products and Leads', () => {
+    expect(labels({ canReadLeads: true, canReadProducts: true })).toEqual([
+      'Dashboard',
+      'Loan Products',
+      'Leads',
+    ]);
   });
 
   it('shows an agent the agent pages, from the permissions it holds', () => {
@@ -53,8 +57,8 @@ describe('bankSections', () => {
   });
 
   it('shows KYC to a bank admin while the bank is in review', () => {
-    expect(labels({ isBankAdmin: true, bankStatus: 'In Review' })).toEqual(['KYC & Compliance']);
-    expect(labels({ bankStatus: 'In Review' })).toEqual([]);
+    expect(labels({ isBankAdmin: true, bankStatus: 'In Review' })).toEqual(['Dashboard', 'KYC & Compliance']);
+    expect(labels({ canAccessStaffPortal: false, bankStatus: 'In Review' })).toEqual([]);
   });
 
   describe('with split loan hiding flags', () => {

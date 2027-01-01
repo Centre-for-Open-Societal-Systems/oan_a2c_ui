@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
-import { useCan } from '@/features/auth/hooks/useCan';
+import { usePermission } from '@/features/auth/hooks/usePermission';
 import { getLoanProductStatusPresentation } from '@/features/seller/constants/loan-product-status';
 import type { LoanProductSummary } from '@/lib/api/api.schemas';
 import { resolveCategory, type CatalogProduct } from '@/types/loan-catalog';
@@ -69,12 +69,13 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
 
   // Archiving is the admin's call alone: it takes `delete` on the product. A session
   // still restoring holds no permissions, so no button is offered that would 403.
-  const isBankAdmin = useCan('A2C Loan Product', 'delete');
-  // Editing is gated on the status, not the role: Pending Approval and Rejected
-  // products can be edited by an admin or an agent (an agent fixes a Rejected one
-  // and resubmits it; the rejection comment is shown in the modal for that).
-  // Active and Archived are view only for everyone.
-  const canEdit = canEditLoanProduct(product.status);
+  const canDelete = usePermission('products.approve');
+  // Editing requires both `A2C Loan Product:write` and an editable product status.
+  // Pending Approval and Rejected products can be edited by an admin or an agent
+  // (an agent fixes a Rejected one and resubmits it; the rejection comment is shown
+  // in the modal for that). Active, Archived, and read-only viewers get View only.
+  const canWrite = usePermission('products.write');
+  const canEdit = canWrite && canEditLoanProduct(product.status);
   // Archiving an archived product is a no-op the backend answers with "Product is
   // already Archived". Now that these are listed, the button would be offering
   // an action with nothing behind it.
@@ -120,7 +121,7 @@ export function BankCatalogCard({ product }: BankCatalogCardProps) {
                 <Eye size={15} />
               </button>
             )}
-            {isBankAdmin && !isArchived && (
+            {canDelete && !isArchived && (
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(true)}

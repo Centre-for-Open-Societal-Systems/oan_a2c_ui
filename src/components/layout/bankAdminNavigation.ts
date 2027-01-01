@@ -12,10 +12,12 @@ export interface BankNavInput {
   canReadApplications: boolean;
   canReadProducts: boolean;
   /**
-   * Whether the user holds the raw `A2C Loan Application:read` grant before feature-flag hiding.
-   * Defaults to `canReadApplications` so callers without raw grant info still exclude helpdesk
-   * users, while keeping Loan Products visible when only
-   * NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true (Dashboard is filtered out by isLoanRouteHidden).
+   * Whether the user can open the bank-staff portal (`/agent-dashboard`).
+   * Defaults to true when omitted so callers without portal info keep the existing behaviour.
+   */
+  canAccessStaffPortal?: boolean;
+  /**
+   * @deprecated No longer gates Dashboard or Loan Products; kept optional for compatibility.
    */
   hasApplicationGrant?: boolean;
   /** Product approval is the delete grant on a product; only a bank admin holds it. */
@@ -32,15 +34,15 @@ export function bankSections(input: BankNavInput): NavSection[] {
   const home = isBankAdmin ? '/dashboard' : '/agent-dashboard';
   const products = isBankAdmin ? '/loan-products' : '/agent-loan-products';
   const applications = isBankAdmin ? '/application-lists' : '/agent-application-lists';
-  const hasApplicationAccess = input.hasApplicationGrant ?? input.canReadApplications;
+  // Match each portal's route guard (`bank.admin` for /dashboard, `bank_staff.portal` for
+  // /agent-dashboard). `isLoanRouteHidden` below hides both when NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true.
+  const canViewDashboard = isBankAdmin || (input.canAccessStaffPortal ?? true);
 
   const items: NavItem[] = [
-    ...(hasApplicationAccess
+    ...(canViewDashboard
       ? [{ path: home, activePaths: [home], label: 'Dashboard', icon: LayoutDashboard }]
       : []),
-    // Reading products alone is not enough: the product pages are part of the application surface
-    // and the route guard keeps a helpdesk out of them.
-    ...(input.canReadProducts && hasApplicationAccess
+    ...(input.canReadProducts
       ? [{ path: products, activePaths: [products], label: 'Loan Products', icon: Package }]
       : []),
     ...(input.canReadApplications
