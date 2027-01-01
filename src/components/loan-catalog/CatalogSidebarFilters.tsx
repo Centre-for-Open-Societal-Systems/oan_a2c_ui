@@ -1,6 +1,7 @@
 'use client';
 
 import { useKnownText } from '@/i18n/useKnownText';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import { Bookmark, ChevronDown, ChevronUp } from 'lucide-react';
@@ -116,6 +117,7 @@ const formatETB = (value: number) =>
 export default function CatalogSidebarFilters({ facets, hasFailed = false, onRetry, filters, onApply, onReset, showBookmarkFilter = false, statusOptions = [] }: CatalogSidebarFiltersProps) {
   const known = useKnownText();
   const tf = useTranslations('farmer');
+  const hideLoanApplications = isLoanApplicationsHidden();
   // Draft state: the sidebar is an "apply" form, so nothing refetches until the
   // farmer commits. Seeded from the applied filters so reopening shows the truth.
   const [draft, setDraft] = useState<CatalogFilters>(filters);
@@ -123,7 +125,9 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
   // Below `lg` the panel sits above the results, so it starts closed there to
   // keep the loans on screen. From `lg` up it is a sidebar and always open.
   const [isExpanded, setIsExpanded] = useState(false);
-  const appliedCount = Object.values(filters).filter((v) => v !== undefined).length;
+  const appliedCount = Object.entries(filters).filter(
+    ([key, v]) => v !== undefined && !(hideLoanApplications && key === 'categories')
+  ).length;
 
   // The applied filters can also change from outside this component — a reset on
   // the results side, or a future URL-driven filter — and the controls must not
@@ -147,7 +151,7 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
   const hasAmountRange = amountMax > amountMin;
   const rateCeiling = facets?.max_interest_rate ?? null;
   const tenures = facets?.tenures ?? [];
-  const categories = facets?.categories ?? [];
+  const categories = hideLoanApplications ? [] : (facets?.categories ?? []);
 
   // A catalog with nothing in it has nothing to filter by. Saying so beats
   // rendering empty controls that look broken. Worded without naming the
@@ -457,7 +461,13 @@ export default function CatalogSidebarFilters({ facets, hasFailed = false, onRet
       {(hasAnyFacet || showBookmarkFilter || statusOptions.length > 0) && (
         <Button
           onClick={() => {
-            onApply(draft);
+            if (hideLoanApplications && draft.categories !== undefined) {
+              const next = { ...draft };
+              delete next.categories;
+              onApply(next);
+            } else {
+              onApply(draft);
+            }
             setIsExpanded(false);
           }}
           className="w-full rounded-lg"

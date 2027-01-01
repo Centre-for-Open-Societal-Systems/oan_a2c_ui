@@ -2,6 +2,7 @@
 import { useKnownText } from '@/i18n/useKnownText';
 import { useTranslations } from 'next-intl';
 import { formatAmount, formatRate, formatRateRange, formatTenure } from '@/lib/format/loanTerms';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { toast } from '@/lib/toast';
 import { toProxiedFileUrl } from '@/lib/utils';
 import { resolveCategory, type CatalogProduct } from '@/types/loan-catalog';
@@ -60,7 +61,7 @@ export default function CatalogCard({
   const proxiedImage = toProxiedFileUrl(rawImage);
   const proxiedBankLogo = toProxiedFileUrl(product.bank_logo);
   const displayBank = product.bank_name || product.bank;
-  const category = resolveCategory(product);
+  const category = isLoanApplicationsHidden() ? undefined : resolveCategory(product);
 
   // The bank badge shares the top edge with whatever sits at the right (the
   // approval status, or the bookmark), so it may use only the width that is left:

@@ -3,6 +3,7 @@
 import { useKnownText } from '@/i18n/useKnownText';
 import { useTranslations } from 'next-intl';
 import { getCatalogFacets } from '@/lib/api/catalogApi';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { Loader } from '@/components/ui/Loader';
 import type {
@@ -81,6 +82,7 @@ export default function CatalogBrowser({
 }: CatalogBrowserProps) {
   const known = useKnownText();
   const tf = useTranslations('farmer');
+  const hideLoanApplications = isLoanApplicationsHidden();
   const [searchQuery, setSearchQuery] = useState('');
   // What the box shows and what we query are separate: firing a request per
   // keystroke means results trail the input, and on a slow link whichever
@@ -157,8 +159,10 @@ export default function CatalogBrowser({
       setIsLoading(true);
       setLoadError(null);
       try {
+        const queryFilters = { ...filters };
+        if (hideLoanApplications) delete queryFilters.categories;
         const response = await fetchProducts({
-          ...filters,
+          ...queryFilters,
           search: debouncedSearch,
           sort_by: sortBy,
           start: (currentPage - 1) * entriesPerPage,
@@ -199,6 +203,7 @@ export default function CatalogBrowser({
     debouncedSearch,
     sortBy,
     filters,
+    hideLoanApplications,
     currentPage,
     entriesPerPage,
     catalogAttempt,
