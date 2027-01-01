@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const PRODUCT_PATHS = [
   '/discover-loans',
   '/loan-discovery',
+  '/loan-discovery/apply/LP-1',
   '/loan-products',
   '/product-approvals',
   '/agent-loan-products',
@@ -27,7 +28,6 @@ const PRODUCT_PATHS = [
 
 const APPLICATION_PATHS = [
   '/discover-loans/apply/LP-1',
-  '/loan-discovery/apply/LP-1',
   '/loan-application-dashboard',
   '/dev-application-lists',
   '/update-loan-application-status',
@@ -216,7 +216,7 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG and NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS f
       expect(canOpen('bank_agent', '/agent-application-lists')).toBe(false);
       expect(canOpen('dev_agent', '/dev-application-lists')).toBe(false);
       expect(canOpen('dev_agent', '/loan-discovery')).toBe(true);
-      expect(canOpen('dev_agent', '/loan-discovery/apply/LP-1')).toBe(false);
+      expect(canOpen('dev_agent', '/loan-discovery/apply/LP-1')).toBe(true);
       expect(canOpen('farmer', '/discover-loans')).toBe(true);
       expect(canOpen('farmer', '/discover-loans/apply/LP-1')).toBe(false);
       expect(canOpen('farmer', '/my-applications')).toBe(true);
