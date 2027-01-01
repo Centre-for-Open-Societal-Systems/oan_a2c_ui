@@ -9,6 +9,8 @@ vi.mock('@/features/auth/store/authSlice', () => ({
   selectBankName: () => LONG_NAME,
   selectBankStatus: () => 'Active',
   selectAuthStatus: () => 'succeeded',
+  selectPermissions: () => ['A2C Loan Product:create'],
+  selectLoginKey: () => 'partner',
 }));
 vi.mock('@/store/hooks', () => ({ useAppSelector: (selector: () => unknown) => selector() }));
 vi.mock('./AddLoanProductModal', () => ({ AddLoanProductModal: () => null }));
