@@ -22,6 +22,8 @@ interface MetricCardsProps {
   pendingValue?: string;
   /** Applications filed — a farmer who applies three times counts three times. */
   totalApplications?: number;
+  /** Whether to show the Total Applications tile (defaults to true). */
+  showApplications?: boolean;
   activeProducts?: number;
   totalProducts?: number;
 }
@@ -41,13 +43,14 @@ export function MetricCards({
   pendingLabel = 'Pending Approvals',
   pendingValue,
   totalApplications = 0,
+  showApplications = true,
   activeProducts = 0,
   totalProducts = 0,
 }: MetricCardsProps) {
   const tx = useTranslations('app');
   const known = useKnownText();
   const hideProducts = isBankCatalogHidden();
-  const hideApplications = isLoanApplicationsHidden();
+  const hideApplications = isLoanApplicationsHidden() || !showApplications;
   const metrics: MetricCard[] = [
     ...(hideProducts
       ? []

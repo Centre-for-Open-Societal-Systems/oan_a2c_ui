@@ -361,11 +361,13 @@ export const sellerDashboardStatsSchema = z.object({
   total_products: z.number(),
   active_products: z.number(),
   // Volume vs reach: one farmer with three applications is 3 and 1 respectively.
-  total_applications: z.number(),
-  total_applicants: z.number(),
+  // Optional because the backend omits application counters when the caller lacks
+  // `A2C Loan Application:read`.
+  total_applications: z.number().optional(),
+  total_applicants: z.number().optional(),
   // Everything still awaiting the bank — the `In Transition` archetype, which
   // spans every stage a bank defines inside its own pipeline.
-  pending_applications: z.number(),
+  pending_applications: z.number().optional(),
   pending_products: z.number().optional(),
   // Optional because the backend cannot honestly produce either one yet. The
   // `Rejected` archetype in docs/loan-status-workflow-plan.md was never built, so
