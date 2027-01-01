@@ -5,7 +5,7 @@
 // decide which screens a user is offered, so wrong-portal logins and URL-hacking
 // land where they belong instead of in a broken shell.
 
-import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
+import { isLoanRouteHidden } from '@/lib/featureFlags';
 
 import {
   ACTION_PAGES,
@@ -17,7 +17,7 @@ import {
   type LoginKey,
 } from './permissions';
 
-const isHiddenPage = (path: string) => isBankCatalogHidden() && isLoanRoutePath(path);
+const isHiddenPage = (path: string) => isLoanRouteHidden(path);
 
 /** The landing route for these grants, or null when they open no screen. */
 export function homeRouteFromPermissions(

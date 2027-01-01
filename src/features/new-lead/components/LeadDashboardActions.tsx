@@ -13,7 +13,7 @@ import { selectIsLeadTerminal, updateLeadStatusThunk } from '@/features/new-lead
 import { createAndVerifyLoanApplicationThunk, setApplicationId } from '@/features/new-loan/store/newLoanFormSlice';
 import { usePermission } from '@/features/auth/hooks/usePermission';
 import { ApiError } from '@/lib/api/fetchApi';
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isLoanApplicationsHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -43,7 +43,7 @@ export function LeadDashboardActions({ leadId, status }: LeadDashboardActionsPro
     const router = useRouter();
 
     useEffect(() => {
-        if (isBankCatalogHidden()) return;
+        if (isLoanApplicationsHidden()) return;
         const controller = new AbortController();
         const checkExistingApp = async () => {
             const cleanLeadId = normalizeLeadId(leadId);

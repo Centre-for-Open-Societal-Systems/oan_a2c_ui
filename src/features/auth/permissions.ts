@@ -33,6 +33,8 @@ interface Rule {
   logins?: readonly LoginKey[];
   /** Every one is needed. */
   all?: readonly string[];
+  /** Grants checked without feature-flag hiding, used to distinguish portal roles (e.g. helpdesk vs bank staff). */
+  rawAll?: readonly string[];
   /** At least one is needed. */
   any?: readonly string[];
   /** None may be held: separates the screens of a bank's admins from its other staff. */
@@ -44,8 +46,8 @@ const PERMISSIONS = {
   'bank.manage': { logins: BANK, all: ['A2C Participating Bank:write'] },
   'bank.delete': { logins: BANK, all: ['A2C Participating Bank:delete'] },
   'bank.admin': { logins: BANK, any: BANK_ADMIN },
-  'bank_staff.portal': { logins: BANK, all: [BANK_READ, 'A2C Loan Application:read'], none: BANK_ADMIN },
-  'bank_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read', 'A2C Loan Application:read'] },
+  'bank_staff.portal': { logins: BANK, all: [BANK_READ], rawAll: ['A2C Loan Application:read'], none: BANK_ADMIN },
+  'bank_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read'], rawAll: ['A2C Loan Application:read'] },
   'bank_applications.view': { logins: BANK, all: ['A2C Loan Application:read'], any: BANK_ADMIN },
   'products.approve': { logins: BANK, all: ['A2C Loan Product:delete'] },
 
@@ -86,7 +88,7 @@ export function resolveLoginKey(loginKey: unknown, grants: ReadonlyArray<string>
   return grants.includes('A2C Farmer Profile:read') ? 'beneficiary' : 'partner';
 }
 
-/** Whether the portal and `grants` satisfy `key`. Loan grants do not count while the bank catalogue is hidden. */
+/** Whether the portal and `grants` satisfy `key`. Loan grants do not count while their matching feature flag is hidden. */
 export function can(
   grants: ReadonlyArray<string>,
   key: PermissionKey,
@@ -94,9 +96,11 @@ export function can(
 ): boolean {
   const rule: Rule = PERMISSIONS[key];
   const has = (grant: string) => grants.includes(grant) && !isLoanPermissionHidden(grant);
+  const hasRaw = (grant: string) => grants.includes(grant);
   return (
     (rule.logins?.includes(loginKey) ?? true) &&
     (rule.all?.every(has) ?? true) &&
+    (rule.rawAll?.every(hasRaw) ?? true) &&
     (rule.any?.some(has) ?? true) &&
     !(rule.none?.some(has) ?? false)
   );

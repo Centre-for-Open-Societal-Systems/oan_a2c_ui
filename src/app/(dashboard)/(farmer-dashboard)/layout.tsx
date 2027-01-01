@@ -2,7 +2,7 @@
 
 import { DashboardShell, resolvePageTitle } from '@/components/layout/DashboardShell';
 import { NavSection } from '@/components/Sidebar';
-import { isBankCatalogHidden, isLoanRoutePath } from '@/lib/featureFlags';
+import { isLoanRouteHidden } from '@/lib/featureFlags';
 import { FileText, LayoutDashboard, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import React, { useMemo } from 'react';
@@ -34,9 +34,7 @@ export default function FarmerLayout({ children }: { children: React.ReactNode }
     () => [
       {
         title: 'DASHBOARDS',
-        items: isBankCatalogHidden()
-          ? allNavigationItems.filter((item) => !isLoanRoutePath(item.path))
-          : allNavigationItems,
+        items: allNavigationItems.filter((item) => !isLoanRouteHidden(item.path)),
       },
     ],
     []

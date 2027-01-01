@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { AccessDenied } from '@/components/AccessDenied';
 import CatalogBrowser, { type CatalogCardControls } from '@/components/loan-catalog/CatalogBrowser';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isBankCatalogHidden, isLoanApplicationsHidden } from '@/lib/featureFlags';
 import type { CatalogProduct } from '@/types/loan-catalog';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -52,10 +52,11 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
   );
 
   const hideCatalog = isBankCatalogHidden();
+  const hideApplications = isLoanApplicationsHidden();
 
   const renderCard = useCallback(
     (product: CatalogProduct, controls: CatalogCardControls) => {
-      const showApply = !hideCatalog && (portal !== 'development-agent' || !!leadId);
+      const showApply = !hideApplications && (portal !== 'development-agent' || !!leadId);
       return (
         <CatalogCard
           key={product.name}
@@ -74,7 +75,7 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
         />
       );
     },
-    [hideCatalog, portal, leadId, creditInfoId, tf]
+    [hideApplications, portal, leadId, creditInfoId, tf]
   );
 
   if (hideCatalog) {

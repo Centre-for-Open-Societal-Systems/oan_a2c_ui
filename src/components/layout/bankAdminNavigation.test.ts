@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { bankSections, type BankNavInput } from './bankAdminNavigation';
 
@@ -55,5 +55,56 @@ describe('bankSections', () => {
   it('shows KYC to a bank admin while the bank is in review', () => {
     expect(labels({ isBankAdmin: true, bankStatus: 'In Review' })).toEqual(['KYC & Compliance']);
     expect(labels({ bankStatus: 'In Review' })).toEqual([]);
+  });
+
+  describe('with split loan hiding flags', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('hides only product entries when NEXT_PUBLIC_HIDE_BANK_CATALOG is true', () => {
+      vi.stubEnv('NEXT_PUBLIC_HIDE_BANK_CATALOG', 'true');
+      vi.stubEnv('NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS', 'false');
+      expect(
+        labels({
+          isBankAdmin: true,
+          canReadLeads: true,
+          canReadApplications: true,
+          canReadProducts: false,
+          canApproveProducts: true,
+          hasApplicationGrant: true,
+        })
+      ).toEqual(['Dashboard', 'Application List', 'Leads']);
+    });
+
+    it('keeps Dashboard and Loan Products when only NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true', () => {
+      vi.stubEnv('NEXT_PUBLIC_HIDE_BANK_CATALOG', 'false');
+      vi.stubEnv('NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS', 'true');
+      expect(
+        labels({
+          isBankAdmin: true,
+          canReadLeads: true,
+          canReadApplications: false,
+          canReadProducts: true,
+          canApproveProducts: true,
+          hasApplicationGrant: true,
+        })
+      ).toEqual(['Dashboard', 'Loan Products', 'Leads', 'Product Approvals']);
+    });
+
+    it('hides Dashboard, Loan Products, Application List, and Product Approvals when both flags are true', () => {
+      vi.stubEnv('NEXT_PUBLIC_HIDE_BANK_CATALOG', 'true');
+      vi.stubEnv('NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS', 'true');
+      expect(
+        labels({
+          isBankAdmin: true,
+          canReadLeads: true,
+          canReadApplications: false,
+          canReadProducts: false,
+          canApproveProducts: true,
+          hasApplicationGrant: true,
+        })
+      ).toEqual(['Leads']);
+    });
   });
 });

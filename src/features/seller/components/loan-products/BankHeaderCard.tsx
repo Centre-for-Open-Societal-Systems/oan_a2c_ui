@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useKnownText } from '@/i18n/useKnownText';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectAuthStatus, selectBankName, selectBankStatus } from '@/features/auth/store/authSlice';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { useAppSelector } from '@/store/hooks';
 import { Landmark, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -25,6 +26,7 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
 
   // Products can't be added until the bank is approved (out of "In Review").
   const isAddDisabled = bankStatus === 'In Review';
+  const hideProducts = isBankCatalogHidden();
 
   return (
     <>
@@ -38,20 +40,22 @@ export const BankHeaderCard = ({ portalLabel = 'Bank Admin Portal - Loan Product
             <p className="text-[14px] text-muted">{known(portalLabel)}</p>
           </div>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          disabled={isAddDisabled}
-          title={isAddDisabled ? tx('yourBankIsStillUnderReviewYou') : undefined}
-          className={`px-5 py-2.5 w-full sm:w-auto justify-center sm:justify-start rounded-lg font-bold text-[14px] transition-colors flex items-center space-x-2 whitespace-nowrap shrink-0 shadow-sm ${isAddDisabled
-            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            : 'bg-brand-green hover:bg-brand-green-dark text-white'
-            }`}
-        >
-          <Plus size={18} strokeWidth={2.5} />
-          <span className='font-semibold'>{tx('addLoanProduct')}</span>
-        </button>
+        {!hideProducts && (
+          <button
+            onClick={() => setIsModalOpen(true)}
+            disabled={isAddDisabled}
+            title={isAddDisabled ? tx('yourBankIsStillUnderReviewYou') : undefined}
+            className={`px-5 py-2.5 w-full sm:w-auto justify-center sm:justify-start rounded-lg font-bold text-[14px] transition-colors flex items-center space-x-2 whitespace-nowrap shrink-0 shadow-sm ${isAddDisabled
+              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              : 'bg-brand-green hover:bg-brand-green-dark text-white'
+              }`}
+          >
+            <Plus size={18} strokeWidth={2.5} />
+            <span className='font-semibold'>{tx('addLoanProduct')}</span>
+          </button>
+        )}
       </div>
-      <AddLoanProductModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {!hideProducts && <AddLoanProductModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
     </>
   );
 };

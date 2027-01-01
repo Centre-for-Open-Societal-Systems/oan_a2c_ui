@@ -109,7 +109,7 @@ export default function FarmerDashboard() {
         {/* Middle Row */}
         {!hideLoanCatalog && <AvailableLoanTypes types={data?.available_loan_types || []} />}
 
-        {/* Bottom Row */}
+        {/* Bottom Row: farmers keep seeing their own applications under both flags. */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-3">
             <RecentApplicationsList applications={data?.recent_applications || []} />
