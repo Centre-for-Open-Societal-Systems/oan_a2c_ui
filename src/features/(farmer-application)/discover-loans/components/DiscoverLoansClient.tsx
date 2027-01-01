@@ -56,7 +56,10 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
 
   const renderCard = useCallback(
     (product: CatalogProduct, controls: CatalogCardControls) => {
-      const showApply = !hideApplications && (portal !== 'development-agent' || !!leadId);
+      // Dev-agent flow selects a loan product for lead credit information (gated on catalogue flag),
+      // while the farmer flow creates a loan application (gated on applications flag).
+      const showApply =
+        portal === 'development-agent' ? !hideCatalog && !!leadId : !hideApplications;
       return (
         <CatalogCard
           key={product.name}
@@ -75,7 +78,7 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
         />
       );
     },
-    [hideApplications, portal, leadId, creditInfoId, tf]
+    [hideApplications, hideCatalog, portal, leadId, creditInfoId, tf]
   );
 
   if (hideCatalog) {

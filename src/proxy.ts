@@ -113,13 +113,21 @@ export async function proxy(request: NextRequest) {
   //    API call). Send a user from a page they may not open to where they belong.
   const access = iam ? iam.option : readSessionAccess(request);
   const rawHome = access?.home ?? '/profile';
+  const productHome =
+    rawHome === '/agent-dashboard'
+      ? access?.routes?.includes('/agent-loan-products')
+        ? '/agent-loan-products'
+        : null
+      : access?.routes?.includes('/loan-products')
+        ? '/loan-products'
+        : access?.routes?.includes('/agent-loan-products')
+          ? '/agent-loan-products'
+          : null;
   const home =
     isLoanRouteHidden(rawHome)
       ? access?.routes?.includes('/leads')
         ? '/leads'
-        : access?.routes?.includes('/farmer-dashboard')
-          ? '/farmer-dashboard'
-          : '/profile'
+        : productHome ?? (access?.routes?.includes('/farmer-dashboard') ? '/farmer-dashboard' : '/profile')
       : rawHome;
   const canVisit = access?.routes ? canAccessFromRoutes(access.routes, pathname) : true;
 
