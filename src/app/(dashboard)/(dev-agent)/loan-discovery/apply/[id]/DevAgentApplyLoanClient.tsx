@@ -16,6 +16,7 @@ import {
   selectCreditInfo,
   updateCreditInfoThunk,
 } from '@/features/new-lead/store/newLeadSlice';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -38,6 +39,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
 
   const leadId = searchParams?.get('leadId') ?? null;
   const creditInfoId = searchParams?.get('creditInfoId') ?? null;
+  const hideLoanCatalog = isBankCatalogHidden();
   const creditInfoList = useAppSelector(selectCreditInfo);
   const existingEntry = useMemo(
     () => (creditInfoId ? creditInfoList.find((c) => c.id === creditInfoId) : undefined),
@@ -55,6 +57,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (hideLoanCatalog) return;
     let isMounted = true;
     const fetchProduct = async () => {
       setIsLoadingProduct(true);
@@ -79,13 +82,14 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
     return () => {
       isMounted = false;
     };
-  }, [productId]);
+  }, [hideLoanCatalog, productId]);
 
   useEffect(() => {
+    if (hideLoanCatalog) return;
     if (leadId && creditInfoId && !existingEntry) {
       dispatch(fetchCreditInfoThunk(leadId));
     }
-  }, [dispatch, leadId, creditInfoId, existingEntry]);
+  }, [dispatch, hideLoanCatalog, leadId, creditInfoId, existingEntry]);
 
   const loanAmount = typedAmount ?? existingEntry?.amount ?? '';
   const purposeMessage = typedPurpose ?? existingEntry?.purpose ?? '';
@@ -99,7 +103,7 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!leadId || !loanProduct?.name) return;
+    if (hideLoanCatalog || !leadId || !loanProduct?.name) return;
 
     setSubmitError(null);
     setFieldErrors({});
@@ -143,6 +147,25 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
       setIsSubmitting(false);
     }
   };
+
+  if (hideLoanCatalog) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col p-6">
+        <div className="w-full max-w-4xl mx-auto p-8 bg-white rounded-2xl border border-line-soft flex flex-col items-center text-center gap-3">
+          <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
+            <AlertCircle className="w-6 h-6 text-icon-red" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900">{tx('weCouldNotOpenThisLoan')}</h2>
+          <Link
+            href={leadId ? `/leads/${encodeURIComponent(leadId)}` : '/leads'}
+            className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+          >
+            {tx('goToLeads')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!leadId) {
     return (

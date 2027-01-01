@@ -30,10 +30,11 @@ export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?:
   const isMissingForVerification = verificationBlocked && creditInfo.length === 0;
 
   useEffect(() => {
+    if (hideLoanCatalog) return;
     if (leadId) {
       dispatch(fetchCreditInfoThunk(leadId));
     }
-  }, [dispatch, leadId]);
+  }, [dispatch, hideLoanCatalog, leadId]);
 
   useEffect(() => {
     if (hideLoanCatalog) return;
