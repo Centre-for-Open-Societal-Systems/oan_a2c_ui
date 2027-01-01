@@ -18,6 +18,7 @@ overrides:
   brace-expansion: "^5.0.12"
   immutable: "^5.1.8"
   sharp: "^0.35.5"
+  # GHSA-2xrw-5p2q-h55j (js-yaml uncontrolled resource consumption, through ESLint; patched in 4.3.3).
   js-yaml: "^4.3.3"
   # minimatch@3 (an ESLint dependency) needs brace-expansion's old ^1.x API —
   # scoped so the blanket ^5.0.12 fix above still applies to everything else.
