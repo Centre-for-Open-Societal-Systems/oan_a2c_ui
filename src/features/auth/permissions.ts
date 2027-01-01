@@ -46,9 +46,12 @@ const PERMISSIONS = {
   'bank.manage': { logins: BANK, all: ['A2C Participating Bank:write'] },
   'bank.delete': { logins: BANK, all: ['A2C Participating Bank:delete'] },
   'bank.admin': { logins: BANK, any: BANK_ADMIN },
-  'bank_staff.portal': { logins: BANK, all: [BANK_READ], rawAll: ['A2C Loan Application:read'], none: BANK_ADMIN },
-  'bank_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read'], rawAll: ['A2C Loan Application:read'] },
+  'bank_staff.portal': { logins: BANK, all: [BANK_READ], none: BANK_ADMIN },
+  'bank_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read'] },
   'bank_applications.view': { logins: BANK, all: ['A2C Loan Application:read'], any: BANK_ADMIN },
+  'bank_staff_applications.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Application:read'], none: BANK_ADMIN },
+  'products.create': { logins: BANK, all: ['A2C Loan Product:create'] },
+  'products.write': { logins: BANK, all: ['A2C Loan Product:write'] },
   'products.approve': { logins: BANK, all: ['A2C Loan Product:delete'] },
 
   'leads.view': { logins: STAFF, all: [LEAD_READ] },
@@ -109,8 +112,8 @@ export function can(
 // Path -> key. A pattern covers the path and everything under it; `[id]` is any one segment.
 export const PAGES: ReadonlyArray<readonly [string, PermissionKey]> = [
   ['/agent-dashboard', 'bank_staff.portal'],
-  ['/agent-loan-products', 'bank_staff.portal'],
-  ['/agent-application-lists', 'bank_staff.portal'],
+  ['/agent-loan-products', 'bank_products.view'],
+  ['/agent-application-lists', 'bank_staff_applications.view'],
   ['/dashboard', 'bank.admin'],
   ['/loan-products', 'bank_products.view'],
   ['/application-lists', 'bank_applications.view'],

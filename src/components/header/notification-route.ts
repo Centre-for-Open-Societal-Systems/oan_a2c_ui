@@ -29,7 +29,7 @@ export function notificationRoute(
       if (isLoanApplicationsHidden()) return null;
       const path = can(permissions, 'bank.admin', loginKey)
         ? '/application-lists'
-        : can(permissions, 'bank_staff.portal', loginKey)
+        : can(permissions, 'bank_staff_applications.view', loginKey)
           ? '/agent-application-lists'
           : can(permissions, 'field_applications.view', loginKey)
             ? '/dev-application-lists'
