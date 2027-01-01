@@ -3,6 +3,7 @@ import { useKnownText } from '@/i18n/useKnownText';
 import { Portal } from '@/components/Portal';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { SelectField } from '@/components/ui/SelectField';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 // eslint-disable-next-line boundaries/dependencies -- Lead creation modal consumes marketplace catalog to populate loan product dropdown
 import { getCatalog } from '@/features/(farmer-application)/api/farmerApi';
 // eslint-disable-next-line boundaries/dependencies -- Lead creation modal consumes marketplace catalog to populate loan product dropdown
@@ -63,6 +64,7 @@ export function readSubmitError(err: unknown): { message: string; details?: Reco
 export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: CreditInformationModalProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
+  const hideLoanCatalog = isBankCatalogHidden();
   const [products, setProducts] = useState<FarmerLoanProduct[]>([]);
 
   // null = the field is untouched, so it shows the saved value when editing
@@ -75,6 +77,7 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (hideLoanCatalog) return;
     if (isOpen) {
       getCatalog({ limit: 100 })
         .then((res) => {
@@ -95,9 +98,9 @@ export function CreditInformationModal({ isOpen, onClose, onSubmit, initial }: C
       setFieldErrors({});
       setIsSubmitting(false);
     }
-  }, [isOpen]);
+  }, [hideLoanCatalog, isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || hideLoanCatalog) return null;
 
   // Banks can each offer a product with the same name (e.g. two "Crop Loan"s).
   // Keying the dropdown on the bare name collapsed them into one option and made
