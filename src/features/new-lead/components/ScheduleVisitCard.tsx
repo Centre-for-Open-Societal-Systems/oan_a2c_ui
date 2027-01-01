@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { fetchVisitSchedulesThunk, scheduleVisitThunk, selectFarmerState, selectIsLeadFinalized, selectVerificationBlocked, selectVisitState, setVisitSchedule, updateVisitScheduleStatusThunk } from '..';
+import type { VisitStatusCategory } from '../api/newLead.service';
 import type { VisitScheduleDetails } from './modals/ScheduleNewVisitForm';
 
 const ScheduleNewVisitForm = dynamic(() => import('./modals/ScheduleNewVisitForm').then(mod => mod.ScheduleNewVisitForm), {
@@ -26,11 +27,11 @@ interface ScheduleVisitCardProps {
 export function ScheduleVisitCard({
   isScheduled = false,
   visitDate,
-  location = 'Location Not Set'
+  location
 }: ScheduleVisitCardProps) {
   const tx = useTranslations('app');
   const dispatch = useAppDispatch();
-  const { visitSchedule } = useAppSelector(selectVisitState);
+  const visitState = useAppSelector(selectVisitState);
   const { farmerDetails } = useAppSelector(selectFarmerState);
   const isFinalized = useAppSelector(selectIsLeadFinalized);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
@@ -41,13 +42,27 @@ export function ScheduleVisitCard({
   const isScheduleDisabled = isFinalized || !isFarmerDataFetched;
   const params = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCompleting, setIsCompleting] = useState(false);
-  const [isMarkingMissed, setIsMarkingMissed] = useState(false);
+  const [activeAction, setActiveAction] = useState<string | null>(null);
   const [errorFeedback, setErrorFeedback] = useState<string | null>(null);
   const activeLeadId = normalizeLeadId(params?.id as string);
+  const visitSchedule =
+    visitState.visitSchedule?.id &&
+    normalizeLeadId(visitState.visitSchedule.leadId) === activeLeadId
+      ? visitState.visitSchedule
+      : null;
+  const schedulesLoadedForLead = visitState.schedulesLoadedForLeadId === activeLeadId;
+  const hasScheduledVisit = schedulesLoadedForLead
+    ? Boolean(visitSchedule)
+    : isScheduled || Boolean(visitSchedule);
+  const activeVisitDate = schedulesLoadedForLead
+    ? visitSchedule?.date
+    : visitSchedule?.date || visitDate;
+  const activeVisitLocation = visitSchedule?.location || location || tx('locationNotSet');
 
-  const isPassed = isScheduled && visitDate ? new Date(visitDate) < new Date() : false;
-  const isMissingForVerification = Boolean(verificationBlocked) && !isScheduled && !visitSchedule?.date;
+  const isPassed = hasScheduledVisit && activeVisitDate ? new Date(activeVisitDate) < new Date() : false;
+  const isMissingForVerification = Boolean(verificationBlocked) && !hasScheduledVisit && !visitSchedule?.date;
+  const canReschedule = visitSchedule?.canReschedule === true;
+  const allowedActions = visitSchedule?.allowedActions ?? [];
 
 
 
@@ -61,65 +76,53 @@ export function ScheduleVisitCard({
       ...scheduleDetails
     })).unwrap();
 
-    // Fetch the schedules and specific lead info to update the UI live without reloading
-    await Promise.all([
-      dispatch(fetchVisitSchedulesThunk(activeLeadId)).unwrap(),
-    ]);
-
     setIsModalOpen(false);
+    try {
+      await dispatch(fetchVisitSchedulesThunk(activeLeadId)).unwrap();
+    } catch (error) {
+      logger.error('Visit saved, but refreshing schedules failed:', error);
+      setErrorFeedback(tx('visitSavedButRefreshFailed'));
+    }
   };
 
-  const handleCompleteVisit = async () => {
+  const handleOutcomeAction = async (actionKey: string, nextState: string, category: VisitStatusCategory) => {
     const scheduleId = visitSchedule?.id;
     if (!scheduleId) {
-      setErrorFeedback("Schedule ID not found. Try refreshing the page.");
+      setErrorFeedback(tx('scheduleIdNotFound'));
       return;
     }
 
-    setIsCompleting(true);
+    setActiveAction(actionKey);
     try {
       await dispatch(updateVisitScheduleStatusThunk({
         leadId: activeLeadId,
         scheduleId,
-        status: 'Completed'
+        status: nextState,
+        category,
       })).unwrap();
 
       // Refresh schedules list to clear the scheduled state live
       await dispatch(fetchVisitSchedulesThunk(activeLeadId)).unwrap();
     } catch (err) {
-      logger.error("Failed to complete visit:", err);
-      setErrorFeedback(typeof err === 'string' ? err : (err instanceof Error && err.message) || 'Failed to complete visit');
+      logger.error("Failed to update visit status:", err);
+      const message = typeof err === 'string'
+        ? err
+        : (err instanceof Error && err.message) || tx('failedToUpdateVisitStatus');
+      setErrorFeedback(
+        message === 'Failed to update visit status'
+          ? tx('failedToUpdateVisitStatus')
+          : message === 'Unknown Cause: Failed to update visit schedule status'
+            ? tx('unknownCauseFailedToUpdateVisitSchedule')
+            : message
+      );
     } finally {
-      setIsCompleting(false);
+      setActiveAction(null);
     }
   };
 
-  const handleMissedVisit = async () => {
-    const scheduleId = visitSchedule?.id;
-    if (!scheduleId) {
-      setErrorFeedback("Schedule ID not found. Try refreshing the page.");
-      return;
-    }
-
-    setIsMarkingMissed(true);
-    try {
-      await dispatch(updateVisitScheduleStatusThunk({
-        leadId: activeLeadId,
-        scheduleId,
-        status: 'Missed'
-      })).unwrap();
-
-      // Refresh schedules list to clear the scheduled state live
-      await dispatch(fetchVisitSchedulesThunk(activeLeadId)).unwrap();
-    } catch (err) {
-      logger.error("Failed to mark visit as missed:", err);
-      setErrorFeedback(typeof err === 'string' ? err : (err instanceof Error && err.message) || 'Failed to mark visit as missed');
-    } finally {
-      setIsMarkingMissed(false);
-    }
-  };
-
-  const formattedDate = visitDate ? new Date(visitDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'No date set';
+  const formattedDate = activeVisitDate
+    ? new Date(activeVisitDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    : tx('noDateSet');
 
   return (
     <div className={`flex flex-col items-start bg-white border shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.05),0px_2px_4px_-1px_rgba(0,0,0,0.03)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-xl w-full relative overflow-hidden ${isMissingForVerification ? 'border-danger border-l-4' : 'border-line-soft'
@@ -129,9 +132,9 @@ export function ScheduleVisitCard({
 
       <div className={`flex flex-row items-center p-4 px-6 w-full border-b border-page ${isMissingForVerification ? 'bg-danger-wash' : 'bg-blue-wash'}`}>
         <div className="flex flex-row items-center gap-2">
-          {isScheduled ? <Clock size={18} className={isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'} /> : <Calendar size={18} className={isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'} />}
+          {hasScheduledVisit ? <Clock size={18} className={isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'} /> : <Calendar size={18} className={isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'} />}
           <h3 className={`font-inter font-semibold text-lg leading-5 ${isMissingForVerification ? 'text-danger' : 'text-legacy-1e3a8a'}`}>
-            {isScheduled ? (isPassed ? tx('visitOverdue') : tx('upcomingVisit')) : tx('scheduleVisit')}
+            {hasScheduledVisit ? (isPassed ? tx('visitOverdue') : tx('upcomingVisit')) : tx('scheduleVisit')}
           </h3>
           {isMissingForVerification && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-danger-wash border border-icon-red/25 rounded-md text-icon-red text-xs font-medium ml-2">
@@ -143,7 +146,7 @@ export function ScheduleVisitCard({
       </div>
 
       <div className="flex flex-col items-start p-5 gap-4 w-full">
-        {isScheduled ? (
+        {hasScheduledVisit ? (
           <div className="flex flex-col items-start gap-1 w-full">
             <div className="font-inter font-bold text-lg leading-7 text-ink">
               {formattedDate}
@@ -151,7 +154,7 @@ export function ScheduleVisitCard({
             <div className="flex flex-row items-start gap-1.5 w-full min-w-0">
               <MapPin size={14} className="text-subtle shrink-0 mt-0.5" />
               <span className="font-inter font-normal text-sm leading-5 text-ink-soft min-w-0 break-words [overflow-wrap:anywhere]">
-                {location}
+                {activeVisitLocation}
               </span>
             </div>
           </div>
@@ -175,61 +178,65 @@ export function ScheduleVisitCard({
         </div>
 
         <div className="flex flex-col items-start pt-1 gap-2 w-full font-semibold">
-          {isScheduled ? (
-            isPassed ? (
-              <div className="flex flex-col gap-2 w-full">
-                <button
-                  onClick={handleCompleteVisit}
-                  disabled={isCompleting || isMarkingMissed || isFinalized}
-                  className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${isFinalized
+          {hasScheduledVisit ? (
+            <div className="flex flex-col gap-2 w-full">
+              {allowedActions.map((item) => {
+                const isSuccess = item.category === 'completed';
+                const isBusy = activeAction !== null;
+                const isThisBusy = activeAction === item.action;
+                const Icon = isSuccess ? CheckCircle : XCircle;
+                const label = isSuccess
+                  ? tx('completeVisit')
+                  : item.category === 'missed'
+                    ? tx('markAsMissed')
+                    : tx('unknownVisitAction');
+                const busyLabel = isSuccess ? tx('completing') : tx('updating');
+                const colorClass = isSuccess
+                  ? isFinalized
                     ? 'bg-brand-green border-line-strong text-subtle cursor-not-allowed'
                     : 'bg-brand-green border-brand-green-dark hover:bg-brand-green-dark text-white disabled:opacity-50'
-                    }`}
-                >
-                  {isCompleting ? (
-                    <span className="text-white font-inter font-medium text-sm leading-5">{tx('completing')}</span>
-                  ) : (
-                    <>
-                      <CheckCircle size={14} className={isFinalized ? 'text-legacy-c1dfcc' : 'text-white'} />
-                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-legacy-c1dfcc' : 'text-white'}`}>
-                        {tx('completeVisit')}
-                      </span>
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={handleMissedVisit}
-                  disabled={isCompleting || isMarkingMissed || isFinalized}
-                  className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${isFinalized
+                  : isFinalized
                     ? 'bg-danger border-line-strong text-legacy-fca5a5 cursor-not-allowed'
-                    : 'bg-danger border-danger hover:bg-danger text-white disabled:opacity-50'
+                    : 'bg-danger border-danger hover:bg-danger text-white disabled:opacity-50';
+                const iconClass = isSuccess
+                  ? isFinalized ? 'text-legacy-c1dfcc' : 'text-white'
+                  : isFinalized ? 'text-legacy-fca5a5' : 'text-white';
+                const textClass = iconClass;
+
+                return (
+                  <button
+                    key={item.action}
+                    onClick={() => handleOutcomeAction(item.action, item.next_state, item.category)}
+                    disabled={isBusy || isFinalized}
+                    className={`flex flex-row justify-center items-center px-4 py-2.5 gap-2 w-full h-[40px] border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md transition-colors ${colorClass}`}
+                  >
+                    {isThisBusy ? (
+                      <span className="text-white font-inter font-medium text-sm leading-5">{busyLabel}</span>
+                    ) : (
+                      <>
+                        <Icon size={14} className={iconClass} />
+                        <span className={`font-inter font-semibold text-sm leading-5 text-center ${textClass}`}>
+                          {label}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+              {canReschedule && (
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  disabled={isFinalized}
+                  className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isFinalized
+                    ? 'bg-line border-line-strong text-subtle cursor-not-allowed'
+                    : 'bg-white border-line-strong text-ink-mid hover:bg-slate-50'
                     }`}
                 >
-                  {isMarkingMissed ? (
-                    <span className="text-white font-inter font-medium text-sm leading-5">{tx('updating')}</span>
-                  ) : (
-                    <>
-                      <XCircle size={14} className={isFinalized ? 'text-legacy-fca5a5' : 'text-white'} />
-                      <span className={`font-inter font-semibold text-sm leading-5 text-center ${isFinalized ? 'text-legacy-fca5a5' : 'text-white'}`}>
-                        {tx('markAsMissed')}
-                      </span>
-                    </>
-                  )}
+                  <Pencil size={14} className={isFinalized ? 'text-subtle' : 'text-ink-mid'} />
+                  {tx('reschedule')}
                 </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setIsModalOpen(true)}
-                disabled={isFinalized}
-                className={`flex flex-row justify-center items-center px-4 py-2 gap-2 w-full border shadow-[0px_1px_2px_rgba(0,0,0,0.05)] rounded-md font-inter font-semibold text-sm transition-colors ${isFinalized
-                  ? 'bg-line border-line-strong text-subtle cursor-not-allowed'
-                  : 'bg-white border-line-strong text-ink-mid hover:bg-slate-50'
-                  }`}
-              >
-                <Pencil size={14} className={isFinalized ? 'text-subtle' : 'text-ink-mid'} />
-                {tx('reschedule')}
-              </button>
-            )
+              )}
+            </div>
           ) : (
             <>
               <button
@@ -267,7 +274,7 @@ export function ScheduleVisitCard({
         isOpen={!!errorFeedback}
         onClose={() => setErrorFeedback(null)}
         type="error"
-        title="Error"
+        title={tx('error')}
         message={errorFeedback ?? ''}
       />
     </div>

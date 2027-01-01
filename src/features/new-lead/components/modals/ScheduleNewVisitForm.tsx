@@ -15,6 +15,7 @@ import { normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useParams, useRouter } from 'next/navigation';
 import { scheduleVisitThunk, selectVisitState } from '../..';
+import { VISIT_CANNOT_BE_RESCHEDULED_ERROR } from '../../store/visitSlice';
 import { selectFarmerState } from '../../store/farmerSlice';
 
 export interface VisitScheduleDetails {
@@ -224,7 +225,13 @@ export const ScheduleNewVisitForm = ({
       }
     } catch (err) {
       logger.error("Failed to save schedule:", err);
-      setErrorFeedback(typeof err === 'string' ? err : (err instanceof Error && err.message) || 'Failed to save schedule');
+      setErrorFeedback(
+        err === VISIT_CANNOT_BE_RESCHEDULED_ERROR
+          ? tx('visitCannotBeRescheduled')
+          : typeof err === 'string'
+            ? err
+            : (err instanceof Error && err.message) || 'Failed to save schedule'
+      );
     } finally {
       setIsSaving(false);
     }
@@ -319,7 +326,7 @@ export const ScheduleNewVisitForm = ({
         isOpen={!!errorFeedback}
         onClose={() => setErrorFeedback(null)}
         type="error"
-        title="Error"
+        title={tx('error')}
         message={errorFeedback ?? ''}
       />
     </>

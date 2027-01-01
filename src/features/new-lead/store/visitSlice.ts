@@ -1,7 +1,7 @@
 import { normalizeLeadId } from '@/lib/utils';
 import type { RootState } from '@/store';
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { newLeadService, ScheduleVisitResponse, UpdateVisitScheduleStatusResponse, VisitScheduleAPI } from '../api/newLead.service';
+import { newLeadService, ScheduleVisitResponse, UpdateVisitScheduleStatusResponse, VisitAllowedAction, VisitScheduleAPI, VisitStatusCategory } from '../api/newLead.service';
 import { clearForm, initializeLead } from './actions';
 
 /**
@@ -28,8 +28,12 @@ interface VisitSchedule {
    * way to tell that apart from its own data and seeded itself from it.
    */
   leadId?: string;
-  /** Only a 'Scheduled' visit can be rescheduled. */
+  /** Current visit status label returned by the backend. */
   status?: string;
+  isTerminal?: boolean;
+  statusCategory?: VisitStatusCategory;
+  canReschedule?: boolean;
+  allowedActions?: VisitAllowedAction[];
   date: string;
   /** 'hh:mm AM' — the format TimePickerField reads and writes. */
   time?: string;
@@ -49,12 +53,16 @@ interface VisitSchedule {
 interface VisitState {
   visitSchedule: VisitSchedule | null;
   visitHistory: VisitScheduleAPI[];
+  schedulesLoadedForLeadId: string | null;
 }
 
 const initialState: VisitState = {
   visitSchedule: null,
   visitHistory: [],
+  schedulesLoadedForLeadId: null,
 };
+
+export const VISIT_CANNOT_BE_RESCHEDULED_ERROR = 'visitCannotBeRescheduled';
 
 export const fetchVisitSchedulesThunk = createAsyncThunk<
   VisitScheduleAPI[],
@@ -129,13 +137,16 @@ export const scheduleVisitThunk = createAsyncThunk<{
         return rejectWithValue('Administrative area is required.');
       }
 
-      // A lead whose visit is still Scheduled has that visit moved, not a second one added.
+      // A lead with an open reschedulable visit has that visit moved, not a second one added.
       const current = (getState() as RootState).visit.visitSchedule;
       if (
         current?.id &&
-        current.status === 'Scheduled' &&
+        !current.isTerminal &&
         normalizeLeadId(current.leadId) === normalizeLeadId(payload.leadId)
       ) {
+        if (!current.canReschedule) {
+          return rejectWithValue(VISIT_CANNOT_BE_RESCHEDULED_ERROR);
+        }
         const response = await newLeadService.rescheduleVisit(current.id, {
           visit_date: payload.date,
           visit_time: formattedTime,
@@ -169,8 +180,8 @@ export const scheduleVisitThunk = createAsyncThunk<{
 
 export const updateVisitScheduleStatusThunk = createAsyncThunk<{
   response: UpdateVisitScheduleStatusResponse;
-  payload: { leadId: string; scheduleId: string; status: string };
-}, { leadId: string; scheduleId: string; status: string }>(
+  payload: { leadId: string; scheduleId: string; status: string; category: VisitStatusCategory };
+}, { leadId: string; scheduleId: string; status: string; category: VisitStatusCategory }>(
   'visit/updateVisitScheduleStatus',
   async (payload, { rejectWithValue }) => {
     try {
@@ -203,6 +214,7 @@ const visitSlice = createSlice({
     builder
       .addCase(fetchVisitSchedulesThunk.fulfilled, (state, action) => {
         const schedules = action.payload;
+        state.schedulesLoadedForLeadId = normalizeLeadId(action.meta.arg);
 
         if (Array.isArray(schedules) && schedules.length > 0) {
           const sortedSchedules = [...schedules].sort((a, b) => {
@@ -213,7 +225,7 @@ const visitSlice = createSlice({
           
           state.visitHistory = sortedSchedules;
 
-          const activeSchedules = sortedSchedules.filter((s) => s.status !== 'Completed' && s.status !== 'Missed');
+          const activeSchedules = sortedSchedules.filter((s) => s.is_terminal !== true);
 
           if (activeSchedules.length > 0) {
             const latest = activeSchedules[0];
@@ -222,6 +234,10 @@ const visitSlice = createSlice({
                 id: latest.name,
                 leadId: latest.lead ?? '',
                 status: latest.status ?? '',
+                isTerminal: latest.is_terminal === true,
+                statusCategory: latest.status_category ?? 'unknown',
+                canReschedule: latest.can_reschedule === true,
+                allowedActions: latest.allowed_actions ?? [],
                 date: latest.visit_date,
                 time: toDisplayTime(latest.visit_time),
                 location: latest.meeting_location || (latest.region ? `${latest.region}, ${latest.zone}` : ''),
@@ -243,22 +259,31 @@ const visitSlice = createSlice({
         }
       })
       .addCase(updateVisitScheduleStatusThunk.fulfilled, (state, action) => {
-        const { status, scheduleId } = action.payload.payload;
-        if (status === 'Completed' || status === 'Missed') {
-          state.visitSchedule = null;
-        }
+        const { status, scheduleId, category } = action.payload.payload;
+        // Every user-settable outcome status is terminal, so clear the active schedule.
+        state.visitSchedule = null;
         const historyItem = state.visitHistory.find(h => h.name === scheduleId);
         if (historyItem) {
           historyItem.status = status;
+          historyItem.is_terminal = true;
+          historyItem.status_category = category;
+          historyItem.can_reschedule = false;
+          historyItem.allowed_actions = [];
         }
       })
       .addCase(scheduleVisitThunk.fulfilled, (state, action) => {
         const p = action.payload.payload;
         const response = action.payload.response;
+        const previousStatus = state.visitSchedule?.status ?? '';
+        // Deny by default until fetchVisitSchedulesThunk returns authoritative backend flags.
         state.visitSchedule = {
           id: response.schedule_id,
           leadId: p.leadId,
-          status: 'Scheduled',
+          status: previousStatus,
+          isTerminal: false,
+          statusCategory: 'scheduled',
+          canReschedule: false,
+          allowedActions: [],
           date: p.date,
           time: p.time,
           location: p.location || (p.region ? `${p.region}, ${p.zone}` : ''),
@@ -278,7 +303,11 @@ const visitSlice = createSlice({
           zone: p.zone,
           woreda: p.woreda,
           kebele: p.kebele,
-          status: 'Scheduled',
+          status: previousStatus,
+          is_terminal: false,
+          status_category: 'scheduled',
+          can_reschedule: false,
+          allowed_actions: [],
           creation: new Date().toISOString()
         };
         // A rescheduled visit keeps its id, so it replaces its own history row.
@@ -287,6 +316,7 @@ const visitSlice = createSlice({
       .addCase(initializeLead, (state) => {
         state.visitSchedule = null;
         state.visitHistory = [];
+        state.schedulesLoadedForLeadId = null;
       })
       .addCase(clearForm, () => {
         return initialState;
