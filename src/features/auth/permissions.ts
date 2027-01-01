@@ -65,9 +65,9 @@ const PERMISSIONS = {
   'loan_applications.create': { logins: STAFF, all: ['A2C Loan Application:create', LEAD_WORK] },
   'loan_applications.stage': { logins: BANK, all: ['A2C Loan Application:report', BANK_READ] },
   'field_applications.view': { logins: FIELD, all: ['A2C Loan Application:read', LEAD_READ] },
-  'loan_discovery.view': { logins: FIELD, all: ['A2C Loan Product:read', LEAD_READ] },
+  'loan_discovery.view': { logins: STAFF, all: ['A2C Loan Product:read', LEAD_READ] },
   'loan_discovery.apply': {
-    logins: FIELD,
+    logins: STAFF,
     all: ['A2C Loan Product:read', LEAD_WORK],
   },
 
