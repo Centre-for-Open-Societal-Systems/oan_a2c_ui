@@ -16,9 +16,8 @@ const labels = (input: Partial<BankNavInput>) =>
   bankSections({ ...none, ...input })[0]!.items.map((i) => i.label);
 
 describe('bankSections', () => {
-  it('shows a helpdesk (leads and products, no applications) Dashboard, Loan Products and Leads', () => {
+  it('shows a helpdesk (leads and products, no applications) Loan Products and Leads, without Dashboard', () => {
     expect(labels({ canReadLeads: true, canReadProducts: true })).toEqual([
-      'Dashboard',
       'Loan Products',
       'Leads',
     ]);

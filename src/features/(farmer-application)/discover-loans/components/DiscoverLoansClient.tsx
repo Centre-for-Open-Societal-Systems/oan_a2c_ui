@@ -5,7 +5,7 @@ import { AccessDenied } from '@/components/AccessDenied';
 import CatalogBrowser, { type CatalogCardControls } from '@/components/loan-catalog/CatalogBrowser';
 import CatalogCard from '@/components/loan-catalog/CatalogCard';
 import { isBankCatalogHidden, isLoanApplicationsHidden } from '@/lib/featureFlags';
-import type { CatalogProduct } from '@/types/loan-catalog';
+import type { CatalogProduct, CatalogQuery } from '@/types/loan-catalog';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -81,13 +81,24 @@ export default function DiscoverLoansClient({ portal = 'farmer' }: { portal?: Di
     [hideApplications, hideCatalog, portal, leadId, creditInfoId, tf]
   );
 
+  // The credit-information picker (/loan-discovery) must only show Active
+  // products: bank-bound staff otherwise receive every non-Archived status from
+  // list_catalog when no status is sent, and saving credit info fails for them.
+  const fetchProducts = useCallback(
+    (params?: CatalogQuery) =>
+      portal === 'development-agent'
+        ? getCatalog({ ...params, status: 'Active' })
+        : getCatalog(params),
+    [portal]
+  );
+
   if (hideCatalog) {
     return <AccessDenied />;
   }
 
   return (
     <CatalogBrowser
-      fetchProducts={getCatalog}
+      fetchProducts={fetchProducts}
       renderCard={renderCard}
       onBookmarkToggle={handleBookmarkToggle}
     />

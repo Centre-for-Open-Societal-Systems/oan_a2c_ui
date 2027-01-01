@@ -9,13 +9,6 @@ export interface LoanTypeOption {
   term_name: string;
 }
 
-const DEFAULT_LOAN_TYPES: LoanTypeOption[] = [
-  { term_id: 'seed', term_name: 'Seed' },
-  { term_id: 'input', term_name: 'Input' },
-  { term_id: 'equipment', term_name: 'Equipment' },
-  { term_id: 'livestock', term_name: 'Livestock' },
-];
-
 interface LoanTypeDropdownProps {
   selectedTypes: string[];
   options?: LoanTypeOption[] | string[] | undefined;
@@ -38,9 +31,9 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
 
   useEscapeToClose(isOpen, () => setIsOpen(false), dropdownRef);
 
-  const formattedOptions: LoanTypeOption[] = options && options.length > 0
-    ? options.map((opt) => (typeof opt === 'string' ? { term_id: opt, term_name: opt } : opt))
-    : DEFAULT_LOAN_TYPES;
+  const formattedOptions: LoanTypeOption[] = (options ?? []).map((opt) =>
+    typeof opt === 'string' ? { term_id: opt, term_name: opt } : opt
+  );
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -108,7 +101,9 @@ export function LoanTypeDropdown({ selectedTypes, options, placeholder, singleSe
 
       {isOpen && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1 animate-in fade-in slide-in-from-top-2 duration-200 rounded-lg border border-line bg-white py-1 shadow-xl">
-          {formattedOptions.map((opt, index) => {
+          {formattedOptions.length === 0 ? (
+            <div className="px-4 py-3 text-[14px] text-muted">No options available</div>
+          ) : formattedOptions.map((opt, index) => {
             const isChecked = selectedTypes.includes(opt.term_id) || selectedTypes.includes(opt.term_name);
             return (
               <label

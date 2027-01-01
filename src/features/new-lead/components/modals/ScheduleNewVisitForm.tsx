@@ -280,11 +280,11 @@ export const ScheduleNewVisitForm = ({
             </div>
           </div>
 
-          {/* Agenda / Notes */}
+          {/* Meeting point / Landmark */}
           <div className="flex flex-col gap-1 w-full">
-            <label className="font-inter font-medium text-sm text-ink-mid">{tx('agendaNotes')}</label>
+            <label className="font-inter font-medium text-sm text-ink-mid">{tx('meetingPoint')}</label>
             <textarea
-              placeholder={tx('whatIsThePurposeOfThisVisit')}
+              placeholder={tx('meetingPointPlaceholder')}
               rows={4}
               value={agenda}
               onChange={(e) => edited(setAgenda)(e.target.value)}

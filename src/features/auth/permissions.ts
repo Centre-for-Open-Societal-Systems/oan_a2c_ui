@@ -46,7 +46,12 @@ const PERMISSIONS = {
   'bank.manage': { logins: BANK, all: ['A2C Participating Bank:write'] },
   'bank.delete': { logins: BANK, all: ['A2C Participating Bank:delete'] },
   'bank.admin': { logins: BANK, any: BANK_ADMIN },
-  'bank_staff.portal': { logins: BANK, all: [BANK_READ], none: BANK_ADMIN },
+  'bank_staff.portal': {
+    logins: BANK,
+    all: [BANK_READ],
+    rawAll: ['A2C Loan Application:read'],
+    none: BANK_ADMIN,
+  },
   'bank_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read'] },
   'bank_applications.view': { logins: BANK, all: ['A2C Loan Application:read'], any: BANK_ADMIN },
   'bank_staff_applications.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Application:read'], none: BANK_ADMIN },

@@ -243,6 +243,11 @@ describe("ConsentManagementSection — a farmer acts only for themselves (A2C-56
     renderSection({ ...FARMER, faydaId: '1234567890' });
 
     expect(await screen.findByText('First Name')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit & request otp/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.mouseDown(screen.getByRole('option', { name: /loan_origination/i }));
+
     expect(screen.queryByText('Parcel ID')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '1 Year' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '6 Months' })).toBeInTheDocument();

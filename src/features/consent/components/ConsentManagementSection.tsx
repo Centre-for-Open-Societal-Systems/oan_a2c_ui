@@ -522,7 +522,13 @@ export function ConsentManagementSection({ leadId: leadIdProp, audience = 'agent
                 <button
                   type="button"
                   onClick={handleSendOtp}
-                  disabled={!isOptionsReady || isLoadingConsent || isSearchingFarmer || hasEmptySpecificSelection}
+                  disabled={
+                    !isOptionsReady ||
+                    isLoadingConsent ||
+                    isSearchingFarmer ||
+                    consentOptions.consent_reason_id === undefined ||
+                    hasEmptySpecificSelection
+                  }
                   className="w-full xl:w-auto xl:self-end px-6 h-[42px] rounded-md bg-brand-green text-[15px] font-bold text-white hover:bg-brand-green-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center"
                 >
                   <span className='font-semibold'>{isLoadingConsent ? tc('sending') : tc('submitRequest')}</span>

@@ -13,7 +13,8 @@ export interface BankNavInput {
   canReadProducts: boolean;
   /**
    * Whether the user can open the bank-staff portal (`/agent-dashboard`).
-   * Defaults to true when omitted so callers without portal info keep the existing behaviour.
+   * Defaults to `canReadApplications` when omitted so callers without portal info never show
+   * the dashboard to users lacking `A2C Loan Application:read`.
    */
   canAccessStaffPortal?: boolean;
   /**
@@ -36,7 +37,7 @@ export function bankSections(input: BankNavInput): NavSection[] {
   const applications = isBankAdmin ? '/application-lists' : '/agent-application-lists';
   // Match each portal's route guard (`bank.admin` for /dashboard, `bank_staff.portal` for
   // /agent-dashboard). `isLoanRouteHidden` below hides both when NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true.
-  const canViewDashboard = isBankAdmin || (input.canAccessStaffPortal ?? true);
+  const canViewDashboard = isBankAdmin || (input.canAccessStaffPortal ?? input.canReadApplications);
 
   const items: NavItem[] = [
     ...(canViewDashboard

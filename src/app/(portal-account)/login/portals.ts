@@ -106,7 +106,7 @@ export const PORTALS: Record<PortalId, PortalConfig> = {
           (p) => p === 'A2C Participating Bank:write' || p === 'A2C Participating Bank:create'
         ) && !user.bankId
           ? '/onboarding'
-          : (homeRouteFromPermissions(user.permissions, user.loginKey) ?? '/agent-dashboard'),
+          : (homeRouteFromPermissions(user.permissions, user.loginKey) ?? '/profile'),
     },
   },
 
