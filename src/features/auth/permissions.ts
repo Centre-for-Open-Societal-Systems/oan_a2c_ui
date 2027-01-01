@@ -68,7 +68,7 @@ const PERMISSIONS = {
   'loan_discovery.view': { logins: FIELD, all: ['A2C Loan Product:read', LEAD_READ] },
   'loan_discovery.apply': {
     logins: FIELD,
-    all: ['A2C Loan Product:read', 'A2C Loan Application:create', LEAD_WORK],
+    all: ['A2C Loan Product:read', LEAD_WORK],
   },
 
   'farmer.portal': { logins: FARMER, all: ['A2C Farmer Profile:read'] },

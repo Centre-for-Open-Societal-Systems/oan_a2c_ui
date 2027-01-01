@@ -58,12 +58,14 @@ export function isLoanPermissionHidden(permission: string): boolean {
 
 /**
  * Route prefixes for loan product catalogue and discovery screens.
- * Apply sub-routes (`/discover-loans/apply`, `/loan-discovery/apply`) belong to applications.
+ * Farmer apply sub-route (`/discover-loans/apply`) belongs to applications.
+ * Dev-agent `/loan-discovery/apply` saves lead credit information (not a loan application),
+ * so it follows the catalogue flag like the rest of credit information.
  */
 export const LOAN_PRODUCT_ROUTE_PREFIXES: ReadonlyArray<string> = [
   // Farmer view
   '/discover-loans',
-  // Dev-agent view
+  // Dev-agent view (includes /loan-discovery/apply credit-info form)
   '/loan-discovery',
   // Bank admin / marketplace view
   '/loan-products',
@@ -77,9 +79,8 @@ export const LOAN_PRODUCT_ROUTE_PREFIXES: ReadonlyArray<string> = [
  * Farmer `/my-applications` is deliberately absent: farmers keep their own applications under both flags.
  */
 export const LOAN_APPLICATION_ROUTE_PREFIXES: ReadonlyArray<string> = [
-  // Apply flows (farmer & dev-agent)
+  // Farmer apply flow
   '/discover-loans/apply',
-  '/loan-discovery/apply',
   // Dev-agent view
   '/loan-application-dashboard',
   '/dev-application-lists',
