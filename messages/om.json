@@ -1721,6 +1721,7 @@
     "error": "Dogoggora",
     "failedToUpdateVisitStatus": "Haala daawwannaa haaromsuun hin danda’amne",
     "locationNotSet": "Bakki Hin Qindoofne",
+    "noDateSet": "Guyyaan hin qindoofne",
     "scheduleIdNotFound": "ID sagantaa daawwannaa hin argamne.",
     "unknownCauseFailedToUpdateVisitSchedule": "Sababni hin beekamne: haala daawwannaa haaromsuun hin danda’amne",
     "unknownVisitAction": "Gocha daawwannaa hin beekamne",

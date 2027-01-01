@@ -620,6 +620,7 @@
     "error": "Error",
     "failedToUpdateVisitStatus": "Failed to update visit status",
     "locationNotSet": "Location Not Set",
+    "noDateSet": "No date set",
     "scheduleIdNotFound": "Schedule ID not found.",
     "unknownCauseFailedToUpdateVisitSchedule": "Unknown Cause: Failed to update visit schedule status",
     "unknownVisitAction": "Unknown visit action",

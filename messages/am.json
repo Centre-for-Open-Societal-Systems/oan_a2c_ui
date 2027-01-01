@@ -1721,6 +1721,7 @@
     "error": "ስህተት",
     "failedToUpdateVisitStatus": "የጉብኝት ሁኔታን ማዘመን አልተቻለም",
     "locationNotSet": "አካባቢ አልተወሰነም",
+    "noDateSet": "ቀን አልተወሰነም",
     "scheduleIdNotFound": "የጉብኝት መርሃ ግብር መለያ አልተገኘም።",
     "unknownCauseFailedToUpdateVisitSchedule": "ያልታወቀ ምክንያት፦ የጉብኝት ሁኔታን ማዘመን አልተቻለም",
     "unknownVisitAction": "ያልታወቀ የጉብኝት እርምጃ",
