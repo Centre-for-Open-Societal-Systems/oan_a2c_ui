@@ -92,8 +92,9 @@ export const LOAN_APPLICATION_ROUTE_PREFIXES: ReadonlyArray<string> = [
 ];
 
 /**
- * Dashboards that show both product metrics and loan applications. Hidden as a whole route
- * only when BOTH flags are true; otherwise the visible section stays rendered.
+ * Bank dashboards that show product metrics alongside loan applications.
+ * Hidden whenever loan applications are hidden, since without the applications
+ * table only the header card and metric tiles remain.
  */
 export const LOAN_SHARED_ROUTE_PREFIXES: ReadonlyArray<string> = [
   '/dashboard',
@@ -146,7 +147,7 @@ export function isLoanRouteHidden(pathname: string): boolean {
   if (isLoanApplicationRoutePath(pathname)) return isLoanApplicationsHidden();
   if (isLoanProductRoutePath(pathname)) return isBankCatalogHidden();
   if (isSharedLoanDashboardPath(pathname)) {
-    return isBankCatalogHidden() && isLoanApplicationsHidden();
+    return isLoanApplicationsHidden();
   }
   return false;
 }
