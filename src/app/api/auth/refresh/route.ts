@@ -1,10 +1,10 @@
-import { sessionAccessFromPermissions } from '@/features/auth/rbac';
+import { homeRouteFromPermissions, sessionAccessFromPermissions } from '@/features/auth/rbac';
 import { authEnvelopeLogMessage } from '@/lib/api/authEnvelope';
 import { AUTH_MESSAGES } from '@/lib/authMessages';
 import { getClientIp } from '@/lib/clientIp';
 import { isSessionIdle, readAppIamSession } from '@/lib/activeSession';
 import { checkCsrf } from '@/lib/csrf';
-import { applyIamCookies, clearLoginOptionCookie, refreshIamSession, type IamSession } from '@/lib/iamSession';
+import { applyIamCookies, clearLoginOptionCookie, fetchIamUser, refreshIamSession, setLoginOptionCookie, type IamSession } from '@/lib/iamSession';
 import { env } from '@/lib/env';
 import { logger } from '@/lib/logger';
 import { flattenMe } from '@/lib/meMapper';
@@ -43,6 +43,21 @@ async function renewIamSession(iam: IamSession, clientIp: string): Promise<NextR
   }
   const response = NextResponse.json({ success: true, message: 'Token refreshed successfully' });
   applyIamCookies(response, renewed.setCookies);
+  // Reload routing access from `/me` with the current runtime feature flags so
+  // role or flag changes take effect on IAM sessions, matching password refresh.
+  try {
+    const user = await fetchIamUser(renewed.accessToken, clientIp);
+    if (user) {
+      const loginKey = resolveLoginKey(iam.option.key, user.permissions);
+      const home = homeRouteFromPermissions(user.permissions, loginKey);
+      if (home) {
+        const access = sessionAccessFromPermissions(user.permissions, loginKey);
+        setLoginOptionCookie(response, { ...iam.option, home: access.home, routes: access.routes });
+      }
+    }
+  } catch (error) {
+    logger.error('Could not reload IAM session access:', error);
+  }
   return response;
 }
 
