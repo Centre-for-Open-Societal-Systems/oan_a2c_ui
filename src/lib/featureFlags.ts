@@ -31,6 +31,10 @@ export function isLoanApplicationsHidden(): boolean {
   return readRuntimeFlag('hideLoanApplications', 'NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS');
 }
 
+export function isLoanTypeHidden(): boolean {
+  return isBankCatalogHidden() || isLoanApplicationsHidden();
+}
+
 export const LOAN_PRODUCT_DOCTYPES: ReadonlySet<string> = new Set([
   'A2C Loan Product',
 ]);

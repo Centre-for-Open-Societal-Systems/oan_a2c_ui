@@ -7,7 +7,7 @@ import LeadActionCell, { getLeadRoute } from './LeadActionCell';
 import { LeadColFilterPopup } from './LeadColFilterPopup';
 import { TableEmptyState } from '@/components/ui/TableEmptyState';
 import { LeadStatusBadge } from './LeadStatusBadge';
-import { isBankCatalogHidden } from '@/lib/featureFlags';
+import { isLoanTypeHidden } from '@/lib/featureFlags';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -120,7 +120,7 @@ function LeadTable({
 }: LeadTableProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
-  const cols = isBankCatalogHidden() ? TABLE_COLS.filter((c) => c.id !== 'LOAN TYPE') : TABLE_COLS;
+  const cols = isLoanTypeHidden() ? TABLE_COLS.filter((c) => c.id !== 'LOAN TYPE') : TABLE_COLS;
   const anchorRefs = useRef<Record<string, { current: HTMLButtonElement | null }>>({});
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
