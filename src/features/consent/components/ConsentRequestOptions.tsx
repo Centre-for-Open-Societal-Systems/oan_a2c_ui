@@ -82,7 +82,7 @@ export function ConsentRequestOptions({
 
   const [consentType, setConsentType] = useState<'specific' | 'baseline'>('specific');
   const [selectedReasonId, setSelectedReasonId] = useState<number | undefined>(undefined);
-  const [selectedDuration, setSelectedDuration] = useState<number>(12);
+  const [selectedDuration, setSelectedDuration] = useState<number | undefined>(undefined);
   const [selectedFieldIds, setSelectedFieldIds] = useState<number[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -117,8 +117,8 @@ export function ConsentRequestOptions({
         if (!active) return;
         setConsentReasons(reasons);
         setAllowedFieldsList(fields);
-        const initialReason = reasons[0];
-        if (initialReason) setSelectedReasonId(initialReason.id);
+        const initialReason = reasons.length === 1 ? reasons[0] : undefined;
+        setSelectedReasonId(initialReason?.id);
         const initialVisibleFields = initialReason
           ? fields.filter(
               (f) =>
@@ -140,9 +140,10 @@ export function ConsentRequestOptions({
             ? VALIDITY_PRESETS
             : VALIDITY_PRESETS.filter((p) => p.value <= initialMaxMonths);
         const initialDuration =
-          initialPresets.length === 0 || initialPresets.some((p) => p.value === 12)
-            ? 12
+          initialPresets.length === 0
+            ? undefined
             : initialPresets[initialPresets.length - 1]!.value;
+        setSelectedDuration(initialDuration);
         onSelectionChangeRef.current?.({
           consent_type: 'specific',
           consent_reason_id: initialReason?.id,
@@ -201,8 +202,11 @@ export function ConsentRequestOptions({
   );
 
   const effectiveDuration = useMemo(() => {
-    if (availableValidityPresets.length === 0) return selectedDuration;
-    if (availableValidityPresets.some((p) => p.value === selectedDuration)) {
+    if (availableValidityPresets.length === 0) return undefined;
+    if (
+      selectedDuration !== undefined &&
+      availableValidityPresets.some((p) => p.value === selectedDuration)
+    ) {
       return selectedDuration;
     }
     return availableValidityPresets[availableValidityPresets.length - 1]!.value;
