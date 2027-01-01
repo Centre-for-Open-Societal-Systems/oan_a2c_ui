@@ -53,12 +53,16 @@ interface VisitSchedule {
 interface VisitState {
   visitSchedule: VisitSchedule | null;
   visitHistory: VisitScheduleAPI[];
+  schedulesLoadedForLeadId: string | null;
 }
 
 const initialState: VisitState = {
   visitSchedule: null,
   visitHistory: [],
+  schedulesLoadedForLeadId: null,
 };
+
+export const VISIT_CANNOT_BE_RESCHEDULED_ERROR = 'visitCannotBeRescheduled';
 
 export const fetchVisitSchedulesThunk = createAsyncThunk<
   VisitScheduleAPI[],
@@ -138,9 +142,11 @@ export const scheduleVisitThunk = createAsyncThunk<{
       if (
         current?.id &&
         !current.isTerminal &&
-        current.canReschedule &&
         normalizeLeadId(current.leadId) === normalizeLeadId(payload.leadId)
       ) {
+        if (!current.canReschedule) {
+          return rejectWithValue(VISIT_CANNOT_BE_RESCHEDULED_ERROR);
+        }
         const response = await newLeadService.rescheduleVisit(current.id, {
           visit_date: payload.date,
           visit_time: formattedTime,
@@ -174,8 +180,8 @@ export const scheduleVisitThunk = createAsyncThunk<{
 
 export const updateVisitScheduleStatusThunk = createAsyncThunk<{
   response: UpdateVisitScheduleStatusResponse;
-  payload: { leadId: string; scheduleId: string; status: string };
-}, { leadId: string; scheduleId: string; status: string }>(
+  payload: { leadId: string; scheduleId: string; status: string; category: VisitStatusCategory };
+}, { leadId: string; scheduleId: string; status: string; category: VisitStatusCategory }>(
   'visit/updateVisitScheduleStatus',
   async (payload, { rejectWithValue }) => {
     try {
@@ -208,6 +214,7 @@ const visitSlice = createSlice({
     builder
       .addCase(fetchVisitSchedulesThunk.fulfilled, (state, action) => {
         const schedules = action.payload;
+        state.schedulesLoadedForLeadId = normalizeLeadId(action.meta.arg);
 
         if (Array.isArray(schedules) && schedules.length > 0) {
           const sortedSchedules = [...schedules].sort((a, b) => {
@@ -252,13 +259,14 @@ const visitSlice = createSlice({
         }
       })
       .addCase(updateVisitScheduleStatusThunk.fulfilled, (state, action) => {
-        const { status, scheduleId } = action.payload.payload;
+        const { status, scheduleId, category } = action.payload.payload;
         // Every user-settable outcome status is terminal, so clear the active schedule.
         state.visitSchedule = null;
         const historyItem = state.visitHistory.find(h => h.name === scheduleId);
         if (historyItem) {
           historyItem.status = status;
           historyItem.is_terminal = true;
+          historyItem.status_category = category;
           historyItem.can_reschedule = false;
           historyItem.allowed_actions = [];
         }
@@ -308,6 +316,7 @@ const visitSlice = createSlice({
       .addCase(initializeLead, (state) => {
         state.visitSchedule = null;
         state.visitHistory = [];
+        state.schedulesLoadedForLeadId = null;
       })
       .addCase(clearForm, () => {
         return initialState;

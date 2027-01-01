@@ -33,7 +33,7 @@ export function VisitHistoryCard() {
                         let iconColorClass = "text-gray-500";
                         let bgClass = "bg-gray-100";
                         let borderColorClass = "border-gray-200";
-                        let label = visit.status || tx('scheduledVisit');
+                        let label = tx('unknownVisitStatus');
 
                         if (category === 'completed') {
                             Icon = Check;

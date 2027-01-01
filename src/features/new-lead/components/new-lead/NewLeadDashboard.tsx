@@ -25,6 +25,7 @@ import { LeadInfoSection } from '@/features/new-lead/components/LeadInfoSection'
 import { ScheduleVisitCard } from '@/features/new-lead/components/ScheduleVisitCard';
 import { VoiceNoteCard } from '@/features/new-lead/components/VoiceNoteCard';
 import { useCanWorkLead } from '@/features/new-lead/hooks/useCanWorkLead';
+import { normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useEffect } from 'react';
 
@@ -56,14 +57,25 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
     const isLeadTerminal = useAppSelector(selectIsLeadTerminal);
     const leadDuplicateOf = useAppSelector(selectLeadDuplicateOf);
     const { farmerDetails } = useAppSelector(selectFarmerState);
-    const { visitSchedule } = useAppSelector(selectVisitState);
+    const visitState = useAppSelector(selectVisitState);
     const { isOtpVerified, consentDate, duplicateOf: consentDuplicateOf } = useAppSelector(selectConsentState);
     const leadPhoneNumber = useAppSelector(selectLeadPhoneNumber);
     const leadFirstName = useAppSelector(selectLeadFirstName);
     const leadLastName = useAppSelector(selectLeadLastName);
 
     const currentLead = id ? leads.find(l => l.id.replace('#', '') === id.replace('#', '')) : null;
-    const hasScheduledVisit = Boolean(currentLead?.visitDate) || Boolean(visitSchedule?.id);
+    const normalizedLeadId = normalizeLeadId(id ?? '');
+    const currentVisitSchedule =
+        visitState.visitSchedule?.id &&
+        normalizeLeadId(visitState.visitSchedule.leadId) === normalizedLeadId
+            ? visitState.visitSchedule
+            : null;
+    const schedulesLoadedForLead = visitState.schedulesLoadedForLeadId === normalizedLeadId;
+    const hasScheduledVisit = schedulesLoadedForLead
+        ? Boolean(currentVisitSchedule)
+        : Boolean(currentLead?.visitDate) || Boolean(currentVisitSchedule);
+    const displayedVisitDate =
+        currentVisitSchedule?.date ?? (schedulesLoadedForLead ? undefined : currentLead?.visitDate ?? undefined);
     const effectiveDuplicateOf = leadDuplicateOf || currentLead?.duplicateOf || farmerDetails?.duplicateOf || consentDuplicateOf || null;
 
     const titleBanner = id ? (
@@ -97,8 +109,8 @@ export function NewLeadDashboard({ id }: NewLeadDashboardProps) {
             <fieldset disabled={Boolean(id) && !canWorkLead} className="contents">
                 <ScheduleVisitCard
                     isScheduled={hasScheduledVisit}
-                    visitDate={visitSchedule?.date || undefined}
-                    location={visitSchedule?.location || undefined}
+                    visitDate={displayedVisitDate}
+                    location={currentVisitSchedule?.location || undefined}
                 />
             </fieldset>
             {id && <LeadAssignmentCard />}
