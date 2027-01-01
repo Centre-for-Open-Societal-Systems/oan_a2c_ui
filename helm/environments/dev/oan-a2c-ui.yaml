@@ -17,7 +17,7 @@ ui:
     # Origin of the presigned farmer photo links (src/lib/csp.ts img-src).
     IMG_SRC_ORIGINS: https://garage.development.oanstaging.com
     # Hides the loan product catalogue screens (src/lib/featureFlags.ts).
-    NEXT_PUBLIC_HIDE_BANK_CATALOG: "true"
+    NEXT_PUBLIC_HIDE_BANK_CATALOG: "false"
     # Hides the loan application screens across agent and bank views (src/lib/featureFlags.ts).
     NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS: "true"
 
