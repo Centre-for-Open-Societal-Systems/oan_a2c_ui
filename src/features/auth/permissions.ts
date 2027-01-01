@@ -48,7 +48,6 @@ const PERMISSIONS = {
   'bank.admin': { logins: BANK, any: BANK_ADMIN },
   'bank_staff.portal': { logins: BANK, all: [BANK_READ], none: BANK_ADMIN },
   'bank_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read'] },
-  'bank_admin_products.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Product:read'], any: BANK_ADMIN },
   'bank_applications.view': { logins: BANK, all: ['A2C Loan Application:read'], any: BANK_ADMIN },
   'bank_staff_applications.view': { logins: BANK, all: [BANK_READ, 'A2C Loan Application:read'], none: BANK_ADMIN },
   'products.create': { logins: BANK, all: ['A2C Loan Product:create'] },
@@ -149,7 +148,5 @@ export const HOMES: ReadonlyArray<readonly [string, PermissionKey]> = [
   ['/dashboard', 'bank.admin'],
   ['/agent-dashboard', 'bank_staff.portal'],
   ['/leads', 'leads.view'],
-  ['/loan-products', 'bank_admin_products.view'],
-  ['/agent-loan-products', 'bank_products.view'],
   ['/farmer-dashboard', 'farmer.portal'],
 ];
