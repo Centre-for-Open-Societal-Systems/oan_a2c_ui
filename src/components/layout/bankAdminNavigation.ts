@@ -14,8 +14,8 @@ export interface BankNavInput {
   /**
    * Whether the user holds the raw `A2C Loan Application:read` grant before feature-flag hiding.
    * Defaults to `canReadApplications` so callers without raw grant info still exclude helpdesk
-   * users, while keeping Dashboard and Loan Products visible when only
-   * NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true.
+   * users, while keeping Loan Products visible when only
+   * NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true (Dashboard is filtered out by isLoanRouteHidden).
    */
   hasApplicationGrant?: boolean;
   /** Product approval is the delete grant on a product; only a bank admin holds it. */

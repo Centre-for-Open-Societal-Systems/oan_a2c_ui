@@ -77,7 +77,7 @@ describe('bankSections', () => {
       ).toEqual(['Dashboard', 'Application List', 'Leads']);
     });
 
-    it('keeps Dashboard and Loan Products when only NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true', () => {
+    it('hides Dashboard and keeps Loan Products when only NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS is true', () => {
       vi.stubEnv('NEXT_PUBLIC_HIDE_BANK_CATALOG', 'false');
       vi.stubEnv('NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS', 'true');
       expect(
@@ -89,7 +89,7 @@ describe('bankSections', () => {
           canApproveProducts: true,
           hasApplicationGrant: true,
         })
-      ).toEqual(['Dashboard', 'Loan Products', 'Leads', 'Product Approvals']);
+      ).toEqual(['Loan Products', 'Leads', 'Product Approvals']);
     });
 
     it('hides Dashboard, Loan Products, Application List, and Product Approvals when both flags are true', () => {

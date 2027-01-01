@@ -196,19 +196,19 @@ describe('NEXT_PUBLIC_HIDE_BANK_CATALOG and NEXT_PUBLIC_HIDE_LOAN_APPLICATIONS f
       expect(isLoanPermissionHidden('A2C Loan Product:read')).toBe(false);
       expect(isLoanPermissionHidden('A2C Lead:read')).toBe(false);
 
-      for (const path of APPLICATION_PATHS) {
+      for (const path of [...APPLICATION_PATHS, ...SHARED_DASHBOARD_PATHS]) {
         expect(isLoanRouteHidden(path), path).toBe(true);
         expect(canAccessFromRoutes(ALL_LOAN_PATHS, path), `routes ${path}`).toBe(false);
       }
-      for (const path of [...PRODUCT_PATHS, ...SHARED_DASHBOARD_PATHS]) {
+      for (const path of PRODUCT_PATHS) {
         expect(isLoanRouteHidden(path), path).toBe(false);
       }
 
-      // Product catalogue and shared bank dashboards stay open; apply and application pages are blocked
-      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_admin)).toBe('/dashboard');
-      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_agent)).toBe('/agent-dashboard');
-      expect(canOpen('bank_admin', '/dashboard')).toBe(true);
-      expect(canOpen('bank_agent', '/agent-dashboard')).toBe(true);
+      // Product catalogue stays open; bank dashboards, apply, and application pages are blocked
+      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_admin)).toBe('/leads');
+      expect(homeRouteFromPermissions(ROLE_GRANTS.bank_agent)).toBe('/leads');
+      expect(canOpen('bank_admin', '/dashboard')).toBe(false);
+      expect(canOpen('bank_agent', '/agent-dashboard')).toBe(false);
       expect(canOpen('bank_admin', '/loan-products')).toBe(true);
       expect(canOpen('bank_admin', '/product-approvals')).toBe(true);
       expect(canOpen('bank_agent', '/agent-loan-products')).toBe(true);
